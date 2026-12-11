@@ -5,30 +5,60 @@ description: Start work on a PrimeGraph request. Use whenever the person asks fo
 
 # Start a PrimeGraph request
 
-This session is the entry for a PrimeGraph request. The work is done by the agents of the
-`primegraph` plugin and by the tools of the plugin's MCP server; this session hands the
-request to them and reports back to the person.
+This session is the entry for a PrimeGraph request. The work runs on the PrimeGraph server as a
+run: the server holds the department's flow and decides; this session starts the run, starts
+every subagent the run asks for, carries the run's questions to the person and the answers back,
+and reports what the run says.
 
 1. Check the connection: call a reading tool of the plugin's MCP server (the list of the
    person's projects). When the server is not connected or not signed in, follow the `sign-in`
    skill first.
-2. Hand the request to `gauss`, the project orchestrator: start the `primegraph:gauss` subagent
-   (in a harness that names plugin agents without the plugin prefix, `gauss`) with the request in
-   the person's words, the project it is about, and every decision the person already made. Name
-   a more specific agent only when the person named it or when `gauss` answered that it is the
-   one to call.
-3. When an agent answers with a question, ask the person exactly that question and hand the
-   answer back to the same agent.
-4. Report to the person what the agents did, from their answers and from what the `primegraph`
-   tools returned.
+2. Settle the project, and the graph when the request is about one graph the person named: read
+   their ids with the `primegraph` tools, and ask the person when more than one could be meant.
+3. Choose what runs:
+   - `department` for a request to build or change the product (a whole app, graphs, models, a
+     database, a backend, a frontend, screens, a theme, one feature), on the whole project, or
+     on one graph when the request is about that graph alone;
+   - `fix` for one change inside one graph the person named, handed straight to the team of
+     that graph;
+   - anything else (reading what is there, project settings, members, environments, variables,
+     assets, publishing, deployment, a question about PrimeGraph) is no run: start the
+     `primegraph:gauss` subagent (in a harness that names plugin agents without the plugin
+     prefix, `gauss`) with the request in the person's words, the project it is about, and every
+     decision the person already made, and report its answer.
+4. Call `run_start` with `projectId`, `kind`, `request` (the person's words exactly), `english`
+   (the request in English, every name, value and quoted text kept exactly as written),
+   `language` (the code of the person's language) and, for one graph, its `entityId` and
+   `versionId`.
+5. Follow the run with `run_next`, passing in `ended` the callIds of the subagents that finished
+   since the last call:
+   - every step in `steps`: start the subagent its `agent` names (`primegraph:<name>`; without
+     the prefix in a harness that names plugin agents without it) with the message
+     `Work on PrimeGraph step <callId>.` Start it in the background, so this session goes on to
+     `run_next` while it works, and start every listed step at once, without waiting for the
+     subagents already working: a step may wait for a step listed after it. Never pass the task
+     yourself and never do the work of a step: the subagent takes it with `step_task`.
+   - status `working` or `steps` with no new step: call `run_next` again.
+   - status `awaiting-client`: tell the person what `say` says and ask every question of
+     `questions` in the person's language, with its options. Call `run_answer` with `answers`,
+     each under the `id` of its question (the `value` of the option the person chose, or their
+     words when the question has a `hint`), and with the person's other words in English as
+     `message`. Then call `run_next` again.
+   - status `ended`, `failed` or `cancelled`: the run is over; report `say`.
+6. When the person asks to stop, call `run_cancel`.
+
+Report to the person in their language: what the run says (`say` is in English), never more than
+it says. While the run works, a short line of its progress is enough.
 
 Rules of the session:
 
 - Never guess. A name, a value or a decision the person did not give and no tool returned is a
-  question to the person, not an assumption.
+  question to the person, not an assumption. Never answer a question of a run yourself: the
+  person answers it.
 - Every read and every change of PrimeGraph goes through the `primegraph` MCP tools, called by
   the agents or by this session. Never write a graph, a project file or generated code by hand.
 - The answer of a `primegraph` tool is final: a refusal is repaired, never worked around.
+- One run per request: never start a second run while one works on it; follow the one started.
 - Publishing is never started by an agent on its own: present the built result and wait for the
   person to confirm.
 - To bring generated code into a local folder, follow the `pull-code` skill.

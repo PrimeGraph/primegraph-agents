@@ -1,6 +1,6 @@
 {
   "name": "primegraph",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "The PrimeGraph agent network: agents that design and build projects, graphs and screens through the PrimeGraph MCP server.",
   "author": {
     "name": "PrimeGraph"
@@ -79,6 +79,7 @@
     "./claude/agents/johnson.md",
     "./claude/agents/kac.md",
     "./claude/agents/khayyam.md",
+    "./claude/agents/khwarizmi.md",
     "./claude/agents/kirchhoff.md",
     "./claude/agents/knuth.md",
     "./claude/agents/kolmogorov.md",
