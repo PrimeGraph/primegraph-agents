@@ -1,0 +1,52 @@
+{
+  "name": "@primegraph/agents",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The PrimeGraph agent network as a plugin for Claude Code, Grok, GitHub Copilot CLI and OpenAI Codex",
+  "license": "MIT",
+  "author": "PrimeGraph",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PrimeGraph/primegraph-agents.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PrimeGraph/primegraph-agents/issues"
+  },
+  "homepage": "https://github.com/PrimeGraph/primegraph-agents#readme",
+  "keywords": [
+    "primegraph",
+    "agents",
+    "plugin",
+    "mcp"
+  ],
+  "type": "module",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "check": "tsx scripts/check-plugin.ts",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint/js": "9.39.5",
+    "@types/node": "24.19.5",
+    "eslint": "9.39.5",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-import": "2.32.0",
+    "eslint-plugin-prettier": "5.5.7",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "husky": "9.1.7",
+    "prettier": "3.10.2",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  }
+}

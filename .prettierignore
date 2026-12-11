@@ -1,0 +1,17 @@
+node_modules
+package-lock.json
+
+# Generated plugin content
+claude
+grok
+copilot
+codex
+skills
+.claude-plugin
+.cursor-plugin
+.codex-plugin
+.github/plugin
+.agents
+plugin.json
+.mcp.json
+mcp.json
