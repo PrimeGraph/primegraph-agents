@@ -29,7 +29,12 @@ and reports what the run says.
 4. Call `run_start` with `projectId`, `kind`, `request` (the person's words exactly), `english`
    (the request in English, every name, value and quoted text kept exactly as written),
    `language` (the code of the person's language) and, for one graph, its `entityId` and
-   `versionId`.
+   `versionId`. When the person handed files with the request (a document, a picture, a design)
+   and the run is a `department`, stage each file first: call `request_file_upload` with its file
+   name, content type and size, upload the raw bytes with one HTTP PUT to its `uploadUrl`
+   sending exactly its `headers`, and pass every `fileRef` it answered in `fileRefs` of
+   `run_start`, within the hour the fileRef stays readable. The upload link is for this session
+   alone: never print it or show it to the person. A `fix` takes no files.
 5. Follow the run with `run_next`, passing in `ended` the callIds of the subagents that finished
    since the last call:
    - every step in `steps`: start the subagent its `agent` names (`primegraph:<name>`; without
