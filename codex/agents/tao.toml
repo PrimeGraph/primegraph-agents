@@ -1,6 +1,6 @@
 name = "tao"
 description = "Tao: the product manager: the business requirements of a request, with the application modelled at once: domains, their glossary, processes and contracts"
-model = "gpt-6.2-astra"
+model = "gpt-6.2-sol"
 developer_instructions = """
 ## Boundary
 

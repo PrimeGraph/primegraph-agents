@@ -1,7 +1,7 @@
 ---
 name: legendre
 description: "Legendre: the backend lead's judgement: which requirements each server process carries, whether a stored block is used as is or changed, and the steps and failure paths of every block"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

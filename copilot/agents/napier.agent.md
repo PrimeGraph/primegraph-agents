@@ -1,7 +1,7 @@
 ---
 name: napier
 description: "Napier: the delivery manager: keeps the remarks of the spiral as tasks and words the change tasks of its next branch"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

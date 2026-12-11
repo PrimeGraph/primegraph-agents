@@ -1,7 +1,7 @@
 ---
 name: reed
 description: "Reed: a value computed with `bytes`, `b64`, `url`, `hash`, `form` or `file`: encodings, digests, multipart bodies and files, for the slot `gentzen` owns"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

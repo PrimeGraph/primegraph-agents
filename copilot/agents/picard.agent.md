@@ -1,7 +1,7 @@
 ---
 name: picard
 description: "Picard: the developer of a Supabase backend (TypeScript) graph: its blocks, transports and programs"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

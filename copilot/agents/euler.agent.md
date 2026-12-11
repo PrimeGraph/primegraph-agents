@@ -1,7 +1,7 @@
 ---
 name: euler
 description: "Euler: the project graph: reads it and routes changes of its graphs to pascal and grothendieck, publishing to dijkstra and deployment to lagrange"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

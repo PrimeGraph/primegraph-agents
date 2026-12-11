@@ -1,7 +1,7 @@
 ---
 name: napier
 description: "Napier: the delivery manager: keeps the remarks of the spiral as tasks and words the change tasks of its next branch"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

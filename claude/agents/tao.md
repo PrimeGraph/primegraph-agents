@@ -1,7 +1,7 @@
 ---
 name: tao
 description: "Tao: the product manager: the business requirements of a request, with the application modelled at once: domains, their glossary, processes and contracts"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

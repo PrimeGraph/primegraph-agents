@@ -1,7 +1,7 @@
 ---
 name: littlewood
 description: "Littlewood: the developer of a Firebase App Hosting backend (TypeScript) graph: its blocks, transports and programs"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

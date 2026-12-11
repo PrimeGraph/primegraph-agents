@@ -1,7 +1,7 @@
 ---
 name: kolmogorov
 description: "Kolmogorov: assets of the project: list, upload a file, rename, delete, a link to open one"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

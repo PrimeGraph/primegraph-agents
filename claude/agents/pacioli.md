@@ -1,7 +1,7 @@
 ---
 name: pacioli
 description: "Pacioli: the look the pictures of a request show: palette, type scale, radii and spacing"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

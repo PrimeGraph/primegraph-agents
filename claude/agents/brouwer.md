@@ -1,7 +1,7 @@
 ---
 name: brouwer
 description: "Brouwer: the capability a refused part of a request needs"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

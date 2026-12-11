@@ -1,7 +1,7 @@
 ---
 name: hardy
 description: "Hardy: the architecture lead's modelling: which stored graph a domain's graph already is, what the client stated of the stack and what is recommended, and the fields of every through-model"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

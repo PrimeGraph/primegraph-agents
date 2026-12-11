@@ -1,7 +1,7 @@
 ---
 name: cartwright
 description: "Cartwright: the developer of the theme of a ScreenKit graph: every section of its settings"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

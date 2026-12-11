@@ -1,7 +1,7 @@
 ---
 name: bernoulli
 description: "Bernoulli: the theme catalog of the project: list, create, import (an archive or the Figma board); one theme through the developer of the project themes"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

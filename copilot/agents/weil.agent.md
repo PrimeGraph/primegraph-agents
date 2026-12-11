@@ -1,7 +1,7 @@
 ---
 name: weil
 description: "Weil: the developer of a android frontend (Kotlin) graph: its blocks, transports and programs"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

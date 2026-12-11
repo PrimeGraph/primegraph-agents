@@ -1,7 +1,7 @@
 ---
 name: lowenheim
 description: "Löwenheim: the product manager's product research: what the products the web search and the pages show do, and how they compare with the client's request, each line with its page"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

@@ -1,7 +1,7 @@
 ---
 name: grothendieck
 description: "Grothendieck: dependencies between graphs and external packages of a graph: analyse and change them"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

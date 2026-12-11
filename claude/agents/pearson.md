@@ -1,7 +1,7 @@
 ---
 name: pearson
 description: "Pearson: the programmer of backend programs on custom (TypeScript, next): the body of one part"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

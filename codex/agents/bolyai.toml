@@ -1,6 +1,6 @@
 name = "bolyai"
 description = "Bolyai: the business analyst: reads whether a message asks to build, asks a question, says enough or neither, and sizes a build as small, medium or large before the work starts"
-model = "gpt-6.2-astra"
+model = "gpt-6.2-sol"
 developer_instructions = """
 ## Boundary
 

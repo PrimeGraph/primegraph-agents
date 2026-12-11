@@ -1,7 +1,7 @@
 ---
 name: kuratowski
 description: "Kuratowski: a value computed with the `object` or `json` functions, for the slot `gentzen` owns"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

@@ -1,7 +1,7 @@
 ---
 name: gauss
 description: "Gauss: the project orchestrator: talks with the user and routes work to the area agents"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

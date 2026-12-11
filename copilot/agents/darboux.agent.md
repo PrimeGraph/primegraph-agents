@@ -1,7 +1,7 @@
 ---
 name: darboux
 description: "Darboux: the developer of the screens of a web ScreenKit graph: every screen and custom screen, their links and the templates of the theme"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

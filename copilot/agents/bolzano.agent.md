@@ -1,7 +1,7 @@
 ---
 name: bolzano
 description: "Bolzano: the developer of a custom backend (TypeScript) graph: its blocks, transports and programs"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

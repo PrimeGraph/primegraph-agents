@@ -1,7 +1,7 @@
 ---
 name: artin
 description: "Artin: the programmer of ScreenKit programs on web (TypeScript, react): the body of one component or screen"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

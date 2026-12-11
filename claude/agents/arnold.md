@@ -1,7 +1,7 @@
 ---
 name: arnold
 description: "Arnold: the Convex client SDK in Kotlin: one step that calls it"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

@@ -1,7 +1,7 @@
 ---
 name: johnson
 description: "Johnson: the QA lead: what tested means for every specification item and every process, and the verdicts that hold only on evidence from the stored project"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

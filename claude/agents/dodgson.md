@@ -1,7 +1,7 @@
 ---
 name: dodgson
 description: "Dodgson: the Convex server SDK in Python: one step that calls it"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

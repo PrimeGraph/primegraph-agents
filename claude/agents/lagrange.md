@@ -1,7 +1,7 @@
 ---
 name: lagrange
 description: "Lagrange: deployment: the plan, the start, the status, hosting resources, deployment targets"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

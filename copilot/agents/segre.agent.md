@@ -1,7 +1,7 @@
 ---
 name: segre
 description: "Segre: the developer of the components of a ScreenKit graph on web (TypeScript, React) with the MUI (Material UI for React) driver: every component and custom component of its theme"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

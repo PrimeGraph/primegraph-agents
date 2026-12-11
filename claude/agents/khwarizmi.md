@@ -1,7 +1,7 @@
 ---
 name: khwarizmi
 description: "Al-Khwarizmi: code's own asks of a model in a run held for a harness: a question answered from the context of the work, or a web search, each in the one form code gives"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

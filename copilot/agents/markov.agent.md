@@ -1,7 +1,7 @@
 ---
 name: markov
 description: "Markov: ScreenKit stores of the project: list, read, create, change, delete"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

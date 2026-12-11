@@ -1,7 +1,7 @@
 ---
 name: ulam
 description: "Ulam: the developer of a custom backend (Go) graph: its blocks, transports and programs"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

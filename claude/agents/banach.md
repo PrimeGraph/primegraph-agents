@@ -1,7 +1,7 @@
 ---
 name: banach
 description: "Banach: the import of a whole graph from a JSON or YAML document in the public format, and the models of an OpenAPI document added to a models graph as written"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

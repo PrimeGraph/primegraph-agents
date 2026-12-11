@@ -1,7 +1,7 @@
 ---
 name: borel
 description: "Borel: the programmer of frontend programs on android (Kotlin, native): the body of one part"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

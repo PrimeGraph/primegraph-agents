@@ -1,7 +1,7 @@
 ---
 name: hopf
 description: "Hopf: the developer of the components of a ScreenKit graph on Android (Kotlin, Jetpack Compose) with the Material 3 (Compose Material 3) driver: every component and custom component of its theme"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

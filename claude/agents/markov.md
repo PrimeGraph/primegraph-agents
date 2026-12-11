@@ -1,7 +1,7 @@
 ---
 name: markov
 description: "Markov: ScreenKit stores of the project: list, read, create, change, delete"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

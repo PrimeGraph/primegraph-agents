@@ -1,7 +1,7 @@
 ---
 name: dijkstra
 description: "Dijkstra: publishing: the plan, the start of a publish of the project or of one graph, its status, versions"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

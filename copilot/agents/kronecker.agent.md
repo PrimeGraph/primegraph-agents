@@ -1,7 +1,7 @@
 ---
 name: kronecker
 description: "Kronecker: the developer of a Convex backend (TypeScript) graph: its blocks, transports and programs"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

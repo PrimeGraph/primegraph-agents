@@ -1,7 +1,7 @@
 ---
 name: borel
 description: "Borel: the programmer of frontend programs on android (Kotlin, native): the body of one part"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

@@ -1,7 +1,7 @@
 ---
 name: galois
 description: "Galois: members of the project: list, invite, change a role, remove"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

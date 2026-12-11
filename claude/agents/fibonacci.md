@@ -1,7 +1,7 @@
 ---
 name: fibonacci
 description: "Fibonacci: the demo catalog: search, show and install a demo project"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

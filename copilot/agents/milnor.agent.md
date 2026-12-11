@@ -1,7 +1,7 @@
 ---
 name: milnor
 description: "Milnor: the developer of a ios frontend (Swift) graph: its blocks, transports and programs"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

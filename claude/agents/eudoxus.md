@@ -1,7 +1,7 @@
 ---
 name: eudoxus
 description: "Eudoxus: the developer of a models graph: every OpenAPI schema of it"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

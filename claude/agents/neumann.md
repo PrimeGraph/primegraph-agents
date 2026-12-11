@@ -1,7 +1,7 @@
 ---
 name: neumann
 description: "Neumann: the product itself: what PrimeGraph is and what it can do, from its own text and tables"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

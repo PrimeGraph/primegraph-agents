@@ -1,7 +1,7 @@
 ---
 name: bolyai
 description: "Bolyai: the business analyst: reads whether a message asks to build, asks a question, says enough or neither, and sizes a build as small, medium or large before the work starts"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

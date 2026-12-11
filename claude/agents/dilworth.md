@@ -1,7 +1,7 @@
 ---
 name: dilworth
 description: "Dilworth: node housekeeping on the canvas of a graph: tags, colors, positions, layout, copies, names, deletion"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

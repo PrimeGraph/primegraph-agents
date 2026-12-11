@@ -1,7 +1,7 @@
 ---
 name: liouville
 description: "Liouville: the programmer of backend programs on app-hosting (TypeScript, next): the body of one part"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

@@ -1,7 +1,7 @@
 ---
 name: cartan
 description: "Cartan: the programmer of frontend programs on web (TypeScript, native): the body of one part"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

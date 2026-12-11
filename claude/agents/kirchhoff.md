@@ -1,7 +1,7 @@
 ---
 name: kirchhoff
 description: "Kirchhoff: the backend graph: reads it and routes every change to the agent that owns it"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

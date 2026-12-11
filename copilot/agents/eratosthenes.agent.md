@@ -1,7 +1,7 @@
 ---
 name: eratosthenes
 description: "Eratosthenes: the development department: takes a request of the product, has the client approve the requirements, the open decisions and the specification with its plan, then builds, accepts and hands it over"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

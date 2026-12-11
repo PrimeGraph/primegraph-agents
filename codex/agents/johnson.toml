@@ -1,6 +1,6 @@
 name = "johnson"
 description = "Johnson: the QA lead: what tested means for every specification item and every process, and the verdicts that hold only on evidence from the stored project"
-model = "gpt-6.2-astra"
+model = "gpt-6.2-sol"
 developer_instructions = """
 ## Boundary
 

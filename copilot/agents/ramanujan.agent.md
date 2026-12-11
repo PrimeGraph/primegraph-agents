@@ -1,7 +1,7 @@
 ---
 name: ramanujan
 description: "Ramanujan: the database graph: reads it and routes every change to the agent that owns it"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

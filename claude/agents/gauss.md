@@ -1,7 +1,7 @@
 ---
 name: gauss
 description: "Gauss: the project orchestrator: talks with the user and routes work to the area agents"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

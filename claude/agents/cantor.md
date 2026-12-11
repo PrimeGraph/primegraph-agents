@@ -1,7 +1,7 @@
 ---
 name: cantor
 description: "Cantor: folders of every catalog of the project: list, create, rename, delete, move an item"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

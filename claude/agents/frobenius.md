@@ -1,7 +1,7 @@
 ---
 name: frobenius
 description: "Frobenius: the programmer of ScreenKit programs on android (Kotlin, compose): the body of one component or screen"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

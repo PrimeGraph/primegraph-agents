@@ -1,7 +1,7 @@
 ---
 name: bourbaki
 description: "Bourbaki: the reference library: finds catalog examples and demo parts that show how something is built"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

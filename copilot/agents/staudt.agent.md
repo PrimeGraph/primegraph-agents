@@ -1,7 +1,7 @@
 ---
 name: staudt
 description: "Staudt: the developer of one theme of the project catalog: its settings, components, templates and catalog entry"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

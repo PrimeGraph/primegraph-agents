@@ -1,7 +1,7 @@
 ---
 name: frobenius
 description: "Frobenius: the programmer of ScreenKit programs on android (Kotlin, compose): the body of one component or screen"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

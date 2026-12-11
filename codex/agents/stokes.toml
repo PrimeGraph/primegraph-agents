@@ -1,6 +1,6 @@
 name = "stokes"
 description = "Stokes: the programmer of backend programs on firebase (TypeScript, express): the body of one part"
-model = "gpt-6.2-astra"
+model = "gpt-6.2-sol"
 developer_instructions = """
 ## Boundary
 

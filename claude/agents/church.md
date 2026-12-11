@@ -1,7 +1,7 @@
 ---
 name: church
 description: "Church: OpenAPI schemas, inline and by reference, wherever a type is declared"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

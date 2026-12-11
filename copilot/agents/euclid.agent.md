@@ -1,7 +1,7 @@
 ---
 name: euclid
 description: "Euclid: the ScreenKit editor: proposes an edit of the screen, component, template or theme settings open in it"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

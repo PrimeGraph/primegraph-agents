@@ -1,7 +1,7 @@
 ---
 name: artin
 description: "Artin: the programmer of ScreenKit programs on web (TypeScript, react): the body of one component or screen"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

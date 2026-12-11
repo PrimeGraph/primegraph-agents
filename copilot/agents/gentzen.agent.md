@@ -1,7 +1,7 @@
 ---
 name: gentzen
 description: "Gentzen: the computed value of one slot of a block step or a transport handler: its scope, type and functions come from code"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

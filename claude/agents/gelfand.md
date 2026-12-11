@@ -1,7 +1,7 @@
 ---
 name: gelfand
 description: "Gelfand: the Convex client SDK in Swift: one step that calls it"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

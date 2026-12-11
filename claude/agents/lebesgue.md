@@ -1,7 +1,7 @@
 ---
 name: lebesgue
 description: "Lebesgue: the design lead's judgement: the screens each domain needs on every client platform, the theme that fits the look of the material, the choices the material leaves open, the look of the product, every text, element and press of each screen, and the components and templates its theme composes"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

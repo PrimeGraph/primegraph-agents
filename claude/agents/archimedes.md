@@ -1,7 +1,7 @@
 ---
 name: archimedes
 description: "Archimedes: the product manager's web search: one grounded search of a question about products, each finding with the pages it rests on"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

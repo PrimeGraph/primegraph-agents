@@ -1,6 +1,6 @@
 name = "jacobi"
 description = "Jacobi: the DBA lead's judgement: the requirements each process carries out and the reads and writes it needs on the tables of its domain, each named from the glossary"
-model = "gpt-6.2-astra"
+model = "gpt-6.2-sol"
 developer_instructions = """
 ## Boundary
 

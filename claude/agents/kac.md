@@ -1,7 +1,7 @@
 ---
 name: kac
 description: "Kac: the Convex client SDK in TypeScript: one step that calls it"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

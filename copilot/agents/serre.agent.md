@@ -1,7 +1,7 @@
 ---
 name: serre
 description: "Serre: the developer of a web frontend (TypeScript) graph: its blocks, transports and programs"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

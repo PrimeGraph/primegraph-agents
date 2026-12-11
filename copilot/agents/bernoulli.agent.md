@@ -1,7 +1,7 @@
 ---
 name: bernoulli
 description: "Bernoulli: the theme catalog of the project: list, create, import (an archive or the Figma board); one theme through the developer of the project themes"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

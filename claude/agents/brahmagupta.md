@@ -1,7 +1,7 @@
 ---
 name: brahmagupta
 description: "Brahmagupta: the integrator of a custom program of the backend: server code that calls the provider through its server SDK: what the product lacks there, the providers that do it, and the official package per target behind a contract of its own"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

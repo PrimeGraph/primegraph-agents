@@ -1,7 +1,7 @@
 ---
 name: aryabhata
 description: "Aryabhata: the integrator of a custom program of a client: app code that calls the provider through its platform's SDK: what the product lacks there, the providers that do it, and the official package per target behind a contract of its own"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

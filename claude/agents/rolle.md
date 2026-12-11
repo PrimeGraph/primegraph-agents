@@ -1,7 +1,7 @@
 ---
 name: rolle
 description: "Rolle: the developer of a Realtime Database database graph: every entity of it"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

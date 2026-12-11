@@ -1,7 +1,7 @@
 ---
 name: moivre
 description: "Moivre: the programmer of backend programs on custom (Python, fastapi): the body of one part"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

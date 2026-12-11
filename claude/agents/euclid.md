@@ -1,7 +1,7 @@
 ---
 name: euclid
 description: "Euclid: the ScreenKit editor: proposes an edit of the screen, component, template or theme settings open in it"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

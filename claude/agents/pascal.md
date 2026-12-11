@@ -1,7 +1,7 @@
 ---
 name: pascal
 description: "Pascal: graphs of the project graph: create one of a legal variant, edit, clone, delete"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

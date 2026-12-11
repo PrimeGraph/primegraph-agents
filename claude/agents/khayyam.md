@@ -1,7 +1,7 @@
 ---
 name: khayyam
 description: "Khayyam: the integrator of a custom screen of a client: the interface the provider brings, shown as a screen of the app: what the product lacks there, the providers that do it, and the official package per target behind a contract of its own"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

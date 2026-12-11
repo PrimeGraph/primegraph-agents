@@ -1,7 +1,7 @@
 ---
 name: lie
 description: "Lie: the frontend lead's judgement: the client platforms the requirements ask for, and the approved press or screen opening that starts each client block and the state it fills"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

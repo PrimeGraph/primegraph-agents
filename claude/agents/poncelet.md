@@ -1,7 +1,7 @@
 ---
 name: poncelet
 description: "Poncelet: the design concept of the screens a request asks for: pictures generated and accepted before the developers build the theme and the screens from them"
-model: claude-fable-5-2
+model: claude-opus-5-5
 ---
 
 ## Boundary

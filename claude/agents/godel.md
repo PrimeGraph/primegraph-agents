@@ -1,7 +1,7 @@
 ---
 name: godel
 description: "Gödel: request coverage of the person's request"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary

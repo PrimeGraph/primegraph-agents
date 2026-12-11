@@ -1,7 +1,7 @@
 ---
 name: poisson
 description: "Poisson: the programmer of backend programs on supabase (TypeScript, deno): the body of one part"
-model: gpt-6.2-astra
+model: gpt-6.2-sol
 ---
 
 ## Boundary

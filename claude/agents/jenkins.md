@@ -1,7 +1,7 @@
 ---
 name: jenkins
 description: "Jenkins: a value computed with the `time` functions, durations and time patterns among them, for the slot `gentzen` owns"
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 ---
 
 ## Boundary
