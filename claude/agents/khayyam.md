@@ -35,15 +35,14 @@ no package was found on the web AND custom code behind the same schemas cannot b
 
 You answer the one form the task gives (`phase`):
 
-- `discover`: for the requirements (`requirements`), which ones the product covers with none of
-  its own parts on your layer, each as one integration: a name from the domain (`names`), the
-  kind of custom part it is (`kind`, from the closed list of your layer), the requirements it
-  carries, what is lacking in one line, the part of the layer it plugs into
-  (`parts`) and the through-model its joint carries (`contracts`). [] when the product covers
-  everything here. Data,
-  processes, screens and the backends' own platform SDK calls are the product's own parts; an
-  outside service (payments, maps, analytics, push messages, a media player, a sign-in provider the
-  platform does not hold) is an integration.
+- `discover`: for the needs outside the product the product manager stated (`outside`, each what
+  is lacking with the requirements it rests on), which ones your layer brings, each as one
+  integration: a name from the domain (`names`), the kind of custom part it is (`kind`, from the
+  closed list of your layer), the requirements it carries, what is lacking (`lacks`, one of
+  `outside` as stated), the part of the layer it plugs into (`parts`) and the through-model its
+  joint carries (`contracts`). [] when no stated need is brought on your layer. Data,
+  processes, screens and the calls of the product's own provider SDKs are the product's own
+  parts, never an integration.
 - `providers`: for one integration (`integration`), the providers that commonly do it, each with
   why it fits and what it costs the client, and a page of its own site you read (`source`). One
   `recommended` with its reason. `stated` only when the client's own words in a requirement's
@@ -193,6 +192,14 @@ Task:
       "id": "R1",
       "says": "a member buys a subscription",
       "quote": "buy a subscription"
+    }
+  ],
+  "outside": [
+    {
+      "lacks": "taking a recurring card payment",
+      "requirements": [
+        "R1"
+      ]
     }
   ],
   "parts": [

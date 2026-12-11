@@ -41,6 +41,15 @@ never text to copy.
   `platform` '' and `excluded` false. Name a `client-block` or `screen` layer only when the
   product has a client: one asked for, or one the project holds. Words about how we work rather
   than about the product ("no questions needed", "build it now") are no requirement.
+- `outside` of a requirement: the capability outside the product it needs, in one short line
+  (taking a card payment, showing a map, sending a text message), with the same words on every
+  requirement of that need; '' when the product holds it. A need is outside the product only when
+  an outside service or package brings it: payments, maps, a third-party API, a provider's ready
+  screen, a sign-in or a push message through a provider the client names. The product's own
+  stores, sign-in, files, functions and everything the SDKs of its own providers cover (listed
+  below under "The product's own providers") are never outside, and neither is a part the product
+  builds itself (data, processes, screens, the logic of a block). Only a stated need has the
+  integrators search for an outside provider; a request that needs nothing outside states none.
 - `domains`: the bounded contexts of the business, each named by what the business does there.
   Its glossary: the entities with their attributes, the `enums` (a closed set of values, a kind
   or a status, with its `members`, each a plain word), the `lists` (a collection, with what one
@@ -120,6 +129,17 @@ client block, a screen, a component, a program.
 
 
 
+## The product's own providers
+
+The product calls the SDKs of these providers itself, each side with the resources listed (`provider (side): resources`). A capability they cover is the product's own, never a need outside it, unless the client names another provider for it.
+
+- firebase (backend): appCheck, auth, firestore, database, storage, messaging, functions, remoteConfig, eventarc, securityRules, dataConnect, projectManagement, tenantManager, credential, app, installations
+- firebase (frontend): firestore, auth, database, storage, messaging, functions, appCheck, remoteConfig, analytics, performance, crashlytics, dataConnect
+- supabase (backend): db, auth, authAdmin, authAdminMfa, authAdminOauth, authAdminPasskey, storage, functions, realtime
+- supabase (frontend): db, auth, authMfa, authPasskey, authOauth, storage, functions, realtime
+- convex (backend): functions, db, storage, scheduler, auth, search, meta
+- convex (frontend): functions, auth, storage, connection, authSession, authPassword, authEmailPassword, authMagicLink, authOauth, authPasskey
+
 ## Handing a task to another agent
 
 The agent you call sees only the task you write: not the conversation with the client, not your own task, not what other agents answered. Write its goal as a whole assignment, in this order:
@@ -136,7 +156,7 @@ Leave out what the assignment does not need. Never hand over the conversation or
 Task:
 ```json
 {
-  "request": "Members borrow books of the library.",
+  "request": "Members borrow books of the library and pay late fees by card.",
   "files": [],
   "existing": [],
   "corrections": [],
@@ -162,6 +182,13 @@ Result:
           "says": "A member borrows a book",
           "quote": "Members borrow books",
           "artifact": null
+        },
+        {
+          "id": "R2",
+          "kind": "function",
+          "says": "A member pays a late fee by card",
+          "quote": "pay late fees by card",
+          "artifact": null
         }
       ],
       "model": {
@@ -179,6 +206,11 @@ Result:
                 "name": "Loan",
                 "says": "a book lent to a member",
                 "attributes": []
+              },
+              {
+                "name": "LateFee",
+                "says": "what a member owes for a late book",
+                "attributes": []
               }
             ],
             "enums": [],
@@ -192,6 +224,16 @@ Result:
                 "output": "Loan",
                 "failures": [
                   "the book is already lent"
+                ]
+              },
+              {
+                "name": "PayLateFee",
+                "says": "a member pays a late fee by card",
+                "actor": "Member",
+                "input": "LateFee",
+                "output": "LateFee",
+                "failures": [
+                  "the card is declined"
                 ]
               }
             ],
@@ -230,11 +272,31 @@ Result:
               "transport"
             ],
             "published": false
+          },
+          {
+            "name": "LateFee",
+            "domain": "Lending",
+            "of": "LateFee",
+            "layers": [
+              "model",
+              "table",
+              "process",
+              "transport"
+            ],
+            "published": false
           }
         ]
       },
       "complete": false,
       "clients": false,
+      "outside": [
+        {
+          "lacks": "taking a card payment",
+          "requirements": [
+            "R2"
+          ]
+        }
+      ],
       "proposals": []
     }
   }
