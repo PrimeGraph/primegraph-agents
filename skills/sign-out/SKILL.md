@@ -5,14 +5,14 @@ description: Sign out of PrimeGraph. Use when the person asks to sign out or log
 
 # Sign out of PrimeGraph
 
-Signing out removes the token the harness keeps for the MCP server `primegraph`; the tools of
+Signing out removes the token the harness keeps for the MCP server `mcp` of this plugin; the tools of
 PrimeGraph then refuse until the person signs in again (the `sign-in` skill). Tell the person
 the steps of the harness they are in.
 
 ## Claude Code
 
 1. Run `/mcp`.
-2. Select the server `plugin:primegraph:primegraph` and choose "Clear authentication".
+2. Select the server `plugin:primegraph:mcp` and choose "Clear authentication".
 
 ## Grok
 
@@ -21,9 +21,9 @@ Open Customize, then the MCP servers of the `primegraph` plugin, and log out on 
 
 ## GitHub Copilot CLI
 
-Run `/mcp auth primegraph` and sign in as the other account in the browser page that opens; it
+Run `/mcp auth mcp` and sign in as the other account in the browser page that opens; it
 replaces the token the CLI keeps.
 
 ## OpenAI Codex
 
-Run `codex mcp logout primegraph` in a terminal.
+Run `codex mcp logout mcp` in a terminal.

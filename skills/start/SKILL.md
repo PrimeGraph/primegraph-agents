@@ -6,10 +6,10 @@ description: Start work on a PrimeGraph request. Use whenever the person asks fo
 # Start a PrimeGraph request
 
 This session is the entry for a PrimeGraph request. The work is done by the agents of the
-`primegraph` plugin and by the tools of the `primegraph` MCP server; this session hands the
+`primegraph` plugin and by the tools of the plugin's MCP server; this session hands the
 request to them and reports back to the person.
 
-1. Check the connection: call a reading tool of the `primegraph` MCP server (the list of the
+1. Check the connection: call a reading tool of the plugin's MCP server (the list of the
    person's projects). When the server is not connected or not signed in, follow the `sign-in`
    skill first.
 2. Hand the request to `gauss`, the project orchestrator: start the `primegraph:gauss` subagent

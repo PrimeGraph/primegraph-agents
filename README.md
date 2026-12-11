@@ -1,7 +1,7 @@
 # PrimeGraph agents
 
 The PrimeGraph agent network as a plugin named `primegraph` for four agent harnesses: Claude Code,
-Grok, GitHub Copilot CLI and OpenAI Codex.
+Grok Build, GitHub Copilot CLI and OpenAI Codex.
 
 The agent network is a development department carried out by agents named after mathematicians.
 They work through the PrimeGraph MCP server: they read and build your projects and graphs there,
@@ -13,7 +13,7 @@ The plugin holds no code: only markdown, JSON and TOML.
 ## Requirements
 
 - A PrimeGraph account.
-- One of the harnesses: Claude Code, Grok, GitHub Copilot CLI or OpenAI Codex.
+- One of the harnesses: Claude Code, Grok Build, GitHub Copilot CLI or OpenAI Codex.
 
 ## Install and update
 
@@ -37,10 +37,10 @@ Inside a session the same commands start with `/plugin`, for example
 `/plugin install primegraph@primegraph`. Start a new session, or run `/reload-plugins`, to load
 the plugin after installing or updating it.
 
-### Grok
+### Grok Build
 
-Grok reads Claude Code marketplaces and plugins, so a plugin installed for Claude Code on the same
-machine is picked up by Grok as well. Within Grok, `/plugins` opens the extensions modal, whose
+Grok Build reads Claude Code marketplaces and plugins, so a plugin installed for Claude Code on the same
+machine is picked up by Grok Build as well. Within Grok Build, `/plugins` opens the extensions modal, whose
 Marketplace tab browses and installs plugins from the configured marketplace sources. From the
 shell, `grok plugin marketplace add` manages the marketplace sources and `grok plugin install` and
 `grok plugin update` manage the plugins (see the
@@ -94,7 +94,7 @@ own MCP sign-in, which opens the browser on first use:
 
 - Claude Code: run `/mcp`, select the PrimeGraph server and sign in from its menu. "Clear
   authentication" in the same menu signs you out.
-- Grok: `/mcps` opens the MCP tab, where `i` authenticates a server that needs OAuth.
+- Grok Build: `/mcps` opens the MCP tab, where `i` authenticates a server that needs OAuth.
 - GitHub Copilot CLI and OpenAI Codex: the harness runs its MCP sign-in when the server asks for
   one.
 
