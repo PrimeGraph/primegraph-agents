@@ -15,17 +15,18 @@ and reports what the run says.
    skill first.
 2. Settle the project, and the graph when the request is about one graph the person named: read
    their ids with the `primegraph` tools, and ask the person when more than one could be meant.
-3. Choose what runs:
-   - `department` for a request to build or change the product (a whole app, graphs, models, a
-     database, a backend, a frontend, screens, a theme, one feature), on the whole project, or
-     on one graph when the request is about that graph alone;
-   - `fix` for one change inside one graph the person named, handed straight to the team of
-     that graph;
-   - anything else (reading what is there, project settings, members, environments, variables,
-     assets, publishing, deployment, a question about PrimeGraph) is no run: start the
-     `primegraph:gauss` subagent (in a harness that names plugin agents without the plugin
-     prefix, `gauss`) with the request in the person's words, the project it is about, and every
-     decision the person already made, and report its answer.
+3. Choose what runs, by what the request asks:
+   - one concrete change inside one graph the person named (a field, a value, one screen or
+     block of it): `fix`, handed straight to the team of that graph;
+   - anything that builds several parts (a whole app, a feature through several graphs, a set
+     of graphs, a new standalone graph with its content): `department`, on the whole project,
+     or on one graph when the request is about that graph alone;
+   - one thing that is no build (reading what is there, a list, deleting or renaming, project
+     settings, members, environments, variables, assets, publishing, deployment, a question
+     about PrimeGraph): no run. Start the `primegraph:gauss` subagent (in a harness that names
+     plugin agents without the plugin prefix, `gauss`) with the request in the person's words,
+     the project it is about, and every decision the person already made, and report its
+     answer.
 4. Call `run_start` with `projectId`, `kind`, `request` (the person's words exactly), `english`
    (the request in English, every name, value and quoted text kept exactly as written),
    `language` (the code of the person's language) and, for one graph, its `entityId` and
@@ -34,7 +35,11 @@ and reports what the run says.
    name, content type and size, upload the raw bytes with one HTTP PUT to its `uploadUrl`
    sending exactly its `headers`, and pass every `fileRef` it answered in `fileRefs` of
    `run_start`, within the hour the fileRef stays readable. The upload link is for this session
-   alone: never print it or show it to the person. A `fix` takes no files.
+   alone: never print it or show it to the person. A `fix` takes no files. After a `department`
+   run ended, failed or was cancelled, a follow-up about the same work ("finish it", "now add
+   the payments too") starts the new `department` run with `continues` set to that run's
+   `runId`: it goes on from what that run built and agreed. New work unrelated to it starts
+   without `continues`.
 5. Follow the run with `run_next`, passing in `ended` the callIds of the subagents that finished
    since the last call:
    - every step in `steps`: start the subagent its `agent` names (`primegraph:<name>`; without
@@ -44,13 +49,13 @@ and reports what the run says.
      subagents already working: a step may wait for a step listed after it. Never pass the task
      yourself and never do the work of a step: the subagent takes it with `step_task`.
    - status `working` or `steps` with no new step: call `run_next` again.
-   - status `awaiting-client` with an `approval`: the run presents a document for the person to
-     approve, the requirements (`phase` `awaiting-approval-1`) or the specification with its
-     plan (`awaiting-approval-3`). Show the person what `say` says, whole, in their language,
-     and ask whether they approve it or what they want changed. Only when the person approves,
-     call `run_answer` with `approval` `approve`; when they want something changed, call it with
-     `approval` `{correct: <their words in English>}`. Never approve for the person, and never
-     treat silence or a question of theirs as an approval. Then call `run_next` again.
+   - status `awaiting-client` with an `approval`: the run presents the specification with its
+     plan (`phase` `awaiting-approval-3`) for the person to approve before anything is built.
+     Show the person what `say` says, whole, in their language, and ask whether they approve it
+     or what they want changed. Only when the person approves, call `run_answer` with `approval`
+     `approve`; when they want something changed, call it with `approval`
+     `{correct: <their words in English>}`. Never approve for the person, and never treat
+     silence or a question of theirs as an approval. Then call `run_next` again.
    - status `awaiting-client` with `questions`: tell the person what `say` says and ask every
      question of `questions` in the person's language, all together, with their options and
      the recommended one marked. Call `run_answer` with `answers`, each under the `id` of its

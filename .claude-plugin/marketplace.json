@@ -8,7 +8,7 @@
       "name": "primegraph",
       "source": "./",
       "description": "The PrimeGraph agent network: agents that design and build projects, graphs and screens through the PrimeGraph MCP server.",
-      "version": "0.1.10"
+      "version": "0.1.11"
     }
   ]
 }

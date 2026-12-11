@@ -234,6 +234,7 @@ Result:
         ]
       },
       "complete": false,
+      "clients": false,
       "proposals": []
     }
   }
