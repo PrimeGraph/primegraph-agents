@@ -14,7 +14,7 @@ the steps of the harness they are in.
 1. Run `/mcp`.
 2. Select the server `plugin:primegraph:mcp` and choose "Clear authentication".
 
-## Grok
+## Grok Build
 
 Open Customize, then the MCP servers of the `primegraph` plugin, and log out on the row of the
 `primegraph` server.

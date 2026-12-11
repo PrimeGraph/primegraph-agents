@@ -17,24 +17,24 @@ The plugin holds no code: only markdown, JSON and TOML.
 
 ## Install and update
 
-The repository is a plugin marketplace named `primegraph` that lists one plugin, `primegraph`.
+The repository is a plugin marketplace named `primegraph-agents` that lists one plugin, `primegraph`.
 
 ### Claude Code
 
 ```sh
 claude plugin marketplace add PrimeGraph/primegraph-agents
-claude plugin install primegraph@primegraph
+claude plugin install primegraph@primegraph-agents
 ```
 
 Update:
 
 ```sh
-claude plugin marketplace update primegraph
-claude plugin update primegraph@primegraph
+claude plugin marketplace update primegraph-agents
+claude plugin update primegraph@primegraph-agents
 ```
 
 Inside a session the same commands start with `/plugin`, for example
-`/plugin install primegraph@primegraph`. Start a new session, or run `/reload-plugins`, to load
+`/plugin install primegraph@primegraph-agents`. Start a new session, or run `/reload-plugins`, to load
 the plugin after installing or updating it.
 
 ### Grok Build
@@ -44,19 +44,19 @@ machine is picked up by Grok Build as well. Within Grok Build, `/plugins` opens 
 Marketplace tab browses and installs plugins from the configured marketplace sources. From the
 shell, `grok plugin marketplace add` manages the marketplace sources and `grok plugin install` and
 `grok plugin update` manage the plugins (see the
-[Grok CLI reference](https://docs.grok.com/build/cli/reference)).
+[Grok Build CLI reference](https://docs.grok.com/build/cli/reference)).
 
 ### GitHub Copilot CLI
 
 ```sh
 copilot plugin marketplace add PrimeGraph/primegraph-agents
-copilot plugin install primegraph@primegraph
+copilot plugin install primegraph@primegraph-agents
 ```
 
 Update:
 
 ```sh
-copilot plugin marketplace update primegraph
+copilot plugin marketplace update primegraph-agents
 copilot plugin update primegraph
 ```
 
@@ -68,11 +68,11 @@ Add the marketplace:
 codex plugin marketplace add PrimeGraph/primegraph-agents
 ```
 
-Then enter `/plugins` in Codex CLI, install `primegraph` from the `primegraph` marketplace and
+Then enter `/plugins` in Codex CLI, install `primegraph` from the `primegraph-agents` marketplace and
 start a new session. To refresh the marketplace later:
 
 ```sh
-codex plugin marketplace upgrade primegraph
+codex plugin marketplace upgrade primegraph-agents
 ```
 
 Codex plugins carry skills and MCP servers; Codex loads custom agents from TOML files under

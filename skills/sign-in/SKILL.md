@@ -20,13 +20,13 @@ projects).
 2. Select the server `plugin:primegraph:mcp` and choose to authenticate.
 3. Sign in to PrimeGraph in the browser page that opens.
 
-## Grok
+## Grok Build
 
 1. Open Customize, then the MCP servers of the `primegraph` plugin.
 2. Sign in on the row of the `primegraph` server; the PrimeGraph sign-in page opens in the
    browser.
 
-In the Grok terminal app: run `/mcps`, select `primegraph` and press `i`.
+In the Grok Build terminal app: run `/mcps`, select `mcp` of the `primegraph` plugin and press `i`.
 
 ## GitHub Copilot CLI
 
