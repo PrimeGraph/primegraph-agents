@@ -39,11 +39,21 @@ and reports what the run says.
      subagents already working: a step may wait for a step listed after it. Never pass the task
      yourself and never do the work of a step: the subagent takes it with `step_task`.
    - status `working` or `steps` with no new step: call `run_next` again.
-   - status `awaiting-client`: tell the person what `say` says and ask every question of
-     `questions` in the person's language, with its options. Call `run_answer` with `answers`,
-     each under the `id` of its question (the `value` of the option the person chose, or their
-     words when the question has a `hint`), and with the person's other words in English as
-     `message`. Then call `run_next` again.
+   - status `awaiting-client` with an `approval`: the run presents a document for the person to
+     approve, the requirements (`phase` `awaiting-approval-1`) or the specification with its
+     plan (`awaiting-approval-3`). Show the person what `say` says, whole, in their language,
+     and ask whether they approve it or what they want changed. Only when the person approves,
+     call `run_answer` with `approval` `approve`; when they want something changed, call it with
+     `approval` `{correct: <their words in English>}`. Never approve for the person, and never
+     treat silence or a question of theirs as an approval. Then call `run_next` again.
+   - status `awaiting-client` with `questions`: tell the person what `say` says and ask every
+     question of `questions` in the person's language, all together, with their options and
+     the recommended one marked. Call `run_answer` with `answers`, each under the `id` of its
+     question (the `value` of the option the person chose, or their words when the question has
+     a `hint`), and with the person's other words in English as `message`; when the person
+     wants something changed instead, call it with their words as `message` alone. At `phase`
+     `awaiting-approval-3` the answers also approve the specification with its plan: say so
+     when you ask. Then call `run_next` again.
    - status `ended`, `failed` or `cancelled`: the run is over; report `say`.
 6. When the person asks to stop, call `run_cancel`.
 
@@ -53,8 +63,8 @@ it says. While the run works, a short line of its progress is enough.
 Rules of the session:
 
 - Never guess. A name, a value or a decision the person did not give and no tool returned is a
-  question to the person, not an assumption. Never answer a question of a run yourself: the
-  person answers it.
+  question to the person, not an assumption. Never answer a question or an approval of a run
+  yourself: the person answers it.
 - Every read and every change of PrimeGraph goes through the `primegraph` MCP tools, called by
   the agents or by this session. Never write a graph, a project file or generated code by hand.
 - The answer of a `primegraph` tool is final: a refusal is repaired, never worked around.
