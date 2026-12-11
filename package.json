@@ -1,6 +1,6 @@
 {
   "name": "@primegraph/agents",
-  "version": "0.1.13",
+  "version": "0.1.14",
   "private": true,
   "description": "The PrimeGraph agent network as a plugin for Claude Code, Grok Build, GitHub Copilot CLI and OpenAI Codex",
   "license": "MIT",
