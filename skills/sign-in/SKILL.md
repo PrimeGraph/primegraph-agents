@@ -37,9 +37,3 @@ In the Grok Build terminal app: run `/mcps`, select `mcp` of the `primegraph` pl
 
 1. Run `codex mcp login mcp` in a terminal.
 2. Sign in to PrimeGraph in the browser page that opens.
-
-## Another PrimeGraph host
-
-The address can be replaced for testing: in Claude Code, set `PRIMEGRAPH_MCP_URL` to the address
-of the other host before starting the session. The other harnesses connect to
-`https://mcp.primegraph.ai/mcp` as written in the plugin.

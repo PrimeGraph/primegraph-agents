@@ -107,15 +107,6 @@ Run the `start` skill of the plugin to begin (in Claude Code, `/primegraph:start
 In Claude Code the agents appear as `primegraph:<name>`, for example `primegraph:gauss`, and you
 can address one directly with `@agent-primegraph:gauss`.
 
-## Another host
-
-The plugin talks to `https://mcp.primegraph.ai/mcp` by default. To point it at another host, set
-`PRIMEGRAPH_MCP_URL` in the environment the harness starts from:
-
-```sh
-export PRIMEGRAPH_MCP_URL=https://mcp.example.com/mcp
-```
-
 ## Pulling the generated code
 
 The agents build your project in PrimeGraph; to fetch the code it generates into a folder, use the
