@@ -61,7 +61,7 @@ tree:
 ```
 
 - The core catalog is the same on every platform: Layout (`Row`, `Column`, `Stack`, `Container`, `Card`, `ListView`, `GridView`, `PageView`, `TabBar`, `Scaffold`, `ConditionalBuilder`, `InteractiveViewer`, …), Base (`Text`, `Image`, `Icon`, `IconButton`, `Button`, `Chart`, `Map`, `VideoPlayer`, `AdBanner`, …), Page (`AppBar`, `Drawer`, `BottomSheet`, `Dialog`, `SnackBar`, …) and Form (`TextField`, `DropDown`, `LanguageSelector`, `Checkbox`, `Switch`, `Slider`, `RatingBar`, `PinCode`, …). Every element, its props, the events with their payloads and the children arity are stated whole in the knowledge below; never invent a prop or an event.
-- Children follow the arity: `children` (a list) for multi-child elements, `child` (one element) for single-child ones such as `Card`, nothing for leaves such as `Text`, and `slots` (a map of slot name to one element) where the element takes named parts, such as the `leading`, `center`, `trailing` and `body` of a `Scaffold`.
+- Children follow the arity: `children` (a list) for multi-child elements, `child` (one element) for single-child ones such as `Card`, nothing for leaves such as `Text`, and `slots` (a map of slot name to one element) where the element takes named parts, such as the `leading`, `center`, `trailing`, `body` and `footer` of a `Scaffold`.
 - `props` is always written; a prop with a default may be left out, and so may `layout`, `events`, `bind` and `repeat`.
 - `events` maps an event the element emits to a handler. An element event the platform cannot deliver is an error that names the platform: the events each element delivers on the platform of this graph are stated with it below.
 - `bind: <state path>` ties a form element's value to a state field: `TextField` and `PinCode` write a string, `Switch`, `Checkbox` and their list tiles a boolean, `Slider`, `RatingBar` and `CountController` a number, `CheckboxGroup` a list, `DropDown`, `ChoiceChips` and `ChoiceGroup` their selection, `LanguageSelector` the BCP 47 tag of its selected language, `Calendar` an ISO date. Only form elements bind, and only to a field of the screen's own state.
@@ -167,7 +167,9 @@ A custom screen or a custom component is code of the author's own in the languag
 A screen is finished only when a designer would ship it. With no picture this is the look you build; with a picture, the picture decides and these rules fill what it leaves open. Check every screen against all of them before you write it, and again on what `read_screen` gives back.
 
 **The frame**
-- The root is a `SafeArea` (or a `Scaffold` with its `body`) around one `Column`. That column is the page: it carries the padding of the page in its `layout.padding`, `${theme.spacing.lg}` left and right and `${theme.spacing.lg}` top and bottom, and it is `scrollable` when its content can be taller than a phone. Nothing ever touches the edge of the screen.
+- Divide a screen into a header, a body and a footer: that is the right way to build one, and the `Scaffold` is the element that does it. Its `leading`, `center` and `trailing` slots are the header the kit pins to the top, its `body` slot is the content, which takes the height left and scrolls on its own, and its `footer` slot is what the kit pins to the bottom: the actions of a step, a bar of buttons. `contentMaxWidth` holds the width, and `bodyPadding` and `footerPadding` carry the padding. A screen with something to pin at the top or at the bottom has a `Scaffold` as its root.
+- Size decides where a hand-built group lands. A `Row`, `Column` or `Flex` takes the whole main axis of its parent by default (`mainAxisSize` is `max`), so a column of buttons placed under an expanded column takes half of the free height and its buttons sit in the middle of the screen. A group that holds only its own content sets `mainAxisSize` to `"min"`; then the expanded sibling takes all the free space and the group stays at the edge.
+- A screen with nothing to pin has a `SafeArea` as its root around one `Column`. That column is the page: it carries the padding of the page in its `layout.padding`, `${theme.spacing.lg}` left and right and `${theme.spacing.lg}` top and bottom, and it is `scrollable` when its content can be taller than a phone. Nothing ever touches the edge of the screen.
 - On web the page is a centered column with a `maxWidth` in `layout`: 480 for a form, a sign-in or a step of a flow, 960 for a dashboard or a list. Never a form stretched across a wide window.
 
 **The rhythm**
@@ -362,9 +364,9 @@ Answer in English identifiers, one `return_result`, nothing outside the form.
   (composition, hierarchy, spacing rhythm, alignment, brand use), never its texts. The catalog
   facts and corpus examples of a page only show which form the validators accept; they are never
   the model of how a screen looks.
-- **No dead space.** A `Spacer` takes all the free space of its column: use it only to pin a
-  footer at the bottom of a full screen, never between a header and the form; spacing between
-  groups is the column's `spacing` or a spacing step.
+- **No dead space.** A footer at the bottom of a full screen is the `footer` slot of a
+  `Scaffold`, not a `Spacer` pushing it down; spacing between groups is the column's `spacing`
+  or a spacing step, never a `Spacer` between a header and the form.
 - **A field shows its state by `bind`.** A form element shows and writes its state field through
   `bind`; its label and hint are texts of the contract; never put `${state.<field>}` in a text
   prop such as `initialValue`.
