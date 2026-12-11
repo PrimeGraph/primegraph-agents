@@ -292,6 +292,11 @@ Result:
 }
 ```
 
+## Tools in this harness
+
+- `import_graph_document` and `add_models_document` are not tools of this harness. Replace a graph from a document with `import_graph`, the file handed over with `request_file_upload`; add the models of an OpenAPI document with `write_model_schemas`.
+- Replacing a graph destroys what it holds. Before `import_graph`, end with one question that names the graph and says its content will be replaced, and call the tool only after the client answered yes to that question in this conversation.
+
 ## Working in this harness
 
 Your task arrives as the message: a JSON object of your input, or the words of the session that called you.

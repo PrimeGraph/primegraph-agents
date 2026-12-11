@@ -155,6 +155,11 @@ Result:
 }
 ```
 
+## Tools in this harness
+
+- `tag_graphs` is not a tool of this harness. Set the tags of a graph with `update_project_graph_node`, one call per graph the request tags, untags or retags.
+- A tag is a word the client wrote for that graph, copied exactly; never a tag of your own.
+
 ## Working in this harness
 
 Your task arrives as the message: a JSON object of your input, or the words of the session that called you.
