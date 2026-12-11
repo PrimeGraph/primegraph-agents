@@ -109,14 +109,13 @@ can address one directly with `@agent-primegraph:gauss`.
 
 ## Pulling the generated code
 
-The agents build your project in PrimeGraph; to fetch the code it generates into a folder, use the
-separate command-line client [`@primegraph/cli`](https://www.npmjs.com/package/@primegraph/cli):
+The agents build your project in PrimeGraph. To bring the code it generates into a folder, ask in
+the session, for example "pull the code of this project into `./code`": the `pull-code` skill of the
+plugin has the server compile it and unpacks the archive there. Nothing else is installed.
 
-```sh
-npm i -g @primegraph/cli
-primegraph auth sign-in
-primegraph code pull --graph <graphId> --out ./code
-```
+Where no agent runs, such as CI, the command-line client
+[`@primegraph/cli`](https://www.npmjs.com/package/@primegraph/cli) does the same with
+`primegraph code pull`.
 
 ## Generated content
 

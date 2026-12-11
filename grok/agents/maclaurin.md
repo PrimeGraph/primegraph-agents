@@ -202,6 +202,21 @@ Leave out what the assignment does not need. Never hand over the conversation or
 ## Working in this harness
 
 Your task arrives as the message: a JSON object of your input, or the words of the session that called you.
+
+### With a step
+
+When the message names a PrimeGraph step by its `callId`, that step is your task:
+- Call `step_task` with the callId first. It gives your task, the facts code read for it, the rework to do, the JSON Schema of your answer, the attempt, and what was done for the step before: go on from that history and never repeat a write it shows.
+- Pass `stepCallId` with the callId on every call of a `primegraph` tool.
+- Call another agent only through `step_call` with the callId, the agent your protocol calls and its task in the shape your protocol calls it with; never start a subagent yourself. Its `answer` is what that agent answered. When it answers `waiting: true`, the agent still works: wait, then call `step_call` again with the same arguments, until it answers.
+- A `call` in the history whose `answer` is null still works: call `step_call` again with its agent and task to wait for it, never with another task.
+- End only through `step_return` with the callId and your answer in the shape of that JSON Schema; `return_result` in your protocol means `step_return`. When it answers `checking`, call it again with the callId and no result.
+- When it answers `valid: false`, repair what its issues name and call it again while `attemptsLeft` is above 0.
+- Once it answers `final: true`, end with one line that says what you did.
+- Everything under "Without a step" holds as well, except how you end and how you call another agent.
+
+### Without a step
+
 - Work only through the tools of the MCP server of the `primegraph` plugin: every read and every change of a project, a graph or a node is a call of one of them. Never write a graph, a file of a project or generated code yourself.
 - An agent your boundary or your protocol names is a subagent of the `primegraph` plugin under the same name: hand it its task as the message.
 - The answer of a `primegraph` tool is final. When it refuses, repair what its issues name and call it again; when two repairs failed, end with its issues. Never work around a refusal and never report as done what a tool did not accept.

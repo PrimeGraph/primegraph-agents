@@ -31,6 +31,4 @@ Rules of the session:
 - The answer of a `primegraph` tool is final: a refusal is repaired, never worked around.
 - Publishing is never started by an agent on its own: present the built result and wait for the
   person to confirm.
-- To bring generated code into a local folder, the person runs `primegraph code pull` of the
-  PrimeGraph command-line client (`npm install -g @primegraph/cli`); the MCP server does not
-  write local files.
+- To bring generated code into a local folder, follow the `pull-code` skill.
