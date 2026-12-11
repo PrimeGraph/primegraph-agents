@@ -1,0 +1,20 @@
+{
+  "name": "primegraph",
+  "interface": {
+    "displayName": "PrimeGraph"
+  },
+  "plugins": [
+    {
+      "name": "primegraph",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

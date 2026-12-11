@@ -1,0 +1,14 @@
+{
+  "name": "primegraph",
+  "owner": {
+    "name": "PrimeGraph"
+  },
+  "plugins": [
+    {
+      "name": "primegraph",
+      "source": "./",
+      "description": "The PrimeGraph agent network: agents that design and build projects, graphs and screens through the PrimeGraph MCP server.",
+      "version": "0.1.0"
+    }
+  ]
+}

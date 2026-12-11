@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "primegraph": {
+      "type": "http",
+      "url": "https://mcp.primegraph.ai/mcp",
+      "tools": [
+        "*"
+      ]
+    }
+  }
+}
