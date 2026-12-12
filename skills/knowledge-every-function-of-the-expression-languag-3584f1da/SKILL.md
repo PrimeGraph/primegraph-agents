@@ -1,5 +1,5 @@
 ---
-name: knowledge-every-function-of-the-expression-languag-a41cc7c3
+name: knowledge-every-function-of-the-expression-languag-3584f1da
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
@@ -23,7 +23,7 @@ DSL:
 ```
 ${int(s)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.parseIntStr(scope.s)
 ```
@@ -33,7 +33,7 @@ DSL:
 ```
 ${int(i)}
 ```
-Kotlin:
+Swift:
 ```
 scope.i
 ```
@@ -42,9 +42,9 @@ DSL:
 ```
 ${int(d)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.intFromDouble(scope.d)
+(try Runtime.intFromDouble(scope.d))
 ```
 Runtime helpers: intFromDouble
 ##### fn.int (int(decimal.parse(s)))
@@ -52,19 +52,19 @@ DSL:
 ```
 ${int(decimal.parse(s))}
 ```
-Kotlin:
+Swift:
 ```
-java.math.BigDecimal(Runtime.decimalFromText(scope.s)).toLong()
+NSDecimalNumber(decimal: min(max((Decimal(string: (try Runtime.decimalFromText(scope.s))) ?? 0), Decimal(Int64.min)), Decimal(Int64.max))).int64Value
 ```
-Runtime helpers: decimalFromText, decimalParse
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalScale
 ##### fn.int (int(flag))
 DSL:
 ```
 ${int(flag)}
 ```
-Kotlin:
+Swift:
 ```
-(if (scope.flag) 1L else 0L)
+(scope.flag ? 1 : 0)
 ```
 
 #### Example (technical capability)
@@ -91,9 +91,9 @@ DSL:
 ```
 ${double(s)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.parseFloatStr(scope.s)
+(try Runtime.parseFloatStr(scope.s))
 ```
 Runtime helpers: parseFloatStr
 ##### fn.double (double(i))
@@ -101,16 +101,16 @@ DSL:
 ```
 ${double(i)}
 ```
-Kotlin:
+Swift:
 ```
-scope.i.toDouble()
+Double(scope.i)
 ```
 ##### fn.double (double(d))
 DSL:
 ```
 ${double(d)}
 ```
-Kotlin:
+Swift:
 ```
 scope.d
 ```
@@ -119,19 +119,19 @@ DSL:
 ```
 ${double(decimal.parse(s))}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.parseFloatStr(Runtime.decimalFromText(scope.s))
+(try Runtime.parseFloatStr((try Runtime.decimalFromText(scope.s))))
 ```
-Runtime helpers: decimalFromText, decimalParse, parseFloatStr
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalScale, parseFloatStr
 ##### fn.double (double(flag))
 DSL:
 ```
 ${double(flag)}
 ```
-Kotlin:
+Swift:
 ```
-(if (scope.flag) 1.0 else 0.0)
+(scope.flag ? 1.0 : 0.0)
 ```
 
 #### Example (technical capability)
@@ -157,16 +157,16 @@ DSL:
 ```
 ${string(i)}
 ```
-Kotlin:
+Swift:
 ```
-scope.i.toString()
+"\(scope.i)"
 ```
 ##### fn.string (string(d))
 DSL:
 ```
 ${string(d)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.numberText(scope.d)
 ```
@@ -176,9 +176,9 @@ DSL:
 ```
 ${string(flag)}
 ```
-Kotlin:
+Swift:
 ```
-scope.flag.toString()
+"\(scope.flag)"
 ```
 
 #### Rules the validators hold it to
@@ -211,7 +211,7 @@ DSL:
 ```
 ${bool(s)}
 ```
-Kotlin:
+Swift:
 ```
 (scope.s != "")
 ```
@@ -220,9 +220,9 @@ DSL:
 ```
 ${bool(i)}
 ```
-Kotlin:
+Swift:
 ```
-(scope.i != 0L)
+(scope.i != 0)
 ```
 
 #### Example (technical capability)
@@ -249,36 +249,36 @@ DSL:
 ```
 ${len(s)}
 ```
-Kotlin:
+Swift:
 ```
-scope.s.length.toLong()
+Int64(scope.s.count)
 ```
 ##### fn.len (len(xs))
 DSL:
 ```
 ${len(xs)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.size.toLong()
+Int64(scope.xs.count)
 ```
 ##### fn.len (len(counts))
 DSL:
 ```
 ${len(counts)}
 ```
-Kotlin:
+Swift:
 ```
-(scope.counts as Map<*, *>).size.toLong()
+Int64((scope.counts as! [String: Any]).count)
 ```
 ##### fn.len (len(raw))
 DSL:
 ```
 ${len(raw)}
 ```
-Kotlin:
+Swift:
 ```
-scope.raw.size.toLong()
+Int64(scope.raw.count)
 ```
 
 #### Example (technical capability)
@@ -304,7 +304,7 @@ DSL:
 ```
 ${type(s)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.typeOf(scope.s)
 ```
@@ -338,9 +338,9 @@ DSL:
 ```
 ${default(maybe, "none")}
 ```
-Kotlin:
+Swift:
 ```
-(scope.maybe ?: "none")
+(scope.maybe ?? "none")
 ```
 
 #### Rules the validators hold it to
@@ -374,9 +374,9 @@ DSL:
 ```
 ${range(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-(scope.i until scope.j).toList()
+Array(Int64(scope.i)..<Int64(scope.j))
 ```
 
 #### Example (technical capability)
@@ -402,9 +402,9 @@ DSL:
 ```
 ${wait(i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.waitMs(scope.i)
+(await Runtime.wait(scope.i))
 ```
 Runtime helpers: wait
 
@@ -465,18 +465,18 @@ DSL:
 ```
 ${math.abs(i)}
 ```
-Kotlin:
+Swift:
 ```
-kotlin.math.abs(scope.i)
+abs(scope.i)
 ```
 ##### fn.math.abs (math.abs(d))
 DSL:
 ```
 ${math.abs(d)}
 ```
-Kotlin:
+Swift:
 ```
-kotlin.math.abs(scope.d)
+abs(scope.d)
 ```
 
 #### Example (technical capability)
@@ -501,18 +501,18 @@ DSL:
 ```
 ${math.min(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-minOf(scope.i, scope.j)
+min(scope.i, scope.j)
 ```
 ##### fn.math.min (math.min(d, i))
 DSL:
 ```
 ${math.min(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-minOf(scope.d, scope.i)
+min(scope.d, scope.i)
 ```
 
 #### Example (technical capability)
@@ -537,18 +537,18 @@ DSL:
 ```
 ${math.max(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-maxOf(scope.i, scope.j)
+max(scope.i, scope.j)
 ```
 ##### fn.math.max (math.max(d, i))
 DSL:
 ```
 ${math.max(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-maxOf(scope.d, scope.i)
+max(scope.d, scope.i)
 ```
 
 #### Example (technical capability)
@@ -575,9 +575,9 @@ DSL:
 ```
 ${math.floor(d)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.mathFloor(scope.d)
+(try Runtime.mathFloor(scope.d))
 ```
 Runtime helpers: mathFloor
 
@@ -605,9 +605,9 @@ DSL:
 ```
 ${math.ceil(d)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.mathCeil(scope.d)
+(try Runtime.mathCeil(scope.d))
 ```
 Runtime helpers: mathCeil
 
@@ -635,9 +635,9 @@ DSL:
 ```
 ${math.round(d)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.mathRound(scope.d)
+(try Runtime.mathRound(scope.d))
 ```
 Runtime helpers: mathRound
 
@@ -664,9 +664,9 @@ DSL:
 ```
 ${math.pow(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.mathPow((scope.i).toDouble(), (scope.j).toDouble())
+(try Runtime.mathPow(Double(scope.i), Double(scope.j)))
 ```
 Runtime helpers: mathPow
 ##### fn.math.pow (math.pow(d, i))
@@ -674,9 +674,9 @@ DSL:
 ```
 ${math.pow(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.mathPow((scope.d).toDouble(), (scope.i).toDouble())
+(try Runtime.mathPow(scope.d, Double(scope.i)))
 ```
 Runtime helpers: mathPow
 
@@ -703,9 +703,9 @@ DSL:
 ```
 ${math.random()}
 ```
-Kotlin:
+Swift:
 ```
-kotlin.random.Random.Default.nextDouble()
+Double.random(in: 0..<1)
 ```
 
 #### Example (technical capability)
@@ -732,9 +732,9 @@ DSL:
 ```
 ${math.random_int(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-kotlin.random.Random.Default.nextLong(scope.i, (scope.j + 1))
+Int64.random(in: scope.i...scope.j)
 ```
 
 #### Example (technical capability)
@@ -761,9 +761,9 @@ DSL:
 ```
 ${math.sqrt(d)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.mathSqrt(scope.d)
+(try Runtime.mathSqrt(scope.d))
 ```
 Runtime helpers: mathSqrt
 
@@ -791,9 +791,9 @@ DSL:
 ```
 ${math.log(d)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.mathLog(scope.d)
+(try Runtime.mathLog(scope.d))
 ```
 Runtime helpers: mathLog
 
@@ -822,31 +822,31 @@ DSL:
 ```
 ${decimal.add(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalAdd((scope.i).toString(), (scope.j).toString())
+(try Runtime.decimalAdd(String(describing: scope.i), String(describing: scope.j)))
 ```
-Runtime helpers: decimalAdd, decimalParse
+Runtime helpers: decimalAdd, decimalFormat, decimalParse, decimalScale
 ##### fn.decimal.add (decimal.add(d, i))
 DSL:
 ```
 ${decimal.add(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalAdd((scope.d).toString(), (scope.i).toString())
+(try Runtime.decimalAdd(String(describing: scope.d), String(describing: scope.i)))
 ```
-Runtime helpers: decimalAdd, decimalParse
+Runtime helpers: decimalAdd, decimalFormat, decimalParse, decimalScale
 ##### fn.decimal.add (decimal.add(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.add(decimal.parse(s), i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalAdd(Runtime.decimalFromText(scope.s), (scope.i).toString())
+(try Runtime.decimalAdd((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
 ```
-Runtime helpers: decimalAdd, decimalFromText, decimalParse
+Runtime helpers: decimalAdd, decimalFormat, decimalFromText, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -873,31 +873,31 @@ DSL:
 ```
 ${decimal.sub(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalSub((scope.i).toString(), (scope.j).toString())
+(try Runtime.decimalSub(String(describing: scope.i), String(describing: scope.j)))
 ```
-Runtime helpers: decimalParse, decimalSub
+Runtime helpers: decimalFormat, decimalParse, decimalScale, decimalSub
 ##### fn.decimal.sub (decimal.sub(d, i))
 DSL:
 ```
 ${decimal.sub(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalSub((scope.d).toString(), (scope.i).toString())
+(try Runtime.decimalSub(String(describing: scope.d), String(describing: scope.i)))
 ```
-Runtime helpers: decimalParse, decimalSub
+Runtime helpers: decimalFormat, decimalParse, decimalScale, decimalSub
 ##### fn.decimal.sub (decimal.sub(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.sub(decimal.parse(s), i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalSub(Runtime.decimalFromText(scope.s), (scope.i).toString())
+(try Runtime.decimalSub((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
 ```
-Runtime helpers: decimalFromText, decimalParse, decimalSub
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalScale, decimalSub
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -924,31 +924,31 @@ DSL:
 ```
 ${decimal.mul(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalMul((scope.i).toString(), (scope.j).toString())
+(try Runtime.decimalMul(String(describing: scope.i), String(describing: scope.j)))
 ```
-Runtime helpers: decimalMul, decimalParse
+Runtime helpers: decimalFormat, decimalMul, decimalParse, decimalScale
 ##### fn.decimal.mul (decimal.mul(d, i))
 DSL:
 ```
 ${decimal.mul(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalMul((scope.d).toString(), (scope.i).toString())
+(try Runtime.decimalMul(String(describing: scope.d), String(describing: scope.i)))
 ```
-Runtime helpers: decimalMul, decimalParse
+Runtime helpers: decimalFormat, decimalMul, decimalParse, decimalScale
 ##### fn.decimal.mul (decimal.mul(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.mul(decimal.parse(s), i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalMul(Runtime.decimalFromText(scope.s), (scope.i).toString())
+(try Runtime.decimalMul((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
 ```
-Runtime helpers: decimalFromText, decimalMul, decimalParse
+Runtime helpers: decimalFormat, decimalFromText, decimalMul, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -975,31 +975,31 @@ DSL:
 ```
 ${decimal.div(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalDiv((scope.i).toString(), (scope.j).toString())
+(try Runtime.decimalDiv(String(describing: scope.i), String(describing: scope.j)))
 ```
-Runtime helpers: decimalDiv, decimalParse
+Runtime helpers: decimalDiv, decimalFormat, decimalParse
 ##### fn.decimal.div (decimal.div(d, i))
 DSL:
 ```
 ${decimal.div(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalDiv((scope.d).toString(), (scope.i).toString())
+(try Runtime.decimalDiv(String(describing: scope.d), String(describing: scope.i)))
 ```
-Runtime helpers: decimalDiv, decimalParse
+Runtime helpers: decimalDiv, decimalFormat, decimalParse
 ##### fn.decimal.div (decimal.div(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.div(decimal.parse(s), i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalDiv(Runtime.decimalFromText(scope.s), (scope.i).toString())
+(try Runtime.decimalDiv((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
 ```
-Runtime helpers: decimalDiv, decimalFromText, decimalParse
+Runtime helpers: decimalDiv, decimalFormat, decimalFromText, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1025,9 +1025,9 @@ DSL:
 ```
 ${decimal.eq(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalEq((scope.i).toString(), (scope.j).toString())
+(try Runtime.decimalEq(String(describing: scope.i), String(describing: scope.j)))
 ```
 Runtime helpers: decimalEq, decimalParse
 ##### fn.decimal.eq (decimal.eq(d, i))
@@ -1035,9 +1035,9 @@ DSL:
 ```
 ${decimal.eq(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalEq((scope.d).toString(), (scope.i).toString())
+(try Runtime.decimalEq(String(describing: scope.d), String(describing: scope.i)))
 ```
 Runtime helpers: decimalEq, decimalParse
 ##### fn.decimal.eq (decimal.eq(decimal.parse(s), i))
@@ -1045,11 +1045,11 @@ DSL:
 ```
 ${decimal.eq(decimal.parse(s), i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalEq(Runtime.decimalFromText(scope.s), (scope.i).toString())
+(try Runtime.decimalEq((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
 ```
-Runtime helpers: decimalEq, decimalFromText, decimalParse
+Runtime helpers: decimalEq, decimalFormat, decimalFromText, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1075,9 +1075,9 @@ DSL:
 ```
 ${decimal.gt(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalGt((scope.i).toString(), (scope.j).toString())
+(try Runtime.decimalGt(String(describing: scope.i), String(describing: scope.j)))
 ```
 Runtime helpers: decimalGt, decimalParse
 ##### fn.decimal.gt (decimal.gt(d, i))
@@ -1085,9 +1085,9 @@ DSL:
 ```
 ${decimal.gt(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalGt((scope.d).toString(), (scope.i).toString())
+(try Runtime.decimalGt(String(describing: scope.d), String(describing: scope.i)))
 ```
 Runtime helpers: decimalGt, decimalParse
 ##### fn.decimal.gt (decimal.gt(decimal.parse(s), i))
@@ -1095,11 +1095,11 @@ DSL:
 ```
 ${decimal.gt(decimal.parse(s), i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalGt(Runtime.decimalFromText(scope.s), (scope.i).toString())
+(try Runtime.decimalGt((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
 ```
-Runtime helpers: decimalFromText, decimalGt, decimalParse
+Runtime helpers: decimalFormat, decimalFromText, decimalGt, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1125,9 +1125,9 @@ DSL:
 ```
 ${decimal.gte(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalGte((scope.i).toString(), (scope.j).toString())
+(try Runtime.decimalGte(String(describing: scope.i), String(describing: scope.j)))
 ```
 Runtime helpers: decimalGte, decimalParse
 ##### fn.decimal.gte (decimal.gte(d, i))
@@ -1135,9 +1135,9 @@ DSL:
 ```
 ${decimal.gte(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalGte((scope.d).toString(), (scope.i).toString())
+(try Runtime.decimalGte(String(describing: scope.d), String(describing: scope.i)))
 ```
 Runtime helpers: decimalGte, decimalParse
 ##### fn.decimal.gte (decimal.gte(decimal.parse(s), i))
@@ -1145,11 +1145,11 @@ DSL:
 ```
 ${decimal.gte(decimal.parse(s), i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalGte(Runtime.decimalFromText(scope.s), (scope.i).toString())
+(try Runtime.decimalGte((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
 ```
-Runtime helpers: decimalFromText, decimalGte, decimalParse
+Runtime helpers: decimalFormat, decimalFromText, decimalGte, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1175,31 +1175,31 @@ DSL:
 ```
 ${decimal.round(i, j)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalRound((scope.i).toString(), scope.j)
+(try Runtime.decimalRound(String(describing: scope.i), scope.j))
 ```
-Runtime helpers: decimalParse, decimalRound
+Runtime helpers: decimalFormat, decimalParse, decimalRound
 ##### fn.decimal.round (decimal.round(d, i))
 DSL:
 ```
 ${decimal.round(d, i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalRound((scope.d).toString(), scope.i)
+(try Runtime.decimalRound(String(describing: scope.d), scope.i))
 ```
-Runtime helpers: decimalParse, decimalRound
+Runtime helpers: decimalFormat, decimalParse, decimalRound
 ##### fn.decimal.round (decimal.round(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.round(decimal.parse(s), i)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalRound(Runtime.decimalFromText(scope.s), scope.i)
+(try Runtime.decimalRound((try Runtime.decimalFromText(scope.s)), scope.i))
 ```
-Runtime helpers: decimalFromText, decimalParse, decimalRound
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalRound, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1224,9 +1224,9 @@ DSL:
 ```
 ${decimal.from_double(d)}
 ```
-Kotlin:
+Swift:
 ```
-(scope.d).toString()
+String(describing: scope.d)
 ```
 
 ### function decimal.parse
@@ -1245,11 +1245,11 @@ DSL:
 ```
 ${decimal.parse(s)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.decimalFromText(scope.s)
+(try Runtime.decimalFromText(scope.s))
 ```
-Runtime helpers: decimalFromText, decimalParse
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalScale
 
 ### function text.upper
 A system function of the expression language: its call form and its result. What it does: the text in upper case.
@@ -1268,9 +1268,9 @@ DSL:
 ```
 ${text.upper(s)}
 ```
-Kotlin:
+Swift:
 ```
-scope.s.uppercase()
+scope.s.uppercased()
 ```
 
 #### Example (technical capability)
@@ -1297,9 +1297,9 @@ DSL:
 ```
 ${text.lower(s)}
 ```
-Kotlin:
+Swift:
 ```
-scope.s.lowercase()
+scope.s.lowercased()
 ```
 
 #### Example (technical capability)
@@ -1326,7 +1326,7 @@ DSL:
 ```
 ${text.trim(s)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.textTrim(scope.s)
 ```
@@ -1355,11 +1355,10 @@ DSL:
 ```
 ${text.len(s)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.textLen(scope.s)
+Int64(scope.s.unicodeScalars.count)
 ```
-Runtime helpers: textLen
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1386,9 +1385,9 @@ DSL:
 ```
 ${text.split(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
-scope.s.split(scope.s2)
+scope.s.components(separatedBy: scope.s2)
 ```
 
 #### Example (technical capability)
@@ -1416,9 +1415,9 @@ DSL:
 ```
 ${text.join(names, ", ")}
 ```
-Kotlin:
+Swift:
 ```
-scope.names.joinToString(", ")
+scope.names.joined(separator: ", ")
 ```
 
 #### Example (technical capability)
@@ -1445,9 +1444,9 @@ DSL:
 ```
 ${text.starts_with(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
-scope.s.startsWith(scope.s2)
+scope.s.hasPrefix(scope.s2)
 ```
 
 #### Example (technical capability)
@@ -1474,9 +1473,9 @@ DSL:
 ```
 ${text.ends_with(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
-scope.s.endsWith(scope.s2)
+scope.s.hasSuffix(scope.s2)
 ```
 
 #### Example (technical capability)
@@ -1503,7 +1502,7 @@ DSL:
 ```
 ${text.contains(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
 scope.s.contains(scope.s2)
 ```
@@ -1534,9 +1533,9 @@ DSL:
 ```
 ${text.replace(s, s2, s2)}
 ```
-Kotlin:
+Swift:
 ```
-scope.s.replace(scope.s2, scope.s2)
+scope.s.replacingOccurrences(of: scope.s2, with: scope.s2)
 ```
 
 #### Example (technical capability)
@@ -1565,7 +1564,7 @@ DSL:
 ```
 ${text.substring(s, i, j)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.textSubstring(scope.s, scope.i, scope.j)
 ```
@@ -1595,7 +1594,7 @@ DSL:
 ```
 ${text.index_of(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.textIndexOf(scope.s, scope.s2)
 ```
@@ -1625,9 +1624,9 @@ DSL:
 ```
 ${text.match_regex(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.textMatchRegex(scope.s, scope.s2)
+(try Runtime.textMatchRegex(scope.s, scope.s2))
 ```
 Runtime helpers: regexCompile, textMatchRegex
 
@@ -1656,9 +1655,9 @@ DSL:
 ```
 ${text.find_all_regex(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.textFindAllRegex(scope.s, scope.s2)
+(try Runtime.textFindAllRegex(scope.s, scope.s2))
 ```
 Runtime helpers: regexCompile, textFindAllRegex
 
@@ -1688,9 +1687,9 @@ DSL:
 ```
 ${text.replace_regex(s, s2, s2)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.textReplaceRegex(scope.s, scope.s2, scope.s2)
+(try Runtime.textReplaceRegex(scope.s, scope.s2, scope.s2))
 ```
 Runtime helpers: regexCompile, textExpandTemplate, textReplaceRegex
 
@@ -1717,18 +1716,18 @@ DSL:
 ```
 ${text.uuid()}
 ```
-Kotlin:
+Swift:
 ```
-java.util.UUID.randomUUID()
+UUID()
 ```
 ##### fn.text.uuid (text.uuid(s))
 DSL:
 ```
 ${text.uuid(s)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.parseUuid(scope.s)
+(try Runtime.parseUuid(scope.s))
 ```
 Runtime helpers: parseUuid
 
@@ -1758,7 +1757,7 @@ DSL:
 ```
 ${text.pad_start(s, i, s2)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.textPadStart(scope.s, scope.i, scope.s2)
 ```
@@ -1790,7 +1789,7 @@ DSL:
 ```
 ${text.pad_end(s, i, s2)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.textPadEnd(scope.s, scope.i, scope.s2)
 ```
@@ -1821,9 +1820,9 @@ DSL:
 ```
 ${text.repeat(s, i)}
 ```
-Kotlin:
+Swift:
 ```
-scope.s.repeat(scope.i.toInt())
+String(repeating: scope.s, count: Int(scope.i))
 ```
 
 #### Example (technical capability)
@@ -1851,9 +1850,9 @@ DSL:
 ```
 ${text.capture_regex(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.textCaptureRegex(scope.s, scope.s2)
+(try Runtime.textCaptureRegex(scope.s, scope.s2))
 ```
 Runtime helpers: regexCompile, textCaptureRegex
 
@@ -1882,9 +1881,9 @@ DSL:
 ```
 ${text.split_regex(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.textSplitRegex(scope.s, scope.s2)
+(try Runtime.textSplitRegex(scope.s, scope.s2))
 ```
 Runtime helpers: regexCompile, textSplitRegex
 
@@ -1911,9 +1910,9 @@ DSL:
 ```
 ${list.len(xs)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.size.toLong()
+Int64(scope.xs.count)
 ```
 
 #### Example (technical capability)
@@ -1939,7 +1938,7 @@ DSL:
 ```
 ${list.contains(xs, i)}
 ```
-Kotlin:
+Swift:
 ```
 scope.xs.contains(scope.i)
 ```
@@ -1968,7 +1967,7 @@ DSL:
 ```
 ${list.concat(xs, ys)}
 ```
-Kotlin:
+Swift:
 ```
 (scope.xs + scope.ys)
 ```
@@ -1996,9 +1995,9 @@ DSL:
 ```
 ${list.prepend(xs, i)}
 ```
-Kotlin:
+Swift:
 ```
-(listOf(scope.i) + scope.xs)
+([scope.i] + scope.xs)
 ```
 
 #### Example (technical capability)
@@ -2024,9 +2023,9 @@ DSL:
 ```
 ${list.append(xs, i)}
 ```
-Kotlin:
+Swift:
 ```
-(scope.xs + listOf(scope.i))
+(scope.xs + [scope.i])
 ```
 
 #### Example (technical capability)
@@ -2054,9 +2053,9 @@ DSL:
 ```
 ${list.slice(xs, i, j)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.drop(scope.i.toInt().coerceAtLeast(0)).take((scope.j.toInt() - scope.i.toInt()).coerceAtLeast(0))
+({ let x1 = max(0, Int(scope.i)); let x2 = max(0, Int(scope.j)); return Array(scope.xs.dropFirst(x1).prefix(max(0, x2 - x1))) }())
 ```
 
 #### Example (technical capability)
@@ -2082,9 +2081,9 @@ DSL:
 ```
 ${list.reverse(xs)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.reversed()
+Array(scope.xs.reversed())
 ```
 
 #### Example (technical capability)
@@ -2110,7 +2109,7 @@ DSL:
 ```
 ${list.sort(xs)}
 ```
-Kotlin:
+Swift:
 ```
 scope.xs.sorted()
 ```
@@ -2139,9 +2138,9 @@ DSL:
 ```
 ${list.set(xs, 0, i)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.mapIndexed { idx, item -> if (idx == 0) scope.i else item }
+({ var x: [Int64] = scope.xs; let x1 = Int(0); if x.indices.contains(x1) { x[x1] = scope.i }; return x }())
 ```
 
 #### Example (technical capability)
@@ -2167,9 +2166,9 @@ DSL:
 ```
 ${list.map(xs, (x) => x * 2)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.map({ x -> (x * 2L) })
+scope.xs.map({ x in (x * 2) })
 ```
 
 #### Example (technical capability)
@@ -2195,9 +2194,9 @@ DSL:
 ```
 ${list.filter(xs, (x) => x > 1)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.filter({ x -> (x > 1L) })
+scope.xs.filter({ x in (x > 1) })
 ```
 
 #### Example (technical capability)
@@ -2223,9 +2222,9 @@ DSL:
 ```
 ${list.find(xs, (x) => x > 1)}
 ```
-Kotlin:
+Swift:
 ```
-(scope.xs.firstOrNull({ x -> (x > 1L) }) ?: 0L)
+(scope.xs.first(where: { x in (x > 1) }) ?? Int64(0))
 ```
 
 #### Example (technical capability)
@@ -2251,9 +2250,9 @@ DSL:
 ```
 ${list.find_index(xs, (x) => x > 1)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.indexOfFirst({ x -> (x > 1L) }).toLong()
+Int64(scope.xs.firstIndex(where: { x in (x > 1) }) ?? -1)
 ```
 
 #### Example (technical capability)
@@ -2279,9 +2278,9 @@ DSL:
 ```
 ${list.every(xs, (x) => x > 1)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.all({ x -> (x > 1L) })
+scope.xs.allSatisfy({ x in (x > 1) })
 ```
 
 #### Example (technical capability)
@@ -2307,9 +2306,9 @@ DSL:
 ```
 ${list.some(xs, (x) => x > 1)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.any({ x -> (x > 1L) })
+scope.xs.contains(where: { x in (x > 1) })
 ```
 
 #### Example (technical capability)
@@ -2335,9 +2334,9 @@ DSL:
 ```
 ${list.flat_map(xs, (x) => [x, x])}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.flatMap({ x -> listOf<Long>(x, x) })
+scope.xs.flatMap({ x in ([x, x] as [Int64]) })
 ```
 
 ### function list.unique
@@ -2356,10 +2355,11 @@ DSL:
 ```
 ${list.unique(xs)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.distinct()
+Runtime.listUnique(scope.xs)
 ```
+Runtime helpers: deepEqual, listUnique
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2384,10 +2384,11 @@ DSL:
 ```
 ${list.zip(xs, ys)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.zip(scope.ys) { left, right -> listOf(left, right) }
+Runtime.listZip(scope.xs, scope.ys)
 ```
+Runtime helpers: listZip
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2412,9 +2413,9 @@ DSL:
 ```
 ${list.reduce(xs, (acc, x) => acc + x, 0)}
 ```
-Kotlin:
+Swift:
 ```
-scope.xs.fold(0L, { acc, x -> (acc + x) })
+scope.xs.reduce(0, { acc, x in (acc + x) })
 ```
 
 #### Example (technical capability)
@@ -2440,7 +2441,7 @@ DSL:
 ```
 ${object.get(counts, s)}
 ```
-Kotlin:
+Swift:
 ```
 scope.counts[scope.s]
 ```
@@ -2468,9 +2469,9 @@ DSL:
 ```
 ${object.has(counts, s)}
 ```
-Kotlin:
+Swift:
 ```
-scope.counts.containsKey(scope.s)
+(scope.counts.index(forKey: scope.s) != nil)
 ```
 
 #### Example (technical capability)
@@ -2496,9 +2497,9 @@ DSL:
 ```
 ${object.keys(counts)}
 ```
-Kotlin:
+Swift:
 ```
-scope.counts.keys.sortedWith(Runtime.textOrder())
+scope.counts.keys.sorted(by: Runtime.textPrecedes)
 ```
 Runtime helpers: textCompare
 
@@ -2525,9 +2526,9 @@ DSL:
 ```
 ${object.values(counts)}
 ```
-Kotlin:
+Swift:
 ```
-scope.counts.toSortedMap(Runtime.textOrder()).values.toList()
+scope.counts.sorted(by: { Runtime.textPrecedes($0.key, $1.key) }).map({ $0.value })
 ```
 Runtime helpers: textCompare
 
@@ -2555,9 +2556,9 @@ DSL:
 ```
 ${object.merge(counts, counts2)}
 ```
-Kotlin:
+Swift:
 ```
-(scope.counts + scope.counts2)
+({ var x: [String: Int64] = scope.counts; x.merge(scope.counts2) { _, new in new }; return x }())
 ```
 
 #### Example (technical capability)
@@ -2583,9 +2584,9 @@ DSL:
 ```
 ${object.delete(counts, s)}
 ```
-Kotlin:
+Swift:
 ```
-scope.counts.filter { it.key != scope.s }
+({ var x: [String: Int64] = scope.counts; x.removeValue(forKey: scope.s); return x }())
 ```
 
 #### Example (technical capability)
@@ -2611,16 +2612,16 @@ DSL:
 ```
 ${object.set(counts, s, i)}
 ```
-Kotlin:
+Swift:
 ```
-(scope.counts + (scope.s to scope.i))
+({ var x: [String: Int64] = scope.counts; x.updateValue(scope.i, forKey: scope.s); return x }())
 ```
 
 ##### C.13 Object Update via object.set
 ```
-${object.set(user, 'name', 'John')}
+${object.set(user, "name", "John")}
 ```
-— returns new object with 'name' key set; original unchanged
+— returns new object with the `name` key set; original unchanged
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2645,11 +2646,10 @@ DSL:
 ```
 ${object.from_list(names, (n) => [n, text.len(n)])}
 ```
-Kotlin:
+Swift:
 ```
-scope.names.associateBy({ n -> listOf<Any?>(n, Runtime.textLen(n)) })
+Dictionary(scope.names.map { n in ([n, Int64(n.unicodeScalars.count)], n) }, uniquingKeysWith: { _, last in last })
 ```
-Runtime helpers: textLen
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2674,11 +2674,11 @@ DSL:
 ```
 ${json.marshal(counts)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.jsonMarshal(scope.counts)
 ```
-Runtime helpers: jsonMarshal, jsonText, logError, textCompare
+Runtime helpers: jsonMarshal, logError, textCompare
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2703,9 +2703,9 @@ DSL:
 ```
 ${json.unmarshal(s)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.jsonUnmarshal(scope.s)
+(try Runtime.jsonUnmarshal(scope.s))
 ```
 Runtime helpers: jsonUnmarshal
 
@@ -2733,7 +2733,7 @@ DSL:
 ```
 ${b64.encode(s)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.b64Encode(scope.s)
 ```
@@ -2763,9 +2763,9 @@ DSL:
 ```
 ${b64.decode(s)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.b64Decode(scope.s)
+(try Runtime.b64Decode(scope.s))
 ```
 Runtime helpers: b64Decode, bytesFromBase64, bytesToString
 
@@ -2793,10 +2793,11 @@ DSL:
 ```
 ${url.encode(s)}
 ```
-Kotlin:
+Swift:
 ```
-java.net.URLEncoder.encode(scope.s, "UTF-8").replace("+", "%20").replace("*", "%2A").replace("%7E", "~")
+Runtime.urlEncode(scope.s)
 ```
+Runtime helpers: urlEncode
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2822,9 +2823,9 @@ DSL:
 ```
 ${url.decode(s)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.urlDecode(scope.s)
+(try Runtime.urlDecode(scope.s))
 ```
 Runtime helpers: bytesToString, urlDecode
 
@@ -2851,11 +2852,11 @@ DSL:
 ```
 ${time.now()}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.timeNow()
 ```
-Runtime helpers: formatTime, timeNow, timeTimestamp, translateTimePattern
+Runtime helpers: timeNow, translateTimePattern
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2880,7 +2881,7 @@ DSL:
 ```
 ${time.timestamp()}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.timeTimestamp()
 ```
@@ -2910,7 +2911,7 @@ DSL:
 ```
 ${time.format(at, "YYYY-MM-DD HH:mm")}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.formatTime(scope.at, "YYYY-MM-DD HH:mm")
 ```
@@ -2920,7 +2921,7 @@ DSL:
 ```
 ${time.format(day, "YYYY-MM-DD")}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.formatTime(scope.day, "YYYY-MM-DD")
 ```
@@ -2953,9 +2954,9 @@ DSL:
 ```
 ${time.parse(s, "YYYY-MM-DD")}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.parseTime(scope.s, "YYYY-MM-DD")
+(try Runtime.parseTime(scope.s, "YYYY-MM-DD"))
 ```
 Runtime helpers: parseTime, translateTimePattern
 
@@ -2986,7 +2987,7 @@ DSL:
 ```
 ${time.from_millis(i)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.timeFromMillis(scope.i)
 ```
@@ -3021,7 +3022,7 @@ DSL:
 ```
 ${time.to_date(day)}
 ```
-Kotlin:
+Swift:
 ```
 scope.day
 ```
@@ -3030,7 +3031,7 @@ DSL:
 ```
 ${time.to_date(at)}
 ```
-Kotlin:
+Swift:
 ```
 scope.at
 ```
@@ -3052,7 +3053,7 @@ DSL:
 ```
 ${time.to_datetime(day)}
 ```
-Kotlin:
+Swift:
 ```
 scope.day
 ```
@@ -3061,7 +3062,7 @@ DSL:
 ```
 ${time.to_datetime(at)}
 ```
-Kotlin:
+Swift:
 ```
 scope.at
 ```
@@ -3083,7 +3084,7 @@ DSL:
 ```
 ${time.to_millis(day)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.timeToMillis(scope.day)
 ```
@@ -3093,7 +3094,7 @@ DSL:
 ```
 ${time.to_millis(at)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.timeToMillis(scope.at)
 ```
@@ -3122,9 +3123,9 @@ DSL:
 ```
 ${time.add(at, "1h30m")}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.addDuration(scope.at, "1h30m")
+(try Runtime.addDuration(scope.at, "1h30m"))
 ```
 Runtime helpers: addDuration, parseTimeDuration
 ##### fn.time.add (time.add(day, "2d"))
@@ -3132,9 +3133,9 @@ DSL:
 ```
 ${time.add(day, "2d")}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.addDuration(scope.day, "2d")
+(try Runtime.addDuration(scope.day, "2d"))
 ```
 Runtime helpers: addDuration, parseTimeDuration
 
@@ -3165,7 +3166,7 @@ DSL:
 ```
 ${hash.md5(s)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.md5Hex(scope.s)
 ```
@@ -3195,7 +3196,7 @@ DSL:
 ```
 ${hash.sha256(s)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.sha256Hex(scope.s)
 ```
@@ -3226,7 +3227,7 @@ DSL:
 ```
 ${hash.hmac_sha256(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.hmacSha256Hex(scope.s, scope.s2)
 ```
@@ -3256,9 +3257,9 @@ DSL:
 ```
 ${bytes.from_base64(s)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.bytesFromBase64(scope.s)
+(try Runtime.bytesFromBase64(scope.s))
 ```
 Runtime helpers: bytesFromBase64
 
@@ -3286,7 +3287,7 @@ DSL:
 ```
 ${bytes.to_base64(raw)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.bytesToBase64(scope.raw)
 ```
@@ -3316,9 +3317,9 @@ DSL:
 ```
 ${bytes.from_hex(s)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.bytesFromHex(scope.s)
+(try Runtime.bytesFromHex(scope.s))
 ```
 Runtime helpers: bytesFromHex
 
@@ -3346,9 +3347,9 @@ DSL:
 ```
 ${bytes.to_hex(raw)}
 ```
-Kotlin:
+Swift:
 ```
-scope.raw.joinToString("") { "%02x".format(it) }
+scope.raw.map { String(format: "%02x", $0) }.joined()
 ```
 
 #### Example (technical capability)
@@ -3375,9 +3376,9 @@ DSL:
 ```
 ${bytes.from_string(s)}
 ```
-Kotlin:
+Swift:
 ```
-scope.s.toByteArray(Charsets.UTF_8)
+Data(scope.s.utf8)
 ```
 
 #### Example (technical capability)
@@ -3404,9 +3405,9 @@ DSL:
 ```
 ${bytes.to_string(raw)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.bytesToString(scope.raw)
+(try Runtime.bytesToString(scope.raw))
 ```
 Runtime helpers: bytesToString
 
@@ -3434,10 +3435,11 @@ DSL:
 ```
 ${bytes.slice(raw, i, j)}
 ```
-Kotlin:
+Swift:
 ```
-scope.raw.drop(scope.i.toInt().coerceAtLeast(0)).take((scope.j.toInt() - scope.i.toInt()).coerceAtLeast(0)).toByteArray()
+Runtime.bytesSlice(scope.raw, scope.i, scope.j)
 ```
+Runtime helpers: bytesSlice
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3464,7 +3466,7 @@ DSL:
 ```
 ${bytes.concat(raw, raw2)}
 ```
-Kotlin:
+Swift:
 ```
 (scope.raw + scope.raw2)
 ```
@@ -3491,7 +3493,7 @@ DSL:
 ```
 ${form.field(s, s2)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.formField(scope.s, scope.s2)
 ```
@@ -3518,11 +3520,11 @@ DSL:
 ```
 ${form.file(s, doc)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.formFile(scope.s, scope.doc)
 ```
-Runtime helpers: formFile
+Runtime helpers: formField, formFile
 
 #### Example (technical capability)
 The same, word for word, as under "function form.field" above.
@@ -3542,11 +3544,11 @@ DSL:
 ```
 ${form.build(s, parts)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.formBuild(scope.s, (scope.parts) as List<Runtime.FormPart>)
+Runtime.formBuild(scope.s, (scope.parts as? [Runtime.FormPart]) ?? [])
 ```
-Runtime helpers: formBuild
+Runtime helpers: formBuild, formField
 
 #### Example (technical capability)
 The same, word for word, as under "function form.field" above.
@@ -3570,9 +3572,9 @@ DSL:
 ```
 ${file.new(raw, s, s2)}
 ```
-Kotlin:
+Swift:
 ```
-Runtime.File(name = scope.s, mimeType = scope.s2, data = scope.raw)
+Runtime.File(name: scope.s, mimeType: scope.s2, data: scope.raw)
 ```
 
 #### Example (technical capability)
@@ -3598,7 +3600,7 @@ DSL:
 ```
 ${file.name(doc)}
 ```
-Kotlin:
+Swift:
 ```
 scope.doc.name
 ```
@@ -3626,7 +3628,7 @@ DSL:
 ```
 ${file.mime_type(doc)}
 ```
-Kotlin:
+Swift:
 ```
 scope.doc.mimeType
 ```
@@ -3654,9 +3656,9 @@ DSL:
 ```
 ${file.size(doc)}
 ```
-Kotlin:
+Swift:
 ```
-scope.doc.data.size.toLong()
+Int64(scope.doc.data.count)
 ```
 
 #### Example (technical capability)
@@ -3683,7 +3685,7 @@ DSL:
 ```
 ${file.data(doc)}
 ```
-Kotlin:
+Swift:
 ```
 scope.doc.data
 ```
@@ -3710,7 +3712,7 @@ DSL:
 ```
 ${log.info(s)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.logInfo(scope.s)
 ```
@@ -3734,7 +3736,7 @@ DSL:
 ```
 ${log.warning(s)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.logWarning(scope.s)
 ```
@@ -3755,12 +3757,8 @@ DSL:
 ```
 ${log.error(s)}
 ```
-Kotlin:
+Swift:
 ```
 Runtime.logError(scope.s)
 ```
 Runtime helpers: logError
-
-# Transports
-
-The transport kinds this graph may hold: `firebase-client`, `convex-client`, `supabase-client`.

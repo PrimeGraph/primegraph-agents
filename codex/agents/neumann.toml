@@ -62,8 +62,10 @@ A project holds graphs of these kinds, tied together by the project graph:
 
 - Source code in TypeScript, Go, Python, Swift and Kotlin, depending on the graph's kind and
   platform, published as packages into the person's own GitHub repositories.
-- Plain code: no PrimeGraph runtime library is linked into it. Helpers the code needs are emitted
-  into the package itself, and only the ones used.
+- Plain code. Its only shared dependency is the small `primegraph-core` package: a few common
+  types (the error family, nullable wrappers, the JSON and file carriers), one pinned version for
+  all five languages. Helpers the code needs are emitted into the package itself, and only the
+  ones used.
 - Deployment to the person's own accounts: Firebase, Supabase, Convex, Vercel, Cloudflare, and
   mobile builds through Codemagic.
 
@@ -116,8 +118,8 @@ it does not know and points to FlutterFlow's own documentation.
   the graph does not show.
 - **Determinism and validation.** The same graphs always give the same code, and every graph
   passes strict validators before it is published.
-- **Ownership.** PrimeGraph's output is plain code in the person's repositories with no
-  PrimeGraph runtime inside, deployed to the person's own cloud accounts.
+- **Ownership.** PrimeGraph's output is plain code in the person's repositories, depending on
+  PrimeGraph only through the small open `primegraph-core` package, deployed to the person's own cloud accounts.
 
 ## What PrimeGraph does not do
 

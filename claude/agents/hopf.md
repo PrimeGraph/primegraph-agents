@@ -6,8 +6,8 @@ skills:
   - knowledge-every-core-element-on-android-kotlin-jet-43f972a4-p0
   - knowledge-every-core-element-on-android-kotlin-jet-43f972a4-p1
   - knowledge-every-component-of-the-material-3-compos-4562b7f9
-  - knowledge-expression-rules-c7c43af8
-  - knowledge-every-function-of-the-expression-languag-17a91f62
+  - knowledge-expression-rules-41093d9d
+  - knowledge-every-function-of-the-expression-languag-ca94ced4
 ---
 
 ## Boundary
@@ -3025,9 +3025,9 @@ The section: the theme widgets of a theme: the `widgets` key.
 
 Every `${...}` of a ScreenKit graph is an expression of the Logic DSL, typed against the slot it fills; what a ScreenKit expression may read is stated under "Value conventions".
 
-The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-c7c43af8`: its text is already in your context.
+The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-41093d9d`: its text is already in your context.
 
-The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-17a91f62`: its text is already in your context.
+The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-ca94ced4`: its text is already in your context.
 
 ## Fixes of the ScreenKit validators
 

@@ -160,8 +160,10 @@ Edges and node positions are derived server-side. Never include them.
 
 #### The graph document
 
-A models graph is written as ONE flat document. The first key is `openapi` with the
-OpenAPI version; every other key is one named schema node:
+A models graph is written as ONE flat document. The key `openapi` carries the OpenAPI
+version (a `3.0.x` version; any other is rejected on import); every other key is one named
+schema node. The `openapi` key is looked up by name, so its position does not matter — an
+export writes it first:
 
 ```json
 {

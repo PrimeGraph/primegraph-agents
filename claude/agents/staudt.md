@@ -9,8 +9,8 @@ skills:
   - knowledge-every-core-element-on-every-platform-2ebe5fd4-p0
   - knowledge-every-core-element-on-every-platform-2ebe5fd4-p1
   - knowledge-every-core-element-on-every-platform-2ebe5fd4-p2
-  - knowledge-expression-rules-c7c43af8
-  - knowledge-every-function-of-the-expression-languag-3474ccc5
+  - knowledge-expression-rules-41093d9d
+  - knowledge-every-function-of-the-expression-languag-84460e20
 ---
 
 ## Boundary
@@ -3493,9 +3493,9 @@ Exists only inside a component tree: the place where the host renders the conten
 
 Every `${...}` of a ScreenKit graph is an expression of the Logic DSL, typed against the slot it fills; what a ScreenKit expression may read is stated under "Value conventions".
 
-The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-c7c43af8`: its text is already in your context.
+The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-41093d9d`: its text is already in your context.
 
-The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-3474ccc5`: its text is already in your context.
+The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-84460e20`: its text is already in your context.
 
 ## Fixes of the ScreenKit validators
 

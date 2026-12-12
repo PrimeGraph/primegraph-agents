@@ -3,8 +3,8 @@ name: milnor
 description: "Milnor: the developer of a ios frontend (Swift) graph: its blocks, transports and programs"
 model: claude-opus-5-5
 skills:
-  - knowledge-expression-rules-c7c43af8
-  - knowledge-every-function-of-the-expression-languag-1fbb7cda
+  - knowledge-expression-rules-41093d9d
+  - knowledge-every-function-of-the-expression-languag-c980cb47
   - knowledge-every-event-of-the-firebase-client-trans-da86fdce
   - knowledge-every-event-of-the-supabase-client-trans-9b0a64ac
 ---
@@ -310,8 +310,10 @@ Edges and node positions are derived server-side. Never include them.
 
 #### The graph document
 
-A models graph is written as ONE flat document. The first key is `openapi` with the
-OpenAPI version; every other key is one named schema node:
+A models graph is written as ONE flat document. The key `openapi` carries the OpenAPI
+version (a `3.0.x` version; any other is rejected on import); every other key is one named
+schema node. The `openapi` key is looked up by name, so its position does not matter — an
+export writes it first:
 
 ```json
 {
@@ -671,8 +673,8 @@ A block is a JSON object:
 
 #### The graph document
 
-A graph is written as ONE flat document. The first key names the graph kind and its
-format version; every other key is one node of the graph, addressed by its own name:
+A graph is written as ONE flat document. One key, the version key, names the graph kind and
+its format version; every other key is one node of the graph, addressed by its own name:
 
 ```json
 {
@@ -685,7 +687,10 @@ format version; every other key is one node of the graph, addressed by its own n
 
 - The version key is `backend` for a backend graph, `frontend` for a frontend graph and
   `openapi` for a models graph. Its value is the document format version, not the graph's
-  own version id.
+  own version id: exactly `1.0.0` for `backend` and `frontend`, a `3.0.x` version for
+  `openapi`; any other value is rejected on import.
+- The version key is looked up by name, so its position in the document does not matter.
+  An export writes it first; a document with sorted keys may carry it anywhere.
 - Blocks, programs, transports and models all sit side by side at the top level. There is
   no `blocks` wrapper, no `graphTarget`, no `graphName`, no `nodes` array: node names are
   the keys, and two nodes may never share a name.
@@ -1828,7 +1833,7 @@ Runtime helpers: HttpRequest, fetch, parseResponse
 - Refused with ""/users" is not a valid URL": An `http` step whose `url` is a plain string LITERAL must be an absolute `http://` or `https://` URL with a host and no whitespace. A relative path or a bare host is rejected. Build it from `env` instead: `"${env.API_BASE + \"/users\"}"`.
 - Refused with "Header name must not be empty": A blank key or value in an `http` step's `query` / `headers` map. Remove the entry or fill it.
 - Refused with "Token URL must not be empty": The required field of the `auth` variant you chose is blank. `apiKey` needs `name`, `http` needs `scheme`, `oauth2` needs `tokenUrl` (plus `clientId` and `clientSecret`), `openIdConnect` needs `openIdConnectUrl`.
-- Refused with "body of type 'json' requires a Content-Type header": The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` with a binary media type, form fields with the form encoding — or drop the body.
+- Refused with "body of type 'bytes' requires a Content-Type header": The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` or `file` with `application/octet-stream`, a `form.build` body with a `${…}` multipart header that carries the boundary, text with `text/plain` — or drop the body. A bare literal is compared whole, so `; charset=` or `; boundary=` make it unknown.
 
 ##### http
 The same, word for word, as under "Block rules" above.
@@ -2100,9 +2105,9 @@ catch:
 
 # Expressions
 
-The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-c7c43af8`: its text is already in your context.
+The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-41093d9d`: its text is already in your context.
 
-The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-1fbb7cda`: its text is already in your context.
+The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-c980cb47`: its text is already in your context.
 
 ## The firebase-client transport
 
@@ -3784,6 +3789,8 @@ Build the value in a local of a looser, convenient type and cast to `Output`
 at every `return` (`return value as unknown as Output;`). `Input` is cast by
 the caller, so its fields MAY stay loose (`unknown` /
 `Record<string, unknown>`) — only `Output` is checked strictly at publish.
+That looseness covers objects and models alone: a scalar keeps its exact carrier
+in `Input` too, so an instant is a `Date` there and never a `string`.
 
 ##### TypeScript (web platform)
 
@@ -3796,7 +3803,7 @@ synchronous return type.
 interface Input { /* mirror of input.schema */ }
 interface Output { /* mirror of output.schema */ }
 interface Callbacks {
-  someCallback: (input: Record<string, unknown>) => Promise<void>;
+  someCallback: (input: { id: string; qty?: number }) => Promise<void>;
 }
 
 export async function SomeProgram(input: Input, callbacks: Callbacks): Promise<Output> {
@@ -3805,8 +3812,18 @@ export async function SomeProgram(input: Input, callbacks: Callbacks): Promise<O
 ```
 
 Each `Callbacks` member is a property holding an async function, not a method:
-its parameter type comes from the callback's declared `input` and its result is
+its parameter type is the callback's declared `input`, field by field and never
+`Record<string, unknown>`, because the caller passes its own callback uncast; its result is
 always wrapped in `Promise<...>` (`Promise<void>` for a void callback output).
+
+A `format` decides the carrier: `date-time` and `date` are `Date`, `file` is the
+global `File`, `binary` is `Uint8Array`, any other string is `string`, and a value
+with no type is `unknown`. Optional fields carry `?`, a nullable field adds
+`| null`, and a key that is no identifier is quoted (`'x-id': string`). An enum is
+`string` in `Input` and the union of its members in `Output` and in a callback. A
+carrier that declares no fields is an alias
+(`type Output = Record<string, number>;`), and so is a nullable object
+(`type Output = { ... } | null;`).
 
 For void output the carrier is a type alias, and a program with no declared
 callbacks drops the second parameter:
@@ -3841,17 +3858,33 @@ where `<ModelsPkg>` is the models package that owns the type — not this graph'
 package com.github.primegraph.myappfrontend.MyAppFrontend.frontend
 
 object SomeProgram {
+    object Schemas {
+        data class Schema1(
+            val sku: String,
+            val qty: Long? = null,
+        )
+    }
+
     data class Input(
         val key: String,
-        val n: Long?,
-    )
+        val note: String?,
+        val n: Long? = null,
+        val lines: List<Schemas.Schema1>? = null,
+        val state: State,
+    ) {
+        enum class State(val value: String) {
+            OPEN("open"),
+            CLOSED("closed"),
+        }
+    }
 
     data class Output(
         val total: Long,
-        val items: List<String>?,
+        val items: List<String>? = null,
     )
 
     data class Callbacks(
+        val onLine: suspend (value: Schemas.Schema1) -> Unit,
         val onDone: suspend (value: com.github.primegraph.myappfrontend.AuthModels.models.User) -> Unit,
     )
 
@@ -3865,8 +3898,22 @@ Nothing may sit beside that wrapper at the top level — a second `object`, a to
 `class`, `fun` or `val` is rejected with `Only the wrapper object "P" is allowed at top
 level`. Everything the program needs is nested inside the wrapper.
 
-Optional schema fields are nullable (`Int?`); required ones are not. A void
-input carrier is `class Input`, a void output carrier is `object Output`. When
+An optional field is nullable with a default (`val n: Long? = null`); a required
+`nullable: true` field is nullable without one (`val note: String?`); any other
+required field is not nullable. The carriers are the ones a compiled call passes:
+`integer` is `Long`, `number` is `Double`, a `uuid` is `java.util.UUID`, a
+`date-time` or `date` is `java.time.OffsetDateTime`, `format: binary` or `byte` is
+`ByteArray`, `format: file` is `Runtime.File`, a `uniqueItems` list is `Set<...>`, an
+unconstrained value is `Any?` and an open object is `Map<String, Any?>`.
+
+Nested objects and enumerations are declared types, see "Nested objects" below. An
+enum field is an `enum class` nested in the class that declares the field, named
+after the field (`State`), each entry holding its text in `value`: read
+`input.state.value`, return `Output.State.OPEN`.
+
+An input or output with no fields, a void one included, is `object Input` /
+`object Output`, and the body returns `Output`. One that is an open object
+declares no class: the signature itself takes or returns `Map<String, Any?>`. When
 the program declares no callbacks, omit the `Callbacks` class and the parameter:
 `suspend operator fun invoke(input: Input): Output`.
 
@@ -3886,20 +3933,35 @@ import Foundation
 import AuthModels
 
 public enum SomeProgram {
+    public enum Schemas {
+        public struct Schema1: Sendable {
+            public let sku: String
+            public let qty: Int64?
+            public init(sku: String, qty: Int64? = nil) {
+                self.sku = sku
+                self.qty = qty
+            }
+        }
+    }
+
     public struct Input: Sendable {
         public let key: String
+        public let note: String?
         public let n: Int64?
-
-        public init(key: String, n: Int64? = nil) {
+        public let lines: [Schemas.Schema1]?
+        public let state: String
+        public init(key: String, note: String?, n: Int64? = nil, lines: [Schemas.Schema1]? = nil, state: String) {
             self.key = key
+            self.note = note
             self.n = n
+            self.lines = lines
+            self.state = state
         }
     }
 
     public struct Output: Sendable {
         public let total: Int64
         public let items: [String]?
-
         public init(total: Int64, items: [String]? = nil) {
             self.total = total
             self.items = items
@@ -3907,9 +3969,10 @@ public enum SomeProgram {
     }
 
     public struct Callbacks: Sendable {
+        public let onLine: @Sendable (Schemas.Schema1) async throws -> Void
         public let onDone: @Sendable (AuthModels.User) async throws -> Void
-
-        public init(onDone: @escaping @Sendable (AuthModels.User) async throws -> Void) {
+        public init(onLine: @escaping @Sendable (Schemas.Schema1) async throws -> Void, onDone: @escaping @Sendable (AuthModels.User) async throws -> Void) {
+            self.onLine = onLine
             self.onDone = onDone
         }
     }
@@ -3929,19 +3992,37 @@ package a `$ref` reaches, and reference its types as `<Pkg>Models.<Type>`. The
 carriers are the ones a compiled call passes: `integer` is `Int64`, a `uuid` is
 `UUID`, a `date-time` or `date` is `Date`, `format: binary` is `Data`, `format: file`
 is `Runtime.File` (`name`, `mimeType`, `data`) and an unconstrained value is
-`AnyCodable` (an open object `[String: AnyCodable]`). `Runtime.File` and `AnyCodable`
+`AnyCodable` (`AnyCodable?` in a field, an open object `[String: AnyCodable]`). An
+enum is its text, `String`, on both sides. `Runtime.File` and `AnyCodable`
 come from the shared core, so a carrier naming one adds `import PrimeGraphCore`. A
 field named after a Swift keyword is declared backtick-escaped
 (`` public let `default`: String ``), and the initializer parameter the same way.
 
 Every carrier struct declares its `public init`, one labelled parameter per field in
-declaration order, an optional field defaulting to `nil`, a callback parameter
+declaration order, an optional field defaulting to `nil` (a required nullable one has
+no default), a callback parameter
 `@escaping`: the memberwise initializer Swift synthesises is internal, and a
 package calling the program from another module builds `Input` and `Callbacks`
 itself. Void carriers are empty structs with an empty initializer
 (`public struct Input: Sendable { public init() {} }`). When the program
 declares no callbacks, omit the `Callbacks` struct and the parameter:
 `public static func callAsFunction(input: Input) async throws -> Output`.
+
+##### Nested objects (Kotlin and Swift)
+
+Every object with fields that is nested in the input, the output or a callback (a
+field, a list item, a map value, at any depth) is a declared type of the `Schemas`
+container, exactly as a block declares it: `Schema1`, `Schema2`, ... in the order the
+objects first appear in the input, then the output, then the callbacks. Two
+places holding the same shape share one type, and a nested object whose shape is the
+whole input or output is `Input` or `Output` itself. A signature with no nested objects
+has no container.
+
+A caller builds `SomeProgram.Schemas.Schema1(...)` and reads typed fields back, so a
+container that is missing, renumbered or erased to a map is rejected. In the body the
+fields are read directly (`input.lines[0].sku`) and a value is built with the
+constructor (`Schemas.Schema1(...)`). A `$ref` to a models package stays the models
+type and is never in the container.
 
 #### Working from a skeleton
 
@@ -3969,7 +4050,7 @@ workflow is always the same:
    parameter to a program that declares none is rejected exactly like omitting
    one from a program that does.
 5. **Keep every generated declaration byte for byte**: the import lines, the
-   `Input` / `Output` / `Callbacks` carriers, the Kotlin `package` line, the
+   `Schemas` / `Input` / `Output` / `Callbacks` carriers, the Kotlin `package` line, the
    Swift `import Foundation`. They are the contract, not boilerplate to tidy up.
 6. **Fill only the body.** Replace the `// TODO: implement` marker and the
    throwing line under it (`throw new Error('not implemented')`,
@@ -3978,16 +4059,21 @@ workflow is always the same:
 
 Two details of the rendered shape trip authors up, in every frontend language:
 
-- **A rich `format` is carried as the skeleton renders it.** In TypeScript a
-  `string` field with `format: date-time` or `format: uuid` stays a plain
-  `string`; Kotlin carries `java.time.OffsetDateTime` / `java.util.UUID` and Swift
-  `Date` / `UUID`. Retyping a field away from the rendered carrier breaks it
-  against the declaration.
-- **Callback payloads are erased.** A callback member is typed by the language's
-  loose map — `Record<string, unknown>`, `Map<String, Any>`,
-  `[String: AnyCodable]` — whatever the callback declares. The payload is still
-  validated against the declaration at runtime, so the body must build it from
-  the declared field names and read the result by key.
+- **A rich `format` is carried as the skeleton renders it.** A `format: date-time`
+  field is a `Date` in TypeScript, `java.time.OffsetDateTime` in Kotlin and `Date` in
+  Swift; a `uuid` is a `string`, `java.util.UUID` and `UUID`. Retyping a field away from
+  the rendered carrier breaks it against the declaration.
+- **Callback payloads are typed.** A callback member takes and returns what the callback
+  declares: an inline object type in TypeScript, a type of the `Schemas` container in
+  Kotlin and Swift, a list or a map of them, a models type for a `$ref`. Only an open
+  object stays a map (`Record<string, unknown>`, `Map<String, Any?>`,
+  `[String: AnyCodable]`). An enum passed as the whole payload is `String` in Kotlin and
+  Swift.
+
+A slot that is not an object is wrapped: Kotlin declares
+`@JvmInline value class Input(val value: String)` (read `input.value`, return
+`Output(...)`), Swift a `public typealias Input = String`. A nullable object keeps its
+class and is marked in the signature (`input: Input?`).
 
 An external carrier is never a hand-written type: TypeScript aliases it to a
 namespace import, Kotlin wraps it in a nested `@JvmInline value class Input`,
@@ -4138,7 +4224,7 @@ message names rather than rewriting the whole block.
 | `"<url>" is not a valid URL` | An `http` step whose `url` is a plain string LITERAL must be an absolute `http://` or `https://` URL with a host and no whitespace. A relative path or a bare host is rejected. Build it from `env` instead: `"${env.API_BASE + \"/users\"}"`. |
 | `Query parameter name must not be empty` / `Query parameter value must not be empty` / `Header name must not be empty` | A blank key or value in an `http` step's `query` / `headers` map. Remove the entry or fill it. |
 | `API key name must not be empty` / `Authentication scheme must not be empty` / `Token URL must not be empty` / `OpenID Connect URL must not be empty` | The required field of the `auth` variant you chose is blank. `apiKey` needs `name`, `http` needs `scheme`, `oauth2` needs `tokenUrl` (plus `clientId` and `clientSecret`), `openIdConnect` needs `openIdConnectUrl`. |
-| `body of type 'T' requires a Content-Type header` / `unknown Content-Type 'C' — expected one of: …` / `Content-Type 'C' requires body of type …, got 'T'` | The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` with a binary media type, form fields with the form encoding — or drop the body. |
+| `body of type 'T' requires a Content-Type header` / `unknown Content-Type 'C' — expected one of: …` / `Content-Type 'C' requires body of type …, got 'T'` | The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` or `file` with `application/octet-stream`, a `form.build` body with a `${…}` multipart header that carries the boundary, text with `text/plain` — or drop the body. A bare literal is compared whole, so `; charset=` or `; boundary=` make it unknown. |
 
 #### Names and identifiers
 

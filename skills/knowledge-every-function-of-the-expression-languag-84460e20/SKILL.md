@@ -1,5 +1,5 @@
 ---
-name: knowledge-every-function-of-the-expression-languag-f04ef059
+name: knowledge-every-function-of-the-expression-languag-84460e20
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
@@ -18,6 +18,7 @@ Its result (int) goes on to: `double(value: string | int | double | decimal | bo
 `int(value: string | int | double | decimal | bool) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.int (int(s))
 DSL:
 ```
@@ -28,12 +29,49 @@ TypeScript:
 runtime.parseIntStr(scope.s)
 ```
 Runtime helpers: parseIntStr
+Go:
+```
+runtime.ParseIntStr(scope.s)
+```
+Runtime helpers: parseIntStr
+Python:
+```
+runtime.parse_int_str(scope.s)
+```
+Imports: runtime
+Runtime helpers: parseIntStr
+Kotlin:
+```
+Runtime.parseIntStr(scope.s)
+```
+Runtime helpers: parseIntStr
+Swift:
+```
+Runtime.parseIntStr(scope.s)
+```
+Runtime helpers: parseIntStr
 ##### fn.int (int(i))
 DSL:
 ```
 ${int(i)}
 ```
 TypeScript:
+```
+scope.i
+```
+Go:
+```
+scope.i
+```
+Python:
+```
+scope.i
+```
+Kotlin:
+```
+scope.i
+```
+Swift:
 ```
 scope.i
 ```
@@ -47,6 +85,28 @@ TypeScript:
 runtime.intFromDouble(scope.d)
 ```
 Runtime helpers: intFromDouble
+Go:
+```
+x1 := runtime.IntFromDouble(scope.d)
+x1
+```
+Runtime helpers: intFromDouble
+Python:
+```
+runtime.int_from_double(scope.d)
+```
+Imports: runtime
+Runtime helpers: intFromDouble
+Kotlin:
+```
+Runtime.intFromDouble(scope.d)
+```
+Runtime helpers: intFromDouble
+Swift:
+```
+(try Runtime.intFromDouble(scope.d))
+```
+Runtime helpers: intFromDouble
 ##### fn.int (int(decimal.parse(s)))
 DSL:
 ```
@@ -57,12 +117,51 @@ TypeScript:
 runtime.parseIntStr(runtime.decimalFromText(scope.s))
 ```
 Runtime helpers: decimalFormat, decimalFromText, decimalScale, parseIntStr
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+runtime.ParseIntStr(x1)
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalPow10, parseIntStr
+Python:
+```
+int(float(runtime.decimal_from_text(scope.s)))
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalFromText
+Kotlin:
+```
+java.math.BigDecimal(Runtime.decimalFromText(scope.s)).toLong()
+```
+Runtime helpers: decimalFromText, decimalParse
+Swift:
+```
+NSDecimalNumber(decimal: min(max((Decimal(string: (try Runtime.decimalFromText(scope.s))) ?? 0), Decimal(Int64.min)), Decimal(Int64.max))).int64Value
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalScale
 ##### fn.int (int(flag))
 DSL:
 ```
 ${int(flag)}
 ```
 TypeScript:
+```
+(scope.flag ? 1 : 0)
+```
+Go:
+```
+runtime.BoolToInt(scope.flag)
+```
+Runtime helpers: boolToInt
+Python:
+```
+int(scope.flag)
+```
+Kotlin:
+```
+(if (scope.flag) 1L else 0L)
+```
+Swift:
 ```
 (scope.flag ? 1 : 0)
 ```
@@ -86,6 +185,7 @@ Its result (double) goes on to: `int(value: string | int | double | decimal | bo
 `double(value: string | int | double | decimal | bool) → double`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.double (double(s))
 DSL:
 ```
@@ -94,6 +194,28 @@ ${double(s)}
 TypeScript:
 ```
 runtime.parseFloatStr(scope.s)
+```
+Runtime helpers: parseFloatStr
+Go:
+```
+x1 := runtime.ParseFloatStr(scope.s)
+x1
+```
+Runtime helpers: parseFloatStr
+Python:
+```
+runtime.parse_float_str(scope.s)
+```
+Imports: runtime
+Runtime helpers: parseFloatStr
+Kotlin:
+```
+Runtime.parseFloatStr(scope.s)
+```
+Runtime helpers: parseFloatStr
+Swift:
+```
+(try Runtime.parseFloatStr(scope.s))
 ```
 Runtime helpers: parseFloatStr
 ##### fn.double (double(i))
@@ -105,12 +227,44 @@ TypeScript:
 ```
 scope.i
 ```
+Go:
+```
+float64(scope.i)
+```
+Python:
+```
+scope.i
+```
+Kotlin:
+```
+scope.i.toDouble()
+```
+Swift:
+```
+Double(scope.i)
+```
 ##### fn.double (double(d))
 DSL:
 ```
 ${double(d)}
 ```
 TypeScript:
+```
+scope.d
+```
+Go:
+```
+scope.d
+```
+Python:
+```
+scope.d
+```
+Kotlin:
+```
+scope.d
+```
+Swift:
 ```
 scope.d
 ```
@@ -124,6 +278,29 @@ TypeScript:
 runtime.parseFloatStr(runtime.decimalFromText(scope.s))
 ```
 Runtime helpers: decimalFormat, decimalFromText, decimalScale, parseFloatStr
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.ParseFloatStr(x1)
+x2
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalPow10, parseFloatStr
+Python:
+```
+runtime.parse_float_str(runtime.decimal_from_text(scope.s))
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalFromText, parseFloatStr
+Kotlin:
+```
+Runtime.parseFloatStr(Runtime.decimalFromText(scope.s))
+```
+Runtime helpers: decimalFromText, decimalParse, parseFloatStr
+Swift:
+```
+(try Runtime.parseFloatStr((try Runtime.decimalFromText(scope.s))))
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalScale, parseFloatStr
 ##### fn.double (double(flag))
 DSL:
 ```
@@ -132,6 +309,23 @@ ${double(flag)}
 TypeScript:
 ```
 (scope.flag ? 1 : 0)
+```
+Go:
+```
+runtime.BoolToFloat(scope.flag)
+```
+Runtime helpers: boolToFloat
+Python:
+```
+float(scope.flag)
+```
+Kotlin:
+```
+(if (scope.flag) 1.0 else 0.0)
+```
+Swift:
+```
+(scope.flag ? 1.0 : 0.0)
 ```
 
 #### Example (technical capability)
@@ -152,6 +346,7 @@ Its result (string) goes on to: `int(value: string | int | double | decimal | bo
 `string(value: any) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.string (string(i))
 DSL:
 ```
@@ -160,6 +355,23 @@ ${string(i)}
 TypeScript:
 ```
 String(scope.i)
+```
+Go:
+```
+fmt.Sprintf("%v", scope.i)
+```
+Imports: fmt
+Python:
+```
+str(scope.i)
+```
+Kotlin:
+```
+scope.i.toString()
+```
+Swift:
+```
+"\(scope.i)"
 ```
 ##### fn.string (string(d))
 DSL:
@@ -170,6 +382,27 @@ TypeScript:
 ```
 String(scope.d)
 ```
+Go:
+```
+fmt.Sprintf("%v", scope.d)
+```
+Imports: fmt
+Python:
+```
+runtime.number_text(scope.d)
+```
+Imports: runtime
+Runtime helpers: numberText
+Kotlin:
+```
+Runtime.numberText(scope.d)
+```
+Runtime helpers: numberText
+Swift:
+```
+Runtime.numberText(scope.d)
+```
+Runtime helpers: numberText
 ##### fn.string (string(flag))
 DSL:
 ```
@@ -178,6 +411,23 @@ ${string(flag)}
 TypeScript:
 ```
 String(scope.flag)
+```
+Go:
+```
+fmt.Sprintf("%v", scope.flag)
+```
+Imports: fmt
+Python:
+```
+("true" if scope.flag else "false")
+```
+Kotlin:
+```
+scope.flag.toString()
+```
+Swift:
+```
+"\(scope.flag)"
 ```
 
 #### Rules the validators hold it to
@@ -205,6 +455,7 @@ Its result (bool) goes on to: `int(value: string | int | double | decimal | bool
 `bool(value: any) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.bool (bool(s))
 DSL:
 ```
@@ -214,6 +465,22 @@ TypeScript:
 ```
 Boolean(scope.s)
 ```
+Go:
+```
+(scope.s != "")
+```
+Python:
+```
+bool(scope.s)
+```
+Kotlin:
+```
+(scope.s != "")
+```
+Swift:
+```
+(scope.s != "")
+```
 ##### fn.bool (bool(i))
 DSL:
 ```
@@ -222,6 +489,22 @@ ${bool(i)}
 TypeScript:
 ```
 Boolean(scope.i)
+```
+Go:
+```
+(scope.i != 0)
+```
+Python:
+```
+bool(scope.i)
+```
+Kotlin:
+```
+(scope.i != 0L)
+```
+Swift:
+```
+(scope.i != 0)
 ```
 
 #### Example (technical capability)
@@ -243,6 +526,7 @@ Its result (int) goes on to: `int(value: string | int | double | decimal | bool)
 `len(value: string | list | object | bytes) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.len (len(s))
 DSL:
 ```
@@ -251,6 +535,23 @@ ${len(s)}
 TypeScript:
 ```
 [...scope.s].length
+```
+Go:
+```
+int64(utf8.RuneCountInString(scope.s))
+```
+Imports: unicode/utf8
+Python:
+```
+len(scope.s)
+```
+Kotlin:
+```
+scope.s.length.toLong()
+```
+Swift:
+```
+Int64(scope.s.count)
 ```
 ##### fn.len (len(xs))
 DSL:
@@ -261,6 +562,22 @@ TypeScript:
 ```
 scope.xs.length
 ```
+Go:
+```
+int64(len(scope.xs))
+```
+Python:
+```
+len(scope.xs)
+```
+Kotlin:
+```
+scope.xs.size.toLong()
+```
+Swift:
+```
+Int64(scope.xs.count)
+```
 ##### fn.len (len(counts))
 DSL:
 ```
@@ -270,6 +587,22 @@ TypeScript:
 ```
 Object.keys(scope.counts).length
 ```
+Go:
+```
+int64(len(scope.counts))
+```
+Python:
+```
+len(scope.counts)
+```
+Kotlin:
+```
+(scope.counts as Map<*, *>).size.toLong()
+```
+Swift:
+```
+Int64((scope.counts as! [String: Any]).count)
+```
 ##### fn.len (len(raw))
 DSL:
 ```
@@ -278,6 +611,22 @@ ${len(raw)}
 TypeScript:
 ```
 scope.raw.byteLength
+```
+Go:
+```
+int64(len(scope.raw))
+```
+Python:
+```
+len(scope.raw)
+```
+Kotlin:
+```
+scope.raw.size.toLong()
+```
+Swift:
+```
+Int64(scope.raw.count)
 ```
 
 #### Example (technical capability)
@@ -298,6 +647,7 @@ Its result (string) goes on to: `int(value: string | int | double | decimal | bo
 `type(value: any) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.type (type(s))
 DSL:
 ```
@@ -306,6 +656,26 @@ ${type(s)}
 TypeScript:
 ```
 runtime.typeOf(scope.s)
+```
+Runtime helpers: typeOf
+Go:
+```
+primegraphcore.TypeOf(scope.s)
+```
+Python:
+```
+runtime.type_of(scope.s)
+```
+Imports: runtime
+Runtime helpers: typeOf
+Kotlin:
+```
+Runtime.typeOf(scope.s)
+```
+Runtime helpers: typeOf
+Swift:
+```
+Runtime.typeOf(scope.s)
 ```
 Runtime helpers: typeOf
 
@@ -332,12 +702,30 @@ A call the validator accepts: `${default(value, fallback)}` (where value: string
 `default(value: any, fallback: any) → the type of the first argument, never null`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.default (default(maybe, "none"))
 DSL:
 ```
 ${default(maybe, "none")}
 ```
 TypeScript:
+```
+(scope.maybe ?? "none")
+```
+Go:
+```
+runtime.CoalescePtr(scope.maybe, "none")
+```
+Runtime helpers: coalescePtr
+Python:
+```
+(scope.maybe if scope.maybe is not None else "none")
+```
+Kotlin:
+```
+(scope.maybe ?: "none")
+```
+Swift:
 ```
 (scope.maybe ?? "none")
 ```
@@ -368,6 +756,7 @@ The end argument (int) comes from: `int(value: string | int | double | decimal |
 `range(start: int, end: int) → list<int>`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.range (range(i, j))
 DSL:
 ```
@@ -378,6 +767,23 @@ TypeScript:
 runtime.rangeInt(scope.i, scope.j)
 ```
 Runtime helpers: rangeInt
+Go:
+```
+runtime.RangeInt(scope.i, scope.j)
+```
+Runtime helpers: rangeInt
+Python:
+```
+list(range(scope.i, scope.j))
+```
+Kotlin:
+```
+(scope.i until scope.j).toList()
+```
+Swift:
+```
+Array(Int64(scope.i)..<Int64(scope.j))
+```
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -397,6 +803,7 @@ The ms argument (int) comes from: `int(value: string | int | double | decimal | 
 `wait(ms: int) → void`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.wait (wait(i))
 DSL:
 ```
@@ -405,6 +812,27 @@ ${wait(i)}
 TypeScript:
 ```
 (await runtime.wait(scope.i))
+```
+Runtime helpers: wait
+Go:
+```
+runtime.Wait(scope.i)
+```
+Runtime helpers: wait
+Python:
+```
+(await runtime.wait(scope.i))
+```
+Imports: runtime
+Runtime helpers: wait
+Kotlin:
+```
+Runtime.waitMs(scope.i)
+```
+Runtime helpers: wait
+Swift:
+```
+(await Runtime.wait(scope.i))
 ```
 Runtime helpers: wait
 
@@ -460,6 +888,7 @@ A call the validator accepts: `${math.abs(value)}` (where value: int), of type i
 `math.abs(value: numeric) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.abs (math.abs(i))
 DSL:
 ```
@@ -469,6 +898,23 @@ TypeScript:
 ```
 Math.abs(scope.i)
 ```
+Go:
+```
+runtime.AbsInt64(scope.i)
+```
+Runtime helpers: absInt64
+Python:
+```
+abs(scope.i)
+```
+Kotlin:
+```
+kotlin.math.abs(scope.i)
+```
+Swift:
+```
+abs(scope.i)
+```
 ##### fn.math.abs (math.abs(d))
 DSL:
 ```
@@ -477,6 +923,23 @@ ${math.abs(d)}
 TypeScript:
 ```
 Math.abs(scope.d)
+```
+Go:
+```
+math.Abs(scope.d)
+```
+Imports: math
+Python:
+```
+abs(scope.d)
+```
+Kotlin:
+```
+kotlin.math.abs(scope.d)
+```
+Swift:
+```
+abs(scope.d)
 ```
 
 #### Example (technical capability)
@@ -496,6 +959,7 @@ A call the validator accepts: `${math.min(a, b)}` (where a: int, b: int), of typ
 `math.min(a: numeric, b: numeric) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.min (math.min(i, j))
 DSL:
 ```
@@ -505,6 +969,22 @@ TypeScript:
 ```
 Math.min(scope.i, scope.j)
 ```
+Go:
+```
+min(scope.i, scope.j)
+```
+Python:
+```
+min(scope.i, scope.j)
+```
+Kotlin:
+```
+minOf(scope.i, scope.j)
+```
+Swift:
+```
+min(scope.i, scope.j)
+```
 ##### fn.math.min (math.min(d, i))
 DSL:
 ```
@@ -513,6 +993,23 @@ ${math.min(d, i)}
 TypeScript:
 ```
 Math.min(scope.d, scope.i)
+```
+Go:
+```
+math.Min(scope.d, float64(scope.i))
+```
+Imports: math
+Python:
+```
+min(scope.d, scope.i)
+```
+Kotlin:
+```
+minOf(scope.d, scope.i)
+```
+Swift:
+```
+min(scope.d, scope.i)
 ```
 
 #### Example (technical capability)
@@ -532,6 +1029,7 @@ A call the validator accepts: `${math.max(a, b)}` (where a: int, b: int), of typ
 `math.max(a: numeric, b: numeric) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.max (math.max(i, j))
 DSL:
 ```
@@ -541,6 +1039,22 @@ TypeScript:
 ```
 Math.max(scope.i, scope.j)
 ```
+Go:
+```
+max(scope.i, scope.j)
+```
+Python:
+```
+max(scope.i, scope.j)
+```
+Kotlin:
+```
+maxOf(scope.i, scope.j)
+```
+Swift:
+```
+max(scope.i, scope.j)
+```
 ##### fn.math.max (math.max(d, i))
 DSL:
 ```
@@ -549,6 +1063,23 @@ ${math.max(d, i)}
 TypeScript:
 ```
 Math.max(scope.d, scope.i)
+```
+Go:
+```
+math.Max(scope.d, float64(scope.i))
+```
+Imports: math
+Python:
+```
+max(scope.d, scope.i)
+```
+Kotlin:
+```
+maxOf(scope.d, scope.i)
+```
+Swift:
+```
+max(scope.d, scope.i)
 ```
 
 #### Example (technical capability)
@@ -570,6 +1101,7 @@ Its result (int) goes on to: `math.random_int(min: int, max: int) → int`
 `math.floor(value: double) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.floor (math.floor(d))
 DSL:
 ```
@@ -578,6 +1110,28 @@ ${math.floor(d)}
 TypeScript:
 ```
 runtime.mathFloor(scope.d)
+```
+Runtime helpers: mathFloor
+Go:
+```
+x1 := runtime.MathFloor(scope.d)
+x1
+```
+Runtime helpers: mathFloor
+Python:
+```
+runtime.math_floor(scope.d)
+```
+Imports: runtime
+Runtime helpers: mathFloor
+Kotlin:
+```
+Runtime.mathFloor(scope.d)
+```
+Runtime helpers: mathFloor
+Swift:
+```
+(try Runtime.mathFloor(scope.d))
 ```
 Runtime helpers: mathFloor
 
@@ -600,6 +1154,7 @@ Its result (int) goes on to: `math.random_int(min: int, max: int) → int`
 `math.ceil(value: double) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.ceil (math.ceil(d))
 DSL:
 ```
@@ -608,6 +1163,28 @@ ${math.ceil(d)}
 TypeScript:
 ```
 runtime.mathCeil(scope.d)
+```
+Runtime helpers: mathCeil
+Go:
+```
+x1 := runtime.MathCeil(scope.d)
+x1
+```
+Runtime helpers: mathCeil
+Python:
+```
+runtime.math_ceil(scope.d)
+```
+Imports: runtime
+Runtime helpers: mathCeil
+Kotlin:
+```
+Runtime.mathCeil(scope.d)
+```
+Runtime helpers: mathCeil
+Swift:
+```
+(try Runtime.mathCeil(scope.d))
 ```
 Runtime helpers: mathCeil
 
@@ -630,6 +1207,7 @@ Its result (int) goes on to: `math.random_int(min: int, max: int) → int`
 `math.round(value: double) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.round (math.round(d))
 DSL:
 ```
@@ -638,6 +1216,28 @@ ${math.round(d)}
 TypeScript:
 ```
 runtime.mathRound(scope.d)
+```
+Runtime helpers: mathRound
+Go:
+```
+x1 := runtime.MathRound(scope.d)
+x1
+```
+Runtime helpers: mathRound
+Python:
+```
+runtime.math_round(scope.d)
+```
+Imports: runtime
+Runtime helpers: mathRound
+Kotlin:
+```
+Runtime.mathRound(scope.d)
+```
+Runtime helpers: mathRound
+Swift:
+```
+(try Runtime.mathRound(scope.d))
 ```
 Runtime helpers: mathRound
 
@@ -659,6 +1259,7 @@ Its result (double) goes on to: `math.floor(value: double) → int`; `math.ceil(
 `math.pow(base: numeric, exponent: numeric) → double`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.pow (math.pow(i, j))
 DSL:
 ```
@@ -669,6 +1270,28 @@ TypeScript:
 runtime.mathPow(scope.i, scope.j)
 ```
 Runtime helpers: mathPow
+Go:
+```
+x1 := runtime.MathPow(float64(scope.i), float64(scope.j))
+x1
+```
+Runtime helpers: mathPow
+Python:
+```
+runtime.math_pow(scope.i, scope.j)
+```
+Imports: runtime
+Runtime helpers: mathPow
+Kotlin:
+```
+Runtime.mathPow((scope.i).toDouble(), (scope.j).toDouble())
+```
+Runtime helpers: mathPow
+Swift:
+```
+(try Runtime.mathPow(Double(scope.i), Double(scope.j)))
+```
+Runtime helpers: mathPow
 ##### fn.math.pow (math.pow(d, i))
 DSL:
 ```
@@ -677,6 +1300,28 @@ ${math.pow(d, i)}
 TypeScript:
 ```
 runtime.mathPow(scope.d, scope.i)
+```
+Runtime helpers: mathPow
+Go:
+```
+x1 := runtime.MathPow(scope.d, float64(scope.i))
+x1
+```
+Runtime helpers: mathPow
+Python:
+```
+runtime.math_pow(scope.d, scope.i)
+```
+Imports: runtime
+Runtime helpers: mathPow
+Kotlin:
+```
+Runtime.mathPow((scope.d).toDouble(), (scope.i).toDouble())
+```
+Runtime helpers: mathPow
+Swift:
+```
+(try Runtime.mathPow(scope.d, Double(scope.i)))
 ```
 Runtime helpers: mathPow
 
@@ -698,6 +1343,7 @@ Its result (double) goes on to: `math.floor(value: double) → int`; `math.ceil(
 `math.random() → double`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.random (math.random())
 DSL:
 ```
@@ -706,6 +1352,24 @@ ${math.random()}
 TypeScript:
 ```
 Math.random()
+```
+Go:
+```
+rand.Float64()
+```
+Imports: math/rand
+Python:
+```
+random.random()
+```
+Imports: random
+Kotlin:
+```
+kotlin.random.Random.Default.nextDouble()
+```
+Swift:
+```
+Double.random(in: 0..<1)
 ```
 
 #### Example (technical capability)
@@ -727,6 +1391,7 @@ The max argument (int) comes from: `math.floor(value: double) → int`; `math.ce
 `math.random_int(min: int, max: int) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.random_int (math.random_int(i, j))
 DSL:
 ```
@@ -735,6 +1400,24 @@ ${math.random_int(i, j)}
 TypeScript:
 ```
 (Math.floor(Math.random() * ((scope.j) - (scope.i) + 1)) + (scope.i))
+```
+Go:
+```
+(int64(rand.Intn(int(scope.j-scope.i+1))) + scope.i)
+```
+Imports: math/rand
+Python:
+```
+random.randint(scope.i, scope.j)
+```
+Imports: random
+Kotlin:
+```
+kotlin.random.Random.Default.nextLong(scope.i, (scope.j + 1))
+```
+Swift:
+```
+Int64.random(in: scope.i...scope.j)
 ```
 
 #### Example (technical capability)
@@ -756,6 +1439,7 @@ Its result (double) goes on to: `math.floor(value: double) → int`; `math.ceil(
 `math.sqrt(value: double) → double`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.sqrt (math.sqrt(d))
 DSL:
 ```
@@ -764,6 +1448,28 @@ ${math.sqrt(d)}
 TypeScript:
 ```
 runtime.mathSqrt(scope.d)
+```
+Runtime helpers: mathSqrt
+Go:
+```
+x1 := runtime.MathSqrt(scope.d)
+x1
+```
+Runtime helpers: mathSqrt
+Python:
+```
+runtime.math_sqrt(scope.d)
+```
+Imports: runtime
+Runtime helpers: mathSqrt
+Kotlin:
+```
+Runtime.mathSqrt(scope.d)
+```
+Runtime helpers: mathSqrt
+Swift:
+```
+(try Runtime.mathSqrt(scope.d))
 ```
 Runtime helpers: mathSqrt
 
@@ -786,6 +1492,7 @@ Its result (double) goes on to: `math.floor(value: double) → int`; `math.ceil(
 `math.log(value: double) → double`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.math.log (math.log(d))
 DSL:
 ```
@@ -794,6 +1501,28 @@ ${math.log(d)}
 TypeScript:
 ```
 runtime.mathLog(scope.d)
+```
+Runtime helpers: mathLog
+Go:
+```
+x1 := runtime.MathLog(scope.d)
+x1
+```
+Runtime helpers: mathLog
+Python:
+```
+runtime.math_log(scope.d)
+```
+Imports: runtime
+Runtime helpers: mathLog
+Kotlin:
+```
+Runtime.mathLog(scope.d)
+```
+Runtime helpers: mathLog
+Swift:
+```
+(try Runtime.mathLog(scope.d))
 ```
 Runtime helpers: mathLog
 
@@ -817,6 +1546,7 @@ Its result (decimal) goes on to: `decimal.sub(a: int | double | decimal, b: int 
 `decimal.add(a: int | double | decimal, b: int | double | decimal) → decimal`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.decimal.add (decimal.add(i, j))
 DSL:
 ```
@@ -827,6 +1557,29 @@ TypeScript:
 runtime.decimalAdd(String(scope.i), String(scope.j))
 ```
 Runtime helpers: decimalAdd, decimalFormat, decimalScale
+Go:
+```
+x1 := runtime.DecimalAdd(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalAdd, decimalAlign, decimalFormat, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_add(scope.i, scope.j)
+```
+Imports: runtime
+Runtime helpers: decimalAdd
+Kotlin:
+```
+Runtime.decimalAdd((scope.i).toString(), (scope.j).toString())
+```
+Runtime helpers: decimalAdd, decimalParse
+Swift:
+```
+(try Runtime.decimalAdd(String(describing: scope.i), String(describing: scope.j)))
+```
+Runtime helpers: decimalAdd, decimalFormat, decimalParse, decimalScale
 ##### fn.decimal.add (decimal.add(d, i))
 DSL:
 ```
@@ -837,6 +1590,29 @@ TypeScript:
 runtime.decimalAdd(String(scope.d), String(scope.i))
 ```
 Runtime helpers: decimalAdd, decimalFormat, decimalScale
+Go:
+```
+x1 := runtime.DecimalAdd(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalAdd, decimalAlign, decimalFormat, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_add(scope.d, scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd
+Kotlin:
+```
+Runtime.decimalAdd((scope.d).toString(), (scope.i).toString())
+```
+Runtime helpers: decimalAdd, decimalParse
+Swift:
+```
+(try Runtime.decimalAdd(String(describing: scope.d), String(describing: scope.i)))
+```
+Runtime helpers: decimalAdd, decimalFormat, decimalParse, decimalScale
 ##### fn.decimal.add (decimal.add(decimal.parse(s), i))
 DSL:
 ```
@@ -847,6 +1623,30 @@ TypeScript:
 runtime.decimalAdd(runtime.decimalFromText(scope.s), String(scope.i))
 ```
 Runtime helpers: decimalAdd, decimalFormat, decimalFromText, decimalScale
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalAdd(x1, strconv.FormatInt(scope.i, 10))
+x2
+```
+Imports: strconv
+Runtime helpers: decimalAdd, decimalAlign, decimalFormat, decimalFromText, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_add(runtime.decimal_from_text(scope.s), scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalFromText
+Kotlin:
+```
+Runtime.decimalAdd(Runtime.decimalFromText(scope.s), (scope.i).toString())
+```
+Runtime helpers: decimalAdd, decimalFromText, decimalParse
+Swift:
+```
+(try Runtime.decimalAdd((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
+```
+Runtime helpers: decimalAdd, decimalFormat, decimalFromText, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -868,6 +1668,7 @@ Its result (decimal) goes on to: `decimal.add(a: int | double | decimal, b: int 
 `decimal.sub(a: int | double | decimal, b: int | double | decimal) → decimal`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.decimal.sub (decimal.sub(i, j))
 DSL:
 ```
@@ -878,6 +1679,29 @@ TypeScript:
 runtime.decimalSub(String(scope.i), String(scope.j))
 ```
 Runtime helpers: decimalFormat, decimalScale, decimalSub
+Go:
+```
+x1 := runtime.DecimalSub(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalFormat, decimalParse, decimalPow10, decimalSub
+Python:
+```
+runtime.decimal_sub(scope.i, scope.j)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalSub
+Kotlin:
+```
+Runtime.decimalSub((scope.i).toString(), (scope.j).toString())
+```
+Runtime helpers: decimalParse, decimalSub
+Swift:
+```
+(try Runtime.decimalSub(String(describing: scope.i), String(describing: scope.j)))
+```
+Runtime helpers: decimalFormat, decimalParse, decimalScale, decimalSub
 ##### fn.decimal.sub (decimal.sub(d, i))
 DSL:
 ```
@@ -888,6 +1712,29 @@ TypeScript:
 runtime.decimalSub(String(scope.d), String(scope.i))
 ```
 Runtime helpers: decimalFormat, decimalScale, decimalSub
+Go:
+```
+x1 := runtime.DecimalSub(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalFormat, decimalParse, decimalPow10, decimalSub
+Python:
+```
+runtime.decimal_sub(scope.d, scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalSub
+Kotlin:
+```
+Runtime.decimalSub((scope.d).toString(), (scope.i).toString())
+```
+Runtime helpers: decimalParse, decimalSub
+Swift:
+```
+(try Runtime.decimalSub(String(describing: scope.d), String(describing: scope.i)))
+```
+Runtime helpers: decimalFormat, decimalParse, decimalScale, decimalSub
 ##### fn.decimal.sub (decimal.sub(decimal.parse(s), i))
 DSL:
 ```
@@ -898,6 +1745,30 @@ TypeScript:
 runtime.decimalSub(runtime.decimalFromText(scope.s), String(scope.i))
 ```
 Runtime helpers: decimalFormat, decimalFromText, decimalScale, decimalSub
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalSub(x1, strconv.FormatInt(scope.i, 10))
+x2
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalFormat, decimalFromText, decimalParse, decimalPow10, decimalSub
+Python:
+```
+runtime.decimal_sub(runtime.decimal_from_text(scope.s), scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalFromText, decimalSub
+Kotlin:
+```
+Runtime.decimalSub(Runtime.decimalFromText(scope.s), (scope.i).toString())
+```
+Runtime helpers: decimalFromText, decimalParse, decimalSub
+Swift:
+```
+(try Runtime.decimalSub((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalScale, decimalSub
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -919,6 +1790,7 @@ Its result (decimal) goes on to: `decimal.add(a: int | double | decimal, b: int 
 `decimal.mul(a: int | double | decimal, b: int | double | decimal) → decimal`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.decimal.mul (decimal.mul(i, j))
 DSL:
 ```
@@ -929,6 +1801,29 @@ TypeScript:
 runtime.decimalMul(String(scope.i), String(scope.j))
 ```
 Runtime helpers: decimalFormat, decimalMul, decimalScale
+Go:
+```
+x1 := runtime.DecimalMul(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalFormat, decimalMul, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_mul(scope.i, scope.j)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalMul
+Kotlin:
+```
+Runtime.decimalMul((scope.i).toString(), (scope.j).toString())
+```
+Runtime helpers: decimalMul, decimalParse
+Swift:
+```
+(try Runtime.decimalMul(String(describing: scope.i), String(describing: scope.j)))
+```
+Runtime helpers: decimalFormat, decimalMul, decimalParse, decimalScale
 ##### fn.decimal.mul (decimal.mul(d, i))
 DSL:
 ```
@@ -939,6 +1834,29 @@ TypeScript:
 runtime.decimalMul(String(scope.d), String(scope.i))
 ```
 Runtime helpers: decimalFormat, decimalMul, decimalScale
+Go:
+```
+x1 := runtime.DecimalMul(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalFormat, decimalMul, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_mul(scope.d, scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalMul
+Kotlin:
+```
+Runtime.decimalMul((scope.d).toString(), (scope.i).toString())
+```
+Runtime helpers: decimalMul, decimalParse
+Swift:
+```
+(try Runtime.decimalMul(String(describing: scope.d), String(describing: scope.i)))
+```
+Runtime helpers: decimalFormat, decimalMul, decimalParse, decimalScale
 ##### fn.decimal.mul (decimal.mul(decimal.parse(s), i))
 DSL:
 ```
@@ -949,6 +1867,30 @@ TypeScript:
 runtime.decimalMul(runtime.decimalFromText(scope.s), String(scope.i))
 ```
 Runtime helpers: decimalFormat, decimalFromText, decimalMul, decimalScale
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalMul(x1, strconv.FormatInt(scope.i, 10))
+x2
+```
+Imports: strconv
+Runtime helpers: decimalFormat, decimalFromText, decimalMul, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_mul(runtime.decimal_from_text(scope.s), scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalFromText, decimalMul
+Kotlin:
+```
+Runtime.decimalMul(Runtime.decimalFromText(scope.s), (scope.i).toString())
+```
+Runtime helpers: decimalFromText, decimalMul, decimalParse
+Swift:
+```
+(try Runtime.decimalMul((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalMul, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -970,6 +1912,7 @@ Its result (decimal) goes on to: `decimal.add(a: int | double | decimal, b: int 
 `decimal.div(a: int | double | decimal, b: int | double | decimal) → decimal`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.decimal.div (decimal.div(i, j))
 DSL:
 ```
@@ -980,6 +1923,29 @@ TypeScript:
 runtime.decimalDiv(String(scope.i), String(scope.j))
 ```
 Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalScale
+Go:
+```
+x1 := runtime.DecimalDiv(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_div(scope.i, scope.j)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalDiv
+Kotlin:
+```
+Runtime.decimalDiv((scope.i).toString(), (scope.j).toString())
+```
+Runtime helpers: decimalDiv, decimalParse
+Swift:
+```
+(try Runtime.decimalDiv(String(describing: scope.i), String(describing: scope.j)))
+```
+Runtime helpers: decimalDiv, decimalFormat, decimalParse
 ##### fn.decimal.div (decimal.div(d, i))
 DSL:
 ```
@@ -990,6 +1956,29 @@ TypeScript:
 runtime.decimalDiv(String(scope.d), String(scope.i))
 ```
 Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalScale
+Go:
+```
+x1 := runtime.DecimalDiv(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_div(scope.d, scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalDiv
+Kotlin:
+```
+Runtime.decimalDiv((scope.d).toString(), (scope.i).toString())
+```
+Runtime helpers: decimalDiv, decimalParse
+Swift:
+```
+(try Runtime.decimalDiv(String(describing: scope.d), String(describing: scope.i)))
+```
+Runtime helpers: decimalDiv, decimalFormat, decimalParse
 ##### fn.decimal.div (decimal.div(decimal.parse(s), i))
 DSL:
 ```
@@ -1000,6 +1989,30 @@ TypeScript:
 runtime.decimalDiv(runtime.decimalFromText(scope.s), String(scope.i))
 ```
 Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalFromText, decimalScale
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalDiv(x1, strconv.FormatInt(scope.i, 10))
+x2
+```
+Imports: strconv
+Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalFromText, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_div(runtime.decimal_from_text(scope.s), scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalDiv, decimalFromText
+Kotlin:
+```
+Runtime.decimalDiv(Runtime.decimalFromText(scope.s), (scope.i).toString())
+```
+Runtime helpers: decimalDiv, decimalFromText, decimalParse
+Swift:
+```
+(try Runtime.decimalDiv((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
+```
+Runtime helpers: decimalDiv, decimalFormat, decimalFromText, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1020,6 +2033,7 @@ The b argument (int | double | decimal) comes from: `decimal.add(a: int | double
 `decimal.eq(a: int | double | decimal, b: int | double | decimal) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.decimal.eq (decimal.eq(i, j))
 DSL:
 ```
@@ -1030,6 +2044,29 @@ TypeScript:
 runtime.decimalEq(String(scope.i), String(scope.j))
 ```
 Runtime helpers: decimalEq, decimalScale
+Go:
+```
+x1 := runtime.DecimalEq(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalEq, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_eq(scope.i, scope.j)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalEq
+Kotlin:
+```
+Runtime.decimalEq((scope.i).toString(), (scope.j).toString())
+```
+Runtime helpers: decimalEq, decimalParse
+Swift:
+```
+(try Runtime.decimalEq(String(describing: scope.i), String(describing: scope.j)))
+```
+Runtime helpers: decimalEq, decimalParse
 ##### fn.decimal.eq (decimal.eq(d, i))
 DSL:
 ```
@@ -1040,6 +2077,29 @@ TypeScript:
 runtime.decimalEq(String(scope.d), String(scope.i))
 ```
 Runtime helpers: decimalEq, decimalScale
+Go:
+```
+x1 := runtime.DecimalEq(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalEq, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_eq(scope.d, scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalEq
+Kotlin:
+```
+Runtime.decimalEq((scope.d).toString(), (scope.i).toString())
+```
+Runtime helpers: decimalEq, decimalParse
+Swift:
+```
+(try Runtime.decimalEq(String(describing: scope.d), String(describing: scope.i)))
+```
+Runtime helpers: decimalEq, decimalParse
 ##### fn.decimal.eq (decimal.eq(decimal.parse(s), i))
 DSL:
 ```
@@ -1050,6 +2110,30 @@ TypeScript:
 runtime.decimalEq(runtime.decimalFromText(scope.s), String(scope.i))
 ```
 Runtime helpers: decimalEq, decimalFormat, decimalFromText, decimalScale
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalEq(x1, strconv.FormatInt(scope.i, 10))
+x2
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalEq, decimalFormat, decimalFromText, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_eq(runtime.decimal_from_text(scope.s), scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalEq, decimalFromText
+Kotlin:
+```
+Runtime.decimalEq(Runtime.decimalFromText(scope.s), (scope.i).toString())
+```
+Runtime helpers: decimalEq, decimalFromText, decimalParse
+Swift:
+```
+(try Runtime.decimalEq((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
+```
+Runtime helpers: decimalEq, decimalFormat, decimalFromText, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1070,6 +2154,7 @@ The b argument (int | double | decimal) comes from: `decimal.add(a: int | double
 `decimal.gt(a: int | double | decimal, b: int | double | decimal) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.decimal.gt (decimal.gt(i, j))
 DSL:
 ```
@@ -1080,6 +2165,29 @@ TypeScript:
 runtime.decimalGt(String(scope.i), String(scope.j))
 ```
 Runtime helpers: decimalGt, decimalScale
+Go:
+```
+x1 := runtime.DecimalGt(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalGt, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_gt(scope.i, scope.j)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalGt
+Kotlin:
+```
+Runtime.decimalGt((scope.i).toString(), (scope.j).toString())
+```
+Runtime helpers: decimalGt, decimalParse
+Swift:
+```
+(try Runtime.decimalGt(String(describing: scope.i), String(describing: scope.j)))
+```
+Runtime helpers: decimalGt, decimalParse
 ##### fn.decimal.gt (decimal.gt(d, i))
 DSL:
 ```
@@ -1090,6 +2198,29 @@ TypeScript:
 runtime.decimalGt(String(scope.d), String(scope.i))
 ```
 Runtime helpers: decimalGt, decimalScale
+Go:
+```
+x1 := runtime.DecimalGt(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalGt, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_gt(scope.d, scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalGt
+Kotlin:
+```
+Runtime.decimalGt((scope.d).toString(), (scope.i).toString())
+```
+Runtime helpers: decimalGt, decimalParse
+Swift:
+```
+(try Runtime.decimalGt(String(describing: scope.d), String(describing: scope.i)))
+```
+Runtime helpers: decimalGt, decimalParse
 ##### fn.decimal.gt (decimal.gt(decimal.parse(s), i))
 DSL:
 ```
@@ -1100,6 +2231,30 @@ TypeScript:
 runtime.decimalGt(runtime.decimalFromText(scope.s), String(scope.i))
 ```
 Runtime helpers: decimalFormat, decimalFromText, decimalGt, decimalScale
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalGt(x1, strconv.FormatInt(scope.i, 10))
+x2
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalFormat, decimalFromText, decimalGt, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_gt(runtime.decimal_from_text(scope.s), scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalFromText, decimalGt
+Kotlin:
+```
+Runtime.decimalGt(Runtime.decimalFromText(scope.s), (scope.i).toString())
+```
+Runtime helpers: decimalFromText, decimalGt, decimalParse
+Swift:
+```
+(try Runtime.decimalGt((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalGt, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1120,6 +2275,7 @@ The b argument (int | double | decimal) comes from: `decimal.add(a: int | double
 `decimal.gte(a: int | double | decimal, b: int | double | decimal) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.decimal.gte (decimal.gte(i, j))
 DSL:
 ```
@@ -1130,6 +2286,29 @@ TypeScript:
 runtime.decimalGte(String(scope.i), String(scope.j))
 ```
 Runtime helpers: decimalGte, decimalScale
+Go:
+```
+x1 := runtime.DecimalGte(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalGte, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_gte(scope.i, scope.j)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalGte
+Kotlin:
+```
+Runtime.decimalGte((scope.i).toString(), (scope.j).toString())
+```
+Runtime helpers: decimalGte, decimalParse
+Swift:
+```
+(try Runtime.decimalGte(String(describing: scope.i), String(describing: scope.j)))
+```
+Runtime helpers: decimalGte, decimalParse
 ##### fn.decimal.gte (decimal.gte(d, i))
 DSL:
 ```
@@ -1140,6 +2319,29 @@ TypeScript:
 runtime.decimalGte(String(scope.d), String(scope.i))
 ```
 Runtime helpers: decimalGte, decimalScale
+Go:
+```
+x1 := runtime.DecimalGte(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalGte, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_gte(scope.d, scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalGte
+Kotlin:
+```
+Runtime.decimalGte((scope.d).toString(), (scope.i).toString())
+```
+Runtime helpers: decimalGte, decimalParse
+Swift:
+```
+(try Runtime.decimalGte(String(describing: scope.d), String(describing: scope.i)))
+```
+Runtime helpers: decimalGte, decimalParse
 ##### fn.decimal.gte (decimal.gte(decimal.parse(s), i))
 DSL:
 ```
@@ -1150,6 +2352,30 @@ TypeScript:
 runtime.decimalGte(runtime.decimalFromText(scope.s), String(scope.i))
 ```
 Runtime helpers: decimalFormat, decimalFromText, decimalGte, decimalScale
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalGte(x1, strconv.FormatInt(scope.i, 10))
+x2
+```
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalFormat, decimalFromText, decimalGte, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_gte(runtime.decimal_from_text(scope.s), scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalFromText, decimalGte
+Kotlin:
+```
+Runtime.decimalGte(Runtime.decimalFromText(scope.s), (scope.i).toString())
+```
+Runtime helpers: decimalFromText, decimalGte, decimalParse
+Swift:
+```
+(try Runtime.decimalGte((try Runtime.decimalFromText(scope.s)), String(describing: scope.i)))
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalGte, decimalParse, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1170,6 +2396,7 @@ Its result (decimal) goes on to: `decimal.add(a: int | double | decimal, b: int 
 `decimal.round(value: int | double | decimal, scale: int) → decimal`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.decimal.round (decimal.round(i, j))
 DSL:
 ```
@@ -1180,6 +2407,29 @@ TypeScript:
 runtime.decimalRound(String(scope.i), scope.j)
 ```
 Runtime helpers: decimalDivRound, decimalFormat, decimalRound, decimalScale
+Go:
+```
+x1 := runtime.DecimalRound(strconv.FormatInt(scope.i, 10), scope.j)
+x1
+```
+Imports: strconv
+Runtime helpers: decimalDivRound, decimalFormat, decimalParse, decimalPow10, decimalRound
+Python:
+```
+runtime.decimal_round(scope.i, scope.j)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalRound
+Kotlin:
+```
+Runtime.decimalRound((scope.i).toString(), scope.j)
+```
+Runtime helpers: decimalParse, decimalRound
+Swift:
+```
+(try Runtime.decimalRound(String(describing: scope.i), scope.j))
+```
+Runtime helpers: decimalFormat, decimalParse, decimalRound
 ##### fn.decimal.round (decimal.round(d, i))
 DSL:
 ```
@@ -1190,6 +2440,29 @@ TypeScript:
 runtime.decimalRound(String(scope.d), scope.i)
 ```
 Runtime helpers: decimalDivRound, decimalFormat, decimalRound, decimalScale
+Go:
+```
+x1 := runtime.DecimalRound(strconv.FormatFloat(scope.d, 'g', -1, 64), scope.i)
+x1
+```
+Imports: strconv
+Runtime helpers: decimalDivRound, decimalFormat, decimalParse, decimalPow10, decimalRound
+Python:
+```
+runtime.decimal_round(scope.d, scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalRound
+Kotlin:
+```
+Runtime.decimalRound((scope.d).toString(), scope.i)
+```
+Runtime helpers: decimalParse, decimalRound
+Swift:
+```
+(try Runtime.decimalRound(String(describing: scope.d), scope.i))
+```
+Runtime helpers: decimalFormat, decimalParse, decimalRound
 ##### fn.decimal.round (decimal.round(decimal.parse(s), i))
 DSL:
 ```
@@ -1200,6 +2473,29 @@ TypeScript:
 runtime.decimalRound(runtime.decimalFromText(scope.s), scope.i)
 ```
 Runtime helpers: decimalDivRound, decimalFormat, decimalFromText, decimalRound, decimalScale
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalRound(x1, scope.i)
+x2
+```
+Runtime helpers: decimalDivRound, decimalFormat, decimalFromText, decimalParse, decimalPow10, decimalRound
+Python:
+```
+runtime.decimal_round(runtime.decimal_from_text(scope.s), scope.i)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalFromText, decimalRound
+Kotlin:
+```
+Runtime.decimalRound(Runtime.decimalFromText(scope.s), scope.i)
+```
+Runtime helpers: decimalFromText, decimalParse, decimalRound
+Swift:
+```
+(try Runtime.decimalRound((try Runtime.decimalFromText(scope.s)), scope.i))
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalRound, decimalScale
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1219,6 +2515,7 @@ Its result (decimal) goes on to: `decimal.add(a: int | double | decimal, b: int 
 `decimal.from_double(value: double) → decimal`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.decimal.from_double (decimal.from_double(d))
 DSL:
 ```
@@ -1227,6 +2524,23 @@ ${decimal.from_double(d)}
 TypeScript:
 ```
 String(scope.d)
+```
+Go:
+```
+strconv.FormatFloat(scope.d, 'g', -1, 64)
+```
+Imports: strconv
+Python:
+```
+repr(scope.d)
+```
+Kotlin:
+```
+(scope.d).toString()
+```
+Swift:
+```
+String(describing: scope.d)
 ```
 
 ### function decimal.parse
@@ -1240,6 +2554,7 @@ Its result (decimal) goes on to: `decimal.add(a: int | double | decimal, b: int 
 `decimal.parse(text: string) → decimal`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.decimal.parse (decimal.parse(s))
 DSL:
 ```
@@ -1250,6 +2565,28 @@ TypeScript:
 runtime.decimalFromText(scope.s)
 ```
 Runtime helpers: decimalFormat, decimalFromText, decimalScale
+Go:
+```
+x1 := runtime.DecimalFromText(scope.s)
+x1
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalPow10
+Python:
+```
+runtime.decimal_from_text(scope.s)
+```
+Imports: runtime
+Runtime helpers: decimalAdd, decimalFromText
+Kotlin:
+```
+Runtime.decimalFromText(scope.s)
+```
+Runtime helpers: decimalFromText, decimalParse
+Swift:
+```
+(try Runtime.decimalFromText(scope.s))
+```
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalScale
 
 ### function text.upper
 A system function of the expression language: its call form and its result. What it does: the text in upper case.
@@ -1263,6 +2600,7 @@ Its result (string) goes on to: `text.lower(value: string) → string`; `text.tr
 `text.upper(value: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.upper (text.upper(s))
 DSL:
 ```
@@ -1271,6 +2609,23 @@ ${text.upper(s)}
 TypeScript:
 ```
 scope.s.toUpperCase()
+```
+Go:
+```
+strings.ToUpper(scope.s)
+```
+Imports: strings
+Python:
+```
+scope.s.upper()
+```
+Kotlin:
+```
+scope.s.uppercase()
+```
+Swift:
+```
+scope.s.uppercased()
 ```
 
 #### Example (technical capability)
@@ -1292,6 +2647,7 @@ Its result (string) goes on to: `text.upper(value: string) → string`; `text.tr
 `text.lower(value: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.lower (text.lower(s))
 DSL:
 ```
@@ -1300,6 +2656,23 @@ ${text.lower(s)}
 TypeScript:
 ```
 scope.s.toLowerCase()
+```
+Go:
+```
+strings.ToLower(scope.s)
+```
+Imports: strings
+Python:
+```
+scope.s.lower()
+```
+Kotlin:
+```
+scope.s.lowercase()
+```
+Swift:
+```
+scope.s.lowercased()
 ```
 
 #### Example (technical capability)
@@ -1321,6 +2694,7 @@ Its result (string) goes on to: `text.upper(value: string) → string`; `text.lo
 `text.trim(value: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.trim (text.trim(s))
 DSL:
 ```
@@ -1329,6 +2703,27 @@ ${text.trim(s)}
 TypeScript:
 ```
 runtime.textTrim(scope.s)
+```
+Runtime helpers: textTrim
+Go:
+```
+runtime.TextTrim(scope.s)
+```
+Runtime helpers: textTrim
+Python:
+```
+runtime.text_trim(scope.s)
+```
+Imports: runtime
+Runtime helpers: textTrim
+Kotlin:
+```
+Runtime.textTrim(scope.s)
+```
+Runtime helpers: textTrim
+Swift:
+```
+Runtime.textTrim(scope.s)
 ```
 Runtime helpers: textTrim
 
@@ -1350,6 +2745,7 @@ The value argument (string) comes from: `text.upper(value: string) → string`; 
 `text.len(value: string) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.len (text.len(s))
 DSL:
 ```
@@ -1358,6 +2754,24 @@ ${text.len(s)}
 TypeScript:
 ```
 [...scope.s].length
+```
+Go:
+```
+int64(utf8.RuneCountInString(scope.s))
+```
+Imports: unicode/utf8
+Python:
+```
+len(scope.s)
+```
+Kotlin:
+```
+Runtime.textLen(scope.s)
+```
+Runtime helpers: textLen
+Swift:
+```
+Int64(scope.s.unicodeScalars.count)
 ```
 
 #### Example (technical capability)
@@ -1380,6 +2794,7 @@ Its result (list<string>) goes on to: `text.join(list: list<string>, separator: 
 `text.split(value: string, separator: string) → list<string>`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.split (text.split(s, s2))
 DSL:
 ```
@@ -1388,6 +2803,23 @@ ${text.split(s, s2)}
 TypeScript:
 ```
 scope.s.split(scope.s2)
+```
+Go:
+```
+strings.Split(scope.s, scope.s2)
+```
+Imports: strings
+Python:
+```
+scope.s.split(scope.s2)
+```
+Kotlin:
+```
+scope.s.split(scope.s2)
+```
+Swift:
+```
+scope.s.components(separatedBy: scope.s2)
 ```
 
 #### Example (technical capability)
@@ -1410,6 +2842,7 @@ Its result (string) goes on to: `text.upper(value: string) → string`; `text.lo
 `text.join(list: list<string>, separator: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.join (text.join(names, ", "))
 DSL:
 ```
@@ -1418,6 +2851,23 @@ ${text.join(names, ", ")}
 TypeScript:
 ```
 scope.names.join(", ")
+```
+Go:
+```
+strings.Join(scope.names, ", ")
+```
+Imports: strings
+Python:
+```
+", ".join(scope.names)
+```
+Kotlin:
+```
+scope.names.joinToString(", ")
+```
+Swift:
+```
+scope.names.joined(separator: ", ")
 ```
 
 #### Example (technical capability)
@@ -1439,6 +2889,7 @@ The prefix argument (string) comes from: `text.upper(value: string) → string`;
 `text.starts_with(value: string, prefix: string) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.starts_with (text.starts_with(s, s2))
 DSL:
 ```
@@ -1447,6 +2898,23 @@ ${text.starts_with(s, s2)}
 TypeScript:
 ```
 scope.s.startsWith(scope.s2)
+```
+Go:
+```
+strings.HasPrefix(scope.s, scope.s2)
+```
+Imports: strings
+Python:
+```
+scope.s.startswith(scope.s2)
+```
+Kotlin:
+```
+scope.s.startsWith(scope.s2)
+```
+Swift:
+```
+scope.s.hasPrefix(scope.s2)
 ```
 
 #### Example (technical capability)
@@ -1468,6 +2936,7 @@ The suffix argument (string) comes from: `text.upper(value: string) → string`;
 `text.ends_with(value: string, suffix: string) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.ends_with (text.ends_with(s, s2))
 DSL:
 ```
@@ -1476,6 +2945,23 @@ ${text.ends_with(s, s2)}
 TypeScript:
 ```
 scope.s.endsWith(scope.s2)
+```
+Go:
+```
+strings.HasSuffix(scope.s, scope.s2)
+```
+Imports: strings
+Python:
+```
+scope.s.endswith(scope.s2)
+```
+Kotlin:
+```
+scope.s.endsWith(scope.s2)
+```
+Swift:
+```
+scope.s.hasSuffix(scope.s2)
 ```
 
 #### Example (technical capability)
@@ -1497,6 +2983,7 @@ The search argument (string) comes from: `text.upper(value: string) → string`;
 `text.contains(value: string, search: string) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.contains (text.contains(s, s2))
 DSL:
 ```
@@ -1505,6 +2992,23 @@ ${text.contains(s, s2)}
 TypeScript:
 ```
 scope.s.includes(scope.s2)
+```
+Go:
+```
+strings.Contains(scope.s, scope.s2)
+```
+Imports: strings
+Python:
+```
+(scope.s2 in scope.s)
+```
+Kotlin:
+```
+scope.s.contains(scope.s2)
+```
+Swift:
+```
+scope.s.contains(scope.s2)
 ```
 
 #### Example (technical capability)
@@ -1528,6 +3032,7 @@ Its result (string) goes on to: `text.upper(value: string) → string`; `text.lo
 `text.replace(value: string, search: string, replacement: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.replace (text.replace(s, s2, s2))
 DSL:
 ```
@@ -1536,6 +3041,23 @@ ${text.replace(s, s2, s2)}
 TypeScript:
 ```
 scope.s.replaceAll(scope.s2, scope.s2)
+```
+Go:
+```
+strings.ReplaceAll(scope.s, scope.s2, scope.s2)
+```
+Imports: strings
+Python:
+```
+scope.s.replace(scope.s2, scope.s2)
+```
+Kotlin:
+```
+scope.s.replace(scope.s2, scope.s2)
+```
+Swift:
+```
+scope.s.replacingOccurrences(of: scope.s2, with: scope.s2)
 ```
 
 #### Example (technical capability)
@@ -1559,6 +3081,7 @@ Its result (string) goes on to: `text.upper(value: string) → string`; `text.lo
 `text.substring(value: string, start: int, end: int) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.substring (text.substring(s, i, j))
 DSL:
 ```
@@ -1567,6 +3090,27 @@ ${text.substring(s, i, j)}
 TypeScript:
 ```
 runtime.textSubstring(scope.s, scope.i, scope.j)
+```
+Runtime helpers: textSubstring
+Go:
+```
+runtime.TextSubstring(scope.s, scope.i, scope.j)
+```
+Runtime helpers: textSubstring
+Python:
+```
+runtime.text_substring(scope.s, scope.i, scope.j)
+```
+Imports: runtime
+Runtime helpers: textSubstring
+Kotlin:
+```
+Runtime.textSubstring(scope.s, scope.i, scope.j)
+```
+Runtime helpers: textSubstring
+Swift:
+```
+Runtime.textSubstring(scope.s, scope.i, scope.j)
 ```
 Runtime helpers: textSubstring
 
@@ -1589,6 +3133,7 @@ The search argument (string) comes from: `text.upper(value: string) → string`;
 `text.index_of(value: string, search: string) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.index_of (text.index_of(s, s2))
 DSL:
 ```
@@ -1597,6 +3142,25 @@ ${text.index_of(s, s2)}
 TypeScript:
 ```
 runtime.textIndexOf(scope.s, scope.s2)
+```
+Runtime helpers: textIndexOf
+Go:
+```
+runtime.TextIndexOf(scope.s, scope.s2)
+```
+Runtime helpers: textIndexOf
+Python:
+```
+scope.s.find(scope.s2)
+```
+Kotlin:
+```
+Runtime.textIndexOf(scope.s, scope.s2)
+```
+Runtime helpers: textIndexOf
+Swift:
+```
+Runtime.textIndexOf(scope.s, scope.s2)
 ```
 Runtime helpers: textIndexOf
 
@@ -1619,6 +3183,7 @@ The pattern argument (string) comes from: `text.upper(value: string) → string`
 `text.match_regex(value: string, pattern: string) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.match_regex (text.match_regex(s, s2))
 DSL:
 ```
@@ -1627,6 +3192,28 @@ ${text.match_regex(s, s2)}
 TypeScript:
 ```
 runtime.textMatchRegex(scope.s, scope.s2)
+```
+Runtime helpers: regexCompile, textMatchRegex
+Go:
+```
+x1 := runtime.TextMatchRegex(scope.s, scope.s2)
+x1
+```
+Runtime helpers: regexCompile, textMatchRegex
+Python:
+```
+runtime.text_match_regex(scope.s, scope.s2)
+```
+Imports: runtime
+Runtime helpers: regexCompile, textMatchRegex
+Kotlin:
+```
+Runtime.textMatchRegex(scope.s, scope.s2)
+```
+Runtime helpers: regexCompile, textMatchRegex
+Swift:
+```
+(try Runtime.textMatchRegex(scope.s, scope.s2))
 ```
 Runtime helpers: regexCompile, textMatchRegex
 
@@ -1650,6 +3237,7 @@ Its result (list<string>) goes on to: `text.join(list: list<string>, separator: 
 `text.find_all_regex(value: string, pattern: string) → list<string>`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.find_all_regex (text.find_all_regex(s, s2))
 DSL:
 ```
@@ -1658,6 +3246,28 @@ ${text.find_all_regex(s, s2)}
 TypeScript:
 ```
 runtime.textFindAllRegex(scope.s, scope.s2)
+```
+Runtime helpers: regexCompile, textFindAllRegex
+Go:
+```
+x1 := runtime.TextFindAllRegex(scope.s, scope.s2)
+x1
+```
+Runtime helpers: regexCompile, textFindAllRegex
+Python:
+```
+runtime.text_find_all_regex(scope.s, scope.s2)
+```
+Imports: runtime
+Runtime helpers: regexCompile, textFindAllRegex
+Kotlin:
+```
+Runtime.textFindAllRegex(scope.s, scope.s2)
+```
+Runtime helpers: regexCompile, textFindAllRegex
+Swift:
+```
+(try Runtime.textFindAllRegex(scope.s, scope.s2))
 ```
 Runtime helpers: regexCompile, textFindAllRegex
 
@@ -1682,6 +3292,7 @@ Its result (string) goes on to: `text.upper(value: string) → string`; `text.lo
 `text.replace_regex(value: string, pattern: string, replacement: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.replace_regex (text.replace_regex(s, s2, s2))
 DSL:
 ```
@@ -1690,6 +3301,28 @@ ${text.replace_regex(s, s2, s2)}
 TypeScript:
 ```
 runtime.textReplaceRegex(scope.s, scope.s2, scope.s2)
+```
+Runtime helpers: regexCompile, textExpandTemplate, textReplaceRegex
+Go:
+```
+x1 := runtime.TextReplaceRegex(scope.s, scope.s2, scope.s2)
+x1
+```
+Runtime helpers: regexCompile, textExpandTemplate, textReplaceRegex
+Python:
+```
+runtime.text_replace_regex(scope.s, scope.s2, scope.s2)
+```
+Imports: runtime
+Runtime helpers: regexCompile, textExpandTemplate, textReplaceRegex
+Kotlin:
+```
+Runtime.textReplaceRegex(scope.s, scope.s2, scope.s2)
+```
+Runtime helpers: regexCompile, textExpandTemplate, textReplaceRegex
+Swift:
+```
+(try Runtime.textReplaceRegex(scope.s, scope.s2, scope.s2))
 ```
 Runtime helpers: regexCompile, textExpandTemplate, textReplaceRegex
 
@@ -1711,6 +3344,7 @@ The value argument (string | uuid) comes from: `text.upper(value: string) → st
 `text.uuid(value?: string | uuid) → uuid`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.uuid (text.uuid())
 DSL:
 ```
@@ -1720,6 +3354,24 @@ TypeScript:
 ```
 crypto.randomUUID()
 ```
+Go:
+```
+runtime.TextUuid()
+```
+Runtime helpers: textUuid
+Python:
+```
+str(uuid.uuid4())
+```
+Imports: uuid
+Kotlin:
+```
+java.util.UUID.randomUUID()
+```
+Swift:
+```
+UUID()
+```
 ##### fn.text.uuid (text.uuid(s))
 DSL:
 ```
@@ -1728,6 +3380,28 @@ ${text.uuid(s)}
 TypeScript:
 ```
 runtime.parseUuid(scope.s)
+```
+Runtime helpers: parseUuid
+Go:
+```
+x1 := runtime.ParseUUID(scope.s)
+x1
+```
+Runtime helpers: parseUuid
+Python:
+```
+runtime.parse_uuid(scope.s)
+```
+Imports: runtime
+Runtime helpers: parseUuid
+Kotlin:
+```
+Runtime.parseUuid(scope.s)
+```
+Runtime helpers: parseUuid
+Swift:
+```
+(try Runtime.parseUuid(scope.s))
 ```
 Runtime helpers: parseUuid
 
@@ -1752,6 +3426,7 @@ Its result (string) goes on to: `text.upper(value: string) → string`; `text.lo
 `text.pad_start(value: string, length: int, char: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.pad_start (text.pad_start(s, i, s2))
 DSL:
 ```
@@ -1760,6 +3435,27 @@ ${text.pad_start(s, i, s2)}
 TypeScript:
 ```
 runtime.textPadStart(scope.s, scope.i, scope.s2)
+```
+Runtime helpers: textPadStart
+Go:
+```
+runtime.TextPadStart(scope.s, scope.i, scope.s2)
+```
+Runtime helpers: textPadStart
+Python:
+```
+runtime.text_pad_start(scope.s, scope.i, scope.s2)
+```
+Imports: runtime
+Runtime helpers: textPadStart
+Kotlin:
+```
+Runtime.textPadStart(scope.s, scope.i, scope.s2)
+```
+Runtime helpers: textPadStart
+Swift:
+```
+Runtime.textPadStart(scope.s, scope.i, scope.s2)
 ```
 Runtime helpers: textPadStart
 
@@ -1784,6 +3480,7 @@ Its result (string) goes on to: `text.upper(value: string) → string`; `text.lo
 `text.pad_end(value: string, length: int, char: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.pad_end (text.pad_end(s, i, s2))
 DSL:
 ```
@@ -1792,6 +3489,27 @@ ${text.pad_end(s, i, s2)}
 TypeScript:
 ```
 runtime.textPadEnd(scope.s, scope.i, scope.s2)
+```
+Runtime helpers: textPadEnd
+Go:
+```
+runtime.TextPadEnd(scope.s, scope.i, scope.s2)
+```
+Runtime helpers: textPadEnd
+Python:
+```
+runtime.text_pad_end(scope.s, scope.i, scope.s2)
+```
+Imports: runtime
+Runtime helpers: textPadEnd
+Kotlin:
+```
+Runtime.textPadEnd(scope.s, scope.i, scope.s2)
+```
+Runtime helpers: textPadEnd
+Swift:
+```
+Runtime.textPadEnd(scope.s, scope.i, scope.s2)
 ```
 Runtime helpers: textPadEnd
 
@@ -1815,6 +3533,7 @@ Its result (string) goes on to: `text.upper(value: string) → string`; `text.lo
 `text.repeat(value: string, count: int) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.repeat (text.repeat(s, i))
 DSL:
 ```
@@ -1823,6 +3542,23 @@ ${text.repeat(s, i)}
 TypeScript:
 ```
 scope.s.repeat(scope.i)
+```
+Go:
+```
+strings.Repeat(scope.s, int(scope.i))
+```
+Imports: strings
+Python:
+```
+(scope.s * scope.i)
+```
+Kotlin:
+```
+scope.s.repeat(scope.i.toInt())
+```
+Swift:
+```
+String(repeating: scope.s, count: Int(scope.i))
 ```
 
 #### Example (technical capability)
@@ -1845,6 +3581,7 @@ Its result (list<string>) goes on to: `text.join(list: list<string>, separator: 
 `text.capture_regex(value: string, pattern: string) → list<string>`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.capture_regex (text.capture_regex(s, s2))
 DSL:
 ```
@@ -1853,6 +3590,28 @@ ${text.capture_regex(s, s2)}
 TypeScript:
 ```
 runtime.textCaptureRegex(scope.s, scope.s2)
+```
+Runtime helpers: regexCompile, textCaptureRegex
+Go:
+```
+x1 := runtime.TextCaptureRegex(scope.s, scope.s2)
+x1
+```
+Runtime helpers: regexCompile, textCaptureRegex
+Python:
+```
+runtime.text_capture_regex(scope.s, scope.s2)
+```
+Imports: runtime
+Runtime helpers: regexCompile, textCaptureRegex
+Kotlin:
+```
+Runtime.textCaptureRegex(scope.s, scope.s2)
+```
+Runtime helpers: regexCompile, textCaptureRegex
+Swift:
+```
+(try Runtime.textCaptureRegex(scope.s, scope.s2))
 ```
 Runtime helpers: regexCompile, textCaptureRegex
 
@@ -1876,6 +3635,7 @@ Its result (list<string>) goes on to: `text.join(list: list<string>, separator: 
 `text.split_regex(value: string, pattern: string) → list<string>`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.text.split_regex (text.split_regex(s, s2))
 DSL:
 ```
@@ -1884,6 +3644,28 @@ ${text.split_regex(s, s2)}
 TypeScript:
 ```
 runtime.textSplitRegex(scope.s, scope.s2)
+```
+Runtime helpers: regexCompile, textSplitRegex
+Go:
+```
+x1 := runtime.TextSplitRegex(scope.s, scope.s2)
+x1
+```
+Runtime helpers: regexCompile, textSplitRegex
+Python:
+```
+runtime.text_split_regex(scope.s, scope.s2)
+```
+Imports: runtime
+Runtime helpers: regexCompile, textSplitRegex
+Kotlin:
+```
+Runtime.textSplitRegex(scope.s, scope.s2)
+```
+Runtime helpers: regexCompile, textSplitRegex
+Swift:
+```
+(try Runtime.textSplitRegex(scope.s, scope.s2))
 ```
 Runtime helpers: regexCompile, textSplitRegex
 
@@ -1905,6 +3687,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.len(list: list) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.len (list.len(xs))
 DSL:
 ```
@@ -1913,6 +3696,22 @@ ${list.len(xs)}
 TypeScript:
 ```
 scope.xs.length
+```
+Go:
+```
+int64(len(scope.xs))
+```
+Python:
+```
+len(scope.xs)
+```
+Kotlin:
+```
+scope.xs.size.toLong()
+```
+Swift:
+```
+Int64(scope.xs.count)
 ```
 
 #### Example (technical capability)
@@ -1933,6 +3732,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.contains(list: list, element: any) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.contains (list.contains(xs, i))
 DSL:
 ```
@@ -1941,6 +3741,23 @@ ${list.contains(xs, i)}
 TypeScript:
 ```
 scope.xs.includes(scope.i)
+```
+Go:
+```
+slices.Contains(scope.xs, scope.i)
+```
+Imports: slices
+Python:
+```
+(scope.i in scope.xs)
+```
+Kotlin:
+```
+scope.xs.contains(scope.i)
+```
+Swift:
+```
+scope.xs.contains(scope.i)
 ```
 
 #### Example (technical capability)
@@ -1962,6 +3779,7 @@ The b argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.concat(a: list, b: list) → a list of the first argument's elements and the added ones`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.concat (list.concat(xs, ys))
 DSL:
 ```
@@ -1970,6 +3788,23 @@ ${list.concat(xs, ys)}
 TypeScript:
 ```
 [...scope.xs, ...scope.ys]
+```
+Go:
+```
+runtime.ListConcat(scope.xs, scope.ys)
+```
+Runtime helpers: listConcat
+Python:
+```
+(scope.xs + scope.ys)
+```
+Kotlin:
+```
+(scope.xs + scope.ys)
+```
+Swift:
+```
+(scope.xs + scope.ys)
 ```
 
 #### Example (technical capability)
@@ -1990,6 +3825,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.prepend(list: list, element: any) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.prepend (list.prepend(xs, i))
 DSL:
 ```
@@ -1998,6 +3834,22 @@ ${list.prepend(xs, i)}
 TypeScript:
 ```
 [scope.i, ...scope.xs]
+```
+Go:
+```
+append([]int64{scope.i}, scope.xs...)
+```
+Python:
+```
+([scope.i] + scope.xs)
+```
+Kotlin:
+```
+(listOf(scope.i) + scope.xs)
+```
+Swift:
+```
+([scope.i] + scope.xs)
 ```
 
 #### Example (technical capability)
@@ -2018,6 +3870,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.append(list: list, element: any) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.append (list.append(xs, i))
 DSL:
 ```
@@ -2026,6 +3879,23 @@ ${list.append(xs, i)}
 TypeScript:
 ```
 [...scope.xs, scope.i]
+```
+Go:
+```
+slices.Concat(scope.xs, []int64{scope.i})
+```
+Imports: slices
+Python:
+```
+(scope.xs + [scope.i])
+```
+Kotlin:
+```
+(scope.xs + listOf(scope.i))
+```
+Swift:
+```
+(scope.xs + [scope.i])
 ```
 
 #### Example (technical capability)
@@ -2048,6 +3918,7 @@ The end argument (int) comes from: `list.len(list: list) → int`; `list.find_in
 `list.slice(list: list, start: int, end: int) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.slice (list.slice(xs, i, j))
 DSL:
 ```
@@ -2056,6 +3927,23 @@ ${list.slice(xs, i, j)}
 TypeScript:
 ```
 scope.xs.slice(scope.i, scope.j)
+```
+Go:
+```
+runtime.SliceList(scope.xs, scope.i, scope.j)
+```
+Runtime helpers: sliceList
+Python:
+```
+scope.xs[scope.i:scope.j]
+```
+Kotlin:
+```
+scope.xs.drop(scope.i.toInt().coerceAtLeast(0)).take((scope.j.toInt() - scope.i.toInt()).coerceAtLeast(0))
+```
+Swift:
+```
+({ let x1 = max(0, Int(scope.i)); let x2 = max(0, Int(scope.j)); return Array(scope.xs.dropFirst(x1).prefix(max(0, x2 - x1))) }())
 ```
 
 #### Example (technical capability)
@@ -2076,6 +3964,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.reverse(list: list) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.reverse (list.reverse(xs))
 DSL:
 ```
@@ -2084,6 +3973,23 @@ ${list.reverse(xs)}
 TypeScript:
 ```
 [...scope.xs].reverse()
+```
+Go:
+```
+runtime.ListReverse(scope.xs)
+```
+Runtime helpers: listReverse
+Python:
+```
+list(reversed(scope.xs))
+```
+Kotlin:
+```
+scope.xs.reversed()
+```
+Swift:
+```
+Array(scope.xs.reversed())
 ```
 
 #### Example (technical capability)
@@ -2104,6 +4010,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.sort(list: list) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.sort (list.sort(xs))
 DSL:
 ```
@@ -2112,6 +4019,23 @@ ${list.sort(xs)}
 TypeScript:
 ```
 [...scope.xs].sort((a, b) => a < b ? -1 : a > b ? 1 : 0)
+```
+Go:
+```
+runtime.ListSort(scope.xs)
+```
+Runtime helpers: listSort
+Python:
+```
+sorted(scope.xs)
+```
+Kotlin:
+```
+scope.xs.sorted()
+```
+Swift:
+```
+scope.xs.sorted()
 ```
 
 #### Example (technical capability)
@@ -2133,6 +4057,7 @@ The index argument (int) comes from: `list.len(list: list) → int`; `list.find_
 `list.set(list: list, index: int, value: any) → a list of the first argument's elements and the set value`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.set (list.set(xs, 0, i))
 DSL:
 ```
@@ -2141,6 +4066,23 @@ ${list.set(xs, 0, i)}
 TypeScript:
 ```
 scope.xs.map((x, j) => j === 0 ? scope.i : x)
+```
+Go:
+```
+runtime.ListSet(scope.xs, 0, scope.i)
+```
+Runtime helpers: listSet
+Python:
+```
+[scope.i if i == 0 else x for i, x in enumerate(scope.xs)]
+```
+Kotlin:
+```
+scope.xs.mapIndexed { idx, item -> if (idx == 0) scope.i else item }
+```
+Swift:
+```
+({ var x: [Int64] = scope.xs; let x1 = Int(0); if x.indices.contains(x1) { x[x1] = scope.i }; return x }())
 ```
 
 #### Example (technical capability)
@@ -2161,6 +4103,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.map(list: list, fn: (item) => … or (item, index) => …) → a list of the lambda body's type`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.map (list.map(xs, (x) => x * 2))
 DSL:
 ```
@@ -2169,6 +4112,26 @@ ${list.map(xs, (x) => x * 2)}
 TypeScript:
 ```
 scope.xs.map((x: number) => x * 2)
+```
+Go:
+```
+func() []int64 {
+	out := make([]int64, 0, len(scope.xs))
+	for _, x := range scope.xs { out = append(out, (x * 2)) }
+	return out
+}()
+```
+Python:
+```
+[(x * 2) for x in scope.xs]
+```
+Kotlin:
+```
+scope.xs.map({ x -> (x * 2L) })
+```
+Swift:
+```
+scope.xs.map({ x in (x * 2) })
 ```
 
 #### Example (technical capability)
@@ -2189,6 +4152,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.filter(list: list, fn: (item) => … or (item, index) => …) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.filter (list.filter(xs, (x) => x > 1))
 DSL:
 ```
@@ -2197,6 +4161,26 @@ ${list.filter(xs, (x) => x > 1)}
 TypeScript:
 ```
 scope.xs.filter((x: number) => x > 1)
+```
+Go:
+```
+func() []int64 {
+	out := []int64{}
+	for _, x := range scope.xs { if x > 1 { out = append(out, x) } }
+	return out
+}()
+```
+Python:
+```
+[x for x in scope.xs if (x > 1)]
+```
+Kotlin:
+```
+scope.xs.filter({ x -> (x > 1L) })
+```
+Swift:
+```
+scope.xs.filter({ x in (x > 1) })
 ```
 
 #### Example (technical capability)
@@ -2217,6 +4201,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.find(list: list, fn: (item) => … or (item, index) => …) → the list's element type, or null when nothing matches`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.find (list.find(xs, (x) => x > 1))
 DSL:
 ```
@@ -2225,6 +4210,22 @@ ${list.find(xs, (x) => x > 1)}
 TypeScript:
 ```
 (scope.xs.find((x: number) => x > 1) ?? 0)
+```
+Go:
+```
+func() int64 { for _, x := range scope.xs { if x > 1 { return x } }; var zero int64; return zero }()
+```
+Python:
+```
+next((x for x in scope.xs if (x > 1)), 0)
+```
+Kotlin:
+```
+(scope.xs.firstOrNull({ x -> (x > 1L) }) ?: 0L)
+```
+Swift:
+```
+(scope.xs.first(where: { x in (x > 1) }) ?? Int64(0))
 ```
 
 #### Example (technical capability)
@@ -2245,6 +4246,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.find_index(list: list, fn: (item) => … or (item, index) => …) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.find_index (list.find_index(xs, (x) => x > 1))
 DSL:
 ```
@@ -2253,6 +4255,22 @@ ${list.find_index(xs, (x) => x > 1)}
 TypeScript:
 ```
 scope.xs.findIndex((x: number) => x > 1)
+```
+Go:
+```
+int64(func() int { for i, x := range scope.xs { if x > 1 { return i } }; return -1 }())
+```
+Python:
+```
+next((i for i, x in enumerate(scope.xs) if (x > 1)), -1)
+```
+Kotlin:
+```
+scope.xs.indexOfFirst({ x -> (x > 1L) }).toLong()
+```
+Swift:
+```
+Int64(scope.xs.firstIndex(where: { x in (x > 1) }) ?? -1)
 ```
 
 #### Example (technical capability)
@@ -2273,6 +4291,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.every(list: list, fn: (item) => … or (item, index) => …) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.every (list.every(xs, (x) => x > 1))
 DSL:
 ```
@@ -2281,6 +4300,22 @@ ${list.every(xs, (x) => x > 1)}
 TypeScript:
 ```
 scope.xs.every((x: number) => x > 1)
+```
+Go:
+```
+func() bool { for _, x := range scope.xs { if !(x > 1) { return false } }; return true }()
+```
+Python:
+```
+all((x > 1) for x in scope.xs)
+```
+Kotlin:
+```
+scope.xs.all({ x -> (x > 1L) })
+```
+Swift:
+```
+scope.xs.allSatisfy({ x in (x > 1) })
 ```
 
 #### Example (technical capability)
@@ -2301,6 +4336,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.some(list: list, fn: (item) => … or (item, index) => …) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.some (list.some(xs, (x) => x > 1))
 DSL:
 ```
@@ -2309,6 +4345,22 @@ ${list.some(xs, (x) => x > 1)}
 TypeScript:
 ```
 scope.xs.some((x: number) => x > 1)
+```
+Go:
+```
+func() bool { for _, x := range scope.xs { if x > 1 { return true } }; return false }()
+```
+Python:
+```
+any((x > 1) for x in scope.xs)
+```
+Kotlin:
+```
+scope.xs.any({ x -> (x > 1L) })
+```
+Swift:
+```
+scope.xs.contains(where: { x in (x > 1) })
 ```
 
 #### Example (technical capability)
@@ -2329,6 +4381,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.flat_map(list: list, fn: (item) => … or (item, index) => …) → a list of the elements of the lambda body's list`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.flat_map (list.flat_map(xs, (x) => [x, x]))
 DSL:
 ```
@@ -2337,6 +4390,26 @@ ${list.flat_map(xs, (x) => [x, x])}
 TypeScript:
 ```
 scope.xs.flatMap((x: number) => [x, x])
+```
+Go:
+```
+func() []int64 {
+	out := []int64{}
+	for _, x := range scope.xs { out = append(out, []int64{x, x}...) }
+	return out
+}()
+```
+Python:
+```
+[y for x in scope.xs for y in [x, x]]
+```
+Kotlin:
+```
+scope.xs.flatMap({ x -> listOf<Long>(x, x) })
+```
+Swift:
+```
+scope.xs.flatMap({ x in ([x, x] as [Int64]) })
 ```
 
 ### function list.unique
@@ -2350,6 +4423,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.unique(list: list) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.unique (list.unique(xs))
 DSL:
 ```
@@ -2359,6 +4433,24 @@ TypeScript:
 ```
 [...new Set(scope.xs)]
 ```
+Go:
+```
+runtime.ListUnique(scope.xs)
+```
+Runtime helpers: listUnique
+Python:
+```
+list(dict.fromkeys(scope.xs))
+```
+Kotlin:
+```
+scope.xs.distinct()
+```
+Swift:
+```
+Runtime.listUnique(scope.xs)
+```
+Runtime helpers: deepEqual, listUnique
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2378,6 +4470,7 @@ Its result (list) goes on to: `list.len(list: list) → int`; `list.contains(lis
 `list.zip(a: list, b: list) → list`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.zip (list.zip(xs, ys))
 DSL:
 ```
@@ -2387,6 +4480,24 @@ TypeScript:
 ```
 Array.from({ length: Math.min(scope.xs.length, scope.ys.length) }, (_, i) => [scope.xs[i], scope.ys[i]])
 ```
+Go:
+```
+runtime.ListZip(scope.xs, scope.ys)
+```
+Runtime helpers: listZip
+Python:
+```
+list(zip(scope.xs, scope.ys))
+```
+Kotlin:
+```
+scope.xs.zip(scope.ys) { left, right -> listOf(left, right) }
+```
+Swift:
+```
+Runtime.listZip(scope.xs, scope.ys)
+```
+Runtime helpers: listZip
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2406,6 +4517,7 @@ The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 `list.reduce(list: list, fn: (item) => … or (item, index) => …, initial: any) → the lambda body's type`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.list.reduce (list.reduce(xs, (acc, x) => acc + x, 0))
 DSL:
 ```
@@ -2414,6 +4526,27 @@ ${list.reduce(xs, (acc, x) => acc + x, 0)}
 TypeScript:
 ```
 scope.xs.reduce((acc: number, x: number) => acc + x, 0)
+```
+Go:
+```
+func() int64 {
+	var acc int64 = int64(0)
+	for _, x := range scope.xs { acc = (acc + x) }
+	return acc
+}()
+```
+Python:
+```
+functools.reduce(lambda acc, x: (acc + x), scope.xs, 0)
+```
+Imports: functools
+Kotlin:
+```
+scope.xs.fold(0L, { acc, x -> (acc + x) })
+```
+Swift:
+```
+scope.xs.reduce(0, { acc, x in (acc + x) })
 ```
 
 #### Example (technical capability)
@@ -2434,12 +4567,31 @@ The object argument (object) comes from: `object.from_list(list: list, fn: (item
 `object.get(object: object, key: string) → the value type of the object (unknown on a free-form object)`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.object.get (object.get(counts, s))
 DSL:
 ```
 ${object.get(counts, s)}
 ```
 TypeScript:
+```
+scope.counts[scope.s]
+```
+Go:
+```
+runtime.AsMap(scope.counts)[scope.s]
+```
+Runtime helpers: asMap
+Python:
+```
+cast(Any, scope.counts.get(scope.s))
+```
+Imports: typing: Any, cast
+Kotlin:
+```
+scope.counts[scope.s]
+```
+Swift:
 ```
 scope.counts[scope.s]
 ```
@@ -2462,6 +4614,7 @@ The object argument (object) comes from: `object.from_list(list: list, fn: (item
 `object.has(object: object, key: string) → bool`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.object.has (object.has(counts, s))
 DSL:
 ```
@@ -2470,6 +4623,23 @@ ${object.has(counts, s)}
 TypeScript:
 ```
 (scope.s in scope.counts)
+```
+Go:
+```
+runtime.ObjectHas(runtime.AsMap(scope.counts), scope.s)
+```
+Runtime helpers: asMap, objectHas
+Python:
+```
+(scope.s in scope.counts)
+```
+Kotlin:
+```
+scope.counts.containsKey(scope.s)
+```
+Swift:
+```
+(scope.counts.index(forKey: scope.s) != nil)
 ```
 
 #### Example (technical capability)
@@ -2490,6 +4660,7 @@ The object argument (object) comes from: `object.from_list(list: list, fn: (item
 `object.keys(object: object) → list<string>`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.object.keys (object.keys(counts))
 DSL:
 ```
@@ -2498,6 +4669,25 @@ ${object.keys(counts)}
 TypeScript:
 ```
 Object.keys(scope.counts).sort(runtime.textCompare)
+```
+Runtime helpers: textCompare
+Go:
+```
+runtime.ObjectKeys(runtime.AsMap(scope.counts))
+```
+Runtime helpers: asMap, objectKeys
+Python:
+```
+sorted(scope.counts.keys())
+```
+Kotlin:
+```
+scope.counts.keys.sortedWith(Runtime.textOrder())
+```
+Runtime helpers: textCompare
+Swift:
+```
+scope.counts.keys.sorted(by: Runtime.textPrecedes)
 ```
 Runtime helpers: textCompare
 
@@ -2519,6 +4709,7 @@ The object argument (object) comes from: `object.from_list(list: list, fn: (item
 `object.values(object: object) → a list of the value type of the object`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.object.values (object.values(counts))
 DSL:
 ```
@@ -2527,6 +4718,25 @@ ${object.values(counts)}
 TypeScript:
 ```
 (Object.entries(scope.counts).sort(([a], [b]) => runtime.textCompare(a, b)).map(([, v]) => v) as number[])
+```
+Runtime helpers: textCompare
+Go:
+```
+runtime.ObjectValues(scope.counts)
+```
+Runtime helpers: objectKeys, objectValues
+Python:
+```
+[v for _, v in sorted(scope.counts.items(), key=lambda kv: kv[0])]
+```
+Kotlin:
+```
+scope.counts.toSortedMap(Runtime.textOrder()).values.toList()
+```
+Runtime helpers: textCompare
+Swift:
+```
+scope.counts.sorted(by: { Runtime.textPrecedes($0.key, $1.key) }).map({ $0.value })
 ```
 Runtime helpers: textCompare
 
@@ -2549,6 +4759,7 @@ The b argument (object) comes from: `object.from_list(list: list, fn: (item) => 
 `object.merge(a: object, b: object) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.object.merge (object.merge(counts, counts2))
 DSL:
 ```
@@ -2557,6 +4768,23 @@ ${object.merge(counts, counts2)}
 TypeScript:
 ```
 ({ ...scope.counts, ...scope.counts2 })
+```
+Go:
+```
+runtime.ObjectMerge(scope.counts, scope.counts2)
+```
+Runtime helpers: objectMerge
+Python:
+```
+{**scope.counts, **scope.counts2}
+```
+Kotlin:
+```
+(scope.counts + scope.counts2)
+```
+Swift:
+```
+({ var x: [String: Int64] = scope.counts; x.merge(scope.counts2) { _, new in new }; return x }())
 ```
 
 #### Example (technical capability)
@@ -2577,6 +4805,7 @@ The object argument (object) comes from: `object.from_list(list: list, fn: (item
 `object.delete(object: object, key: string) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.object.delete (object.delete(counts, s))
 DSL:
 ```
@@ -2585,6 +4814,23 @@ ${object.delete(counts, s)}
 TypeScript:
 ```
 (Object.fromEntries(Object.entries(scope.counts).filter(([k]) => k !== scope.s)) as Record<string, number>)
+```
+Go:
+```
+runtime.ObjectDelete(scope.counts, scope.s)
+```
+Runtime helpers: objectDelete
+Python:
+```
+{k: v for k, v in scope.counts.items() if k != scope.s}
+```
+Kotlin:
+```
+scope.counts.filter { it.key != scope.s }
+```
+Swift:
+```
+({ var x: [String: Int64] = scope.counts; x.removeValue(forKey: scope.s); return x }())
 ```
 
 #### Example (technical capability)
@@ -2605,6 +4851,7 @@ The object argument (object) comes from: `object.from_list(list: list, fn: (item
 `object.set(object: object, key: string, value: any) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.object.set (object.set(counts, s, i))
 DSL:
 ```
@@ -2614,12 +4861,29 @@ TypeScript:
 ```
 ({ ...scope.counts, [scope.s]: scope.i })
 ```
+Go:
+```
+runtime.MapSet(scope.counts, scope.s, scope.i)
+```
+Runtime helpers: mapSet
+Python:
+```
+{**scope.counts, scope.s: scope.i}
+```
+Kotlin:
+```
+(scope.counts + (scope.s to scope.i))
+```
+Swift:
+```
+({ var x: [String: Int64] = scope.counts; x.updateValue(scope.i, forKey: scope.s); return x }())
+```
 
 ##### C.13 Object Update via object.set
 ```
-${object.set(user, 'name', 'John')}
+${object.set(user, "name", "John")}
 ```
-— returns new object with 'name' key set; original unchanged
+— returns new object with the `name` key set; original unchanged
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2639,6 +4903,7 @@ Its result (object) goes on to: `object.get(object: object, key: string) → the
 `object.from_list(list: list, fn: (item) => … or (item, index) => …) → object`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.object.from_list (object.from_list(names, (n) => [n, text.len(n)]))
 DSL:
 ```
@@ -2647,6 +4912,28 @@ ${object.from_list(names, (n) => [n, text.len(n)])}
 TypeScript:
 ```
 Object.fromEntries(scope.names.map((n: string) => [[n, [...n].length], n]))
+```
+Go:
+```
+func() map[string]any {
+	out := map[string]any{}
+	for _, n := range scope.names { out[[]any{n, int64(utf8.RuneCountInString(n))}] = n }
+	return out
+}()
+```
+Imports: unicode/utf8
+Python:
+```
+{[n, len(n)]: n for n in scope.names}
+```
+Kotlin:
+```
+scope.names.associateBy({ n -> listOf<Any?>(n, Runtime.textLen(n)) })
+```
+Runtime helpers: textLen
+Swift:
+```
+Dictionary(scope.names.map { n in ([n, Int64(n.unicodeScalars.count)], n) }, uniquingKeysWith: { _, last in last })
 ```
 
 #### Example (technical capability)
@@ -2667,6 +4954,7 @@ Its result (string) goes on to: `json.unmarshal(value: string (must be typed)) �
 `json.marshal(value: any) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.json.marshal (json.marshal(counts))
 DSL:
 ```
@@ -2677,6 +4965,27 @@ TypeScript:
 runtime.jsonMarshal(scope.counts)
 ```
 Runtime helpers: bytesToBase64, jsonMarshal, logError, textCompare
+Go:
+```
+runtime.JsonMarshal(scope.counts)
+```
+Runtime helpers: formatDateTime, jsonMarshal, logError
+Python:
+```
+runtime.json_marshal(scope.counts)
+```
+Imports: runtime
+Runtime helpers: formatTime, jsonMarshal, logError, translateTimePattern
+Kotlin:
+```
+Runtime.jsonMarshal(scope.counts)
+```
+Runtime helpers: jsonMarshal, jsonText, logError, textCompare
+Swift:
+```
+Runtime.jsonMarshal(scope.counts)
+```
+Runtime helpers: jsonMarshal, logError, textCompare
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2696,6 +5005,7 @@ The value argument (string) comes from: `json.marshal(value: any) → string`
 `json.unmarshal(value: string (must be typed)) → unknown`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.json.unmarshal (json.unmarshal(s))
 DSL:
 ```
@@ -2704,6 +5014,28 @@ ${json.unmarshal(s)}
 TypeScript:
 ```
 runtime.jsonUnmarshal(scope.s)
+```
+Runtime helpers: jsonUnmarshal
+Go:
+```
+x1 := runtime.JsonUnmarshal(scope.s)
+x1
+```
+Runtime helpers: jsonUnmarshal
+Python:
+```
+runtime.json_unmarshal(scope.s)
+```
+Imports: runtime
+Runtime helpers: jsonUnmarshal
+Kotlin:
+```
+Runtime.jsonUnmarshal(scope.s)
+```
+Runtime helpers: jsonUnmarshal
+Swift:
+```
+(try Runtime.jsonUnmarshal(scope.s))
 ```
 Runtime helpers: jsonUnmarshal
 
@@ -2726,6 +5058,7 @@ Its result (string) goes on to: `b64.decode(value: string) → string`
 `b64.encode(value: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.b64.encode (b64.encode(s))
 DSL:
 ```
@@ -2734,6 +5067,27 @@ ${b64.encode(s)}
 TypeScript:
 ```
 runtime.b64Encode(scope.s)
+```
+Runtime helpers: b64Encode
+Go:
+```
+runtime.B64Encode(scope.s)
+```
+Runtime helpers: b64Encode
+Python:
+```
+runtime.b64_encode(scope.s)
+```
+Imports: runtime
+Runtime helpers: b64Encode
+Kotlin:
+```
+Runtime.b64Encode(scope.s)
+```
+Runtime helpers: b64Encode
+Swift:
+```
+Runtime.b64Encode(scope.s)
 ```
 Runtime helpers: b64Encode
 
@@ -2756,6 +5110,7 @@ Its result (string) goes on to: `b64.encode(value: string) → string`
 `b64.decode(value: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.b64.decode (b64.decode(s))
 DSL:
 ```
@@ -2764,6 +5119,28 @@ ${b64.decode(s)}
 TypeScript:
 ```
 runtime.b64Decode(scope.s)
+```
+Runtime helpers: b64Decode, bytesFromBase64, bytesToString
+Go:
+```
+x1 := runtime.B64Decode(scope.s)
+x1
+```
+Runtime helpers: b64Decode, bytesFromBase64, bytesToString
+Python:
+```
+runtime.b64_decode(scope.s)
+```
+Imports: runtime
+Runtime helpers: b64Decode, bytesFromBase64, bytesToString
+Kotlin:
+```
+Runtime.b64Decode(scope.s)
+```
+Runtime helpers: b64Decode, bytesFromBase64, bytesToString
+Swift:
+```
+(try Runtime.b64Decode(scope.s))
 ```
 Runtime helpers: b64Decode, bytesFromBase64, bytesToString
 
@@ -2786,6 +5163,7 @@ Its result (string) goes on to: `url.decode(value: string) → string`
 `url.encode(value: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.url.encode (url.encode(s))
 DSL:
 ```
@@ -2794,6 +5172,25 @@ ${url.encode(s)}
 TypeScript:
 ```
 runtime.urlEncode(scope.s)
+```
+Runtime helpers: urlEncode
+Go:
+```
+runtime.UrlEncode(scope.s)
+```
+Runtime helpers: urlEncode
+Python:
+```
+urllib.parse.quote(scope.s, safe="")
+```
+Imports: urllib.parse
+Kotlin:
+```
+java.net.URLEncoder.encode(scope.s, "UTF-8").replace("+", "%20").replace("*", "%2A").replace("%7E", "~")
+```
+Swift:
+```
+Runtime.urlEncode(scope.s)
 ```
 Runtime helpers: urlEncode
 
@@ -2816,6 +5213,7 @@ Its result (string) goes on to: `url.encode(value: string) → string`
 `url.decode(value: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.url.decode (url.decode(s))
 DSL:
 ```
@@ -2824,6 +5222,28 @@ ${url.decode(s)}
 TypeScript:
 ```
 runtime.urlDecode(scope.s)
+```
+Runtime helpers: bytesToString, urlDecode
+Go:
+```
+x1 := runtime.UrlDecode(scope.s)
+x1
+```
+Runtime helpers: bytesToString, urlDecode
+Python:
+```
+runtime.url_decode(scope.s)
+```
+Imports: runtime
+Runtime helpers: bytesToString, urlDecode
+Kotlin:
+```
+Runtime.urlDecode(scope.s)
+```
+Runtime helpers: bytesToString, urlDecode
+Swift:
+```
+(try Runtime.urlDecode(scope.s))
 ```
 Runtime helpers: bytesToString, urlDecode
 
@@ -2845,6 +5265,7 @@ Its result (string) goes on to: `time.format(value: date | date-time, pattern: s
 `time.now() → string, which also fits a date or date-time slot`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.time.now (time.now())
 DSL:
 ```
@@ -2855,6 +5276,27 @@ TypeScript:
 runtime.timeNow()
 ```
 Runtime helpers: formatTime, timeNow, timeTimestamp, translateTimePattern
+Go:
+```
+runtime.TimeNow()
+```
+Runtime helpers: timeNow, translateTimePattern
+Python:
+```
+runtime.time_now()
+```
+Imports: runtime
+Runtime helpers: formatTime, timeNow, timeTimestamp, translateTimePattern
+Kotlin:
+```
+Runtime.timeNow()
+```
+Runtime helpers: formatTime, timeNow, timeTimestamp, translateTimePattern
+Swift:
+```
+Runtime.timeNow()
+```
+Runtime helpers: timeNow, translateTimePattern
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2874,6 +5316,7 @@ Its result (date-time) goes on to: `time.format(value: date | date-time, pattern
 `time.timestamp() → date-time, which also fits a date or date-time slot`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.time.timestamp (time.timestamp())
 DSL:
 ```
@@ -2882,6 +5325,27 @@ ${time.timestamp()}
 TypeScript:
 ```
 runtime.timeTimestamp()
+```
+Runtime helpers: timeTimestamp
+Go:
+```
+runtime.TimeTimestamp()
+```
+Runtime helpers: timeTimestamp
+Python:
+```
+runtime.time_timestamp()
+```
+Imports: runtime
+Runtime helpers: timeTimestamp
+Kotlin:
+```
+Runtime.timeTimestamp()
+```
+Runtime helpers: timeTimestamp
+Swift:
+```
+Runtime.timeTimestamp()
 ```
 Runtime helpers: timeTimestamp
 
@@ -2904,6 +5368,7 @@ Its result (string) goes on to: `time.parse(value: string, pattern: string (a ti
 `time.format(value: date | date-time, pattern: string (a time-pattern literal)) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.time.format (time.format(at, "YYYY-MM-DD HH:mm"))
 DSL:
 ```
@@ -2914,6 +5379,27 @@ TypeScript:
 runtime.formatTime(scope.at, "YYYY-MM-DD HH:mm")
 ```
 Runtime helpers: formatTime, translateTimePattern
+Go:
+```
+runtime.FormatTime(scope.at, "YYYY-MM-DD HH:mm")
+```
+Runtime helpers: formatTime, translateTimePattern
+Python:
+```
+runtime.format_time(scope.at, "YYYY-MM-DD HH:mm")
+```
+Imports: runtime
+Runtime helpers: formatTime, translateTimePattern
+Kotlin:
+```
+Runtime.formatTime(scope.at, "YYYY-MM-DD HH:mm")
+```
+Runtime helpers: formatTime, translateTimePattern
+Swift:
+```
+Runtime.formatTime(scope.at, "YYYY-MM-DD HH:mm")
+```
+Runtime helpers: formatTime, translateTimePattern
 ##### fn.time.format (time.format(day, "YYYY-MM-DD"))
 DSL:
 ```
@@ -2922,6 +5408,28 @@ ${time.format(day, "YYYY-MM-DD")}
 TypeScript:
 ```
 runtime.formatTime(scope.day, "YYYY-MM-DD")
+```
+Runtime helpers: formatTime, translateTimePattern
+Go:
+```
+runtime.FormatTime(time.Time(scope.day), "YYYY-MM-DD")
+```
+Imports: time
+Runtime helpers: formatTime, translateTimePattern
+Python:
+```
+runtime.format_time(scope.day, "YYYY-MM-DD")
+```
+Imports: runtime
+Runtime helpers: formatTime, translateTimePattern
+Kotlin:
+```
+Runtime.formatTime(scope.day, "YYYY-MM-DD")
+```
+Runtime helpers: formatTime, translateTimePattern
+Swift:
+```
+Runtime.formatTime(scope.day, "YYYY-MM-DD")
 ```
 Runtime helpers: formatTime, translateTimePattern
 
@@ -2947,6 +5455,7 @@ Its result (int) goes on to: `time.from_millis(value: int) → date-time, which 
 `time.parse(value: string, pattern: string (a time-pattern literal)) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.time.parse (time.parse(s, "YYYY-MM-DD"))
 DSL:
 ```
@@ -2955,6 +5464,28 @@ ${time.parse(s, "YYYY-MM-DD")}
 TypeScript:
 ```
 runtime.parseTime(scope.s, "YYYY-MM-DD")
+```
+Runtime helpers: parseTime, translateTimePattern
+Go:
+```
+x1 := runtime.ParseTime(scope.s, "YYYY-MM-DD")
+x1
+```
+Runtime helpers: parseTime, translateTimeParsePattern, translateTimePattern
+Python:
+```
+runtime.parse_time(scope.s, "YYYY-MM-DD")
+```
+Imports: runtime
+Runtime helpers: parseTime, translateTimeParsePattern, translateTimePattern
+Kotlin:
+```
+Runtime.parseTime(scope.s, "YYYY-MM-DD")
+```
+Runtime helpers: parseTime, translateTimePattern
+Swift:
+```
+(try Runtime.parseTime(scope.s, "YYYY-MM-DD"))
 ```
 Runtime helpers: parseTime, translateTimePattern
 
@@ -2980,6 +5511,7 @@ Its result (date-time) goes on to: `time.format(value: date | date-time, pattern
 `time.from_millis(value: int) → date-time, which also fits a date or date-time slot`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.time.from_millis (time.from_millis(i))
 DSL:
 ```
@@ -2988,6 +5520,27 @@ ${time.from_millis(i)}
 TypeScript:
 ```
 runtime.timeFromMillis(scope.i)
+```
+Runtime helpers: timeFromMillis
+Go:
+```
+runtime.TimeFromMillis(scope.i)
+```
+Runtime helpers: timeFromMillis
+Python:
+```
+runtime.time_from_millis(scope.i)
+```
+Imports: runtime
+Runtime helpers: timeFromMillis
+Kotlin:
+```
+Runtime.timeFromMillis(scope.i)
+```
+Runtime helpers: timeFromMillis
+Swift:
+```
+Runtime.timeFromMillis(scope.i)
 ```
 Runtime helpers: timeFromMillis
 
@@ -3015,6 +5568,7 @@ Its result (date) goes on to: `time.format(value: date | date-time, pattern: str
 `time.to_date(value: date | date-time) → date`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.time.to_date (time.to_date(day))
 DSL:
 ```
@@ -3024,12 +5578,45 @@ TypeScript:
 ```
 scope.day
 ```
+Go:
+```
+time.Time(scope.day)
+```
+Imports: time
+Python:
+```
+scope.day
+```
+Kotlin:
+```
+scope.day
+```
+Swift:
+```
+scope.day
+```
 ##### fn.time.to_date (time.to_date(at))
 DSL:
 ```
 ${time.to_date(at)}
 ```
 TypeScript:
+```
+scope.at
+```
+Go:
+```
+scope.at
+```
+Python:
+```
+scope.at
+```
+Kotlin:
+```
+scope.at
+```
+Swift:
 ```
 scope.at
 ```
@@ -3046,6 +5633,7 @@ Its result (date-time) goes on to: `time.format(value: date | date-time, pattern
 `time.to_datetime(value: date | date-time) → date-time`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.time.to_datetime (time.to_datetime(day))
 DSL:
 ```
@@ -3055,12 +5643,45 @@ TypeScript:
 ```
 scope.day
 ```
+Go:
+```
+time.Time(scope.day)
+```
+Imports: time
+Python:
+```
+scope.day
+```
+Kotlin:
+```
+scope.day
+```
+Swift:
+```
+scope.day
+```
 ##### fn.time.to_datetime (time.to_datetime(at))
 DSL:
 ```
 ${time.to_datetime(at)}
 ```
 TypeScript:
+```
+scope.at
+```
+Go:
+```
+scope.at
+```
+Python:
+```
+scope.at
+```
+Kotlin:
+```
+scope.at
+```
+Swift:
 ```
 scope.at
 ```
@@ -3077,6 +5698,7 @@ Its result (int) goes on to: `time.from_millis(value: int) → date-time, which 
 `time.to_millis(value: date | date-time) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.time.to_millis (time.to_millis(day))
 DSL:
 ```
@@ -3087,6 +5709,28 @@ TypeScript:
 runtime.timeToMillis(scope.day)
 ```
 Runtime helpers: timeToMillis
+Go:
+```
+runtime.TimeToMillis(time.Time(scope.day))
+```
+Imports: time
+Runtime helpers: timeToMillis
+Python:
+```
+runtime.time_to_millis(scope.day)
+```
+Imports: runtime
+Runtime helpers: timeToMillis
+Kotlin:
+```
+Runtime.timeToMillis(scope.day)
+```
+Runtime helpers: timeToMillis
+Swift:
+```
+Runtime.timeToMillis(scope.day)
+```
+Runtime helpers: timeToMillis
 ##### fn.time.to_millis (time.to_millis(at))
 DSL:
 ```
@@ -3095,6 +5739,27 @@ ${time.to_millis(at)}
 TypeScript:
 ```
 runtime.timeToMillis(scope.at)
+```
+Runtime helpers: timeToMillis
+Go:
+```
+runtime.TimeToMillis(scope.at)
+```
+Runtime helpers: timeToMillis
+Python:
+```
+runtime.time_to_millis(scope.at)
+```
+Imports: runtime
+Runtime helpers: timeToMillis
+Kotlin:
+```
+Runtime.timeToMillis(scope.at)
+```
+Runtime helpers: timeToMillis
+Swift:
+```
+Runtime.timeToMillis(scope.at)
 ```
 Runtime helpers: timeToMillis
 
@@ -3116,6 +5781,7 @@ The value argument (date | date-time) comes from: `time.now() → string, which 
 `time.add(value: date | date-time, duration: string (a duration literal)) → the type of the first argument`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.time.add (time.add(at, "1h30m"))
 DSL:
 ```
@@ -3126,6 +5792,28 @@ TypeScript:
 runtime.addDuration(scope.at, "1h30m")
 ```
 Runtime helpers: addDuration, parseTimeDuration
+Go:
+```
+x1 := runtime.AddDuration(scope.at, "1h30m")
+x1
+```
+Runtime helpers: addDuration, parseTimeDuration
+Python:
+```
+runtime.add_duration(scope.at, "1h30m")
+```
+Imports: runtime
+Runtime helpers: addDuration, parseTimeDuration
+Kotlin:
+```
+Runtime.addDuration(scope.at, "1h30m")
+```
+Runtime helpers: addDuration, parseTimeDuration
+Swift:
+```
+(try Runtime.addDuration(scope.at, "1h30m"))
+```
+Runtime helpers: addDuration, parseTimeDuration
 ##### fn.time.add (time.add(day, "2d"))
 DSL:
 ```
@@ -3134,6 +5822,29 @@ ${time.add(day, "2d")}
 TypeScript:
 ```
 runtime.addDuration(scope.day, "2d")
+```
+Runtime helpers: addDuration, parseTimeDuration
+Go:
+```
+x1 := runtime.AddDuration(time.Time(scope.day), "2d")
+x1
+```
+Imports: time
+Runtime helpers: addDuration, parseTimeDuration
+Python:
+```
+runtime.add_duration(scope.day, "2d")
+```
+Imports: runtime
+Runtime helpers: addDuration, parseTimeDuration
+Kotlin:
+```
+Runtime.addDuration(scope.day, "2d")
+```
+Runtime helpers: addDuration, parseTimeDuration
+Swift:
+```
+(try Runtime.addDuration(scope.day, "2d"))
 ```
 Runtime helpers: addDuration, parseTimeDuration
 
@@ -3159,6 +5870,7 @@ Its result (string) goes on to: `hash.sha256(value: string) → string`; `hash.h
 `hash.md5(value: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.hash.md5 (hash.md5(s))
 DSL:
 ```
@@ -3167,6 +5879,27 @@ ${hash.md5(s)}
 TypeScript:
 ```
 runtime.md5Hex(scope.s)
+```
+Runtime helpers: md5Hex
+Go:
+```
+runtime.Md5Hex(scope.s)
+```
+Runtime helpers: md5Hex
+Python:
+```
+runtime.md5_hex(scope.s)
+```
+Imports: runtime
+Runtime helpers: md5Hex
+Kotlin:
+```
+Runtime.md5Hex(scope.s)
+```
+Runtime helpers: md5Hex
+Swift:
+```
+Runtime.md5Hex(scope.s)
 ```
 Runtime helpers: md5Hex
 
@@ -3189,6 +5922,7 @@ Its result (string) goes on to: `hash.md5(value: string) → string`; `hash.hmac
 `hash.sha256(value: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.hash.sha256 (hash.sha256(s))
 DSL:
 ```
@@ -3197,6 +5931,27 @@ ${hash.sha256(s)}
 TypeScript:
 ```
 runtime.sha256Hex(scope.s)
+```
+Runtime helpers: sha256Hex
+Go:
+```
+runtime.Sha256Hex(scope.s)
+```
+Runtime helpers: sha256Hex
+Python:
+```
+runtime.sha256_hex(scope.s)
+```
+Imports: runtime
+Runtime helpers: sha256Hex
+Kotlin:
+```
+Runtime.sha256Hex(scope.s)
+```
+Runtime helpers: sha256Hex
+Swift:
+```
+Runtime.sha256Hex(scope.s)
 ```
 Runtime helpers: sha256Hex
 
@@ -3220,6 +5975,7 @@ Its result (string) goes on to: `hash.md5(value: string) → string`; `hash.sha2
 `hash.hmac_sha256(value: string, key: string) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.hash.hmac_sha256 (hash.hmac_sha256(s, s2))
 DSL:
 ```
@@ -3230,6 +5986,27 @@ TypeScript:
 runtime.hmacSha256Hex(scope.s, scope.s2)
 ```
 Runtime helpers: hmacSha256Hex, sha256Hex
+Go:
+```
+runtime.HmacSha256Hex(scope.s, scope.s2)
+```
+Runtime helpers: hmacSha256Hex
+Python:
+```
+runtime.hmac_sha256_hex(scope.s, scope.s2)
+```
+Imports: runtime
+Runtime helpers: hmacSha256Hex
+Kotlin:
+```
+Runtime.hmacSha256Hex(scope.s, scope.s2)
+```
+Runtime helpers: hmacSha256Hex
+Swift:
+```
+Runtime.hmacSha256Hex(scope.s, scope.s2)
+```
+Runtime helpers: hmacSha256Hex
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3250,6 +6027,7 @@ Its result (bytes) goes on to: `bytes.to_base64(value: bytes) → string`; `byte
 `bytes.from_base64(value: string) → bytes`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.bytes.from_base64 (bytes.from_base64(s))
 DSL:
 ```
@@ -3258,6 +6036,28 @@ ${bytes.from_base64(s)}
 TypeScript:
 ```
 runtime.bytesFromBase64(scope.s)
+```
+Runtime helpers: bytesFromBase64
+Go:
+```
+x1 := runtime.BytesFromBase64(scope.s)
+x1
+```
+Runtime helpers: bytesFromBase64
+Python:
+```
+runtime.bytes_from_base64(scope.s)
+```
+Imports: runtime
+Runtime helpers: bytesFromBase64
+Kotlin:
+```
+Runtime.bytesFromBase64(scope.s)
+```
+Runtime helpers: bytesFromBase64
+Swift:
+```
+(try Runtime.bytesFromBase64(scope.s))
 ```
 Runtime helpers: bytesFromBase64
 
@@ -3280,6 +6080,7 @@ Its result (string) goes on to: `bytes.from_base64(value: string) → bytes`; `b
 `bytes.to_base64(value: bytes) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.bytes.to_base64 (bytes.to_base64(raw))
 DSL:
 ```
@@ -3288,6 +6089,27 @@ ${bytes.to_base64(raw)}
 TypeScript:
 ```
 runtime.bytesToBase64(scope.raw)
+```
+Runtime helpers: bytesToBase64
+Go:
+```
+runtime.BytesToBase64(scope.raw)
+```
+Runtime helpers: bytesToBase64
+Python:
+```
+runtime.bytes_to_base64(scope.raw)
+```
+Imports: runtime
+Runtime helpers: bytesToBase64
+Kotlin:
+```
+Runtime.bytesToBase64(scope.raw)
+```
+Runtime helpers: bytesToBase64
+Swift:
+```
+Runtime.bytesToBase64(scope.raw)
 ```
 Runtime helpers: bytesToBase64
 
@@ -3310,6 +6132,7 @@ Its result (bytes) goes on to: `bytes.to_base64(value: bytes) → string`; `byte
 `bytes.from_hex(value: string) → bytes`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.bytes.from_hex (bytes.from_hex(s))
 DSL:
 ```
@@ -3318,6 +6141,28 @@ ${bytes.from_hex(s)}
 TypeScript:
 ```
 runtime.bytesFromHex(scope.s)
+```
+Runtime helpers: bytesFromHex
+Go:
+```
+x1 := runtime.BytesFromHex(scope.s)
+x1
+```
+Runtime helpers: bytesFromHex
+Python:
+```
+runtime.bytes_from_hex(scope.s)
+```
+Imports: runtime
+Runtime helpers: bytesFromHex
+Kotlin:
+```
+Runtime.bytesFromHex(scope.s)
+```
+Runtime helpers: bytesFromHex
+Swift:
+```
+(try Runtime.bytesFromHex(scope.s))
 ```
 Runtime helpers: bytesFromHex
 
@@ -3340,6 +6185,7 @@ Its result (string) goes on to: `bytes.from_base64(value: string) → bytes`; `b
 `bytes.to_hex(value: bytes) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.bytes.to_hex (bytes.to_hex(raw))
 DSL:
 ```
@@ -3350,6 +6196,23 @@ TypeScript:
 runtime.bytesToHex(scope.raw)
 ```
 Runtime helpers: bytesToHex
+Go:
+```
+hex.EncodeToString(scope.raw)
+```
+Imports: encoding/hex
+Python:
+```
+scope.raw.hex()
+```
+Kotlin:
+```
+scope.raw.joinToString("") { "%02x".format(it) }
+```
+Swift:
+```
+scope.raw.map { String(format: "%02x", $0) }.joined()
+```
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3370,6 +6233,7 @@ Its result (bytes) goes on to: `bytes.to_base64(value: bytes) → string`; `byte
 `bytes.from_string(value: string) → bytes`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.bytes.from_string (bytes.from_string(s))
 DSL:
 ```
@@ -3378,6 +6242,22 @@ ${bytes.from_string(s)}
 TypeScript:
 ```
 new TextEncoder().encode(scope.s)
+```
+Go:
+```
+[]byte(scope.s)
+```
+Python:
+```
+scope.s.encode("utf-8")
+```
+Kotlin:
+```
+scope.s.toByteArray(Charsets.UTF_8)
+```
+Swift:
+```
+Data(scope.s.utf8)
 ```
 
 #### Example (technical capability)
@@ -3399,6 +6279,7 @@ Its result (string) goes on to: `bytes.from_base64(value: string) → bytes`; `b
 `bytes.to_string(value: bytes) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.bytes.to_string (bytes.to_string(raw))
 DSL:
 ```
@@ -3407,6 +6288,28 @@ ${bytes.to_string(raw)}
 TypeScript:
 ```
 runtime.bytesToString(scope.raw)
+```
+Runtime helpers: bytesToString
+Go:
+```
+x1 := runtime.BytesToString(scope.raw)
+x1
+```
+Runtime helpers: bytesToString
+Python:
+```
+runtime.bytes_to_string(scope.raw)
+```
+Imports: runtime
+Runtime helpers: bytesToString
+Kotlin:
+```
+Runtime.bytesToString(scope.raw)
+```
+Runtime helpers: bytesToString
+Swift:
+```
+(try Runtime.bytesToString(scope.raw))
 ```
 Runtime helpers: bytesToString
 
@@ -3429,6 +6332,7 @@ Its result (bytes) goes on to: `bytes.to_base64(value: bytes) → string`; `byte
 `bytes.slice(value: bytes, start: int, end: int) → bytes`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.bytes.slice (bytes.slice(raw, i, j))
 DSL:
 ```
@@ -3438,6 +6342,24 @@ TypeScript:
 ```
 scope.raw.slice(scope.i, scope.j)
 ```
+Go:
+```
+runtime.SliceList(scope.raw, scope.i, scope.j)
+```
+Runtime helpers: sliceList
+Python:
+```
+scope.raw[scope.i:scope.j]
+```
+Kotlin:
+```
+scope.raw.drop(scope.i.toInt().coerceAtLeast(0)).take((scope.j.toInt() - scope.i.toInt()).coerceAtLeast(0)).toByteArray()
+```
+Swift:
+```
+Runtime.bytesSlice(scope.raw, scope.i, scope.j)
+```
+Runtime helpers: bytesSlice
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3459,6 +6381,7 @@ Its result (bytes) goes on to: `bytes.to_base64(value: bytes) → string`; `byte
 `bytes.concat(a: bytes, b: bytes) → bytes`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.bytes.concat (bytes.concat(raw, raw2))
 DSL:
 ```
@@ -3467,6 +6390,22 @@ ${bytes.concat(raw, raw2)}
 TypeScript:
 ```
 new Uint8Array([...scope.raw, ...scope.raw2])
+```
+Go:
+```
+append(append([]byte{}, scope.raw...), scope.raw2...)
+```
+Python:
+```
+(scope.raw + scope.raw2)
+```
+Kotlin:
+```
+(scope.raw + scope.raw2)
+```
+Swift:
+```
+(scope.raw + scope.raw2)
 ```
 
 #### Example (technical capability)
@@ -3486,6 +6425,7 @@ A call the validator accepts: `${form.field(name, value)}` (where name: string, 
 `form.field(name: string, value: string) → bytes`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.form.field (form.field(s, s2))
 DSL:
 ```
@@ -3496,6 +6436,25 @@ TypeScript:
 runtime.formField(scope.s, scope.s2)
 ```
 Runtime helpers: formField
+Go:
+```
+runtime.FormField(scope.s, scope.s2)
+```
+Runtime helpers: formField
+Python:
+```
+runtime.form_field(scope.s, scope.s2)
+```
+Imports: runtime
+Runtime helpers: formField
+Kotlin:
+```
+Runtime.formField(scope.s, scope.s2)
+```
+Swift:
+```
+Runtime.formField(scope.s, scope.s2)
+```
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3514,6 +6473,7 @@ A call the validator accepts: `${form.file(name, value)}` (where name: string, v
 `form.file(name: string, value: file) → bytes`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.form.file (form.file(s, doc))
 DSL:
 ```
@@ -3524,6 +6484,26 @@ TypeScript:
 (await runtime.formFile(scope.s, scope.doc))
 ```
 Runtime helpers: formFile
+Go:
+```
+primegraphcore.FormFile(scope.s, scope.doc)
+```
+Python:
+```
+runtime.form_file(scope.s, scope.doc)
+```
+Imports: runtime
+Runtime helpers: formField, formFile
+Kotlin:
+```
+Runtime.formFile(scope.s, scope.doc)
+```
+Runtime helpers: formFile
+Swift:
+```
+Runtime.formFile(scope.s, scope.doc)
+```
+Runtime helpers: formField, formFile
 
 #### Example (technical capability)
 The same, word for word, as under "function form.field" above.
@@ -3538,6 +6518,7 @@ A call the validator accepts: `${form.build(boundary, parts)}` (where boundary: 
 `form.build(boundary: string, parts: list<bytes>) → bytes`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.form.build (form.build(s, parts))
 DSL:
 ```
@@ -3548,6 +6529,27 @@ TypeScript:
 runtime.formBuild(scope.s, scope.parts)
 ```
 Runtime helpers: formBuild
+Go:
+```
+runtime.FormBuild(scope.s, scope.parts)
+```
+Runtime helpers: formBuild
+Python:
+```
+runtime.form_build(scope.s, scope.parts)
+```
+Imports: runtime
+Runtime helpers: formBuild, formField
+Kotlin:
+```
+Runtime.formBuild(scope.s, (scope.parts) as List<Runtime.FormPart>)
+```
+Runtime helpers: formBuild
+Swift:
+```
+Runtime.formBuild(scope.s, (scope.parts as? [Runtime.FormPart]) ?? [])
+```
+Runtime helpers: formBuild, formField
 
 #### Example (technical capability)
 The same, word for word, as under "function form.field" above.
@@ -3566,6 +6568,7 @@ Its result (file) goes on to: `file.name(file: file) → string`; `file.mime_typ
 `file.new(data: bytes, name: string, mime_type: string) → file`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.file.new (file.new(raw, s, s2))
 DSL:
 ```
@@ -3574,6 +6577,24 @@ ${file.new(raw, s, s2)}
 TypeScript:
 ```
 new File([scope.raw as BlobPart], scope.s, { type: scope.s2 })
+```
+Go:
+```
+primegraphcore.File{Data: scope.raw, Name: scope.s, Type: scope.s2}
+```
+Runtime helpers: bytesEqual, fileEqual
+Python:
+```
+runtime.File(name=scope.s, mime_type=scope.s2, data=scope.raw)
+```
+Runtime helpers: formField
+Kotlin:
+```
+Runtime.File(name = scope.s, mimeType = scope.s2, data = scope.raw)
+```
+Swift:
+```
+Runtime.File(name: scope.s, mimeType: scope.s2, data: scope.raw)
 ```
 
 #### Example (technical capability)
@@ -3594,12 +6615,31 @@ The file argument (file) comes from: `file.new(data: bytes, name: string, mime_t
 `file.name(file: file) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.file.name (file.name(doc))
 DSL:
 ```
 ${file.name(doc)}
 ```
 TypeScript:
+```
+scope.doc.name
+```
+Go:
+```
+scope.doc.Name
+```
+Runtime helpers: bytesEqual, fileEqual
+Python:
+```
+scope.doc.name
+```
+Runtime helpers: formField
+Kotlin:
+```
+scope.doc.name
+```
+Swift:
 ```
 scope.doc.name
 ```
@@ -3622,6 +6662,7 @@ The file argument (file) comes from: `file.new(data: bytes, name: string, mime_t
 `file.mime_type(file: file) → string`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.file.mime_type (file.mime_type(doc))
 DSL:
 ```
@@ -3630,6 +6671,24 @@ ${file.mime_type(doc)}
 TypeScript:
 ```
 scope.doc.type
+```
+Go:
+```
+scope.doc.Type
+```
+Runtime helpers: bytesEqual, fileEqual
+Python:
+```
+scope.doc.mime_type
+```
+Runtime helpers: formField
+Kotlin:
+```
+scope.doc.mimeType
+```
+Swift:
+```
+scope.doc.mimeType
 ```
 
 #### Example (technical capability)
@@ -3650,6 +6709,7 @@ The file argument (file) comes from: `file.new(data: bytes, name: string, mime_t
 `file.size(file: file) → int`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.file.size (file.size(doc))
 DSL:
 ```
@@ -3658,6 +6718,24 @@ ${file.size(doc)}
 TypeScript:
 ```
 scope.doc.size
+```
+Go:
+```
+int64(len(scope.doc.Data))
+```
+Runtime helpers: bytesEqual, fileEqual
+Python:
+```
+len(scope.doc.data)
+```
+Runtime helpers: formField
+Kotlin:
+```
+scope.doc.data.size.toLong()
+```
+Swift:
+```
+Int64(scope.doc.data.count)
 ```
 
 #### Example (technical capability)
@@ -3679,6 +6757,7 @@ Its result (bytes) goes on to: `file.new(data: bytes, name: string, mime_type: s
 `file.data(file: file) → bytes`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.file.data (file.data(doc))
 DSL:
 ```
@@ -3687,6 +6766,24 @@ ${file.data(doc)}
 TypeScript:
 ```
 new Uint8Array(await scope.doc.arrayBuffer())
+```
+Go:
+```
+scope.doc.Data
+```
+Runtime helpers: bytesEqual, fileEqual
+Python:
+```
+scope.doc.data
+```
+Runtime helpers: formField
+Kotlin:
+```
+scope.doc.data
+```
+Swift:
+```
+scope.doc.data
 ```
 
 #### Example (technical capability)
@@ -3706,6 +6803,7 @@ A call the validator accepts: `${log.info(message)}` (where message: string), of
 `log.info(message: string) → void`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.log.info (log.info(s))
 DSL:
 ```
@@ -3714,6 +6812,27 @@ ${log.info(s)}
 TypeScript:
 ```
 runtime.logInfo(scope.s)
+```
+Runtime helpers: logInfo
+Go:
+```
+runtime.LogInfo(scope.s)
+```
+Runtime helpers: logInfo
+Python:
+```
+runtime.log_info(scope.s)
+```
+Imports: runtime
+Runtime helpers: logInfo
+Kotlin:
+```
+Runtime.logInfo(scope.s)
+```
+Runtime helpers: logInfo
+Swift:
+```
+Runtime.logInfo(scope.s)
 ```
 Runtime helpers: logInfo
 
@@ -3730,6 +6849,7 @@ A call the validator accepts: `${log.warning(message)}` (where message: string),
 `log.warning(message: string) → void`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.log.warning (log.warning(s))
 DSL:
 ```
@@ -3738,6 +6858,27 @@ ${log.warning(s)}
 TypeScript:
 ```
 runtime.logWarning(scope.s)
+```
+Runtime helpers: logWarning
+Go:
+```
+runtime.LogWarning(scope.s)
+```
+Runtime helpers: logWarning
+Python:
+```
+runtime.log_warning(scope.s)
+```
+Imports: runtime
+Runtime helpers: logWarning
+Kotlin:
+```
+Runtime.logWarning(scope.s)
+```
+Runtime helpers: logWarning
+Swift:
+```
+Runtime.logWarning(scope.s)
 ```
 Runtime helpers: logWarning
 
@@ -3751,6 +6892,7 @@ A call the validator accepts: `${log.error(message)}` (where message: string), o
 `log.error(message: string) → void`
 
 #### What it compiles into
+Every target language is shown: name the graph language to read only yours.
 ##### fn.log.error (log.error(s))
 DSL:
 ```
@@ -3761,7 +6903,24 @@ TypeScript:
 runtime.logError(scope.s)
 ```
 Runtime helpers: logError
-
-# Transports
-
-The transport kinds this graph may hold: `convex-functions`.
+Go:
+```
+runtime.LogError(scope.s)
+```
+Runtime helpers: logError
+Python:
+```
+runtime.log_error(scope.s)
+```
+Imports: runtime
+Runtime helpers: logError
+Kotlin:
+```
+Runtime.logError(scope.s)
+```
+Runtime helpers: logError
+Swift:
+```
+Runtime.logError(scope.s)
+```
+Runtime helpers: logError

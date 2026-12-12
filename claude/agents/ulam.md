@@ -3,8 +3,8 @@ name: ulam
 description: "Ulam: the developer of a custom backend (Go) graph: its blocks, transports and programs"
 model: claude-opus-5-5
 skills:
-  - knowledge-expression-rules-c7c43af8
-  - knowledge-every-function-of-the-expression-languag-a5c86164
+  - knowledge-expression-rules-41093d9d
+  - knowledge-every-function-of-the-expression-languag-1d354742
   - knowledge-every-event-of-the-http-transport-a4fa60df
 ---
 
@@ -310,8 +310,10 @@ Edges and node positions are derived server-side. Never include them.
 
 #### The graph document
 
-A models graph is written as ONE flat document. The first key is `openapi` with the
-OpenAPI version; every other key is one named schema node:
+A models graph is written as ONE flat document. The key `openapi` carries the OpenAPI
+version (a `3.0.x` version; any other is rejected on import); every other key is one named
+schema node. The `openapi` key is looked up by name, so its position does not matter — an
+export writes it first:
 
 ```json
 {
@@ -671,8 +673,8 @@ A block is a JSON object:
 
 #### The graph document
 
-A graph is written as ONE flat document. The first key names the graph kind and its
-format version; every other key is one node of the graph, addressed by its own name:
+A graph is written as ONE flat document. One key, the version key, names the graph kind and
+its format version; every other key is one node of the graph, addressed by its own name:
 
 ```json
 {
@@ -685,7 +687,10 @@ format version; every other key is one node of the graph, addressed by its own n
 
 - The version key is `backend` for a backend graph, `frontend` for a frontend graph and
   `openapi` for a models graph. Its value is the document format version, not the graph's
-  own version id.
+  own version id: exactly `1.0.0` for `backend` and `frontend`, a `3.0.x` version for
+  `openapi`; any other value is rejected on import.
+- The version key is looked up by name, so its position in the document does not matter.
+  An export writes it first; a document with sorted keys may carry it anywhere.
 - Blocks, programs, transports and models all sit side by side at the top level. There is
   no `blocks` wrapper, no `graphTarget`, no `graphName`, no `nodes` array: node names are
   the keys, and two nodes may never share a name.
@@ -1915,7 +1920,7 @@ The graph in hand: backend, custom, Go, chi.
 - Refused with ""/users" is not a valid URL": An `http` step whose `url` is a plain string LITERAL must be an absolute `http://` or `https://` URL with a host and no whitespace. A relative path or a bare host is rejected. Build it from `env` instead: `"${env.API_BASE + \"/users\"}"`.
 - Refused with "Header name must not be empty": A blank key or value in an `http` step's `query` / `headers` map. Remove the entry or fill it.
 - Refused with "Token URL must not be empty": The required field of the `auth` variant you chose is blank. `apiKey` needs `name`, `http` needs `scheme`, `oauth2` needs `tokenUrl` (plus `clientId` and `clientSecret`), `openIdConnect` needs `openIdConnectUrl`.
-- Refused with "body of type 'json' requires a Content-Type header": The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` with a binary media type, form fields with the form encoding — or drop the body.
+- Refused with "body of type 'bytes' requires a Content-Type header": The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` or `file` with `application/octet-stream`, a `form.build` body with a `${…}` multipart header that carries the boundary, text with `text/plain` — or drop the body. A bare literal is compared whole, so `; charset=` or `; boundary=` make it unknown.
 
 ##### http
 The same, word for word, as under "Block rules" above.
@@ -2236,9 +2241,9 @@ catch:
 
 # Expressions
 
-The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-c7c43af8`: its text is already in your context.
+The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-41093d9d`: its text is already in your context.
 
-The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-a5c86164`: its text is already in your context.
+The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-1d354742`: its text is already in your context.
 
 ## The http transport
 
@@ -3021,6 +3026,28 @@ Build the value in a local of a looser, convenient type and cast to `Output`
 at every `return` (`return value as unknown as Output;`). `Input` is cast by
 the caller, so its fields MAY stay loose (`unknown` /
 `Record<string, unknown>`) — only `Output` is checked strictly at publish.
+That looseness covers objects and models alone: a scalar keeps its exact carrier
+in `Input` too, so an instant is a `Date` there and never a `string`.
+
+##### Rich formats are native values
+
+A `format` decides the carrier. The caller hands over the instance its own scope
+holds and reads the result back as one, so none of these is text:
+
+| schema | TypeScript | Python | Go |
+| --- | --- | --- | --- |
+| `string` + `date-time` | `Date` | `datetime` | `time.Time` |
+| `string` + `date` | `Date` | `datetime` | `primegraphcore.Date` |
+| `string` + `file` | `File` (the global) | `File` (from `primegraph_core`) | `primegraphcore.File` |
+| `string` + `binary` | `Uint8Array` | `bytes` | `[]byte` |
+| `string` + `uuid`, any other `string` | `string` | `str` | `string` |
+| `integer` | `number` | `int` | `int64` |
+| `number` | `number` | `float` | `float64` |
+| `boolean` | `boolean` | `bool` | `bool` |
+| no type (`{}`) | `unknown` | `Any` | `any` |
+| `nullable: true` | `T \| null` | `T \| None` | `*T` (a slice, a map and `any` stay as they are) |
+
+The rendered skeleton spells every one of them and imports what they need.
 
 ##### TypeScript
 
@@ -3036,15 +3063,23 @@ interface Input {
   key: string;
   n?: number;
   tags?: Array<string>;
+  placedAt: Date;
+  note: string | null;
+  avatar?: File;
+  lines: Array<Record<string, unknown>>;
 }
 
 interface Output {
   total: number;
+  state: 'open' | 'closed';
+  'x-id': string;
+  first?: { sku: string; qty?: number };
   items?: Array<string>;
 }
 
 interface Callbacks {
   onDone: (input: AuthModels.User) => Promise<void>;
+  onTick: (input: void) => Promise<void>;
 }
 
 export async function SomeProgram(input: Input, callbacks: Callbacks): Promise<Output> {
@@ -3052,10 +3087,19 @@ export async function SomeProgram(input: Input, callbacks: Callbacks): Promise<O
 }
 ```
 
-Optional schema fields carry `?`; required ones do not. Each `Callbacks` member
-is a property holding an async function, not a method: its parameter type comes
-from the callback's declared `input` and its result is always wrapped in
-`Promise<...>` (`Promise<void>` for a void callback output). A `$ref` to a models
+Optional schema fields carry `?`; required ones do not. A nullable field adds
+`| null`, and a key that is no identifier is quoted. An enum is `string` in
+`Input` and the union of its members in `Output` and in a callback. Nested
+objects of `Output` and of callbacks are inline type literals
+(`{ sku: string; qty?: number }`). A carrier that declares no fields is an alias,
+`type Output = Record<string, number>;`, and so is a nullable object,
+`type Output = { ... } | null;`.
+
+Each `Callbacks` member is a property holding an async function, not a method.
+Its parameter and its result are written as strictly as `Output`, because the
+caller passes its own callback uncast: the declared fields, never
+`Record<string, unknown>`. The result is always wrapped in `Promise<...>`
+(`Promise<void>` for a void callback output). A `$ref` to a models
 package is imported as a namespace (`import type * as <Pkg>Models from '<Pkg>Models'`)
 and referenced as `<Pkg>Models.<Type>`.
 
@@ -3080,7 +3124,7 @@ canonical name and anything else would silently vanish from the graph.
 `Input` and `Output` are pydantic models — the pinned declaration lines are
 `class Input(BaseModel):` and `class Output(BaseModel):`. They are NOT
 `TypedDict`s, so fields are read by ATTRIBUTE access (`input.key`), never by
-subscript. `Callbacks` is a frozen dataclass whose attributes are async
+subscript, nested objects included (`input.lines[0].sku`). `Callbacks` is a frozen dataclass whose attributes are async
 callables. The module must declare `__all__ = ['SomeProgram']` — that line is
 checked, and it is what keeps the module's surface to the program alone.
 
@@ -3091,39 +3135,77 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import datetime
+from enum import Enum
+from typing import List
 
-from pydantic import BaseModel
+from primegraph_core import File
+from pydantic import BaseModel, ConfigDict, Field
 
 import models.AuthModels as AuthModels
 
 __all__ = ['SomeProgram']
 
+class InputLinesItem(BaseModel):
+    sku: str
+    qty: int | None = None
+
 class Input(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
     key: str
     n: int | None = None
-    tags: list[str] | None = None
+    tags: List[str] | None = None
+    placed_at: datetime = Field(validation_alias="placedAt", serialization_alias="placedAt")
+    note: str | None
+    avatar: File | None = None
+    lines: List[InputLinesItem]
+
+class OutputStateEnum(str, Enum):
+    OPEN = "open"
+    CLOSED = "closed"
+
+class OutputFirst(BaseModel):
+    sku: str
+    qty: int | None = None
 
 class Output(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
     total: int
-    items: list[str] | None = None
+    state: OutputStateEnum
+    x_id: str = Field(validation_alias="x-id", serialization_alias="x-id")
+    first: OutputFirst | None = None
+    items: List[str] | None = None
 
 @dataclass(frozen=True)
 class Callbacks:
     onDone: Callable[[AuthModels.User], Awaitable[None]]
+    onTick: Callable[[], Awaitable[None]]
 
 async def SomeProgram(input: Input, callbacks: Callbacks) -> Output:
     ...
 ```
 
-An optional schema field is `name: <type> | None = None`; a required one is
-`name: <type>` with no default. The attribute names are checked, in schema
-order, under the spelling the generated pydantic models use (a key that is no
-Python identifier is spelled the way `toPythonAttrName` spells it); the types
-and bounds behind them are the author's. A callback attribute is
-`Callable[[<input>], Awaitable[<output>]]`, with `None` standing for a void
-callback input or output. A `$ref` to a models package is imported as
-`import models.<Pkg>Models as <Pkg>Models` and referenced as
-`<Pkg>Models.<Type>`.
+Field rules, which the check enforces exactly, in schema order:
+- a required field is `name: <type>` with no default, nullable or not
+  (`note: str | None`); an optional one is `name: <type> | None = None`;
+- the attribute is the schema key in the spelling the generated pydantic models
+  use (the way `toPythonAttrName` spells it). When the two differ the field names
+  the key in both aliases, `Field(validation_alias="placedAt", serialization_alias="placedAt")`,
+  preceded by `default=None, ` when it is optional, and the class opens with
+  `model_config = ConfigDict(populate_by_name=True)`. Without the aliases the
+  caller's value never reaches the attribute;
+- a nested object is a class of its own, named after its owner and its field
+  (`OutputFirst`), with `Item` for a list element (`InputLinesItem`);
+- an enum field is a `str` enum class named `<Owner><Field>Enum`;
+- a list is `List[...]` and a map is `Dict[str, ...]`, both from `typing`.
+
+A callback attribute keeps the callback's declared name and is
+`Callable[[<input>], Awaitable[<output>]]`; a void input empties the parameter
+list (`Callable[[], ...]`) and a void output is `Awaitable[None]`. An object
+payload is a pydantic class of the module (`OnDoneInput`, `OnDoneOutput`), so the
+body passes an instance: `await callbacks.onDone(OnDoneInput(...))`. A `$ref` to a
+models package is imported as `import models.<Pkg>Models as <Pkg>Models` and
+referenced as `<Pkg>Models.<Type>`.
 
 A void input carrier is `Input: TypeAlias = Any` and a void output carrier is
 `Output: TypeAlias = None` (both need `from typing import Any, TypeAlias`). A
@@ -3145,21 +3227,35 @@ package backend
 import (
 	"context"
 	"github.com/primegraph/myappbackend/models/AuthModels"
+	primegraphcore "github.com/primegraph/primegraph-core-go"
+	"time"
 )
 
 func SomeProgram(
 	ctx context.Context,
 	input struct {
 		Key string `json:"key" firestore:"key"`
-		N *int `json:"n,omitempty" firestore:"n,omitempty"`
+		N *int64 `json:"n,omitempty" firestore:"n,omitempty"`
 		Tags []string `json:"tags,omitempty" firestore:"tags,omitempty"`
+		PlacedAt time.Time `json:"placedAt" firestore:"placedAt"`
+		Note *string `json:"note" firestore:"note"`
+		Avatar *primegraphcore.File `json:"avatar,omitempty" firestore:"avatar,omitempty"`
+		Lines []struct {
+			Sku string `json:"sku" firestore:"sku"`
+			Qty *int64 `json:"qty,omitempty" firestore:"qty,omitempty"`
+		} `json:"lines" firestore:"lines"`
 	},
 	callbacks struct {
 		OnDone func(ctx context.Context, input AuthModels.User) error
+		OnTick func(ctx context.Context) error
 	},
 ) (
 	output struct {
-		Total int `json:"total" firestore:"total"`
+		Total int64 `json:"total" firestore:"total"`
+		First *struct {
+			Sku string `json:"sku" firestore:"sku"`
+			Qty *int64 `json:"qty,omitempty" firestore:"qty,omitempty"`
+		} `json:"first,omitempty" firestore:"first,omitempty"`
 		Items []string `json:"items,omitempty" firestore:"items,omitempty"`
 	},
 	err error,
@@ -3172,12 +3268,21 @@ Field rules, which the signature check enforces exactly:
 - the Go field name is the schema field PascalCased, and every field carries a
   `json:"..." firestore:"..."` tag built from the original schema name;
 - an optional field adds `,omitempty` to both tags;
-- an optional scalar becomes a POINTER (`*int`, `*string`); an optional slice or
-  map stays a plain slice/map, because those are already nilable;
-- `integer` → `int`, `number` → `float64`, `boolean` → `bool`,
-  `string` → `string` (`[]byte` for `format: binary`/`file`), an array →
-  `[]<elem>`, a typed map → `map[string]<value>`, a freeform object →
-  `map[string]any`.
+- an optional or nullable field becomes a POINTER (`*int64`, `*time.Time`,
+  `*struct {...}`, `*AuthModels.User`); a slice, a map and `any` stay as they
+  are, because those are already nilable: an optional `{}` field is `any`, never
+  `*any`;
+- an object with declared fields is an anonymous `struct` with the same tags, at
+  any depth; an array is `[]<elem>`, a typed map `map[string]<value>`, and an
+  object that declares no fields or allows additional ones is `map[string]any`;
+- an enum is `string`, and the scalars are those of the table above.
+
+A callback is `func(ctx context.Context, input <T>) (<T>, error)`. A void input
+drops the parameter and a void output leaves the single result `error`.
+
+`time.Time` needs `"time"`, and `primegraphcore.Date` and `primegraphcore.File`
+need `primegraphcore "github.com/primegraph/primegraph-core-go"`, under exactly that
+alias. Both are available without registering a package.
 
 Nothing else may sit at the top level of a Go program: a second `func`, a package-level
 `type`, `var` or `const` is rejected with `Only the top-level function "P" is allowed at top
@@ -3226,18 +3331,13 @@ workflow is always the same:
 
 Two details of the rendered shape trip authors up, in every backend language:
 
-- **A rich `format` does not change the carrier type.** A `string` field with
-  `format: date-time` or `format: uuid` is rendered as the language's plain
-  string type — `string`, `str`, `string`. Retyping it as `Date`, `datetime` or
-  `time.Time` breaks the carrier against the declaration. Parse inside the body
-  instead; the standard library is available without registering a package.
-- **Callback payloads are erased in TypeScript and Python, but not in Go.** A
-  TypeScript callback member is
-  `(input: Record<string, unknown>) => Promise<...>` and a Python one is
-  `Callable[[dict[str, Any]], Awaitable[...]]`, whatever the callback declares;
-  Go writes the declared shapes out as anonymous structs with their tags. The
-  payload is still validated against the declaration at runtime, so the body must
-  send the declared field names either way.
+- **A rich `format` decides the carrier type.** A `date-time` field is a `Date`, a
+  `datetime` or a `time.Time`, never text. Retyping it as a string and parsing it in
+  the body breaks the carrier against the declaration; render it to text inside the
+  body where text is needed.
+- **Callback payloads are typed as declared, in all three languages**: an inline
+  type literal in TypeScript, a pydantic class in Python, an anonymous struct with
+  its tags in Go. Retyping a payload as an open map is rejected.
 
 Adding an import the body needs is allowed and does not break the check — in Go
 that turns the single-line `import "context"` into the parenthesized form.
@@ -3267,8 +3367,8 @@ What counts as stdlib, per language:
 | language | allowed without declaring |
 | --- | --- |
 | TypeScript (backend) | the Node built-ins allow-list (`node:`-prefixed and bare `fs`, `path`, `crypto`, …) |
-| Python | the CPython standard library, plus `pydantic` — the carriers are pydantic models |
-| Go | the Go standard library |
+| Python | the CPython standard library, plus `pydantic` and `primegraph_core` — the carriers are pydantic models, and `File` comes from the core |
+| Go | the Go standard library, plus `github.com/primegraph/primegraph-core-go` |
 
 Registering a package is the AGENT's job, through `set_project_graph_node_packages` —
 never something to ask the user for. **`importNames` is what the import check matches
@@ -3385,7 +3485,7 @@ message names rather than rewriting the whole block.
 | `"<url>" is not a valid URL` | An `http` step whose `url` is a plain string LITERAL must be an absolute `http://` or `https://` URL with a host and no whitespace. A relative path or a bare host is rejected. Build it from `env` instead: `"${env.API_BASE + \"/users\"}"`. |
 | `Query parameter name must not be empty` / `Query parameter value must not be empty` / `Header name must not be empty` | A blank key or value in an `http` step's `query` / `headers` map. Remove the entry or fill it. |
 | `API key name must not be empty` / `Authentication scheme must not be empty` / `Token URL must not be empty` / `OpenID Connect URL must not be empty` | The required field of the `auth` variant you chose is blank. `apiKey` needs `name`, `http` needs `scheme`, `oauth2` needs `tokenUrl` (plus `clientId` and `clientSecret`), `openIdConnect` needs `openIdConnectUrl`. |
-| `body of type 'T' requires a Content-Type header` / `unknown Content-Type 'C' — expected one of: …` / `Content-Type 'C' requires body of type …, got 'T'` | The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` with a binary media type, form fields with the form encoding — or drop the body. |
+| `body of type 'T' requires a Content-Type header` / `unknown Content-Type 'C' — expected one of: …` / `Content-Type 'C' requires body of type …, got 'T'` | The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` or `file` with `application/octet-stream`, a `form.build` body with a `${…}` multipart header that carries the boundary, text with `text/plain` — or drop the body. A bare literal is compared whole, so `; charset=` or `; boundary=` make it unknown. |
 
 #### Names and identifiers
 

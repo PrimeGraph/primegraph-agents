@@ -1,5 +1,5 @@
 ---
-name: knowledge-every-function-of-the-expression-languag-669c1346
+name: knowledge-every-function-of-the-expression-languag-e35d33c9
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
@@ -2617,9 +2617,9 @@ TypeScript:
 
 ##### C.13 Object Update via object.set
 ```
-${object.set(user, 'name', 'John')}
+${object.set(user, "name", "John")}
 ```
-— returns new object with 'name' key set; original unchanged
+— returns new object with the `name` key set; original unchanged
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3761,7 +3761,3 @@ TypeScript:
 runtime.logError(scope.s)
 ```
 Runtime helpers: logError
-
-# Transports
-
-The transport kinds this graph may hold: `supabase-edge-functions`.

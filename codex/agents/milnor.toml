@@ -303,8 +303,10 @@ Edges and node positions are derived server-side. Never include them.
 
 #### The graph document
 
-A models graph is written as ONE flat document. The first key is `openapi` with the
-OpenAPI version; every other key is one named schema node:
+A models graph is written as ONE flat document. The key `openapi` carries the OpenAPI
+version (a `3.0.x` version; any other is rejected on import); every other key is one named
+schema node. The `openapi` key is looked up by name, so its position does not matter — an
+export writes it first:
 
 ```json
 {
@@ -664,8 +666,8 @@ A block is a JSON object:
 
 #### The graph document
 
-A graph is written as ONE flat document. The first key names the graph kind and its
-format version; every other key is one node of the graph, addressed by its own name:
+A graph is written as ONE flat document. One key, the version key, names the graph kind and
+its format version; every other key is one node of the graph, addressed by its own name:
 
 ```json
 {
@@ -678,7 +680,10 @@ format version; every other key is one node of the graph, addressed by its own n
 
 - The version key is `backend` for a backend graph, `frontend` for a frontend graph and
   `openapi` for a models graph. Its value is the document format version, not the graph's
-  own version id.
+  own version id: exactly `1.0.0` for `backend` and `frontend`, a `3.0.x` version for
+  `openapi`; any other value is rejected on import.
+- The version key is looked up by name, so its position in the document does not matter.
+  An export writes it first; a document with sorted keys may carry it anywhere.
 - Blocks, programs, transports and models all sit side by side at the top level. There is
   no `blocks` wrapper, no `graphTarget`, no `graphName`, no `nodes` array: node names are
   the keys, and two nodes may never share a name.
@@ -1821,7 +1826,7 @@ Runtime helpers: HttpRequest, fetch, parseResponse
 - Refused with ""/users" is not a valid URL": An `http` step whose `url` is a plain string LITERAL must be an absolute `http://` or `https://` URL with a host and no whitespace. A relative path or a bare host is rejected. Build it from `env` instead: `"${env.API_BASE + \\"/users\\"}"`.
 - Refused with "Header name must not be empty": A blank key or value in an `http` step's `query` / `headers` map. Remove the entry or fill it.
 - Refused with "Token URL must not be empty": The required field of the `auth` variant you chose is blank. `apiKey` needs `name`, `http` needs `scheme`, `oauth2` needs `tokenUrl` (plus `clientId` and `clientSecret`), `openIdConnect` needs `openIdConnectUrl`.
-- Refused with "body of type 'json' requires a Content-Type header": The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` with a binary media type, form fields with the form encoding — or drop the body.
+- Refused with "body of type 'bytes' requires a Content-Type header": The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` or `file` with `application/octet-stream`, a `form.build` body with a `${…}` multipart header that carries the boundary, text with `text/plain` — or drop the body. A bare literal is compared whole, so `; charset=` or `; boundary=` make it unknown.
 
 ##### http
 The same, word for word, as under "Block rules" above.
@@ -2437,8 +2442,10 @@ The syntactic grammar defines how tokens are combined into expressions.
     `IDENTIFIER`
     `IDENTIFIER` `,` `IDENTIFIER`
 
-> Note: Lambdas accept 1 parameter (item) or 2 parameters (item, index).
-> Lambdas are only valid as arguments to higher-order `list.*` functions.
+> Note: Lambdas accept 1 parameter (item) or 2 parameters — (item, index), except in
+> `list.reduce`, where the two are (accumulator, item).
+> Lambdas are only valid as arguments to the higher-order `list.*` functions and to
+> `object.from_list`.
 
 ##### 3.11 Template Literals
 
@@ -2519,6 +2526,7 @@ ${`Map %(scores["physics"])`}                      — string-key indexing
 **Type** :
     `int`
     `double`
+    `decimal`
     `string`
     `bool`
     `null`
@@ -2541,6 +2549,9 @@ ${`Map %(scores["physics"])`}                      — string-key indexing
 | `{ type: 'string', format: 'binary' }` | `bytes` |
 | `{ type: 'string', format: 'file' }` | `file` |
 
+`decimal` is the exact decimal the `decimal.*` functions answer; a `decimal` value fits a
+`type: number` slot.
+
 `bytes` represents raw binary data (maps to `Uint8Array` in TS, `bytes` in Python, `[]byte` in Go).
 `file` represents binary data with metadata: name, MIME type, size (wraps `bytes`).
 
@@ -2550,32 +2561,37 @@ ${`Map %(scores["physics"])`}                      — string-key indexing
 int     + int     → int
 double  + double  → double
 string  + string  → string
-int     + double  → ERROR (requires explicit cast)
+int     + double  → double     (widening; double + int too)
 ```
 
 ```
 int     - int     → int
 double  - double  → double
-int     - double  → ERROR
+int     - double  → double     (widening)
 ```
 
 ```
 int     * int     → int
 double  * double  → double
-int     * double  → ERROR
+int     * double  → double     (widening)
 ```
 
 ```
 int     / int     → int        (truncated toward zero: -7 / 2 == -3)
 double  / double  → double
-int     / double  → ERROR
+int     / double  → double     (widening)
 ```
 
 ```
 int     % int     → int        (sign of dividend: -7 % 2 == -1)
 double  % double  → double
-int     % double  → ERROR
+int     % double  → double     (widening)
 ```
+
+Mixing `int` and `double` in arithmetic needs no cast: the result is `double`, and every
+operation with a `double` side is computed exactly (`0.1 + 0.2 == 0.3`). Any other mix is
+rejected — `Operator '+' requires numeric operands, got string and int`; `+` on `bytes` is
+rejected with a pointer to `bytes.concat()`, and no arithmetic operator takes a `file`.
 
 ###### 4.2.2 Unary Minus
 
@@ -2587,16 +2603,23 @@ int     % double  → ERROR
 ###### 4.2.3 Comparison Operators
 
 ```
-T == T  → bool      (T must be the same type on both sides)
-T != T  → bool
+T == T    → bool    (T must be the same type on both sides)
+T != T    → bool
+T == null → bool    (a `null` on either side compares with any type)
 ```
+
+`==` and `!=` do NOT widen: `int == double` is rejected with `Operator '==' requires same
+type, got int and double` — convert one side with `int(...)` or `double(...)`. The one
+cross-type exception is a `format: uuid` value against a plain string (§4.3.2).
 
 `==` and `!=` perform **deep structural equality** for `object`, `list`, `bytes`, and `file`.
 
 ```
 int    < int     → bool
 double < double  → bool
-int    < double  → ERROR
+int    < double  → bool      (widening)
+date   < date    → bool      (same instant format on both sides; date-time likewise)
+string < string  → ERROR     (text does not order)
 ```
 
 Same rule for `>`, `<=`, `>=`.
@@ -2612,15 +2635,16 @@ not bool      → bool
 ###### 4.2.5 Containment Operator
 
 ```
-T    in list<T>  → bool      (element containment)
+T    in list<T>  → bool      (element containment; T must compare with the items under `==`)
 string in object → bool      (key containment)
+string in string → bool      (substring containment)
 ```
 
 ##### 4.3 Type Rules for Global Functions
 
 ```
-int(v)              : (string | int | double | bool) → int
-double(v)           : (string | int | double | bool) → double
+int(v)              : (string | int | double | decimal | bool) → int
+double(v)           : (string | int | double | decimal | bool) → double
 string(v)           : (any) → string
 bool(v)             : (any) → bool
 len(v)              : (string | list | object | bytes) → int
@@ -2640,8 +2664,11 @@ wait(ms)            : (int) → void
 ###### 4.3.1 `default(value, fallback)` — the only way to read a nullable value
 
 A nullable value cannot flow into a slot that is not itself nullable. Assigning one —
-into a variable, a field of an object literal, a call input, a return value — is rejected
-with `Cannot assign a nullable value to a non-null target` (or `… to non-null field 'F'`).
+into a required field of an object literal, a call input, a return value — is rejected
+with `Cannot assign a nullable value to a non-null target` (or `… to non-null field 'F'`). A variable
+is the one slot that bends: its FIRST assignment lets it inherit the nullability of the
+value, so `x = input.nickname` declares a nullable `x`. A later reassignment of a
+non-nullable variable with a nullable value is refused (`Nullability mismatch: …`).
 `default(value, fallback)` is what removes the null: it returns `value` when it is present
 and `fallback` when it is not, and its result type is the non-nullable `T`.
 
@@ -2663,7 +2690,7 @@ read: `${default(input.profile, {}).name}`.
 
 ###### 4.3.2 Assignment failures worth knowing before you write
 
-Everything below surfaces as the tail of a `Cannot assign …` message. They are the four
+Everything below surfaces as the tail of a `Cannot assign …` message. They are the five
 mismatches that actually come up:
 
 - **An enumerated slot takes a declared member, never a free string.**
@@ -2721,20 +2748,24 @@ math.log(x)              : (double) → double
 
 ###### 4.4.2 `decimal`
 
-All `decimal` arithmetic and comparison functions accept mixed `int`/`double`
-arguments (type-widening exception). `decimal.parse` takes text only.
+All `decimal` arithmetic and comparison functions accept `int`, `double` and `decimal`
+arguments, mixed. `decimal.parse` takes text only. Every arithmetic result is a `decimal`,
+which fits a `type: number` slot.
 
 ```
-decimal.add(a, b)         : (numeric, numeric) → double
-decimal.sub(a, b)         : (numeric, numeric) → double
-decimal.mul(a, b)         : (numeric, numeric) → double
-decimal.div(a, b)         : (numeric, numeric) → double
+decimal.add(a, b)         : (numeric, numeric) → decimal
+decimal.sub(a, b)         : (numeric, numeric) → decimal
+decimal.mul(a, b)         : (numeric, numeric) → decimal
+decimal.div(a, b)         : (numeric, numeric) → decimal
 decimal.eq(a, b)          : (numeric, numeric) → bool
 decimal.gt(a, b)          : (numeric, numeric) → bool
 decimal.gte(a, b)         : (numeric, numeric) → bool
-decimal.round(v, prec)    : (numeric, int) → double
+decimal.round(v, scale)   : (numeric, int) → decimal
+decimal.from_double(v)    : (double) → decimal
 decimal.parse(text)       : (string) → decimal
 ```
+
+(`numeric` here is `int | double | decimal`.)
 
 > `decimal.parse` reads the exact decimal a string carries — no float step, so
 > nothing is lost on the way in. Text that is not a decimal number raises
@@ -3086,13 +3117,14 @@ Ordered from lowest (evaluated last) to highest (evaluated first):
 | 1 | `or` | left-to-right | _OrExpression_ |
 | 2 | `and` | left-to-right | _AndExpression_ |
 | 3 | `not` | prefix (right-to-left) | _NotExpression_ |
-| 4 | `==`  `!=` | left-to-right | _ComparisonExpression_ |
-| 5 | `<`  `>`  `<=`  `>=` | left-to-right | _ComparisonExpression_ |
-| 6 | `in` | non-associative | _ContainmentExpression_ |
-| 7 | `+`  `-` | left-to-right | _AdditiveExpression_ |
-| 8 | `*`  `/`  `%` | left-to-right | _MultiplicativeExpression_ |
-| 9 | unary `-` | prefix (right-to-left) | _UnaryExpression_ |
-| 10 | `.`  `[]`  `()` | left-to-right | _PostfixExpression_ |
+| 4 | `==`  `!=`  `<`  `>`  `<=`  `>=` | left-to-right | _ComparisonExpression_ |
+| 5 | `in` | non-associative | _ContainmentExpression_ |
+| 6 | `+`  `-` | left-to-right | _AdditiveExpression_ |
+| 7 | `*`  `/`  `%` | left-to-right | _MultiplicativeExpression_ |
+| 8 | unary `-` | prefix (right-to-left) | _UnaryExpression_ |
+| 9 | `.`  `[]`  `()` | left-to-right | _PostfixExpression_ |
+
+All six comparison operators share ONE level (§3.3): `a == b < c` groups as `(a == b) < c`.
 
 ---
 
@@ -3106,10 +3138,10 @@ Certain DSL fields impose constraints on the expression type:
 | `LogicRetryConfig.predicate` | `bool` | Retry predicate (implicit `error` in scope) |
 | `LogicForAction.in` | `list` | Iteration source |
 | `LogicRaiseAction.code` | `string` | Error code |
-| `LogicRaiseAction.message` | `string` | Error message |
+| `LogicRaiseAction.message` | the type `ref` declares, or `string` when the raise has no `ref` | Error payload |
 | `LogicHttpAction.url` | `string` | Request URL |
 | `LogicHttpAction.headers.*` | `string` | Header values |
-| `LogicHttpAction.headers.Content-Type` | `string` (from allow-list) | Content-Type; required when body is `bytes` or `file` |
+| `LogicHttpAction.headers.Content-Type` | `string` | Content-Type; required when body is `bytes` or `file`; a bare literal is checked against the list in §6.1 |
 | `LogicHttpAction.body` | any | Request body; Content-Type must match body type |
 | `LogicAssignEntry.value` | compatible with `type` | Variable value |
 | `LogicCallAction.input` | compatible with callee `.input` | Block invocation input |
@@ -3118,25 +3150,37 @@ Certain DSL fields impose constraints on the expression type:
 
 ##### 6.1 HTTP Content-Type Validation
 
-When `LogicHttpAction.body` is present, the `Content-Type` header is validated:
+When `LogicHttpAction.body` is present and its type resolves (not `any`/`unknown`), the
+`Content-Type` header (its key matched in any letter case) is validated:
 
-**Rule 1:** If body resolves to `bytes` or `file`, a `Content-Type` header must be present.
+**Rule 1:** If body resolves to `bytes` or `file`, a `Content-Type` header must be present:
+`body of type 'bytes' requires a Content-Type header`. Other body types may omit it.
 
-**Rule 2:** Content-Type value must be compatible with the body type:
+**Rule 2:** The VALUE is checked only when the header is a bare string literal —
+`Content-Type: '"text/plain"'`. A wrapped or computed value (`'${"…"}'`,
+`'${"multipart/form-data; boundary=" + b}'`) is not checked at all. A bare literal is
+compared as a WHOLE string, case-sensitive, against this list, and must fit the body type:
 
 | Content-Type | Compatible body types |
 |-------------|----------------------|
-| `application/json` | object, list, string, int, double, bool, external |
+| `application/json` | object, list, string, int, double, decimal, bool, external |
 | `application/octet-stream` | bytes, file |
 | `multipart/form-data` | bytes (built via `form.build()`) |
 | `text/plain` | string |
 | `application/x-www-form-urlencoded` | string |
 | `application/xml` | string |
 
-**Rule 3:** A Content-Type outside the list above is REJECTED, not tolerated:
-`unknown Content-Type 'C' — expected one of: …`. Pick one of the listed values.
+**Rule 3:** A bare literal outside the list is REJECTED, not tolerated:
+`unknown Content-Type 'C' — expected one of: …`. Parameters count as part of the value, so
+`'"application/json; charset=utf-8"'` and `'"multipart/form-data; boundary=b1"'` are
+rejected as unknown.
 
-**Rule 4:** No body = no Content-Type validation.
+**Rule 4:** A multipart body needs its boundary in the header, so write that header wrapped,
+with the same boundary `form.build` was given:
+`Content-Type: '${"multipart/form-data; boundary=boundary-1"}'`. The wrapped value skips
+the check of Rule 2 — keeping the boundary and the body type in step is on the author.
+
+**Rule 5:** No body = no Content-Type validation.
 
 ---
 
@@ -3150,7 +3194,7 @@ Each block has a **flat scope** — a single `Map<string, Type>` containing all 
 | `assign` entry | declared `name` | from `LogicAssignEntry.type`, or inferred from value |
 | `call` action | `result` | from callee block `.output` |
 | `callback` action | `result` | from callback definition `.output` |
-| `http` action | `result` | `object` (response object) |
+| `http` action | `result` | `{ status: int, body: string, headers: object }` — `body` is the raw response text |
 | `for` action | `value` | element type of `in` list |
 | `for` action | `index` (opt) | `int` |
 | `catch` config | `errorName` | `{ code: string, payload: <catch.errorType> }` |
@@ -3218,7 +3262,10 @@ The error binding is never the payload on its own — it is the whole error proj
 2. First assign = **declaration**: type is optional (inferred from value if omitted)
 3. Subsequent assigns = **reassignment**: type must NOT be specified
 4. Data structures (lists, objects) are **immutable** — use `list.set()` / `object.set()` to produce new values, then reassign
-5. Any variable is **nullable** — assigning `null` is always valid
+5. A variable inherits nullability from its **first** value: a declaration may take `null`
+   or a nullable value, and the variable is then nullable. A variable declared non-nullable
+   refuses a later `null` (`Cannot assign null to variable 'x' of type int …`) and a later
+   nullable value (`Nullability mismatch: …`)
 6. **Soft validation**: a variable is considered declared if it appears on at least one execution path leading to the usage point
 
 ##### 7.3 Nested Constructs
@@ -3609,12 +3656,12 @@ CallExpr("default", [
 
 ##### C.10 Nested Function Calls
 ```
-${text.len(text.split(input.tags, ","))}
+${list.len(text.split(input.tags, ","))}
 ```
 Parse:
 ```
 CallExpr(
-    NamespacedCall("text", "len"),
+    NamespacedCall("list", "len"),
     [CallExpr(
         NamespacedCall("text", "split"),
         [MemberExpr(Identifier("input"), "tags"), StringLiteral(",")]
@@ -3636,9 +3683,9 @@ ${range(0, len(items))}
 
 ##### C.13 Object Update via object.set
 ```
-${object.set(user, 'name', 'John')}
+${object.set(user, "name", "John")}
 ```
-— returns new object with 'name' key set; original unchanged
+— returns new object with the `name` key set; original unchanged
 
 ## Every function of the expression language
 
@@ -6255,9 +6302,9 @@ Swift:
 
 ##### C.13 Object Update via object.set
 ```
-${object.set(user, 'name', 'John')}
+${object.set(user, "name", "John")}
 ```
-— returns new object with 'name' key set; original unchanged
+— returns new object with the `name` key set; original unchanged
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -11937,6 +11984,8 @@ Build the value in a local of a looser, convenient type and cast to `Output`
 at every `return` (`return value as unknown as Output;`). `Input` is cast by
 the caller, so its fields MAY stay loose (`unknown` /
 `Record<string, unknown>`) — only `Output` is checked strictly at publish.
+That looseness covers objects and models alone: a scalar keeps its exact carrier
+in `Input` too, so an instant is a `Date` there and never a `string`.
 
 ##### TypeScript (web platform)
 
@@ -11949,7 +11998,7 @@ synchronous return type.
 interface Input { /* mirror of input.schema */ }
 interface Output { /* mirror of output.schema */ }
 interface Callbacks {
-  someCallback: (input: Record<string, unknown>) => Promise<void>;
+  someCallback: (input: { id: string; qty?: number }) => Promise<void>;
 }
 
 export async function SomeProgram(input: Input, callbacks: Callbacks): Promise<Output> {
@@ -11958,8 +12007,18 @@ export async function SomeProgram(input: Input, callbacks: Callbacks): Promise<O
 ```
 
 Each `Callbacks` member is a property holding an async function, not a method:
-its parameter type comes from the callback's declared `input` and its result is
+its parameter type is the callback's declared `input`, field by field and never
+`Record<string, unknown>`, because the caller passes its own callback uncast; its result is
 always wrapped in `Promise<...>` (`Promise<void>` for a void callback output).
+
+A `format` decides the carrier: `date-time` and `date` are `Date`, `file` is the
+global `File`, `binary` is `Uint8Array`, any other string is `string`, and a value
+with no type is `unknown`. Optional fields carry `?`, a nullable field adds
+`| null`, and a key that is no identifier is quoted (`'x-id': string`). An enum is
+`string` in `Input` and the union of its members in `Output` and in a callback. A
+carrier that declares no fields is an alias
+(`type Output = Record<string, number>;`), and so is a nullable object
+(`type Output = { ... } | null;`).
 
 For void output the carrier is a type alias, and a program with no declared
 callbacks drops the second parameter:
@@ -11994,17 +12053,33 @@ where `<ModelsPkg>` is the models package that owns the type — not this graph'
 package com.github.primegraph.myappfrontend.MyAppFrontend.frontend
 
 object SomeProgram {
+    object Schemas {
+        data class Schema1(
+            val sku: String,
+            val qty: Long? = null,
+        )
+    }
+
     data class Input(
         val key: String,
-        val n: Long?,
-    )
+        val note: String?,
+        val n: Long? = null,
+        val lines: List<Schemas.Schema1>? = null,
+        val state: State,
+    ) {
+        enum class State(val value: String) {
+            OPEN("open"),
+            CLOSED("closed"),
+        }
+    }
 
     data class Output(
         val total: Long,
-        val items: List<String>?,
+        val items: List<String>? = null,
     )
 
     data class Callbacks(
+        val onLine: suspend (value: Schemas.Schema1) -> Unit,
         val onDone: suspend (value: com.github.primegraph.myappfrontend.AuthModels.models.User) -> Unit,
     )
 
@@ -12018,8 +12093,22 @@ Nothing may sit beside that wrapper at the top level — a second `object`, a to
 `class`, `fun` or `val` is rejected with `Only the wrapper object "P" is allowed at top
 level`. Everything the program needs is nested inside the wrapper.
 
-Optional schema fields are nullable (`Int?`); required ones are not. A void
-input carrier is `class Input`, a void output carrier is `object Output`. When
+An optional field is nullable with a default (`val n: Long? = null`); a required
+`nullable: true` field is nullable without one (`val note: String?`); any other
+required field is not nullable. The carriers are the ones a compiled call passes:
+`integer` is `Long`, `number` is `Double`, a `uuid` is `java.util.UUID`, a
+`date-time` or `date` is `java.time.OffsetDateTime`, `format: binary` or `byte` is
+`ByteArray`, `format: file` is `Runtime.File`, a `uniqueItems` list is `Set<...>`, an
+unconstrained value is `Any?` and an open object is `Map<String, Any?>`.
+
+Nested objects and enumerations are declared types, see "Nested objects" below. An
+enum field is an `enum class` nested in the class that declares the field, named
+after the field (`State`), each entry holding its text in `value`: read
+`input.state.value`, return `Output.State.OPEN`.
+
+An input or output with no fields, a void one included, is `object Input` /
+`object Output`, and the body returns `Output`. One that is an open object
+declares no class: the signature itself takes or returns `Map<String, Any?>`. When
 the program declares no callbacks, omit the `Callbacks` class and the parameter:
 `suspend operator fun invoke(input: Input): Output`.
 
@@ -12039,20 +12128,35 @@ import Foundation
 import AuthModels
 
 public enum SomeProgram {
+    public enum Schemas {
+        public struct Schema1: Sendable {
+            public let sku: String
+            public let qty: Int64?
+            public init(sku: String, qty: Int64? = nil) {
+                self.sku = sku
+                self.qty = qty
+            }
+        }
+    }
+
     public struct Input: Sendable {
         public let key: String
+        public let note: String?
         public let n: Int64?
-
-        public init(key: String, n: Int64? = nil) {
+        public let lines: [Schemas.Schema1]?
+        public let state: String
+        public init(key: String, note: String?, n: Int64? = nil, lines: [Schemas.Schema1]? = nil, state: String) {
             self.key = key
+            self.note = note
             self.n = n
+            self.lines = lines
+            self.state = state
         }
     }
 
     public struct Output: Sendable {
         public let total: Int64
         public let items: [String]?
-
         public init(total: Int64, items: [String]? = nil) {
             self.total = total
             self.items = items
@@ -12060,9 +12164,10 @@ public enum SomeProgram {
     }
 
     public struct Callbacks: Sendable {
+        public let onLine: @Sendable (Schemas.Schema1) async throws -> Void
         public let onDone: @Sendable (AuthModels.User) async throws -> Void
-
-        public init(onDone: @escaping @Sendable (AuthModels.User) async throws -> Void) {
+        public init(onLine: @escaping @Sendable (Schemas.Schema1) async throws -> Void, onDone: @escaping @Sendable (AuthModels.User) async throws -> Void) {
+            self.onLine = onLine
             self.onDone = onDone
         }
     }
@@ -12082,19 +12187,37 @@ package a `$ref` reaches, and reference its types as `<Pkg>Models.<Type>`. The
 carriers are the ones a compiled call passes: `integer` is `Int64`, a `uuid` is
 `UUID`, a `date-time` or `date` is `Date`, `format: binary` is `Data`, `format: file`
 is `Runtime.File` (`name`, `mimeType`, `data`) and an unconstrained value is
-`AnyCodable` (an open object `[String: AnyCodable]`). `Runtime.File` and `AnyCodable`
+`AnyCodable` (`AnyCodable?` in a field, an open object `[String: AnyCodable]`). An
+enum is its text, `String`, on both sides. `Runtime.File` and `AnyCodable`
 come from the shared core, so a carrier naming one adds `import PrimeGraphCore`. A
 field named after a Swift keyword is declared backtick-escaped
 (`` public let `default`: String ``), and the initializer parameter the same way.
 
 Every carrier struct declares its `public init`, one labelled parameter per field in
-declaration order, an optional field defaulting to `nil`, a callback parameter
+declaration order, an optional field defaulting to `nil` (a required nullable one has
+no default), a callback parameter
 `@escaping`: the memberwise initializer Swift synthesises is internal, and a
 package calling the program from another module builds `Input` and `Callbacks`
 itself. Void carriers are empty structs with an empty initializer
 (`public struct Input: Sendable { public init() {} }`). When the program
 declares no callbacks, omit the `Callbacks` struct and the parameter:
 `public static func callAsFunction(input: Input) async throws -> Output`.
+
+##### Nested objects (Kotlin and Swift)
+
+Every object with fields that is nested in the input, the output or a callback (a
+field, a list item, a map value, at any depth) is a declared type of the `Schemas`
+container, exactly as a block declares it: `Schema1`, `Schema2`, ... in the order the
+objects first appear in the input, then the output, then the callbacks. Two
+places holding the same shape share one type, and a nested object whose shape is the
+whole input or output is `Input` or `Output` itself. A signature with no nested objects
+has no container.
+
+A caller builds `SomeProgram.Schemas.Schema1(...)` and reads typed fields back, so a
+container that is missing, renumbered or erased to a map is rejected. In the body the
+fields are read directly (`input.lines[0].sku`) and a value is built with the
+constructor (`Schemas.Schema1(...)`). A `$ref` to a models package stays the models
+type and is never in the container.
 
 #### Working from a skeleton
 
@@ -12122,7 +12245,7 @@ workflow is always the same:
    parameter to a program that declares none is rejected exactly like omitting
    one from a program that does.
 5. **Keep every generated declaration byte for byte**: the import lines, the
-   `Input` / `Output` / `Callbacks` carriers, the Kotlin `package` line, the
+   `Schemas` / `Input` / `Output` / `Callbacks` carriers, the Kotlin `package` line, the
    Swift `import Foundation`. They are the contract, not boilerplate to tidy up.
 6. **Fill only the body.** Replace the `// TODO: implement` marker and the
    throwing line under it (`throw new Error('not implemented')`,
@@ -12131,16 +12254,21 @@ workflow is always the same:
 
 Two details of the rendered shape trip authors up, in every frontend language:
 
-- **A rich `format` is carried as the skeleton renders it.** In TypeScript a
-  `string` field with `format: date-time` or `format: uuid` stays a plain
-  `string`; Kotlin carries `java.time.OffsetDateTime` / `java.util.UUID` and Swift
-  `Date` / `UUID`. Retyping a field away from the rendered carrier breaks it
-  against the declaration.
-- **Callback payloads are erased.** A callback member is typed by the language's
-  loose map — `Record<string, unknown>`, `Map<String, Any>`,
-  `[String: AnyCodable]` — whatever the callback declares. The payload is still
-  validated against the declaration at runtime, so the body must build it from
-  the declared field names and read the result by key.
+- **A rich `format` is carried as the skeleton renders it.** A `format: date-time`
+  field is a `Date` in TypeScript, `java.time.OffsetDateTime` in Kotlin and `Date` in
+  Swift; a `uuid` is a `string`, `java.util.UUID` and `UUID`. Retyping a field away from
+  the rendered carrier breaks it against the declaration.
+- **Callback payloads are typed.** A callback member takes and returns what the callback
+  declares: an inline object type in TypeScript, a type of the `Schemas` container in
+  Kotlin and Swift, a list or a map of them, a models type for a `$ref`. Only an open
+  object stays a map (`Record<string, unknown>`, `Map<String, Any?>`,
+  `[String: AnyCodable]`). An enum passed as the whole payload is `String` in Kotlin and
+  Swift.
+
+A slot that is not an object is wrapped: Kotlin declares
+`@JvmInline value class Input(val value: String)` (read `input.value`, return
+`Output(...)`), Swift a `public typealias Input = String`. A nullable object keeps its
+class and is marked in the signature (`input: Input?`).
 
 An external carrier is never a hand-written type: TypeScript aliases it to a
 namespace import, Kotlin wraps it in a nested `@JvmInline value class Input`,
@@ -12291,7 +12419,7 @@ message names rather than rewriting the whole block.
 | `"<url>" is not a valid URL` | An `http` step whose `url` is a plain string LITERAL must be an absolute `http://` or `https://` URL with a host and no whitespace. A relative path or a bare host is rejected. Build it from `env` instead: `"${env.API_BASE + \\"/users\\"}"`. |
 | `Query parameter name must not be empty` / `Query parameter value must not be empty` / `Header name must not be empty` | A blank key or value in an `http` step's `query` / `headers` map. Remove the entry or fill it. |
 | `API key name must not be empty` / `Authentication scheme must not be empty` / `Token URL must not be empty` / `OpenID Connect URL must not be empty` | The required field of the `auth` variant you chose is blank. `apiKey` needs `name`, `http` needs `scheme`, `oauth2` needs `tokenUrl` (plus `clientId` and `clientSecret`), `openIdConnect` needs `openIdConnectUrl`. |
-| `body of type 'T' requires a Content-Type header` / `unknown Content-Type 'C' — expected one of: …` / `Content-Type 'C' requires body of type …, got 'T'` | The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` with a binary media type, form fields with the form encoding — or drop the body. |
+| `body of type 'T' requires a Content-Type header` / `unknown Content-Type 'C' — expected one of: …` / `Content-Type 'C' requires body of type …, got 'T'` | The `http` step's body type and its declared `Content-Type` disagree. Send JSON with `application/json`, `bytes` or `file` with `application/octet-stream`, a `form.build` body with a `${…}` multipart header that carries the boundary, text with `text/plain` — or drop the body. A bare literal is compared whole, so `; charset=` or `; boundary=` make it unknown. |
 
 #### Names and identifiers
 

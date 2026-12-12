@@ -1,5 +1,5 @@
 ---
-name: knowledge-every-function-of-the-expression-languag-77b062d9
+name: knowledge-every-function-of-the-expression-languag-1d354742
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
@@ -23,9 +23,9 @@ DSL:
 ```
 ${int(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.parseIntStr(scope.s)
+runtime.ParseIntStr(scope.s)
 ```
 Runtime helpers: parseIntStr
 ##### fn.int (int(i))
@@ -33,7 +33,7 @@ DSL:
 ```
 ${int(i)}
 ```
-TypeScript:
+Go:
 ```
 scope.i
 ```
@@ -42,9 +42,10 @@ DSL:
 ```
 ${int(d)}
 ```
-TypeScript:
+Go:
 ```
-runtime.intFromDouble(scope.d)
+x1 := runtime.IntFromDouble(scope.d)
+x1
 ```
 Runtime helpers: intFromDouble
 ##### fn.int (int(decimal.parse(s)))
@@ -52,20 +53,22 @@ DSL:
 ```
 ${int(decimal.parse(s))}
 ```
-TypeScript:
+Go:
 ```
-runtime.parseIntStr(runtime.decimalFromText(scope.s))
+x1 := runtime.DecimalFromText(scope.s)
+runtime.ParseIntStr(x1)
 ```
-Runtime helpers: decimalFormat, decimalFromText, decimalScale, parseIntStr
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalPow10, parseIntStr
 ##### fn.int (int(flag))
 DSL:
 ```
 ${int(flag)}
 ```
-TypeScript:
+Go:
 ```
-(scope.flag ? 1 : 0)
+runtime.BoolToInt(scope.flag)
 ```
+Runtime helpers: boolToInt
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -91,9 +94,10 @@ DSL:
 ```
 ${double(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.parseFloatStr(scope.s)
+x1 := runtime.ParseFloatStr(scope.s)
+x1
 ```
 Runtime helpers: parseFloatStr
 ##### fn.double (double(i))
@@ -101,16 +105,16 @@ DSL:
 ```
 ${double(i)}
 ```
-TypeScript:
+Go:
 ```
-scope.i
+float64(scope.i)
 ```
 ##### fn.double (double(d))
 DSL:
 ```
 ${double(d)}
 ```
-TypeScript:
+Go:
 ```
 scope.d
 ```
@@ -119,20 +123,23 @@ DSL:
 ```
 ${double(decimal.parse(s))}
 ```
-TypeScript:
+Go:
 ```
-runtime.parseFloatStr(runtime.decimalFromText(scope.s))
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.ParseFloatStr(x1)
+x2
 ```
-Runtime helpers: decimalFormat, decimalFromText, decimalScale, parseFloatStr
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalPow10, parseFloatStr
 ##### fn.double (double(flag))
 DSL:
 ```
 ${double(flag)}
 ```
-TypeScript:
+Go:
 ```
-(scope.flag ? 1 : 0)
+runtime.BoolToFloat(scope.flag)
 ```
+Runtime helpers: boolToFloat
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -157,28 +164,31 @@ DSL:
 ```
 ${string(i)}
 ```
-TypeScript:
+Go:
 ```
-String(scope.i)
+fmt.Sprintf("%v", scope.i)
 ```
+Imports: fmt
 ##### fn.string (string(d))
 DSL:
 ```
 ${string(d)}
 ```
-TypeScript:
+Go:
 ```
-String(scope.d)
+fmt.Sprintf("%v", scope.d)
 ```
+Imports: fmt
 ##### fn.string (string(flag))
 DSL:
 ```
 ${string(flag)}
 ```
-TypeScript:
+Go:
 ```
-String(scope.flag)
+fmt.Sprintf("%v", scope.flag)
 ```
+Imports: fmt
 
 #### Rules the validators hold it to
 - Refused with "The element list.append writes does not fit a list of int: got string (Type "string" is not assignable to "integer")": A write into a list that declares its element type is held to that type like any assignment; the reason in parentheses names the rule. A nullable value into non-null items: write `default(x, …)` with a fallback of the element type — `list.append(path, default(input.parent, ""))`. A format mismatch (`a plain string is not assignable to "format: uuid"`): do not convert a uuid to text — `string(id)` makes it plain text, so write the uuid itself (`{ "onboardingId": variant.onboardingId }`). A non-member into a list of an enumeration: write a declared member. For `list.concat`, the added list's element type is what has to fit.
@@ -210,18 +220,18 @@ DSL:
 ```
 ${bool(s)}
 ```
-TypeScript:
+Go:
 ```
-Boolean(scope.s)
+(scope.s != "")
 ```
 ##### fn.bool (bool(i))
 DSL:
 ```
 ${bool(i)}
 ```
-TypeScript:
+Go:
 ```
-Boolean(scope.i)
+(scope.i != 0)
 ```
 
 #### Example (technical capability)
@@ -248,36 +258,37 @@ DSL:
 ```
 ${len(s)}
 ```
-TypeScript:
+Go:
 ```
-[...scope.s].length
+int64(utf8.RuneCountInString(scope.s))
 ```
+Imports: unicode/utf8
 ##### fn.len (len(xs))
 DSL:
 ```
 ${len(xs)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.length
+int64(len(scope.xs))
 ```
 ##### fn.len (len(counts))
 DSL:
 ```
 ${len(counts)}
 ```
-TypeScript:
+Go:
 ```
-Object.keys(scope.counts).length
+int64(len(scope.counts))
 ```
 ##### fn.len (len(raw))
 DSL:
 ```
 ${len(raw)}
 ```
-TypeScript:
+Go:
 ```
-scope.raw.byteLength
+int64(len(scope.raw))
 ```
 
 #### Example (technical capability)
@@ -303,11 +314,10 @@ DSL:
 ```
 ${type(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.typeOf(scope.s)
+primegraphcore.TypeOf(scope.s)
 ```
-Runtime helpers: typeOf
 
 #### Rules the validators hold it to
 - Refused with "Invalid type ref "#/User". Expected "model.yaml#/TypeName"": An external type ref has the wrong shape. It is `<modelsVersionId>.yaml#/TypeName` — a bare `#/TypeName` addresses a block in this graph, not a model.
@@ -337,10 +347,11 @@ DSL:
 ```
 ${default(maybe, "none")}
 ```
-TypeScript:
+Go:
 ```
-(scope.maybe ?? "none")
+runtime.CoalescePtr(scope.maybe, "none")
 ```
+Runtime helpers: coalescePtr
 
 #### Rules the validators hold it to
 - Refused with "default(value, fallback) has nothing to drop: the value is 'string', which is required and not nullable, so it can never be null — read the value directly, or declare the slot it comes from as nullable if it really can be absent": `default()` exists only to remove nullability. Wrapping a value that is already guaranteed hides nothing. Read it directly — or, if it genuinely can be absent, fix the schema that declares it. `default()` is REQUIRED on a value the schema lets be absent and REJECTED on a value that is already guaranteed: check whether the value's own schema admits null and write the one form that matches.
@@ -373,9 +384,9 @@ DSL:
 ```
 ${range(i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.rangeInt(scope.i, scope.j)
+runtime.RangeInt(scope.i, scope.j)
 ```
 Runtime helpers: rangeInt
 
@@ -402,9 +413,9 @@ DSL:
 ```
 ${wait(i)}
 ```
-TypeScript:
+Go:
 ```
-(await runtime.wait(scope.i))
+runtime.Wait(scope.i)
 ```
 Runtime helpers: wait
 
@@ -465,19 +476,21 @@ DSL:
 ```
 ${math.abs(i)}
 ```
-TypeScript:
+Go:
 ```
-Math.abs(scope.i)
+runtime.AbsInt64(scope.i)
 ```
+Runtime helpers: absInt64
 ##### fn.math.abs (math.abs(d))
 DSL:
 ```
 ${math.abs(d)}
 ```
-TypeScript:
+Go:
 ```
-Math.abs(scope.d)
+math.Abs(scope.d)
 ```
+Imports: math
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -501,19 +514,20 @@ DSL:
 ```
 ${math.min(i, j)}
 ```
-TypeScript:
+Go:
 ```
-Math.min(scope.i, scope.j)
+min(scope.i, scope.j)
 ```
 ##### fn.math.min (math.min(d, i))
 DSL:
 ```
 ${math.min(d, i)}
 ```
-TypeScript:
+Go:
 ```
-Math.min(scope.d, scope.i)
+math.Min(scope.d, float64(scope.i))
 ```
+Imports: math
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -537,19 +551,20 @@ DSL:
 ```
 ${math.max(i, j)}
 ```
-TypeScript:
+Go:
 ```
-Math.max(scope.i, scope.j)
+max(scope.i, scope.j)
 ```
 ##### fn.math.max (math.max(d, i))
 DSL:
 ```
 ${math.max(d, i)}
 ```
-TypeScript:
+Go:
 ```
-Math.max(scope.d, scope.i)
+math.Max(scope.d, float64(scope.i))
 ```
+Imports: math
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -575,9 +590,10 @@ DSL:
 ```
 ${math.floor(d)}
 ```
-TypeScript:
+Go:
 ```
-runtime.mathFloor(scope.d)
+x1 := runtime.MathFloor(scope.d)
+x1
 ```
 Runtime helpers: mathFloor
 
@@ -605,9 +621,10 @@ DSL:
 ```
 ${math.ceil(d)}
 ```
-TypeScript:
+Go:
 ```
-runtime.mathCeil(scope.d)
+x1 := runtime.MathCeil(scope.d)
+x1
 ```
 Runtime helpers: mathCeil
 
@@ -635,9 +652,10 @@ DSL:
 ```
 ${math.round(d)}
 ```
-TypeScript:
+Go:
 ```
-runtime.mathRound(scope.d)
+x1 := runtime.MathRound(scope.d)
+x1
 ```
 Runtime helpers: mathRound
 
@@ -664,9 +682,10 @@ DSL:
 ```
 ${math.pow(i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.mathPow(scope.i, scope.j)
+x1 := runtime.MathPow(float64(scope.i), float64(scope.j))
+x1
 ```
 Runtime helpers: mathPow
 ##### fn.math.pow (math.pow(d, i))
@@ -674,9 +693,10 @@ DSL:
 ```
 ${math.pow(d, i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.mathPow(scope.d, scope.i)
+x1 := runtime.MathPow(scope.d, float64(scope.i))
+x1
 ```
 Runtime helpers: mathPow
 
@@ -703,10 +723,11 @@ DSL:
 ```
 ${math.random()}
 ```
-TypeScript:
+Go:
 ```
-Math.random()
+rand.Float64()
 ```
+Imports: math/rand
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -732,10 +753,11 @@ DSL:
 ```
 ${math.random_int(i, j)}
 ```
-TypeScript:
+Go:
 ```
-(Math.floor(Math.random() * ((scope.j) - (scope.i) + 1)) + (scope.i))
+(int64(rand.Intn(int(scope.j-scope.i+1))) + scope.i)
 ```
+Imports: math/rand
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -761,9 +783,10 @@ DSL:
 ```
 ${math.sqrt(d)}
 ```
-TypeScript:
+Go:
 ```
-runtime.mathSqrt(scope.d)
+x1 := runtime.MathSqrt(scope.d)
+x1
 ```
 Runtime helpers: mathSqrt
 
@@ -791,9 +814,10 @@ DSL:
 ```
 ${math.log(d)}
 ```
-TypeScript:
+Go:
 ```
-runtime.mathLog(scope.d)
+x1 := runtime.MathLog(scope.d)
+x1
 ```
 Runtime helpers: mathLog
 
@@ -822,31 +846,38 @@ DSL:
 ```
 ${decimal.add(i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalAdd(String(scope.i), String(scope.j))
+x1 := runtime.DecimalAdd(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
 ```
-Runtime helpers: decimalAdd, decimalFormat, decimalScale
+Imports: strconv
+Runtime helpers: decimalAdd, decimalAlign, decimalFormat, decimalParse, decimalPow10
 ##### fn.decimal.add (decimal.add(d, i))
 DSL:
 ```
 ${decimal.add(d, i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalAdd(String(scope.d), String(scope.i))
+x1 := runtime.DecimalAdd(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
 ```
-Runtime helpers: decimalAdd, decimalFormat, decimalScale
+Imports: strconv
+Runtime helpers: decimalAdd, decimalAlign, decimalFormat, decimalParse, decimalPow10
 ##### fn.decimal.add (decimal.add(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.add(decimal.parse(s), i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalAdd(runtime.decimalFromText(scope.s), String(scope.i))
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalAdd(x1, strconv.FormatInt(scope.i, 10))
+x2
 ```
-Runtime helpers: decimalAdd, decimalFormat, decimalFromText, decimalScale
+Imports: strconv
+Runtime helpers: decimalAdd, decimalAlign, decimalFormat, decimalFromText, decimalParse, decimalPow10
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -873,31 +904,38 @@ DSL:
 ```
 ${decimal.sub(i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalSub(String(scope.i), String(scope.j))
+x1 := runtime.DecimalSub(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
 ```
-Runtime helpers: decimalFormat, decimalScale, decimalSub
+Imports: strconv
+Runtime helpers: decimalAlign, decimalFormat, decimalParse, decimalPow10, decimalSub
 ##### fn.decimal.sub (decimal.sub(d, i))
 DSL:
 ```
 ${decimal.sub(d, i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalSub(String(scope.d), String(scope.i))
+x1 := runtime.DecimalSub(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
 ```
-Runtime helpers: decimalFormat, decimalScale, decimalSub
+Imports: strconv
+Runtime helpers: decimalAlign, decimalFormat, decimalParse, decimalPow10, decimalSub
 ##### fn.decimal.sub (decimal.sub(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.sub(decimal.parse(s), i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalSub(runtime.decimalFromText(scope.s), String(scope.i))
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalSub(x1, strconv.FormatInt(scope.i, 10))
+x2
 ```
-Runtime helpers: decimalFormat, decimalFromText, decimalScale, decimalSub
+Imports: strconv
+Runtime helpers: decimalAlign, decimalFormat, decimalFromText, decimalParse, decimalPow10, decimalSub
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -924,31 +962,38 @@ DSL:
 ```
 ${decimal.mul(i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalMul(String(scope.i), String(scope.j))
+x1 := runtime.DecimalMul(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
 ```
-Runtime helpers: decimalFormat, decimalMul, decimalScale
+Imports: strconv
+Runtime helpers: decimalFormat, decimalMul, decimalParse, decimalPow10
 ##### fn.decimal.mul (decimal.mul(d, i))
 DSL:
 ```
 ${decimal.mul(d, i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalMul(String(scope.d), String(scope.i))
+x1 := runtime.DecimalMul(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
 ```
-Runtime helpers: decimalFormat, decimalMul, decimalScale
+Imports: strconv
+Runtime helpers: decimalFormat, decimalMul, decimalParse, decimalPow10
 ##### fn.decimal.mul (decimal.mul(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.mul(decimal.parse(s), i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalMul(runtime.decimalFromText(scope.s), String(scope.i))
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalMul(x1, strconv.FormatInt(scope.i, 10))
+x2
 ```
-Runtime helpers: decimalFormat, decimalFromText, decimalMul, decimalScale
+Imports: strconv
+Runtime helpers: decimalFormat, decimalFromText, decimalMul, decimalParse, decimalPow10
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -975,31 +1020,38 @@ DSL:
 ```
 ${decimal.div(i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalDiv(String(scope.i), String(scope.j))
+x1 := runtime.DecimalDiv(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
 ```
-Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalScale
+Imports: strconv
+Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalParse, decimalPow10
 ##### fn.decimal.div (decimal.div(d, i))
 DSL:
 ```
 ${decimal.div(d, i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalDiv(String(scope.d), String(scope.i))
+x1 := runtime.DecimalDiv(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
 ```
-Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalScale
+Imports: strconv
+Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalParse, decimalPow10
 ##### fn.decimal.div (decimal.div(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.div(decimal.parse(s), i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalDiv(runtime.decimalFromText(scope.s), String(scope.i))
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalDiv(x1, strconv.FormatInt(scope.i, 10))
+x2
 ```
-Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalFromText, decimalScale
+Imports: strconv
+Runtime helpers: decimalDiv, decimalDivRound, decimalFormat, decimalFromText, decimalParse, decimalPow10
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1025,31 +1077,38 @@ DSL:
 ```
 ${decimal.eq(i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalEq(String(scope.i), String(scope.j))
+x1 := runtime.DecimalEq(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
 ```
-Runtime helpers: decimalEq, decimalScale
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalEq, decimalParse, decimalPow10
 ##### fn.decimal.eq (decimal.eq(d, i))
 DSL:
 ```
 ${decimal.eq(d, i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalEq(String(scope.d), String(scope.i))
+x1 := runtime.DecimalEq(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
 ```
-Runtime helpers: decimalEq, decimalScale
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalEq, decimalParse, decimalPow10
 ##### fn.decimal.eq (decimal.eq(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.eq(decimal.parse(s), i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalEq(runtime.decimalFromText(scope.s), String(scope.i))
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalEq(x1, strconv.FormatInt(scope.i, 10))
+x2
 ```
-Runtime helpers: decimalEq, decimalFormat, decimalFromText, decimalScale
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalEq, decimalFormat, decimalFromText, decimalParse, decimalPow10
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1075,31 +1134,38 @@ DSL:
 ```
 ${decimal.gt(i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalGt(String(scope.i), String(scope.j))
+x1 := runtime.DecimalGt(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
 ```
-Runtime helpers: decimalGt, decimalScale
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalGt, decimalParse, decimalPow10
 ##### fn.decimal.gt (decimal.gt(d, i))
 DSL:
 ```
 ${decimal.gt(d, i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalGt(String(scope.d), String(scope.i))
+x1 := runtime.DecimalGt(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
 ```
-Runtime helpers: decimalGt, decimalScale
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalGt, decimalParse, decimalPow10
 ##### fn.decimal.gt (decimal.gt(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.gt(decimal.parse(s), i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalGt(runtime.decimalFromText(scope.s), String(scope.i))
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalGt(x1, strconv.FormatInt(scope.i, 10))
+x2
 ```
-Runtime helpers: decimalFormat, decimalFromText, decimalGt, decimalScale
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalFormat, decimalFromText, decimalGt, decimalParse, decimalPow10
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1125,31 +1191,38 @@ DSL:
 ```
 ${decimal.gte(i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalGte(String(scope.i), String(scope.j))
+x1 := runtime.DecimalGte(strconv.FormatInt(scope.i, 10), strconv.FormatInt(scope.j, 10))
+x1
 ```
-Runtime helpers: decimalGte, decimalScale
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalGte, decimalParse, decimalPow10
 ##### fn.decimal.gte (decimal.gte(d, i))
 DSL:
 ```
 ${decimal.gte(d, i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalGte(String(scope.d), String(scope.i))
+x1 := runtime.DecimalGte(strconv.FormatFloat(scope.d, 'g', -1, 64), strconv.FormatInt(scope.i, 10))
+x1
 ```
-Runtime helpers: decimalGte, decimalScale
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalGte, decimalParse, decimalPow10
 ##### fn.decimal.gte (decimal.gte(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.gte(decimal.parse(s), i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalGte(runtime.decimalFromText(scope.s), String(scope.i))
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalGte(x1, strconv.FormatInt(scope.i, 10))
+x2
 ```
-Runtime helpers: decimalFormat, decimalFromText, decimalGte, decimalScale
+Imports: strconv
+Runtime helpers: decimalAlign, decimalCompare, decimalFormat, decimalFromText, decimalGte, decimalParse, decimalPow10
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1175,31 +1248,37 @@ DSL:
 ```
 ${decimal.round(i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalRound(String(scope.i), scope.j)
+x1 := runtime.DecimalRound(strconv.FormatInt(scope.i, 10), scope.j)
+x1
 ```
-Runtime helpers: decimalDivRound, decimalFormat, decimalRound, decimalScale
+Imports: strconv
+Runtime helpers: decimalDivRound, decimalFormat, decimalParse, decimalPow10, decimalRound
 ##### fn.decimal.round (decimal.round(d, i))
 DSL:
 ```
 ${decimal.round(d, i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalRound(String(scope.d), scope.i)
+x1 := runtime.DecimalRound(strconv.FormatFloat(scope.d, 'g', -1, 64), scope.i)
+x1
 ```
-Runtime helpers: decimalDivRound, decimalFormat, decimalRound, decimalScale
+Imports: strconv
+Runtime helpers: decimalDivRound, decimalFormat, decimalParse, decimalPow10, decimalRound
 ##### fn.decimal.round (decimal.round(decimal.parse(s), i))
 DSL:
 ```
 ${decimal.round(decimal.parse(s), i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalRound(runtime.decimalFromText(scope.s), scope.i)
+x1 := runtime.DecimalFromText(scope.s)
+x2 := runtime.DecimalRound(x1, scope.i)
+x2
 ```
-Runtime helpers: decimalDivRound, decimalFormat, decimalFromText, decimalRound, decimalScale
+Runtime helpers: decimalDivRound, decimalFormat, decimalFromText, decimalParse, decimalPow10, decimalRound
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1224,10 +1303,11 @@ DSL:
 ```
 ${decimal.from_double(d)}
 ```
-TypeScript:
+Go:
 ```
-String(scope.d)
+strconv.FormatFloat(scope.d, 'g', -1, 64)
 ```
+Imports: strconv
 
 ### function decimal.parse
 A system function of the expression language: its call form and its result. What it does: the exact decimal written in text (`"12.50"`); text that is not a decimal number raises DECIMAL_PARSE_FAILED, never answers zero.
@@ -1245,11 +1325,12 @@ DSL:
 ```
 ${decimal.parse(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.decimalFromText(scope.s)
+x1 := runtime.DecimalFromText(scope.s)
+x1
 ```
-Runtime helpers: decimalFormat, decimalFromText, decimalScale
+Runtime helpers: decimalFormat, decimalFromText, decimalParse, decimalPow10
 
 ### function text.upper
 A system function of the expression language: its call form and its result. What it does: the text in upper case.
@@ -1268,10 +1349,11 @@ DSL:
 ```
 ${text.upper(s)}
 ```
-TypeScript:
+Go:
 ```
-scope.s.toUpperCase()
+strings.ToUpper(scope.s)
 ```
+Imports: strings
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1297,10 +1379,11 @@ DSL:
 ```
 ${text.lower(s)}
 ```
-TypeScript:
+Go:
 ```
-scope.s.toLowerCase()
+strings.ToLower(scope.s)
 ```
+Imports: strings
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1326,9 +1409,9 @@ DSL:
 ```
 ${text.trim(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.textTrim(scope.s)
+runtime.TextTrim(scope.s)
 ```
 Runtime helpers: textTrim
 
@@ -1355,10 +1438,11 @@ DSL:
 ```
 ${text.len(s)}
 ```
-TypeScript:
+Go:
 ```
-[...scope.s].length
+int64(utf8.RuneCountInString(scope.s))
 ```
+Imports: unicode/utf8
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1385,10 +1469,11 @@ DSL:
 ```
 ${text.split(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-scope.s.split(scope.s2)
+strings.Split(scope.s, scope.s2)
 ```
+Imports: strings
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1415,10 +1500,11 @@ DSL:
 ```
 ${text.join(names, ", ")}
 ```
-TypeScript:
+Go:
 ```
-scope.names.join(", ")
+strings.Join(scope.names, ", ")
 ```
+Imports: strings
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1444,10 +1530,11 @@ DSL:
 ```
 ${text.starts_with(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-scope.s.startsWith(scope.s2)
+strings.HasPrefix(scope.s, scope.s2)
 ```
+Imports: strings
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1473,10 +1560,11 @@ DSL:
 ```
 ${text.ends_with(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-scope.s.endsWith(scope.s2)
+strings.HasSuffix(scope.s, scope.s2)
 ```
+Imports: strings
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1502,10 +1590,11 @@ DSL:
 ```
 ${text.contains(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-scope.s.includes(scope.s2)
+strings.Contains(scope.s, scope.s2)
 ```
+Imports: strings
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1533,10 +1622,11 @@ DSL:
 ```
 ${text.replace(s, s2, s2)}
 ```
-TypeScript:
+Go:
 ```
-scope.s.replaceAll(scope.s2, scope.s2)
+strings.ReplaceAll(scope.s, scope.s2, scope.s2)
 ```
+Imports: strings
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1564,9 +1654,9 @@ DSL:
 ```
 ${text.substring(s, i, j)}
 ```
-TypeScript:
+Go:
 ```
-runtime.textSubstring(scope.s, scope.i, scope.j)
+runtime.TextSubstring(scope.s, scope.i, scope.j)
 ```
 Runtime helpers: textSubstring
 
@@ -1594,9 +1684,9 @@ DSL:
 ```
 ${text.index_of(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-runtime.textIndexOf(scope.s, scope.s2)
+runtime.TextIndexOf(scope.s, scope.s2)
 ```
 Runtime helpers: textIndexOf
 
@@ -1624,9 +1714,10 @@ DSL:
 ```
 ${text.match_regex(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-runtime.textMatchRegex(scope.s, scope.s2)
+x1 := runtime.TextMatchRegex(scope.s, scope.s2)
+x1
 ```
 Runtime helpers: regexCompile, textMatchRegex
 
@@ -1655,9 +1746,10 @@ DSL:
 ```
 ${text.find_all_regex(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-runtime.textFindAllRegex(scope.s, scope.s2)
+x1 := runtime.TextFindAllRegex(scope.s, scope.s2)
+x1
 ```
 Runtime helpers: regexCompile, textFindAllRegex
 
@@ -1687,9 +1779,10 @@ DSL:
 ```
 ${text.replace_regex(s, s2, s2)}
 ```
-TypeScript:
+Go:
 ```
-runtime.textReplaceRegex(scope.s, scope.s2, scope.s2)
+x1 := runtime.TextReplaceRegex(scope.s, scope.s2, scope.s2)
+x1
 ```
 Runtime helpers: regexCompile, textExpandTemplate, textReplaceRegex
 
@@ -1716,18 +1809,20 @@ DSL:
 ```
 ${text.uuid()}
 ```
-TypeScript:
+Go:
 ```
-crypto.randomUUID()
+runtime.TextUuid()
 ```
+Runtime helpers: textUuid
 ##### fn.text.uuid (text.uuid(s))
 DSL:
 ```
 ${text.uuid(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.parseUuid(scope.s)
+x1 := runtime.ParseUUID(scope.s)
+x1
 ```
 Runtime helpers: parseUuid
 
@@ -1757,9 +1852,9 @@ DSL:
 ```
 ${text.pad_start(s, i, s2)}
 ```
-TypeScript:
+Go:
 ```
-runtime.textPadStart(scope.s, scope.i, scope.s2)
+runtime.TextPadStart(scope.s, scope.i, scope.s2)
 ```
 Runtime helpers: textPadStart
 
@@ -1789,9 +1884,9 @@ DSL:
 ```
 ${text.pad_end(s, i, s2)}
 ```
-TypeScript:
+Go:
 ```
-runtime.textPadEnd(scope.s, scope.i, scope.s2)
+runtime.TextPadEnd(scope.s, scope.i, scope.s2)
 ```
 Runtime helpers: textPadEnd
 
@@ -1820,10 +1915,11 @@ DSL:
 ```
 ${text.repeat(s, i)}
 ```
-TypeScript:
+Go:
 ```
-scope.s.repeat(scope.i)
+strings.Repeat(scope.s, int(scope.i))
 ```
+Imports: strings
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1850,9 +1946,10 @@ DSL:
 ```
 ${text.capture_regex(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-runtime.textCaptureRegex(scope.s, scope.s2)
+x1 := runtime.TextCaptureRegex(scope.s, scope.s2)
+x1
 ```
 Runtime helpers: regexCompile, textCaptureRegex
 
@@ -1881,9 +1978,10 @@ DSL:
 ```
 ${text.split_regex(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-runtime.textSplitRegex(scope.s, scope.s2)
+x1 := runtime.TextSplitRegex(scope.s, scope.s2)
+x1
 ```
 Runtime helpers: regexCompile, textSplitRegex
 
@@ -1910,9 +2008,9 @@ DSL:
 ```
 ${list.len(xs)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.length
+int64(len(scope.xs))
 ```
 
 #### Example (technical capability)
@@ -1938,10 +2036,11 @@ DSL:
 ```
 ${list.contains(xs, i)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.includes(scope.i)
+slices.Contains(scope.xs, scope.i)
 ```
+Imports: slices
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1967,10 +2066,11 @@ DSL:
 ```
 ${list.concat(xs, ys)}
 ```
-TypeScript:
+Go:
 ```
-[...scope.xs, ...scope.ys]
+runtime.ListConcat(scope.xs, scope.ys)
 ```
+Runtime helpers: listConcat
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1995,9 +2095,9 @@ DSL:
 ```
 ${list.prepend(xs, i)}
 ```
-TypeScript:
+Go:
 ```
-[scope.i, ...scope.xs]
+append([]int64{scope.i}, scope.xs...)
 ```
 
 #### Example (technical capability)
@@ -2023,10 +2123,11 @@ DSL:
 ```
 ${list.append(xs, i)}
 ```
-TypeScript:
+Go:
 ```
-[...scope.xs, scope.i]
+slices.Concat(scope.xs, []int64{scope.i})
 ```
+Imports: slices
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2053,10 +2154,11 @@ DSL:
 ```
 ${list.slice(xs, i, j)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.slice(scope.i, scope.j)
+runtime.SliceList(scope.xs, scope.i, scope.j)
 ```
+Runtime helpers: sliceList
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2081,10 +2183,11 @@ DSL:
 ```
 ${list.reverse(xs)}
 ```
-TypeScript:
+Go:
 ```
-[...scope.xs].reverse()
+runtime.ListReverse(scope.xs)
 ```
+Runtime helpers: listReverse
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2109,10 +2212,11 @@ DSL:
 ```
 ${list.sort(xs)}
 ```
-TypeScript:
+Go:
 ```
-[...scope.xs].sort((a, b) => a < b ? -1 : a > b ? 1 : 0)
+runtime.ListSort(scope.xs)
 ```
+Runtime helpers: listSort
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2138,10 +2242,11 @@ DSL:
 ```
 ${list.set(xs, 0, i)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.map((x, j) => j === 0 ? scope.i : x)
+runtime.ListSet(scope.xs, 0, scope.i)
 ```
+Runtime helpers: listSet
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2166,9 +2271,13 @@ DSL:
 ```
 ${list.map(xs, (x) => x * 2)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.map((x: number) => x * 2)
+func() []int64 {
+	out := make([]int64, 0, len(scope.xs))
+	for _, x := range scope.xs { out = append(out, (x * 2)) }
+	return out
+}()
 ```
 
 #### Example (technical capability)
@@ -2194,9 +2303,13 @@ DSL:
 ```
 ${list.filter(xs, (x) => x > 1)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.filter((x: number) => x > 1)
+func() []int64 {
+	out := []int64{}
+	for _, x := range scope.xs { if x > 1 { out = append(out, x) } }
+	return out
+}()
 ```
 
 #### Example (technical capability)
@@ -2222,9 +2335,9 @@ DSL:
 ```
 ${list.find(xs, (x) => x > 1)}
 ```
-TypeScript:
+Go:
 ```
-(scope.xs.find((x: number) => x > 1) ?? 0)
+func() int64 { for _, x := range scope.xs { if x > 1 { return x } }; var zero int64; return zero }()
 ```
 
 #### Example (technical capability)
@@ -2250,9 +2363,9 @@ DSL:
 ```
 ${list.find_index(xs, (x) => x > 1)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.findIndex((x: number) => x > 1)
+int64(func() int { for i, x := range scope.xs { if x > 1 { return i } }; return -1 }())
 ```
 
 #### Example (technical capability)
@@ -2278,9 +2391,9 @@ DSL:
 ```
 ${list.every(xs, (x) => x > 1)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.every((x: number) => x > 1)
+func() bool { for _, x := range scope.xs { if !(x > 1) { return false } }; return true }()
 ```
 
 #### Example (technical capability)
@@ -2306,9 +2419,9 @@ DSL:
 ```
 ${list.some(xs, (x) => x > 1)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.some((x: number) => x > 1)
+func() bool { for _, x := range scope.xs { if x > 1 { return true } }; return false }()
 ```
 
 #### Example (technical capability)
@@ -2334,9 +2447,13 @@ DSL:
 ```
 ${list.flat_map(xs, (x) => [x, x])}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.flatMap((x: number) => [x, x])
+func() []int64 {
+	out := []int64{}
+	for _, x := range scope.xs { out = append(out, []int64{x, x}...) }
+	return out
+}()
 ```
 
 ### function list.unique
@@ -2355,10 +2472,11 @@ DSL:
 ```
 ${list.unique(xs)}
 ```
-TypeScript:
+Go:
 ```
-[...new Set(scope.xs)]
+runtime.ListUnique(scope.xs)
 ```
+Runtime helpers: listUnique
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2383,10 +2501,11 @@ DSL:
 ```
 ${list.zip(xs, ys)}
 ```
-TypeScript:
+Go:
 ```
-Array.from({ length: Math.min(scope.xs.length, scope.ys.length) }, (_, i) => [scope.xs[i], scope.ys[i]])
+runtime.ListZip(scope.xs, scope.ys)
 ```
+Runtime helpers: listZip
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2411,9 +2530,13 @@ DSL:
 ```
 ${list.reduce(xs, (acc, x) => acc + x, 0)}
 ```
-TypeScript:
+Go:
 ```
-scope.xs.reduce((acc: number, x: number) => acc + x, 0)
+func() int64 {
+	var acc int64 = int64(0)
+	for _, x := range scope.xs { acc = (acc + x) }
+	return acc
+}()
 ```
 
 #### Example (technical capability)
@@ -2439,10 +2562,11 @@ DSL:
 ```
 ${object.get(counts, s)}
 ```
-TypeScript:
+Go:
 ```
-scope.counts[scope.s]
+runtime.AsMap(scope.counts)[scope.s]
 ```
+Runtime helpers: asMap
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2467,10 +2591,11 @@ DSL:
 ```
 ${object.has(counts, s)}
 ```
-TypeScript:
+Go:
 ```
-(scope.s in scope.counts)
+runtime.ObjectHas(runtime.AsMap(scope.counts), scope.s)
 ```
+Runtime helpers: asMap, objectHas
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2495,11 +2620,11 @@ DSL:
 ```
 ${object.keys(counts)}
 ```
-TypeScript:
+Go:
 ```
-Object.keys(scope.counts).sort(runtime.textCompare)
+runtime.ObjectKeys(runtime.AsMap(scope.counts))
 ```
-Runtime helpers: textCompare
+Runtime helpers: asMap, objectKeys
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2524,11 +2649,11 @@ DSL:
 ```
 ${object.values(counts)}
 ```
-TypeScript:
+Go:
 ```
-(Object.entries(scope.counts).sort(([a], [b]) => runtime.textCompare(a, b)).map(([, v]) => v) as number[])
+runtime.ObjectValues(scope.counts)
 ```
-Runtime helpers: textCompare
+Runtime helpers: objectKeys, objectValues
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2554,10 +2679,11 @@ DSL:
 ```
 ${object.merge(counts, counts2)}
 ```
-TypeScript:
+Go:
 ```
-({ ...scope.counts, ...scope.counts2 })
+runtime.ObjectMerge(scope.counts, scope.counts2)
 ```
+Runtime helpers: objectMerge
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2582,10 +2708,11 @@ DSL:
 ```
 ${object.delete(counts, s)}
 ```
-TypeScript:
+Go:
 ```
-(Object.fromEntries(Object.entries(scope.counts).filter(([k]) => k !== scope.s)) as Record<string, number>)
+runtime.ObjectDelete(scope.counts, scope.s)
 ```
+Runtime helpers: objectDelete
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2610,16 +2737,17 @@ DSL:
 ```
 ${object.set(counts, s, i)}
 ```
-TypeScript:
+Go:
 ```
-({ ...scope.counts, [scope.s]: scope.i })
+runtime.MapSet(scope.counts, scope.s, scope.i)
 ```
+Runtime helpers: mapSet
 
 ##### C.13 Object Update via object.set
 ```
-${object.set(user, 'name', 'John')}
+${object.set(user, "name", "John")}
 ```
-— returns new object with 'name' key set; original unchanged
+— returns new object with the `name` key set; original unchanged
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2644,10 +2772,15 @@ DSL:
 ```
 ${object.from_list(names, (n) => [n, text.len(n)])}
 ```
-TypeScript:
+Go:
 ```
-Object.fromEntries(scope.names.map((n: string) => [[n, [...n].length], n]))
+func() map[string]any {
+	out := map[string]any{}
+	for _, n := range scope.names { out[[]any{n, int64(utf8.RuneCountInString(n))}] = n }
+	return out
+}()
 ```
+Imports: unicode/utf8
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2672,11 +2805,11 @@ DSL:
 ```
 ${json.marshal(counts)}
 ```
-TypeScript:
+Go:
 ```
-runtime.jsonMarshal(scope.counts)
+runtime.JsonMarshal(scope.counts)
 ```
-Runtime helpers: bytesToBase64, jsonMarshal, logError, textCompare
+Runtime helpers: formatDateTime, jsonMarshal, logError
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2701,9 +2834,10 @@ DSL:
 ```
 ${json.unmarshal(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.jsonUnmarshal(scope.s)
+x1 := runtime.JsonUnmarshal(scope.s)
+x1
 ```
 Runtime helpers: jsonUnmarshal
 
@@ -2731,9 +2865,9 @@ DSL:
 ```
 ${b64.encode(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.b64Encode(scope.s)
+runtime.B64Encode(scope.s)
 ```
 Runtime helpers: b64Encode
 
@@ -2761,9 +2895,10 @@ DSL:
 ```
 ${b64.decode(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.b64Decode(scope.s)
+x1 := runtime.B64Decode(scope.s)
+x1
 ```
 Runtime helpers: b64Decode, bytesFromBase64, bytesToString
 
@@ -2791,9 +2926,9 @@ DSL:
 ```
 ${url.encode(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.urlEncode(scope.s)
+runtime.UrlEncode(scope.s)
 ```
 Runtime helpers: urlEncode
 
@@ -2821,9 +2956,10 @@ DSL:
 ```
 ${url.decode(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.urlDecode(scope.s)
+x1 := runtime.UrlDecode(scope.s)
+x1
 ```
 Runtime helpers: bytesToString, urlDecode
 
@@ -2850,11 +2986,11 @@ DSL:
 ```
 ${time.now()}
 ```
-TypeScript:
+Go:
 ```
-runtime.timeNow()
+runtime.TimeNow()
 ```
-Runtime helpers: formatTime, timeNow, timeTimestamp, translateTimePattern
+Runtime helpers: timeNow, translateTimePattern
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2879,9 +3015,9 @@ DSL:
 ```
 ${time.timestamp()}
 ```
-TypeScript:
+Go:
 ```
-runtime.timeTimestamp()
+runtime.TimeTimestamp()
 ```
 Runtime helpers: timeTimestamp
 
@@ -2909,9 +3045,9 @@ DSL:
 ```
 ${time.format(at, "YYYY-MM-DD HH:mm")}
 ```
-TypeScript:
+Go:
 ```
-runtime.formatTime(scope.at, "YYYY-MM-DD HH:mm")
+runtime.FormatTime(scope.at, "YYYY-MM-DD HH:mm")
 ```
 Runtime helpers: formatTime, translateTimePattern
 ##### fn.time.format (time.format(day, "YYYY-MM-DD"))
@@ -2919,10 +3055,11 @@ DSL:
 ```
 ${time.format(day, "YYYY-MM-DD")}
 ```
-TypeScript:
+Go:
 ```
-runtime.formatTime(scope.day, "YYYY-MM-DD")
+runtime.FormatTime(time.Time(scope.day), "YYYY-MM-DD")
 ```
+Imports: time
 Runtime helpers: formatTime, translateTimePattern
 
 ###### 4.4.10.2 The time-pattern dialect (`time.format`, `time.parse`)
@@ -2952,11 +3089,12 @@ DSL:
 ```
 ${time.parse(s, "YYYY-MM-DD")}
 ```
-TypeScript:
+Go:
 ```
-runtime.parseTime(scope.s, "YYYY-MM-DD")
+x1 := runtime.ParseTime(scope.s, "YYYY-MM-DD")
+x1
 ```
-Runtime helpers: parseTime, translateTimePattern
+Runtime helpers: parseTime, translateTimeParsePattern, translateTimePattern
 
 ###### 4.4.10.2 The time-pattern dialect (`time.format`, `time.parse`)
 The same, word for word, as under "Logic Expression Language — Formal Grammar" above.
@@ -2985,9 +3123,9 @@ DSL:
 ```
 ${time.from_millis(i)}
 ```
-TypeScript:
+Go:
 ```
-runtime.timeFromMillis(scope.i)
+runtime.TimeFromMillis(scope.i)
 ```
 Runtime helpers: timeFromMillis
 
@@ -3020,16 +3158,17 @@ DSL:
 ```
 ${time.to_date(day)}
 ```
-TypeScript:
+Go:
 ```
-scope.day
+time.Time(scope.day)
 ```
+Imports: time
 ##### fn.time.to_date (time.to_date(at))
 DSL:
 ```
 ${time.to_date(at)}
 ```
-TypeScript:
+Go:
 ```
 scope.at
 ```
@@ -3051,16 +3190,17 @@ DSL:
 ```
 ${time.to_datetime(day)}
 ```
-TypeScript:
+Go:
 ```
-scope.day
+time.Time(scope.day)
 ```
+Imports: time
 ##### fn.time.to_datetime (time.to_datetime(at))
 DSL:
 ```
 ${time.to_datetime(at)}
 ```
-TypeScript:
+Go:
 ```
 scope.at
 ```
@@ -3082,19 +3222,20 @@ DSL:
 ```
 ${time.to_millis(day)}
 ```
-TypeScript:
+Go:
 ```
-runtime.timeToMillis(scope.day)
+runtime.TimeToMillis(time.Time(scope.day))
 ```
+Imports: time
 Runtime helpers: timeToMillis
 ##### fn.time.to_millis (time.to_millis(at))
 DSL:
 ```
 ${time.to_millis(at)}
 ```
-TypeScript:
+Go:
 ```
-runtime.timeToMillis(scope.at)
+runtime.TimeToMillis(scope.at)
 ```
 Runtime helpers: timeToMillis
 
@@ -3121,9 +3262,10 @@ DSL:
 ```
 ${time.add(at, "1h30m")}
 ```
-TypeScript:
+Go:
 ```
-runtime.addDuration(scope.at, "1h30m")
+x1 := runtime.AddDuration(scope.at, "1h30m")
+x1
 ```
 Runtime helpers: addDuration, parseTimeDuration
 ##### fn.time.add (time.add(day, "2d"))
@@ -3131,10 +3273,12 @@ DSL:
 ```
 ${time.add(day, "2d")}
 ```
-TypeScript:
+Go:
 ```
-runtime.addDuration(scope.day, "2d")
+x1 := runtime.AddDuration(time.Time(scope.day), "2d")
+x1
 ```
+Imports: time
 Runtime helpers: addDuration, parseTimeDuration
 
 ###### 4.4.10.1 The duration dialect (`time.add`)
@@ -3164,9 +3308,9 @@ DSL:
 ```
 ${hash.md5(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.md5Hex(scope.s)
+runtime.Md5Hex(scope.s)
 ```
 Runtime helpers: md5Hex
 
@@ -3194,9 +3338,9 @@ DSL:
 ```
 ${hash.sha256(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.sha256Hex(scope.s)
+runtime.Sha256Hex(scope.s)
 ```
 Runtime helpers: sha256Hex
 
@@ -3225,11 +3369,11 @@ DSL:
 ```
 ${hash.hmac_sha256(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-runtime.hmacSha256Hex(scope.s, scope.s2)
+runtime.HmacSha256Hex(scope.s, scope.s2)
 ```
-Runtime helpers: hmacSha256Hex, sha256Hex
+Runtime helpers: hmacSha256Hex
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3255,9 +3399,10 @@ DSL:
 ```
 ${bytes.from_base64(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.bytesFromBase64(scope.s)
+x1 := runtime.BytesFromBase64(scope.s)
+x1
 ```
 Runtime helpers: bytesFromBase64
 
@@ -3285,9 +3430,9 @@ DSL:
 ```
 ${bytes.to_base64(raw)}
 ```
-TypeScript:
+Go:
 ```
-runtime.bytesToBase64(scope.raw)
+runtime.BytesToBase64(scope.raw)
 ```
 Runtime helpers: bytesToBase64
 
@@ -3315,9 +3460,10 @@ DSL:
 ```
 ${bytes.from_hex(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.bytesFromHex(scope.s)
+x1 := runtime.BytesFromHex(scope.s)
+x1
 ```
 Runtime helpers: bytesFromHex
 
@@ -3345,11 +3491,11 @@ DSL:
 ```
 ${bytes.to_hex(raw)}
 ```
-TypeScript:
+Go:
 ```
-runtime.bytesToHex(scope.raw)
+hex.EncodeToString(scope.raw)
 ```
-Runtime helpers: bytesToHex
+Imports: encoding/hex
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3375,9 +3521,9 @@ DSL:
 ```
 ${bytes.from_string(s)}
 ```
-TypeScript:
+Go:
 ```
-new TextEncoder().encode(scope.s)
+[]byte(scope.s)
 ```
 
 #### Example (technical capability)
@@ -3404,9 +3550,10 @@ DSL:
 ```
 ${bytes.to_string(raw)}
 ```
-TypeScript:
+Go:
 ```
-runtime.bytesToString(scope.raw)
+x1 := runtime.BytesToString(scope.raw)
+x1
 ```
 Runtime helpers: bytesToString
 
@@ -3434,10 +3581,11 @@ DSL:
 ```
 ${bytes.slice(raw, i, j)}
 ```
-TypeScript:
+Go:
 ```
-scope.raw.slice(scope.i, scope.j)
+runtime.SliceList(scope.raw, scope.i, scope.j)
 ```
+Runtime helpers: sliceList
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3464,9 +3612,9 @@ DSL:
 ```
 ${bytes.concat(raw, raw2)}
 ```
-TypeScript:
+Go:
 ```
-new Uint8Array([...scope.raw, ...scope.raw2])
+append(append([]byte{}, scope.raw...), scope.raw2...)
 ```
 
 #### Example (technical capability)
@@ -3491,9 +3639,9 @@ DSL:
 ```
 ${form.field(s, s2)}
 ```
-TypeScript:
+Go:
 ```
-runtime.formField(scope.s, scope.s2)
+runtime.FormField(scope.s, scope.s2)
 ```
 Runtime helpers: formField
 
@@ -3519,11 +3667,10 @@ DSL:
 ```
 ${form.file(s, doc)}
 ```
-TypeScript:
+Go:
 ```
-(await runtime.formFile(scope.s, scope.doc))
+primegraphcore.FormFile(scope.s, scope.doc)
 ```
-Runtime helpers: formFile
 
 #### Example (technical capability)
 The same, word for word, as under "function form.field" above.
@@ -3543,9 +3690,9 @@ DSL:
 ```
 ${form.build(s, parts)}
 ```
-TypeScript:
+Go:
 ```
-runtime.formBuild(scope.s, scope.parts)
+runtime.FormBuild(scope.s, scope.parts)
 ```
 Runtime helpers: formBuild
 
@@ -3571,10 +3718,11 @@ DSL:
 ```
 ${file.new(raw, s, s2)}
 ```
-TypeScript:
+Go:
 ```
-new File([scope.raw as BlobPart], scope.s, { type: scope.s2 })
+primegraphcore.File{Data: scope.raw, Name: scope.s, Type: scope.s2}
 ```
+Runtime helpers: bytesEqual, fileEqual
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3599,10 +3747,11 @@ DSL:
 ```
 ${file.name(doc)}
 ```
-TypeScript:
+Go:
 ```
-scope.doc.name
+scope.doc.Name
 ```
+Runtime helpers: bytesEqual, fileEqual
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3627,10 +3776,11 @@ DSL:
 ```
 ${file.mime_type(doc)}
 ```
-TypeScript:
+Go:
 ```
-scope.doc.type
+scope.doc.Type
 ```
+Runtime helpers: bytesEqual, fileEqual
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3655,10 +3805,11 @@ DSL:
 ```
 ${file.size(doc)}
 ```
-TypeScript:
+Go:
 ```
-scope.doc.size
+int64(len(scope.doc.Data))
 ```
+Runtime helpers: bytesEqual, fileEqual
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3684,10 +3835,11 @@ DSL:
 ```
 ${file.data(doc)}
 ```
-TypeScript:
+Go:
 ```
-new Uint8Array(await scope.doc.arrayBuffer())
+scope.doc.Data
 ```
+Runtime helpers: bytesEqual, fileEqual
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3711,9 +3863,9 @@ DSL:
 ```
 ${log.info(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.logInfo(scope.s)
+runtime.LogInfo(scope.s)
 ```
 Runtime helpers: logInfo
 
@@ -3735,9 +3887,9 @@ DSL:
 ```
 ${log.warning(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.logWarning(scope.s)
+runtime.LogWarning(scope.s)
 ```
 Runtime helpers: logWarning
 
@@ -3756,8 +3908,12 @@ DSL:
 ```
 ${log.error(s)}
 ```
-TypeScript:
+Go:
 ```
-runtime.logError(scope.s)
+runtime.LogError(scope.s)
 ```
 Runtime helpers: logError
+
+# Transports
+
+The transport kinds this graph may hold: `http`.

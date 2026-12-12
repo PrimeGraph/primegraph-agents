@@ -14933,8 +14933,10 @@ The syntactic grammar defines how tokens are combined into expressions.
     `IDENTIFIER`
     `IDENTIFIER` `,` `IDENTIFIER`
 
-> Note: Lambdas accept 1 parameter (item) or 2 parameters (item, index).
-> Lambdas are only valid as arguments to higher-order `list.*` functions.
+> Note: Lambdas accept 1 parameter (item) or 2 parameters — (item, index), except in
+> `list.reduce`, where the two are (accumulator, item).
+> Lambdas are only valid as arguments to the higher-order `list.*` functions and to
+> `object.from_list`.
 
 ##### 3.11 Template Literals
 
@@ -15015,6 +15017,7 @@ ${`Map %(scores["physics"])`}                      — string-key indexing
 **Type** :
     `int`
     `double`
+    `decimal`
     `string`
     `bool`
     `null`
@@ -15037,6 +15040,9 @@ ${`Map %(scores["physics"])`}                      — string-key indexing
 | `{ type: 'string', format: 'binary' }` | `bytes` |
 | `{ type: 'string', format: 'file' }` | `file` |
 
+`decimal` is the exact decimal the `decimal.*` functions answer; a `decimal` value fits a
+`type: number` slot.
+
 `bytes` represents raw binary data (maps to `Uint8Array` in TS, `bytes` in Python, `[]byte` in Go).
 `file` represents binary data with metadata: name, MIME type, size (wraps `bytes`).
 
@@ -15046,32 +15052,37 @@ ${`Map %(scores["physics"])`}                      — string-key indexing
 int     + int     → int
 double  + double  → double
 string  + string  → string
-int     + double  → ERROR (requires explicit cast)
+int     + double  → double     (widening; double + int too)
 ```
 
 ```
 int     - int     → int
 double  - double  → double
-int     - double  → ERROR
+int     - double  → double     (widening)
 ```
 
 ```
 int     * int     → int
 double  * double  → double
-int     * double  → ERROR
+int     * double  → double     (widening)
 ```
 
 ```
 int     / int     → int        (truncated toward zero: -7 / 2 == -3)
 double  / double  → double
-int     / double  → ERROR
+int     / double  → double     (widening)
 ```
 
 ```
 int     % int     → int        (sign of dividend: -7 % 2 == -1)
 double  % double  → double
-int     % double  → ERROR
+int     % double  → double     (widening)
 ```
+
+Mixing `int` and `double` in arithmetic needs no cast: the result is `double`, and every
+operation with a `double` side is computed exactly (`0.1 + 0.2 == 0.3`). Any other mix is
+rejected — `Operator '+' requires numeric operands, got string and int`; `+` on `bytes` is
+rejected with a pointer to `bytes.concat()`, and no arithmetic operator takes a `file`.
 
 ###### 4.2.2 Unary Minus
 
@@ -15083,16 +15094,23 @@ int     % double  → ERROR
 ###### 4.2.3 Comparison Operators
 
 ```
-T == T  → bool      (T must be the same type on both sides)
-T != T  → bool
+T == T    → bool    (T must be the same type on both sides)
+T != T    → bool
+T == null → bool    (a `null` on either side compares with any type)
 ```
+
+`==` and `!=` do NOT widen: `int == double` is rejected with `Operator '==' requires same
+type, got int and double` — convert one side with `int(...)` or `double(...)`. The one
+cross-type exception is a `format: uuid` value against a plain string (§4.3.2).
 
 `==` and `!=` perform **deep structural equality** for `object`, `list`, `bytes`, and `file`.
 
 ```
 int    < int     → bool
 double < double  → bool
-int    < double  → ERROR
+int    < double  → bool      (widening)
+date   < date    → bool      (same instant format on both sides; date-time likewise)
+string < string  → ERROR     (text does not order)
 ```
 
 Same rule for `>`, `<=`, `>=`.
@@ -15108,15 +15126,16 @@ not bool      → bool
 ###### 4.2.5 Containment Operator
 
 ```
-T    in list<T>  → bool      (element containment)
+T    in list<T>  → bool      (element containment; T must compare with the items under `==`)
 string in object → bool      (key containment)
+string in string → bool      (substring containment)
 ```
 
 ##### 4.3 Type Rules for Global Functions
 
 ```
-int(v)              : (string | int | double | bool) → int
-double(v)           : (string | int | double | bool) → double
+int(v)              : (string | int | double | decimal | bool) → int
+double(v)           : (string | int | double | decimal | bool) → double
 string(v)           : (any) → string
 bool(v)             : (any) → bool
 len(v)              : (string | list | object | bytes) → int
@@ -15136,8 +15155,11 @@ wait(ms)            : (int) → void
 ###### 4.3.1 `default(value, fallback)` — the only way to read a nullable value
 
 A nullable value cannot flow into a slot that is not itself nullable. Assigning one —
-into a variable, a field of an object literal, a call input, a return value — is rejected
-with `Cannot assign a nullable value to a non-null target` (or `… to non-null field 'F'`).
+into a required field of an object literal, a call input, a return value — is rejected
+with `Cannot assign a nullable value to a non-null target` (or `… to non-null field 'F'`). A variable
+is the one slot that bends: its FIRST assignment lets it inherit the nullability of the
+value, so `x = input.nickname` declares a nullable `x`. A later reassignment of a
+non-nullable variable with a nullable value is refused (`Nullability mismatch: …`).
 `default(value, fallback)` is what removes the null: it returns `value` when it is present
 and `fallback` when it is not, and its result type is the non-nullable `T`.
 
@@ -15159,7 +15181,7 @@ read: `${default(input.profile, {}).name}`.
 
 ###### 4.3.2 Assignment failures worth knowing before you write
 
-Everything below surfaces as the tail of a `Cannot assign …` message. They are the four
+Everything below surfaces as the tail of a `Cannot assign …` message. They are the five
 mismatches that actually come up:
 
 - **An enumerated slot takes a declared member, never a free string.**
@@ -15217,20 +15239,24 @@ math.log(x)              : (double) → double
 
 ###### 4.4.2 `decimal`
 
-All `decimal` arithmetic and comparison functions accept mixed `int`/`double`
-arguments (type-widening exception). `decimal.parse` takes text only.
+All `decimal` arithmetic and comparison functions accept `int`, `double` and `decimal`
+arguments, mixed. `decimal.parse` takes text only. Every arithmetic result is a `decimal`,
+which fits a `type: number` slot.
 
 ```
-decimal.add(a, b)         : (numeric, numeric) → double
-decimal.sub(a, b)         : (numeric, numeric) → double
-decimal.mul(a, b)         : (numeric, numeric) → double
-decimal.div(a, b)         : (numeric, numeric) → double
+decimal.add(a, b)         : (numeric, numeric) → decimal
+decimal.sub(a, b)         : (numeric, numeric) → decimal
+decimal.mul(a, b)         : (numeric, numeric) → decimal
+decimal.div(a, b)         : (numeric, numeric) → decimal
 decimal.eq(a, b)          : (numeric, numeric) → bool
 decimal.gt(a, b)          : (numeric, numeric) → bool
 decimal.gte(a, b)         : (numeric, numeric) → bool
-decimal.round(v, prec)    : (numeric, int) → double
+decimal.round(v, scale)   : (numeric, int) → decimal
+decimal.from_double(v)    : (double) → decimal
 decimal.parse(text)       : (string) → decimal
 ```
+
+(`numeric` here is `int | double | decimal`.)
 
 > `decimal.parse` reads the exact decimal a string carries — no float step, so
 > nothing is lost on the way in. Text that is not a decimal number raises
@@ -15582,13 +15608,14 @@ Ordered from lowest (evaluated last) to highest (evaluated first):
 | 1 | `or` | left-to-right | _OrExpression_ |
 | 2 | `and` | left-to-right | _AndExpression_ |
 | 3 | `not` | prefix (right-to-left) | _NotExpression_ |
-| 4 | `==`  `!=` | left-to-right | _ComparisonExpression_ |
-| 5 | `<`  `>`  `<=`  `>=` | left-to-right | _ComparisonExpression_ |
-| 6 | `in` | non-associative | _ContainmentExpression_ |
-| 7 | `+`  `-` | left-to-right | _AdditiveExpression_ |
-| 8 | `*`  `/`  `%` | left-to-right | _MultiplicativeExpression_ |
-| 9 | unary `-` | prefix (right-to-left) | _UnaryExpression_ |
-| 10 | `.`  `[]`  `()` | left-to-right | _PostfixExpression_ |
+| 4 | `==`  `!=`  `<`  `>`  `<=`  `>=` | left-to-right | _ComparisonExpression_ |
+| 5 | `in` | non-associative | _ContainmentExpression_ |
+| 6 | `+`  `-` | left-to-right | _AdditiveExpression_ |
+| 7 | `*`  `/`  `%` | left-to-right | _MultiplicativeExpression_ |
+| 8 | unary `-` | prefix (right-to-left) | _UnaryExpression_ |
+| 9 | `.`  `[]`  `()` | left-to-right | _PostfixExpression_ |
+
+All six comparison operators share ONE level (§3.3): `a == b < c` groups as `(a == b) < c`.
 
 ---
 
@@ -15602,10 +15629,10 @@ Certain DSL fields impose constraints on the expression type:
 | `LogicRetryConfig.predicate` | `bool` | Retry predicate (implicit `error` in scope) |
 | `LogicForAction.in` | `list` | Iteration source |
 | `LogicRaiseAction.code` | `string` | Error code |
-| `LogicRaiseAction.message` | `string` | Error message |
+| `LogicRaiseAction.message` | the type `ref` declares, or `string` when the raise has no `ref` | Error payload |
 | `LogicHttpAction.url` | `string` | Request URL |
 | `LogicHttpAction.headers.*` | `string` | Header values |
-| `LogicHttpAction.headers.Content-Type` | `string` (from allow-list) | Content-Type; required when body is `bytes` or `file` |
+| `LogicHttpAction.headers.Content-Type` | `string` | Content-Type; required when body is `bytes` or `file`; a bare literal is checked against the list in §6.1 |
 | `LogicHttpAction.body` | any | Request body; Content-Type must match body type |
 | `LogicAssignEntry.value` | compatible with `type` | Variable value |
 | `LogicCallAction.input` | compatible with callee `.input` | Block invocation input |
@@ -15614,25 +15641,37 @@ Certain DSL fields impose constraints on the expression type:
 
 ##### 6.1 HTTP Content-Type Validation
 
-When `LogicHttpAction.body` is present, the `Content-Type` header is validated:
+When `LogicHttpAction.body` is present and its type resolves (not `any`/`unknown`), the
+`Content-Type` header (its key matched in any letter case) is validated:
 
-**Rule 1:** If body resolves to `bytes` or `file`, a `Content-Type` header must be present.
+**Rule 1:** If body resolves to `bytes` or `file`, a `Content-Type` header must be present:
+`body of type 'bytes' requires a Content-Type header`. Other body types may omit it.
 
-**Rule 2:** Content-Type value must be compatible with the body type:
+**Rule 2:** The VALUE is checked only when the header is a bare string literal —
+`Content-Type: '"text/plain"'`. A wrapped or computed value (`'${"…"}'`,
+`'${"multipart/form-data; boundary=" + b}'`) is not checked at all. A bare literal is
+compared as a WHOLE string, case-sensitive, against this list, and must fit the body type:
 
 | Content-Type | Compatible body types |
 |-------------|----------------------|
-| `application/json` | object, list, string, int, double, bool, external |
+| `application/json` | object, list, string, int, double, decimal, bool, external |
 | `application/octet-stream` | bytes, file |
 | `multipart/form-data` | bytes (built via `form.build()`) |
 | `text/plain` | string |
 | `application/x-www-form-urlencoded` | string |
 | `application/xml` | string |
 
-**Rule 3:** A Content-Type outside the list above is REJECTED, not tolerated:
-`unknown Content-Type 'C' — expected one of: …`. Pick one of the listed values.
+**Rule 3:** A bare literal outside the list is REJECTED, not tolerated:
+`unknown Content-Type 'C' — expected one of: …`. Parameters count as part of the value, so
+`'"application/json; charset=utf-8"'` and `'"multipart/form-data; boundary=b1"'` are
+rejected as unknown.
 
-**Rule 4:** No body = no Content-Type validation.
+**Rule 4:** A multipart body needs its boundary in the header, so write that header wrapped,
+with the same boundary `form.build` was given:
+`Content-Type: '${"multipart/form-data; boundary=boundary-1"}'`. The wrapped value skips
+the check of Rule 2 — keeping the boundary and the body type in step is on the author.
+
+**Rule 5:** No body = no Content-Type validation.
 
 ---
 
@@ -15646,7 +15685,7 @@ Each block has a **flat scope** — a single `Map<string, Type>` containing all 
 | `assign` entry | declared `name` | from `LogicAssignEntry.type`, or inferred from value |
 | `call` action | `result` | from callee block `.output` |
 | `callback` action | `result` | from callback definition `.output` |
-| `http` action | `result` | `object` (response object) |
+| `http` action | `result` | `{ status: int, body: string, headers: object }` — `body` is the raw response text |
 | `for` action | `value` | element type of `in` list |
 | `for` action | `index` (opt) | `int` |
 | `catch` config | `errorName` | `{ code: string, payload: <catch.errorType> }` |
@@ -15714,7 +15753,10 @@ The error binding is never the payload on its own — it is the whole error proj
 2. First assign = **declaration**: type is optional (inferred from value if omitted)
 3. Subsequent assigns = **reassignment**: type must NOT be specified
 4. Data structures (lists, objects) are **immutable** — use `list.set()` / `object.set()` to produce new values, then reassign
-5. Any variable is **nullable** — assigning `null` is always valid
+5. A variable inherits nullability from its **first** value: a declaration may take `null`
+   or a nullable value, and the variable is then nullable. A variable declared non-nullable
+   refuses a later `null` (`Cannot assign null to variable 'x' of type int …`) and a later
+   nullable value (`Nullability mismatch: …`)
 6. **Soft validation**: a variable is considered declared if it appears on at least one execution path leading to the usage point
 
 ##### 7.3 Nested Constructs
@@ -16105,12 +16147,12 @@ CallExpr("default", [
 
 ##### C.10 Nested Function Calls
 ```
-${text.len(text.split(input.tags, ","))}
+${list.len(text.split(input.tags, ","))}
 ```
 Parse:
 ```
 CallExpr(
-    NamespacedCall("text", "len"),
+    NamespacedCall("list", "len"),
     [CallExpr(
         NamespacedCall("text", "split"),
         [MemberExpr(Identifier("input"), "tags"), StringLiteral(",")]
@@ -16132,9 +16174,9 @@ ${range(0, len(items))}
 
 ##### C.13 Object Update via object.set
 ```
-${object.set(user, 'name', 'John')}
+${object.set(user, "name", "John")}
 ```
-— returns new object with 'name' key set; original unchanged
+— returns new object with the `name` key set; original unchanged
 
 ## Every function of the expression language
 
@@ -18750,9 +18792,9 @@ Kotlin:
 
 ##### C.13 Object Update via object.set
 ```
-${object.set(user, 'name', 'John')}
+${object.set(user, "name", "John")}
 ```
-— returns new object with 'name' key set; original unchanged
+— returns new object with the `name` key set; original unchanged
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.

@@ -6,8 +6,8 @@ skills:
   - knowledge-the-parts-of-a-screen-entries-settings-r-40bcabaf
   - knowledge-every-core-element-on-ios-swift-swiftui-b3c9e4e8-p0
   - knowledge-every-core-element-on-ios-swift-swiftui-b3c9e4e8-p1
-  - knowledge-expression-rules-c7c43af8
-  - knowledge-every-function-of-the-expression-languag-e947929d
+  - knowledge-expression-rules-41093d9d
+  - knowledge-every-function-of-the-expression-languag-3584f1da
 ---
 
 ## Boundary
@@ -2442,9 +2442,9 @@ The section: the theme widgets of a theme: the `widgets` key.
 
 Every `${...}` of a ScreenKit graph is an expression of the Logic DSL, typed against the slot it fills; what a ScreenKit expression may read is stated under "Value conventions".
 
-The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-c7c43af8`: its text is already in your context.
+The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-41093d9d`: its text is already in your context.
 
-The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-e947929d`: its text is already in your context.
+The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-3584f1da`: its text is already in your context.
 
 ## Fixes of the ScreenKit validators
 
