@@ -80,8 +80,8 @@ declaration is needed (`schema must define at least one meaningful declaration`)
 `format` is a closed list (`"format" must be one of [...]`): `int32`, `int64` on `integer`;
 `float`, `double` on `number`; `byte`, `binary`, `file`, `date`, `date-time`, `email`,
 `password`, `uuid`, `uri`, `hostname`, `ipv4`, `ipv6` on `string`. `uuid`, `date`, `date-time`
-are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `file` a
-file with a name and a MIME type.
+are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `byte` is
+base64 text (a string), `file` a file with a name and a MIME type.
 
 ## enum and default
 
@@ -123,6 +123,11 @@ file with a name and a MIME type.
 - At most one of `allOf`, `anyOf`, `oneOf` on a node (`only one of allOf, anyOf, oneOf can be
   present (found: <keys>)`), each with at least one member (`"allOf" must contain at least 1
   items`). `allOf` chains may not form a cycle (`cyclic allOf chain detected: A → B → A`).
+- In a models graph a member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map or any other unnamed shape is
+  refused (`branch <i> of oneOf is an inline array, which a union cannot declare: declare the
+  array as a named schema and refer to it with $ref`). Declare it as a schema of its own and
+  refer to it with `$ref`. A typed slot of a block keeps such a member.
 - `not` combines with neither `$ref` nor `type`: `not cannot be combined with $ref`, `not should
   not be combined with type at the same level`.
 - `discriminator` only beside `oneOf` or `anyOf` (`discriminator is only allowed with oneOf or

@@ -58,7 +58,7 @@ The client's explicit choice always wins over the default: a client who names an
 
 Inside a cloud the parts have to fit each other, and the dispatchers of the client SDK decide how a backend function is declared. These are read from the extension registry of the product:
 - Firebase, a client calling this project's own backend: `firebase.functions.httpsCallable` reaches only `httpsOnCall` events of a `firebase-functions` transport.
-- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
+- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport; `firebase.functions.deleteTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
 - Supabase, a client calling this project's own backend: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport; `supabase.functions.invokeStream` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Supabase, the backend calling its own functions: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Convex, a client calling this project's own backend: `convex.functions.query` reaches only `query` events of a `convex-functions` transport; `convex.functions.mutation` reaches only `mutation` events of a `convex-functions` transport; `convex.functions.action` reaches only `action` events of a `convex-functions` transport.
@@ -308,6 +308,7 @@ export const getDocument = query({
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -429,7 +430,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function GetDocument(client: ConvexClient, input: Input): Promise<Output | null> {
+async function unit(client: ConvexClient, input: Input): Promise<Output | null> {
   const x0 = InputToJSON(input);
 
   const x1 = await client.query(
@@ -439,14 +440,17 @@ export async function GetDocument(client: ConvexClient, input: Input): Promise<O
     },
   );
 
-  return x1 !== null && x1 !== undefined ? OutputValidate(x1) : null;
+  return x1 !== null && x1 !== undefined ? OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$')) : null;
 }
+
+export { unit as GetDocument };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './GetDocument.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/server/GetDocument.ts
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -568,7 +572,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function GetDocument(runner: Runner, input: Input): Promise<Output | null> {
+async function unit(runner: Runner, input: Input): Promise<Output | null> {
   const x0 = InputToJSON(input);
 
   const x1 = await runner.query(
@@ -578,8 +582,10 @@ export async function GetDocument(runner: Runner, input: Input): Promise<Output 
     },
   );
 
-  return x1 !== null && x1 !== undefined ? OutputValidate(x1) : null;
+  return x1 !== null && x1 !== undefined ? OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$')) : null;
 }
+
+export { unit as GetDocument };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './GetDocument.ts';
 --- src/convex/_generated/api.ts
@@ -646,7 +652,8 @@ export const getDocument = query({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_getDocument from "../pgUXjbQD6/V1x0x0/getDocument.js";; import { v } from 'convex/values';; import { query } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { Runner } from '../runner.ts';; import { query } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_getDocument from "../pgUXjbQD6/V1x0x0/getDocument.js";; import { v } from 'convex/values';; import { query } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Runner } from '../runner.ts';; import { query } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -715,9 +722,16 @@ export const getDocument = query({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/GetDocument.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
@@ -728,11 +742,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object GetDocument {
@@ -820,6 +836,81 @@ object GetDocument {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private suspend fun queryOnce(
         client: ConvexClient,
         name: String,
@@ -852,9 +943,7 @@ object GetDocument {
     suspend operator fun invoke(client: ConvexClient, input: Input): Map<String, Any?>? {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "documentId" to plainOf(x1.getValue("documentId")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = queryOnce(
             client,
@@ -866,7 +955,8 @@ object GetDocument {
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_getDocument from "../pgUXjbQD6/V1x0x0/getDocument.js";; import { v } from 'convex/values';; import { query } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.coroutines.flow.first; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_getDocument from "../pgUXjbQD6/V1x0x0/getDocument.js";; import { v } from 'convex/values';; import { query } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.coroutines.flow.first; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/GetDocument.swift
@@ -907,42 +997,24 @@ public enum GetDocument {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
-        }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
     }
 
     private static func queryOnce(
         _ client: ConvexClient,
         _ name: String,
         _ args: [String: ConvexEncodable?]
-    ) async throws -> AnyCodable {
-        let x1 = client.subscribe(to: name, with: args, yielding: AnyCodable.self)
+    ) async throws -> ConvexJson {
+        let x1 = client.subscribe(to: name, with: args, yielding: ConvexJson.self)
 
         for try await x2 in x1.values {
             return x2
@@ -956,7 +1028,7 @@ public enum GetDocument {
             return nil
         }
 
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -968,11 +1040,8 @@ public enum GetDocument {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output? {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
-
-        let x2: [String: ConvexEncodable?] = [
-            "documentId": convexArg(x1["documentId"]),
-        ]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
         let x3 = try await queryOnce(
             client,
@@ -1120,19 +1189,20 @@ export const getDocument = query({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .get_document import GetDocument
+from .units.get_document import GetDocument
 ...
     'GetDocument',
---- src/connector/DslDatabaseConnectorConvexConnector/server/get_document.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/get_document.py
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter
 
 from convex import ConvexClient
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -1143,11 +1213,10 @@ class Input(BaseModel):
     """
     Input
     """
-    document_id: StrictStr = Field(
+    document_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="documentId",
         serialization_alias="documentId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     __properties: ClassVar[List[str]] = ["documentId"]
 
@@ -1159,12 +1228,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("document_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -1172,7 +1235,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -1181,25 +1244,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -1270,7 +1317,7 @@ def _zero_output() -> Output:
     return {}
 
 
-async def GetDocument(client: ConvexClient, input: Input) -> Output | None:
+async def GetDocument(client: ConvexClient, input: Input) -> Optional[Output]:
     x1 = client.query(
         "pgUXjbQD6/V1x0x0/getDocument:getDocument",
         {
@@ -1278,9 +1325,10 @@ async def GetDocument(client: ConvexClient, input: Input) -> Output | None:
         },
     )
 
-    return None if x1 is None else _validate_output(x1)
+    return None if x1 is None else _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_getDocument from "../pgUXjbQD6/V1x0x0/getDocument.js";; import { v } from 'convex/values';; import { query } from '../../_generated/server';; from .get_document import GetDocument; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from convex import ConvexClient; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_getDocument from "../pgUXjbQD6/V1x0x0/getDocument.js";; import { v } from 'convex/values';; import { query } from '../../_generated/server';; from .units.get_document import GetDocument; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter; from convex import ConvexClient; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "output is not compatible with the natural result of "get"": The declared result matches the kind's natural shape: a row for `insert`, `upsert` and a keyed `update`; `{ items, nextCursor }` for `select`; a list of rows for `search`; `{ count }` for a write by filter; the row for `get` and a keyed `delete`, whose absence is in the signature, not in the declared type. Narrowing with `select` narrows the output with it.
@@ -1508,7 +1556,9 @@ export const listAuthorDocuments = query({
 --- src/connector/DslDatabaseConnectorConvexConnector/client/ListAuthorDocuments.ts
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
+import { convex } from '../convex-values.ts';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1647,8 +1697,23 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListAuthorDocuments(client: ConvexClient, input: Input): Promise<Output> {
-  const x0 = InputToJSON(input);
+async function unit(client: ConvexClient, input: Input): Promise<Output> {
+  const x0 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.pageSize;
+        if (x4 != null) {
+          x3.pageSize = convex.toInt64(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(InputToJSON(input));
 
   const x1 = await client.query(
     makeFunctionReference<'query'>('pgUXjbQD6/V1x0x0/listAuthorDocuments:listAuthorDocuments'),
@@ -1659,14 +1724,18 @@ export async function ListAuthorDocuments(client: ConvexClient, input: Input): P
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as ListAuthorDocuments };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './ListAuthorDocuments.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/server/ListAuthorDocuments.ts
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
+import { convex } from '../convex-values.ts';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1805,8 +1874,23 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListAuthorDocuments(runner: Runner, input: Input): Promise<Output> {
-  const x0 = InputToJSON(input);
+async function unit(runner: Runner, input: Input): Promise<Output> {
+  const x0 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.pageSize;
+        if (x4 != null) {
+          x3.pageSize = convex.toInt64(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(InputToJSON(input));
 
   const x1 = await runner.query(
     makeFunctionReference<'query'>('pgUXjbQD6/V1x0x0/listAuthorDocuments:listAuthorDocuments'),
@@ -1817,8 +1901,10 @@ export async function ListAuthorDocuments(runner: Runner, input: Input): Promise
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as ListAuthorDocuments };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './ListAuthorDocuments.ts';
 --- src/convex/_generated/api.ts
@@ -1892,7 +1978,8 @@ export const listAuthorDocuments = query({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_listAuthorDocuments from "../pgUXjbQD6/V1x0x0/listAuthorDocuments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { Runner } from '../runner.ts';; import type { Doc } from '../../_generated/dataModel.ts';; import { query } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_listAuthorDocuments from "../pgUXjbQD6/V1x0x0/listAuthorDocuments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { convex } from '../convex-values.ts';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Runner } from '../runner.ts';; import type { Doc } from '../../_generated/dataModel.ts';; import { query } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -1968,9 +2055,16 @@ export const listAuthorDocuments = query({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/ListAuthorDocuments.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
@@ -1981,11 +2075,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object ListAuthorDocuments {
@@ -2081,6 +2177,81 @@ object ListAuthorDocuments {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private suspend fun queryOnce(
         client: ConvexClient,
         name: String,
@@ -2110,11 +2281,7 @@ object ListAuthorDocuments {
     suspend operator fun invoke(client: ConvexClient, input: Input): Map<String, Any?> {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "authorId" to plainOf(x1.getValue("authorId")),
-            "pageSize" to plainOf(x1.getValue("pageSize")),
-            "cursor" to plainOf(x1.getValue("cursor")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = queryOnce(
             client,
@@ -2126,7 +2293,8 @@ object ListAuthorDocuments {
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_listAuthorDocuments from "../pgUXjbQD6/V1x0x0/listAuthorDocuments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.coroutines.flow.first; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_listAuthorDocuments from "../pgUXjbQD6/V1x0x0/listAuthorDocuments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.coroutines.flow.first; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/ListAuthorDocuments.swift
@@ -2176,42 +2344,24 @@ public enum ListAuthorDocuments {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
-        }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
     }
 
     private static func queryOnce(
         _ client: ConvexClient,
         _ name: String,
         _ args: [String: ConvexEncodable?]
-    ) async throws -> AnyCodable {
-        let x1 = client.subscribe(to: name, with: args, yielding: AnyCodable.self)
+    ) async throws -> ConvexJson {
+        let x1 = client.subscribe(to: name, with: args, yielding: ConvexJson.self)
 
         for try await x2 in x1.values {
             return x2
@@ -2221,7 +2371,7 @@ public enum ListAuthorDocuments {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -2233,13 +2383,8 @@ public enum ListAuthorDocuments {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
-
-        let x2: [String: ConvexEncodable?] = [
-            "authorId": convexArg(x1["authorId"]),
-            "pageSize": convexArg(x1["pageSize"]),
-            "cursor": convexArg(x1["cursor"]),
-        ]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
         let x3 = try await queryOnce(
             client,
@@ -2401,29 +2546,32 @@ export const listAuthorDocuments = query({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .list_author_documents import ListAuthorDocuments
+from .units.list_author_documents import ListAuthorDocuments
 ...
     'ListAuthorDocuments',
---- src/connector/DslDatabaseConnectorConvexConnector/server/list_author_documents.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/list_author_documents.py
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
     BeforeValidator,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
     StrictInt,
     StrictStr,
+    StringConstraints,
     TypeAdapter,
-    field_validator,
+    model_serializer,
 )
 
-from convex import ConvexClient
+from convex import ConvexClient, ConvexInt64
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -2434,11 +2582,10 @@ class Input(BaseModel):
     """
     Input
     """
-    author_id: StrictStr = Field(
+    author_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="authorId",
         serialization_alias="authorId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     page_size: Annotated[StrictInt, BeforeValidator(whole_int)] = Field(
         ...,
@@ -2456,12 +2603,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("author_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -2469,7 +2610,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -2478,27 +2619,19 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        if self.cursor is None and "cursor" in self.model_fields_set:
-            _dict['cursor'] = None
-
+    @model_serializer(mode="wrap")
+    def _serialize_wire(
+        self,
+        handler: SerializerFunctionWrapHandler,
+    ) -> Dict[str, Any]:
+        """The fields the model states: an absent one left out, a set null kept."""
+        _dict: Dict[str, Any] = handler(self)
+        if self.cursor is None and "cursor" not in self.model_fields_set:
+            _dict.pop("cursor", None)
         return _dict
 
     @classmethod
@@ -2578,14 +2711,15 @@ async def ListAuthorDocuments(client: ConvexClient, input: Input) -> Output:
         "pgUXjbQD6/V1x0x0/listAuthorDocuments:listAuthorDocuments",
         {
             "authorId": input.author_id,
-            "pageSize": input.page_size,
+            "pageSize": ConvexInt64(input.page_size),
             "cursor": input.cursor,
         },
     )
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_listAuthorDocuments from "../pgUXjbQD6/V1x0x0/listAuthorDocuments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; from .list_author_documents import ListAuthorDocuments; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from convex import ConvexClient; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_listAuthorDocuments from "../pgUXjbQD6/V1x0x0/listAuthorDocuments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; from .units.list_author_documents import ListAuthorDocuments; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from convex import ConvexClient, ConvexInt64; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.convex.select (ListDocumentComments (dsl-database-connector-convex))
 DSL:
 ```
@@ -2695,7 +2829,9 @@ export const listDocumentComments = query({
 --- src/connector/DslDatabaseConnectorConvexConnector/client/ListDocumentComments.ts
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
+import { convex } from '../convex-values.ts';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2834,8 +2970,23 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListDocumentComments(client: ConvexClient, input: Input): Promise<Output> {
-  const x0 = InputToJSON(input);
+async function unit(client: ConvexClient, input: Input): Promise<Output> {
+  const x0 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.pageSize;
+        if (x4 != null) {
+          x3.pageSize = convex.toInt64(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(InputToJSON(input));
 
   const x1 = await client.query(
     makeFunctionReference<'query'>('pgUXjbQD6/V1x0x0/listDocumentComments:listDocumentComments'),
@@ -2846,14 +2997,18 @@ export async function ListDocumentComments(client: ConvexClient, input: Input): 
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as ListDocumentComments };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './ListDocumentComments.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/server/ListDocumentComments.ts
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
+import { convex } from '../convex-values.ts';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2992,8 +3147,23 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListDocumentComments(runner: Runner, input: Input): Promise<Output> {
-  const x0 = InputToJSON(input);
+async function unit(runner: Runner, input: Input): Promise<Output> {
+  const x0 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.pageSize;
+        if (x4 != null) {
+          x3.pageSize = convex.toInt64(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(InputToJSON(input));
 
   const x1 = await runner.query(
     makeFunctionReference<'query'>('pgUXjbQD6/V1x0x0/listDocumentComments:listDocumentComments'),
@@ -3004,8 +3174,10 @@ export async function ListDocumentComments(runner: Runner, input: Input): Promis
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as ListDocumentComments };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './ListDocumentComments.ts';
 --- src/convex/_generated/api.ts
@@ -3074,7 +3246,8 @@ export const listDocumentComments = query({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_listDocumentComments from "../pgUXjbQD6/V1x0x0/listDocumentComments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { Runner } from '../runner.ts';; import type { Doc } from '../../_generated/dataModel.ts';; import { query } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_listDocumentComments from "../pgUXjbQD6/V1x0x0/listDocumentComments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { convex } from '../convex-values.ts';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Runner } from '../runner.ts';; import type { Doc } from '../../_generated/dataModel.ts';; import { query } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -3145,9 +3318,16 @@ export const listDocumentComments = query({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/ListDocumentComments.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
@@ -3158,11 +3338,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object ListDocumentComments {
@@ -3258,6 +3440,81 @@ object ListDocumentComments {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private suspend fun queryOnce(
         client: ConvexClient,
         name: String,
@@ -3287,11 +3544,7 @@ object ListDocumentComments {
     suspend operator fun invoke(client: ConvexClient, input: Input): Map<String, Any?> {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "documentId" to plainOf(x1.getValue("documentId")),
-            "pageSize" to plainOf(x1.getValue("pageSize")),
-            "cursor" to plainOf(x1.getValue("cursor")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = queryOnce(
             client,
@@ -3303,7 +3556,8 @@ object ListDocumentComments {
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_listDocumentComments from "../pgUXjbQD6/V1x0x0/listDocumentComments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.coroutines.flow.first; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_listDocumentComments from "../pgUXjbQD6/V1x0x0/listDocumentComments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.coroutines.flow.first; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/ListDocumentComments.swift
@@ -3353,42 +3607,24 @@ public enum ListDocumentComments {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
-        }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
     }
 
     private static func queryOnce(
         _ client: ConvexClient,
         _ name: String,
         _ args: [String: ConvexEncodable?]
-    ) async throws -> AnyCodable {
-        let x1 = client.subscribe(to: name, with: args, yielding: AnyCodable.self)
+    ) async throws -> ConvexJson {
+        let x1 = client.subscribe(to: name, with: args, yielding: ConvexJson.self)
 
         for try await x2 in x1.values {
             return x2
@@ -3398,7 +3634,7 @@ public enum ListDocumentComments {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -3410,13 +3646,8 @@ public enum ListDocumentComments {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
-
-        let x2: [String: ConvexEncodable?] = [
-            "documentId": convexArg(x1["documentId"]),
-            "pageSize": convexArg(x1["pageSize"]),
-            "cursor": convexArg(x1["cursor"]),
-        ]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
         let x3 = try await queryOnce(
             client,
@@ -3568,29 +3799,32 @@ export const listDocumentComments = query({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .list_document_comments import ListDocumentComments
+from .units.list_document_comments import ListDocumentComments
 ...
     'ListDocumentComments',
---- src/connector/DslDatabaseConnectorConvexConnector/server/list_document_comments.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/list_document_comments.py
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
     BeforeValidator,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
     StrictInt,
     StrictStr,
+    StringConstraints,
     TypeAdapter,
-    field_validator,
+    model_serializer,
 )
 
-from convex import ConvexClient
+from convex import ConvexClient, ConvexInt64
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -3601,11 +3835,10 @@ class Input(BaseModel):
     """
     Input
     """
-    document_id: StrictStr = Field(
+    document_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="documentId",
         serialization_alias="documentId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     page_size: Annotated[StrictInt, BeforeValidator(whole_int)] = Field(
         ...,
@@ -3623,12 +3856,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("document_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -3636,7 +3863,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -3645,27 +3872,19 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        if self.cursor is None and "cursor" in self.model_fields_set:
-            _dict['cursor'] = None
-
+    @model_serializer(mode="wrap")
+    def _serialize_wire(
+        self,
+        handler: SerializerFunctionWrapHandler,
+    ) -> Dict[str, Any]:
+        """The fields the model states: an absent one left out, a set null kept."""
+        _dict: Dict[str, Any] = handler(self)
+        if self.cursor is None and "cursor" not in self.model_fields_set:
+            _dict.pop("cursor", None)
         return _dict
 
     @classmethod
@@ -3745,14 +3964,15 @@ async def ListDocumentComments(client: ConvexClient, input: Input) -> Output:
         "pgUXjbQD6/V1x0x0/listDocumentComments:listDocumentComments",
         {
             "documentId": input.document_id,
-            "pageSize": input.page_size,
+            "pageSize": ConvexInt64(input.page_size),
             "cursor": input.cursor,
         },
     )
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_listDocumentComments from "../pgUXjbQD6/V1x0x0/listDocumentComments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; from .list_document_comments import ListDocumentComments; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from convex import ConvexClient; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_listDocumentComments from "../pgUXjbQD6/V1x0x0/listDocumentComments.js";; import { compareValues, v, type Value } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; from .units.list_document_comments import ListDocumentComments; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from convex import ConvexClient, ConvexInt64; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3925,6 +4145,7 @@ export const createMyAuthor = mutation({
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4044,7 +4265,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function CreateMyAuthor(client: ConvexClient, input: Input): Promise<Output> {
+async function unit(client: ConvexClient, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await client.mutation(
@@ -4054,8 +4275,10 @@ export async function CreateMyAuthor(client: ConvexClient, input: Input): Promis
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as CreateMyAuthor };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './CreateMyAuthor.ts';
 --- src/convex/_generated/api.ts
@@ -4116,7 +4339,8 @@ export const createMyAuthor = mutation({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_createMyAuthor from "../pgUXjbQD6/V1x0x0/createMyAuthor.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import { mutation } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_createMyAuthor from "../pgUXjbQD6/V1x0x0/createMyAuthor.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { mutation } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -4179,9 +4403,16 @@ export const createMyAuthor = mutation({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/CreateMyAuthor.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -4190,11 +4421,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object CreateMyAuthor {
@@ -4282,6 +4515,81 @@ object CreateMyAuthor {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
         is JsonArray -> value.map { x1 -> plainOf(x1) }
@@ -4305,9 +4613,7 @@ object CreateMyAuthor {
     suspend operator fun invoke(client: ConvexClient, input: Input): Map<String, Any?> {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "displayName" to plainOf(x1.getValue("displayName")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = client.mutation<JsonElement>(
             "pgUXjbQD6/V1x0x0/createMyAuthor:createMyAuthor",
@@ -4318,7 +4624,8 @@ object CreateMyAuthor {
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_createMyAuthor from "../pgUXjbQD6/V1x0x0/createMyAuthor.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_createMyAuthor from "../pgUXjbQD6/V1x0x0/createMyAuthor.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/CreateMyAuthor.swift
@@ -4358,38 +4665,20 @@ public enum CreateMyAuthor {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
-        }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -4401,13 +4690,10 @@ public enum CreateMyAuthor {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
-        let x2: [String: ConvexEncodable?] = [
-            "displayName": convexArg(x1["displayName"]),
-        ]
-
-        let x3: AnyCodable = try await client.mutation(
+        let x3: ConvexJson = try await client.mutation(
             "pgUXjbQD6/V1x0x0/createMyAuthor:createMyAuthor",
             with: x2
         )
@@ -4637,6 +4923,7 @@ export const createComment = mutation({
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4776,7 +5063,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function CreateComment(client: ConvexClient, input: Input): Promise<Output> {
+async function unit(client: ConvexClient, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await client.mutation(
@@ -4788,14 +5075,17 @@ export async function CreateComment(client: ConvexClient, input: Input): Promise
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as CreateComment };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './CreateComment.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/server/CreateComment.ts
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4935,7 +5225,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function CreateComment(runner: Runner, input: Input): Promise<Output> {
+async function unit(runner: Runner, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await runner.mutation(
@@ -4947,8 +5237,10 @@ export async function CreateComment(runner: Runner, input: Input): Promise<Outpu
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as CreateComment };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './CreateComment.ts';
 --- src/convex/_generated/api.ts
@@ -5011,7 +5303,8 @@ export const createComment = mutation({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_createComment from "../pgUXjbQD6/V1x0x0/createComment.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_createComment from "../pgUXjbQD6/V1x0x0/createComment.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -5076,9 +5369,16 @@ export const createComment = mutation({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/CreateComment.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -5088,11 +5388,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object CreateComment {
@@ -5192,6 +5494,81 @@ object CreateComment {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
         is JsonArray -> value.map { x1 -> plainOf(x1) }
@@ -5215,11 +5592,7 @@ object CreateComment {
     suspend operator fun invoke(client: ConvexClient, input: Input): Map<String, Any?> {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "documentId" to plainOf(x1.getValue("documentId")),
-            "authorId" to plainOf(x1.getValue("authorId")),
-            "body" to plainOf(x1.getValue("body")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = client.mutation<JsonElement>(
             "pgUXjbQD6/V1x0x0/createComment:createComment",
@@ -5230,7 +5603,8 @@ object CreateComment {
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_createComment from "../pgUXjbQD6/V1x0x0/createComment.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_createComment from "../pgUXjbQD6/V1x0x0/createComment.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/CreateComment.swift
@@ -5280,38 +5654,20 @@ public enum CreateComment {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
-        }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -5323,15 +5679,10 @@ public enum CreateComment {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
-        let x2: [String: ConvexEncodable?] = [
-            "documentId": convexArg(x1["documentId"]),
-            "authorId": convexArg(x1["authorId"]),
-            "body": convexArg(x1["body"]),
-        ]
-
-        let x3: AnyCodable = try await client.mutation(
+        let x3: ConvexJson = try await client.mutation(
             "pgUXjbQD6/V1x0x0/createComment:createComment",
             with: x2
         )
@@ -5468,19 +5819,20 @@ export const createComment = mutation({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .create_comment import CreateComment
+from .units.create_comment import CreateComment
 ...
     'CreateComment',
---- src/connector/DslDatabaseConnectorConvexConnector/server/create_comment.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/create_comment.py
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter
 
 from convex import ConvexClient
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -5491,17 +5843,15 @@ class Input(BaseModel):
     """
     Input
     """
-    document_id: StrictStr = Field(
+    document_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="documentId",
         serialization_alias="documentId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
-    author_id: StrictStr = Field(
+    author_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="authorId",
         serialization_alias="authorId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     body: StrictStr
     __properties: ClassVar[List[str]] = ["documentId", "authorId", "body"]
@@ -5514,12 +5864,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("document_id", "author_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -5527,7 +5871,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -5536,25 +5880,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -5639,9 +5967,10 @@ async def CreateComment(client: ConvexClient, input: Input) -> Output:
         },
     )
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_createComment from "../pgUXjbQD6/V1x0x0/createComment.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .create_comment import CreateComment; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from convex import ConvexClient; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_createComment from "../pgUXjbQD6/V1x0x0/createComment.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .units.create_comment import CreateComment; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter; from convex import ConvexClient; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "children key "Lines" is not an owned relation of "Orders"": `children` is keyed by the name of an entity whose `parent` relation points back at this one.
@@ -5820,6 +6149,7 @@ export const upsertAuthor = mutation({
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -5959,7 +6289,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function UpsertAuthor(client: ConvexClient, input: Input): Promise<Output> {
+async function unit(client: ConvexClient, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await client.mutation(
@@ -5971,14 +6301,17 @@ export async function UpsertAuthor(client: ConvexClient, input: Input): Promise<
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as UpsertAuthor };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './UpsertAuthor.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/server/UpsertAuthor.ts
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -6118,7 +6451,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function UpsertAuthor(runner: Runner, input: Input): Promise<Output> {
+async function unit(runner: Runner, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await runner.mutation(
@@ -6130,8 +6463,10 @@ export async function UpsertAuthor(runner: Runner, input: Input): Promise<Output
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as UpsertAuthor };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './UpsertAuthor.ts';
 --- src/convex/_generated/api.ts
@@ -6201,7 +6536,8 @@ export const upsertAuthor = mutation({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_upsertAuthor from "../pgUXjbQD6/V1x0x0/upsertAuthor.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_upsertAuthor from "../pgUXjbQD6/V1x0x0/upsertAuthor.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -6273,9 +6609,16 @@ export const upsertAuthor = mutation({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/UpsertAuthor.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -6285,11 +6628,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object UpsertAuthor {
@@ -6386,6 +6731,81 @@ object UpsertAuthor {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
         is JsonArray -> value.map { x1 -> plainOf(x1) }
@@ -6409,11 +6829,7 @@ object UpsertAuthor {
     suspend operator fun invoke(client: ConvexClient, input: Input): Map<String, Any?> {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "id" to plainOf(x1.getValue("id")),
-            "userId" to plainOf(x1.getValue("userId")),
-            "displayName" to plainOf(x1.getValue("displayName")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = client.mutation<JsonElement>(
             "pgUXjbQD6/V1x0x0/upsertAuthor:upsertAuthor",
@@ -6424,7 +6840,8 @@ object UpsertAuthor {
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_upsertAuthor from "../pgUXjbQD6/V1x0x0/upsertAuthor.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_upsertAuthor from "../pgUXjbQD6/V1x0x0/upsertAuthor.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/UpsertAuthor.swift
@@ -6474,38 +6891,20 @@ public enum UpsertAuthor {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
-        }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -6517,15 +6916,10 @@ public enum UpsertAuthor {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
-        let x2: [String: ConvexEncodable?] = [
-            "id": convexArg(x1["id"]),
-            "userId": convexArg(x1["userId"]),
-            "displayName": convexArg(x1["displayName"]),
-        ]
-
-        let x3: AnyCodable = try await client.mutation(
+        let x3: ConvexJson = try await client.mutation(
             "pgUXjbQD6/V1x0x0/upsertAuthor:upsertAuthor",
             with: x2
         )
@@ -6676,19 +7070,20 @@ export const upsertAuthor = mutation({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .upsert_author import UpsertAuthor
+from .units.upsert_author import UpsertAuthor
 ...
     'UpsertAuthor',
---- src/connector/DslDatabaseConnectorConvexConnector/server/upsert_author.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/upsert_author.py
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter
 
 from convex import ConvexClient
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -6699,7 +7094,7 @@ class Input(BaseModel):
     """
     Input
     """
-    id: StrictStr = Field(..., pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$')
+    id: Annotated[StrictStr, StringConstraints(to_lower=True)]
     user_id: StrictStr = Field(..., validation_alias="userId", serialization_alias="userId")
     display_name: StrictStr = Field(
         ...,
@@ -6716,12 +7111,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -6729,7 +7118,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -6738,25 +7127,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -6841,9 +7214,10 @@ async def UpsertAuthor(client: ConvexClient, input: Input) -> Output:
         },
     )
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_upsertAuthor from "../pgUXjbQD6/V1x0x0/upsertAuthor.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .upsert_author import UpsertAuthor; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from convex import ConvexClient; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_upsertAuthor from "../pgUXjbQD6/V1x0x0/upsertAuthor.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .units.upsert_author import UpsertAuthor; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter; from convex import ConvexClient; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -7048,6 +7422,7 @@ export const publishDocument = mutation({
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -7187,7 +7562,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function PublishDocument(client: ConvexClient, input: Input): Promise<Output> {
+async function unit(client: ConvexClient, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await client.mutation(
@@ -7199,14 +7574,17 @@ export async function PublishDocument(client: ConvexClient, input: Input): Promi
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as PublishDocument };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './PublishDocument.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/server/PublishDocument.ts
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -7346,7 +7724,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function PublishDocument(runner: Runner, input: Input): Promise<Output> {
+async function unit(runner: Runner, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await runner.mutation(
@@ -7358,8 +7736,10 @@ export async function PublishDocument(runner: Runner, input: Input): Promise<Out
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as PublishDocument };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './PublishDocument.ts';
 --- src/convex/_generated/api.ts
@@ -7423,7 +7803,8 @@ export const publishDocument = mutation({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_publishDocument from "../pgUXjbQD6/V1x0x0/publishDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_publishDocument from "../pgUXjbQD6/V1x0x0/publishDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -7489,9 +7870,16 @@ export const publishDocument = mutation({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/PublishDocument.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -7501,11 +7889,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object PublishDocument {
@@ -7605,6 +7995,81 @@ object PublishDocument {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
         is JsonArray -> value.map { x1 -> plainOf(x1) }
@@ -7628,11 +8093,7 @@ object PublishDocument {
     suspend operator fun invoke(client: ConvexClient, input: Input): Map<String, Any?> {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "documentId" to plainOf(x1.getValue("documentId")),
-            "updatedAt" to plainOf(x1.getValue("updatedAt")),
-            "collaborator" to plainOf(x1.getValue("collaborator")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = client.mutation<JsonElement>(
             "pgUXjbQD6/V1x0x0/publishDocument:publishDocument",
@@ -7643,7 +8104,8 @@ object PublishDocument {
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_publishDocument from "../pgUXjbQD6/V1x0x0/publishDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_publishDocument from "../pgUXjbQD6/V1x0x0/publishDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/PublishDocument.swift
@@ -7735,38 +8197,20 @@ public enum PublishDocument {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
-        }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -7778,15 +8222,10 @@ public enum PublishDocument {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
-        let x2: [String: ConvexEncodable?] = [
-            "documentId": convexArg(x1["documentId"]),
-            "updatedAt": convexArg(x1["updatedAt"]),
-            "collaborator": convexArg(x1["collaborator"]),
-        ]
-
-        let x3: AnyCodable = try await client.mutation(
+        let x3: ConvexJson = try await client.mutation(
             "pgUXjbQD6/V1x0x0/publishDocument:publishDocument",
             with: x2
         )
@@ -7925,20 +8364,31 @@ export const publishDocument = mutation({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .publish_document import PublishDocument
+from .units.publish_document import PublishDocument
 ...
     'PublishDocument',
---- src/connector/DslDatabaseConnectorConvexConnector/server/publish_document.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/publish_document.py
 from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    StrictStr,
+    StringConstraints,
+    TypeAdapter,
+)
 
 from convex import ConvexClient
+from primegraph_core import instant_text, instant_value
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -7949,13 +8399,16 @@ class Input(BaseModel):
     """
     Input
     """
-    document_id: StrictStr = Field(
+    document_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="documentId",
         serialization_alias="documentId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
-    updated_at: datetime = Field(..., validation_alias="updatedAt", serialization_alias="updatedAt")
+    updated_at: Annotated[
+        datetime,
+        BeforeValidator(instant_value),
+        PlainSerializer(instant_text, return_type=str, when_used="json"),
+    ] = Field(..., validation_alias="updatedAt", serialization_alias="updatedAt")
     collaborator: StrictStr
     __properties: ClassVar[List[str]] = ["documentId", "updatedAt", "collaborator"]
 
@@ -7967,12 +8420,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("document_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -7980,7 +8427,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -7989,25 +8436,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -8087,14 +8518,15 @@ async def PublishDocument(client: ConvexClient, input: Input) -> Output:
         "pgUXjbQD6/V1x0x0/publishDocument:publishDocument",
         {
             "documentId": input.document_id,
-            "updatedAt": input.updated_at.isoformat(),
+            "updatedAt": instant_text(input.updated_at),
             "collaborator": input.collaborator,
         },
     )
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_publishDocument from "../pgUXjbQD6/V1x0x0/publishDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .publish_document import PublishDocument; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from convex import ConvexClient; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_publishDocument from "../pgUXjbQD6/V1x0x0/publishDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .units.publish_document import PublishDocument; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from convex import ConvexClient; from primegraph_core import instant_text, instant_value; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.convex.update (ArchiveDrafts (dsl-database-connector-convex))
 DSL:
 ```
@@ -8187,7 +8619,9 @@ export const archiveDrafts = mutation({
 --- src/connector/DslDatabaseConnectorConvexConnector/client/ArchiveDrafts.ts
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
+import { convex } from '../convex-values.ts';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -8338,7 +8772,7 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function ArchiveDrafts(client: ConvexClient, input: Input): Promise<Output> {
+async function unit(client: ConvexClient, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await client.mutation(
@@ -8349,14 +8783,35 @@ export async function ArchiveDrafts(client: ConvexClient, input: Input): Promise
     },
   );
 
-  return OutputValidate(x1);
+  const x2 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.count;
+        if (x4 != null) {
+          x3.count = convex.fromInt64(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(x1);
+
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as ArchiveDrafts };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './ArchiveDrafts.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/server/ArchiveDrafts.ts
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
+import { convex } from '../convex-values.ts';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -8507,7 +8962,7 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function ArchiveDrafts(runner: Runner, input: Input): Promise<Output> {
+async function unit(runner: Runner, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await runner.mutation(
@@ -8518,8 +8973,27 @@ export async function ArchiveDrafts(runner: Runner, input: Input): Promise<Outpu
     },
   );
 
-  return OutputValidate(x1);
+  const x2 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.count;
+        if (x4 != null) {
+          x3.count = convex.fromInt64(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(x1);
+
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as ArchiveDrafts };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './ArchiveDrafts.ts';
 --- src/convex/_generated/api.ts
@@ -8562,7 +9036,8 @@ export const archiveDrafts = mutation({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_archiveDrafts from "../pgUXjbQD6/V1x0x0/archiveDrafts.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_archiveDrafts from "../pgUXjbQD6/V1x0x0/archiveDrafts.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { convex } from '../convex-values.ts';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -8607,9 +9082,16 @@ export const archiveDrafts = mutation({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/ArchiveDrafts.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -8619,11 +9101,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object ArchiveDrafts {
@@ -8729,7 +9213,24 @@ object ArchiveDrafts {
         }
 
         fun check2(value: JsonElement, path: String) {
+            refuseNonFinite(value, path)
             val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+        }
+
+        private fun refuseNonFinite(value: JsonElement, path: String) {
+            if (
+                value is JsonPrimitive &&
+                value !is JsonNull &&
+                !value.isString &&
+                value.content in setOf("NaN", "Infinity", "-Infinity")
+            ) {
+                throw DslThrow(
+                    DslError(
+                        code = "NON_FINITE_NUMBER",
+                        payload = path + ": " + value.content + " has no decimal representation",
+                    ),
+                )
+            }
         }
 
         private fun longOf(value: JsonElement): Long? =
@@ -8775,6 +9276,81 @@ object ArchiveDrafts {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
         is JsonArray -> value.map { x1 -> plainOf(x1) }
@@ -8795,21 +9371,28 @@ object ArchiveDrafts {
     suspend operator fun invoke(client: ConvexClient, input: Input): Output {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "authorId" to plainOf(x1.getValue("authorId")),
-            "archivedAt" to plainOf(x1.getValue("archivedAt")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = client.mutation<JsonElement>(
             "pgUXjbQD6/V1x0x0/archiveDrafts:archiveDrafts",
             x0,
         )
 
-        return outputOf(x2)
+        return outputOf(object {
+            fun x1(x2: JsonElement): JsonElement {
+                val x3 = (x2 as? JsonObject)?.toMutableMap() ?: return x2
+                val x4 = x3["count"]
+                if (x4 != null) {
+                    x3["count"] = convexReadInteger(x4)
+                }
+                return JsonObject(x3)
+            }
+        }.x1(x2))
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_archiveDrafts from "../pgUXjbQD6/V1x0x0/archiveDrafts.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_archiveDrafts from "../pgUXjbQD6/V1x0x0/archiveDrafts.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/ArchiveDrafts.swift
@@ -8921,65 +9504,61 @@ public enum ArchiveDrafts {
         )
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["count"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/count",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["count"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["count"] {
+                try check2(x3, path + "/count")
+            }
         }
-        if x1["count"] == nil {
-            throw Runtime.validationError(
-                path: path + "/count",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["count"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["count"] {
-            try OutputValidate1(x3, path + "/count")
+
+        static func check2(_ value: Any?, _ path: String) throws {
+            try Runtime.refuseNonFinite(value, path)
+            guard Runtime.isJsonInteger(value) else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "integer",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard Runtime.isJsonInteger(value) else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "integer",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private static func answerOf(_ x0: ConvexJson) -> ConvexJson {
+        func x1(_ x2: ConvexJson) -> ConvexJson {
+            guard case .object(var x3) = x2 else {
+                return x2
+            }
+            if let x4 = x3["count"] {
+                x3["count"] = ConvexJson.readInteger(x4)
+            }
+            return ConvexJson(x3)
         }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
-        }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
+        return x1(x0)
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -8991,20 +9570,16 @@ public enum ArchiveDrafts {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
-        let x2: [String: ConvexEncodable?] = [
-            "authorId": convexArg(x1["authorId"]),
-            "archivedAt": convexArg(x1["archivedAt"]),
-        ]
-
-        let x3: AnyCodable = try await client.mutation(
+        let x3: ConvexJson = try await client.mutation(
             "pgUXjbQD6/V1x0x0/archiveDrafts:archiveDrafts",
             with: x2
         )
 
         let x4 = try JSONSerialization.jsonObject(
-            with: try Runtime.jsonEncoder().encode(x3),
+            with: try Runtime.jsonEncoder().encode(answerOf(x3)),
             options: [.fragmentsAllowed]
         )
 
@@ -9052,7 +9627,7 @@ export const archiveDrafts = mutation({
 });
 ```
 Imports: import ConvexMobile; import Foundation; import PrimeGraphCore; import Runtime; import type * as pgUXjbQD6_V1x0x0_archiveDrafts from "../pgUXjbQD6/V1x0x0/archiveDrafts.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';
-Runtime helpers: isJsonInteger, jsonDecoder, jsonEncoder, jsonTypeName, parseInstant, validationError
+Runtime helpers: isJsonInteger, jsonDecoder, jsonEncoder, jsonTypeName, parseInstant, refuseNonFinite, validationError
 Python:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -9095,50 +9670,57 @@ export const archiveDrafts = mutation({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .archive_drafts import ArchiveDrafts
+from .units.archive_drafts import ArchiveDrafts
 ...
     'ArchiveDrafts',
---- src/connector/DslDatabaseConnectorConvexConnector/server/archive_drafts.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/archive_drafts.py
 from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
     BeforeValidator,
     ConfigDict,
     Field,
+    PlainSerializer,
     StrictInt,
     StrictStr,
-    field_validator,
+    StringConstraints,
 )
 
 from convex import ConvexClient
-from primegraph_core import whole_int
+from primegraph_core import instant_text, instant_value, whole_int
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['ArchiveDrafts']
 
 
+class Validators:
+    class Check1(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        count: Annotated[StrictInt, BeforeValidator(whole_int)]
+
+
 class Input(BaseModel):
     """
     Input
     """
-    author_id: StrictStr = Field(
+    author_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="authorId",
         serialization_alias="authorId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
-    archived_at: datetime = Field(
-        ...,
-        validation_alias="archivedAt",
-        serialization_alias="archivedAt",
-    )
+    archived_at: Annotated[
+        datetime,
+        BeforeValidator(instant_value),
+        PlainSerializer(instant_text, return_type=str, when_used="json"),
+    ] = Field(..., validation_alias="archivedAt", serialization_alias="archivedAt")
     __properties: ClassVar[List[str]] = ["authorId", "archivedAt"]
 
     model_config = ConfigDict(
@@ -9149,12 +9731,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("author_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -9162,7 +9738,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -9171,25 +9747,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -9255,7 +9815,7 @@ class Output(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -9264,25 +9824,9 @@ class Output(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -9329,13 +9873,14 @@ async def ArchiveDrafts(client: ConvexClient, input: Input) -> Output:
         "pgUXjbQD6/V1x0x0/archiveDrafts:archiveDrafts",
         {
             "authorId": input.author_id,
-            "archivedAt": input.archived_at.isoformat(),
+            "archivedAt": instant_text(input.archived_at),
         },
     )
 
-    return Output.validate_value(x1)
+    return Output.validate_value(runtime.validate_schema(Validators.Check1, x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_archiveDrafts from "../pgUXjbQD6/V1x0x0/archiveDrafts.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .archive_drafts import ArchiveDrafts; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from convex import ConvexClient; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_archiveDrafts from "../pgUXjbQD6/V1x0x0/archiveDrafts.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .units.archive_drafts import ArchiveDrafts; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from convex import ConvexClient; from primegraph_core import instant_text, instant_value, whole_int; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "a "update" by filter must declare a limit": A write selected by `where` is always bounded: add `limit`, or address one row with `key`.
@@ -9515,6 +10060,7 @@ export const deleteDocument = mutation({
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -9636,7 +10182,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function DeleteDocument(client: ConvexClient, input: Input): Promise<Output | null> {
+async function unit(client: ConvexClient, input: Input): Promise<Output | null> {
   const x0 = InputToJSON(input);
 
   const x1 = await client.mutation(
@@ -9646,14 +10192,17 @@ export async function DeleteDocument(client: ConvexClient, input: Input): Promis
     },
   );
 
-  return x1 !== null && x1 !== undefined ? OutputValidate(x1) : null;
+  return x1 !== null && x1 !== undefined ? OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$')) : null;
 }
+
+export { unit as DeleteDocument };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './DeleteDocument.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/server/DeleteDocument.ts
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -9775,7 +10324,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function DeleteDocument(runner: Runner, input: Input): Promise<Output | null> {
+async function unit(runner: Runner, input: Input): Promise<Output | null> {
   const x0 = InputToJSON(input);
 
   const x1 = await runner.mutation(
@@ -9785,8 +10334,10 @@ export async function DeleteDocument(runner: Runner, input: Input): Promise<Outp
     },
   );
 
-  return x1 !== null && x1 !== undefined ? OutputValidate(x1) : null;
+  return x1 !== null && x1 !== undefined ? OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$')) : null;
 }
+
+export { unit as DeleteDocument };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './DeleteDocument.ts';
 --- src/convex/_generated/api.ts
@@ -9839,7 +10390,8 @@ export const deleteDocument = mutation({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_deleteDocument from "../pgUXjbQD6/V1x0x0/deleteDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_deleteDocument from "../pgUXjbQD6/V1x0x0/deleteDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -9894,9 +10446,16 @@ export const deleteDocument = mutation({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/DeleteDocument.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -9906,11 +10465,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object DeleteDocument {
@@ -9998,6 +10559,81 @@ object DeleteDocument {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
         is JsonArray -> value.map { x1 -> plainOf(x1) }
@@ -10024,9 +10660,7 @@ object DeleteDocument {
     suspend operator fun invoke(client: ConvexClient, input: Input): Map<String, Any?>? {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "documentId" to plainOf(x1.getValue("documentId")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = client.mutation<JsonElement>(
             "pgUXjbQD6/V1x0x0/deleteDocument:deleteDocument",
@@ -10037,7 +10671,8 @@ object DeleteDocument {
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_deleteDocument from "../pgUXjbQD6/V1x0x0/deleteDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_deleteDocument from "../pgUXjbQD6/V1x0x0/deleteDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/DeleteDocument.swift
@@ -10077,34 +10712,16 @@ public enum DeleteDocument {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
-        }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
     }
 
     private static func outputOf(_ value: Any?) throws -> Output? {
@@ -10112,7 +10729,7 @@ public enum DeleteDocument {
             return nil
         }
 
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -10124,13 +10741,10 @@ public enum DeleteDocument {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output? {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
-        let x2: [String: ConvexEncodable?] = [
-            "documentId": convexArg(x1["documentId"]),
-        ]
-
-        let x3: AnyCodable = try await client.mutation(
+        let x3: ConvexJson = try await client.mutation(
             "pgUXjbQD6/V1x0x0/deleteDocument:deleteDocument",
             with: x2
         )
@@ -10247,19 +10861,20 @@ export const deleteDocument = mutation({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .delete_document import DeleteDocument
+from .units.delete_document import DeleteDocument
 ...
     'DeleteDocument',
---- src/connector/DslDatabaseConnectorConvexConnector/server/delete_document.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/delete_document.py
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter
 
 from convex import ConvexClient
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -10270,11 +10885,10 @@ class Input(BaseModel):
     """
     Input
     """
-    document_id: StrictStr = Field(
+    document_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="documentId",
         serialization_alias="documentId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     __properties: ClassVar[List[str]] = ["documentId"]
 
@@ -10286,12 +10900,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("document_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -10299,7 +10907,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -10308,25 +10916,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -10397,7 +10989,7 @@ def _zero_output() -> Output:
     return {}
 
 
-async def DeleteDocument(client: ConvexClient, input: Input) -> Output | None:
+async def DeleteDocument(client: ConvexClient, input: Input) -> Optional[Output]:
     x1 = client.mutation(
         "pgUXjbQD6/V1x0x0/deleteDocument:deleteDocument",
         {
@@ -10405,9 +10997,10 @@ async def DeleteDocument(client: ConvexClient, input: Input) -> Output | None:
         },
     )
 
-    return None if x1 is None else _validate_output(x1)
+    return None if x1 is None else _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_deleteDocument from "../pgUXjbQD6/V1x0x0/deleteDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .delete_document import DeleteDocument; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from convex import ConvexClient; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_deleteDocument from "../pgUXjbQD6/V1x0x0/deleteDocument.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .units.delete_document import DeleteDocument; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter; from convex import ConvexClient; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.convex.delete (RemoveDocumentTag (dsl-database-connector-convex))
 DSL:
 ```
@@ -10493,7 +11086,9 @@ export const removeDocumentTag = mutation({
 --- src/connector/DslDatabaseConnectorConvexConnector/client/RemoveDocumentTag.ts
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
+import { convex } from '../convex-values.ts';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -10644,7 +11239,7 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function RemoveDocumentTag(client: ConvexClient, input: Input): Promise<Output> {
+async function unit(client: ConvexClient, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await client.mutation(
@@ -10655,14 +11250,35 @@ export async function RemoveDocumentTag(client: ConvexClient, input: Input): Pro
     },
   );
 
-  return OutputValidate(x1);
+  const x2 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.count;
+        if (x4 != null) {
+          x3.count = convex.fromInt64(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(x1);
+
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as RemoveDocumentTag };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './RemoveDocumentTag.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/server/RemoveDocumentTag.ts
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
+import { convex } from '../convex-values.ts';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -10813,7 +11429,7 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function RemoveDocumentTag(runner: Runner, input: Input): Promise<Output> {
+async function unit(runner: Runner, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await runner.mutation(
@@ -10824,8 +11440,27 @@ export async function RemoveDocumentTag(runner: Runner, input: Input): Promise<O
     },
   );
 
-  return OutputValidate(x1);
+  const x2 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.count;
+        if (x4 != null) {
+          x3.count = convex.fromInt64(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(x1);
+
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as RemoveDocumentTag };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './RemoveDocumentTag.ts';
 --- src/convex/_generated/api.ts
@@ -10868,7 +11503,8 @@ export const removeDocumentTag = mutation({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_removeDocumentTag from "../pgUXjbQD6/V1x0x0/removeDocumentTag.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_removeDocumentTag from "../pgUXjbQD6/V1x0x0/removeDocumentTag.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { convex } from '../convex-values.ts';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Runner } from '../runner.ts';; import { mutation } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -10913,9 +11549,16 @@ export const removeDocumentTag = mutation({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/RemoveDocumentTag.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -10925,11 +11568,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object RemoveDocumentTag {
@@ -11035,7 +11680,24 @@ object RemoveDocumentTag {
         }
 
         fun check2(value: JsonElement, path: String) {
+            refuseNonFinite(value, path)
             val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+        }
+
+        private fun refuseNonFinite(value: JsonElement, path: String) {
+            if (
+                value is JsonPrimitive &&
+                value !is JsonNull &&
+                !value.isString &&
+                value.content in setOf("NaN", "Infinity", "-Infinity")
+            ) {
+                throw DslThrow(
+                    DslError(
+                        code = "NON_FINITE_NUMBER",
+                        payload = path + ": " + value.content + " has no decimal representation",
+                    ),
+                )
+            }
         }
 
         private fun longOf(value: JsonElement): Long? =
@@ -11081,6 +11743,81 @@ object RemoveDocumentTag {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
         is JsonArray -> value.map { x1 -> plainOf(x1) }
@@ -11101,21 +11838,28 @@ object RemoveDocumentTag {
     suspend operator fun invoke(client: ConvexClient, input: Input): Output {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "documentId" to plainOf(x1.getValue("documentId")),
-            "tagId" to plainOf(x1.getValue("tagId")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = client.mutation<JsonElement>(
             "pgUXjbQD6/V1x0x0/removeDocumentTag:removeDocumentTag",
             x0,
         )
 
-        return outputOf(x2)
+        return outputOf(object {
+            fun x1(x2: JsonElement): JsonElement {
+                val x3 = (x2 as? JsonObject)?.toMutableMap() ?: return x2
+                val x4 = x3["count"]
+                if (x4 != null) {
+                    x3["count"] = convexReadInteger(x4)
+                }
+                return JsonObject(x3)
+            }
+        }.x1(x2))
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_removeDocumentTag from "../pgUXjbQD6/V1x0x0/removeDocumentTag.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_removeDocumentTag from "../pgUXjbQD6/V1x0x0/removeDocumentTag.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/RemoveDocumentTag.swift
@@ -11186,65 +11930,61 @@ public enum RemoveDocumentTag {
         )
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["count"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/count",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["count"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["count"] {
+                try check2(x3, path + "/count")
+            }
         }
-        if x1["count"] == nil {
-            throw Runtime.validationError(
-                path: path + "/count",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["count"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["count"] {
-            try OutputValidate1(x3, path + "/count")
+
+        static func check2(_ value: Any?, _ path: String) throws {
+            try Runtime.refuseNonFinite(value, path)
+            guard Runtime.isJsonInteger(value) else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "integer",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard Runtime.isJsonInteger(value) else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "integer",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private static func answerOf(_ x0: ConvexJson) -> ConvexJson {
+        func x1(_ x2: ConvexJson) -> ConvexJson {
+            guard case .object(var x3) = x2 else {
+                return x2
+            }
+            if let x4 = x3["count"] {
+                x3["count"] = ConvexJson.readInteger(x4)
+            }
+            return ConvexJson(x3)
         }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
-        }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
+        return x1(x0)
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -11256,20 +11996,16 @@ public enum RemoveDocumentTag {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
-        let x2: [String: ConvexEncodable?] = [
-            "documentId": convexArg(x1["documentId"]),
-            "tagId": convexArg(x1["tagId"]),
-        ]
-
-        let x3: AnyCodable = try await client.mutation(
+        let x3: ConvexJson = try await client.mutation(
             "pgUXjbQD6/V1x0x0/removeDocumentTag:removeDocumentTag",
             with: x2
         )
 
         let x4 = try JSONSerialization.jsonObject(
-            with: try Runtime.jsonEncoder().encode(x3),
+            with: try Runtime.jsonEncoder().encode(answerOf(x3)),
             options: [.fragmentsAllowed]
         )
 
@@ -11317,7 +12053,7 @@ export const removeDocumentTag = mutation({
 });
 ```
 Imports: import ConvexMobile; import Foundation; import PrimeGraphCore; import Runtime; import type * as pgUXjbQD6_V1x0x0_removeDocumentTag from "../pgUXjbQD6/V1x0x0/removeDocumentTag.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';
-Runtime helpers: isJsonInteger, jsonDecoder, jsonEncoder, jsonTypeName, validationError
+Runtime helpers: isJsonInteger, jsonDecoder, jsonEncoder, jsonTypeName, refuseNonFinite, validationError
 Python:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -11360,15 +12096,15 @@ export const removeDocumentTag = mutation({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .remove_document_tag import RemoveDocumentTag
+from .units.remove_document_tag import RemoveDocumentTag
 ...
     'RemoveDocumentTag',
---- src/connector/DslDatabaseConnectorConvexConnector/server/remove_document_tag.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/remove_document_tag.py
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -11377,32 +12113,37 @@ from pydantic import (
     Field,
     StrictInt,
     StrictStr,
-    field_validator,
+    StringConstraints,
 )
 
 from convex import ConvexClient
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['RemoveDocumentTag']
 
 
+class Validators:
+    class Check1(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        count: Annotated[StrictInt, BeforeValidator(whole_int)]
+
+
 class Input(BaseModel):
     """
     Input
     """
-    document_id: StrictStr = Field(
+    document_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="documentId",
         serialization_alias="documentId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
-    tag_id: StrictStr = Field(
+    tag_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="tagId",
         serialization_alias="tagId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     __properties: ClassVar[List[str]] = ["documentId", "tagId"]
 
@@ -11414,12 +12155,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("document_id", "tag_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -11427,7 +12162,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -11436,25 +12171,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -11520,7 +12239,7 @@ class Output(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -11529,25 +12248,9 @@ class Output(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -11598,9 +12301,10 @@ async def RemoveDocumentTag(client: ConvexClient, input: Input) -> Output:
         },
     )
 
-    return Output.validate_value(x1)
+    return Output.validate_value(runtime.validate_schema(Validators.Check1, x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_removeDocumentTag from "../pgUXjbQD6/V1x0x0/removeDocumentTag.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .remove_document_tag import RemoveDocumentTag; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from convex import ConvexClient; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_removeDocumentTag from "../pgUXjbQD6/V1x0x0/removeDocumentTag.js";; import { v } from 'convex/values';; import { mutation } from '../../_generated/server';; from .units.remove_document_tag import RemoveDocumentTag; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from convex import ConvexClient; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -11798,7 +12502,9 @@ export const findDocumentsByText = query({
 --- src/connector/DslDatabaseConnectorConvexConnector/client/FindDocumentsByText.ts
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
+import { convex } from '../convex-values.ts';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -11893,14 +12599,22 @@ function OutputFromJSONTyped(json: any, ignoreDiscriminator: boolean): Output {
   if (!Array.isArray(json)) {
     return [];
   }
-  return json;
+  return ((json) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'id': ((v2['id']).toLowerCase()),
+  'title': v2['title'],
+  'status': v2['status']
+}))(v));
 }
 
 function OutputToJSON(value?: Output | null): any {
   if (value == null) {
     return value;
   }
-  return value;
+  return ((value) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'id': ((v2['id']).toLowerCase()),
+  'title': v2['title'],
+  'status': v2['status']
+}))(v));
 }
 
 const schemaOfOutput: import('zod').ZodType = z.lazy(() =>
@@ -11935,8 +12649,23 @@ function zeroOfOutput(): Output {
   return [];
 }
 
-export async function FindDocumentsByText(client: ConvexClient, input: Input): Promise<Output> {
-  const x0 = InputToJSON(input);
+async function unit(client: ConvexClient, input: Input): Promise<Output> {
+  const x0 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.count;
+        if (x4 != null) {
+          x3.count = convex.toInt64(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(InputToJSON(input));
 
   const x1 = await client.query(
     makeFunctionReference<'query'>('pgUXjbQD6/V1x0x0/findDocumentsByText:findDocumentsByText'),
@@ -11946,14 +12675,18 @@ export async function FindDocumentsByText(client: ConvexClient, input: Input): P
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as FindDocumentsByText };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './FindDocumentsByText.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/server/FindDocumentsByText.ts
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
+import { convex } from '../convex-values.ts';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -12048,14 +12781,22 @@ function OutputFromJSONTyped(json: any, ignoreDiscriminator: boolean): Output {
   if (!Array.isArray(json)) {
     return [];
   }
-  return json;
+  return ((json) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'id': ((v2['id']).toLowerCase()),
+  'title': v2['title'],
+  'status': v2['status']
+}))(v));
 }
 
 function OutputToJSON(value?: Output | null): any {
   if (value == null) {
     return value;
   }
-  return value;
+  return ((value) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'id': ((v2['id']).toLowerCase()),
+  'title': v2['title'],
+  'status': v2['status']
+}))(v));
 }
 
 const schemaOfOutput: import('zod').ZodType = z.lazy(() =>
@@ -12090,8 +12831,23 @@ function zeroOfOutput(): Output {
   return [];
 }
 
-export async function FindDocumentsByText(runner: Runner, input: Input): Promise<Output> {
-  const x0 = InputToJSON(input);
+async function unit(runner: Runner, input: Input): Promise<Output> {
+  const x0 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.count;
+        if (x4 != null) {
+          x3.count = convex.toInt64(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(InputToJSON(input));
 
   const x1 = await runner.query(
     makeFunctionReference<'query'>('pgUXjbQD6/V1x0x0/findDocumentsByText:findDocumentsByText'),
@@ -12101,8 +12857,10 @@ export async function FindDocumentsByText(runner: Runner, input: Input): Promise
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as FindDocumentsByText };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './FindDocumentsByText.ts';
 --- src/convex/_generated/api.ts
@@ -12153,7 +12911,8 @@ export const findDocumentsByText = query({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_findDocumentsByText from "../pgUXjbQD6/V1x0x0/findDocumentsByText.js";; import { v } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { Runner } from '../runner.ts';; import type { Doc } from '../../_generated/dataModel.ts';; import { query } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_findDocumentsByText from "../pgUXjbQD6/V1x0x0/findDocumentsByText.js";; import { v } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { convex } from '../convex-values.ts';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Runner } from '../runner.ts';; import type { Doc } from '../../_generated/dataModel.ts';; import { query } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -12206,10 +12965,18 @@ export const findDocumentsByText = query({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/FindDocumentsByText.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
 import kotlinx.coroutines.flow.first
+import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -12218,12 +12985,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object FindDocumentsByText {
@@ -12259,6 +13027,64 @@ object FindDocumentsByText {
      * own type, every optional field absent.
      */
     internal fun zeroInput(): Input = Input(text = "", count = 0L)
+
+    @JvmInline
+    value class Output(val value: List<Schemas.Schema1>)
+
+    object Schemas {
+        /**
+         * 
+         *
+         * @param id
+         * @param title
+         * @param status
+         */
+        @Serializable
+
+        data class Schema1 (
+
+            @Contextual @SerialName(value = "id")
+            val id: java.util.UUID,
+
+            @SerialName(value = "title")
+            val title: kotlin.String,
+
+            @SerialName(value = "status")
+            val status: Status
+
+        ) {
+
+            fun toJson(): String = ktJson.encodeToString(this)
+
+            companion object {
+                fun fromJson(text: String): Schema1 =
+                    ktJson.decodeFromJsonElement(integralJson(text))
+            }
+
+            /**
+             * 
+             *
+             * Values: DRAFT, REVIEW, PUBLISHED
+             */
+            @Serializable
+            enum class Status(val value: kotlin.String) {
+                @SerialName(value = "draft") DRAFT("draft"),
+                @SerialName(value = "review") REVIEW("review"),
+                @SerialName(value = "published") PUBLISHED("published");
+            }
+
+        }
+
+        /**
+         * The zero value of Schema1: every required field at the zero of its
+         * own type, every optional field absent.
+         */
+        internal fun zeroSchema1(): Schema1 = Schema1(
+            id = java.util.UUID(0L, 0L),
+            title = "",
+            status = Schema1.Status.DRAFT,
+        )
+    }
 
     /**
      * Asserts the JSON wire form of Output against its declared schema. Raises a VALIDATION_FAILED
@@ -12374,11 +13200,80 @@ object FindDocumentsByText {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private suspend fun queryOnce(
-        client: ConvexClient,
-        name: String,
-        args: Map<String, Any?>,
-    ): JsonElement = client.subscribe<JsonElement>(name, args).first().getOrThrow()
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
 
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
@@ -12392,21 +13287,21 @@ object FindDocumentsByText {
             }
     }
 
-    private fun rowOf(value: JsonElement): Map<String, Any?> =
-        value.jsonObject.mapValues { (_, x1) -> plainOf(x1) }
+    private suspend fun queryOnce(
+        client: ConvexClient,
+        name: String,
+        args: Map<String, Any?>,
+    ): JsonElement = client.subscribe<JsonElement>(name, args).first().getOrThrow()
 
-    private fun outputOf(value: JsonElement): List<Map<String, Any?>> {
+    private fun outputOf(value: JsonElement): Output {
         validateOutput(value)
-        return value.jsonArray.map { x1 -> rowOf(x1) }
+        return Output(value = ktJson.decodeFromJsonElement(integralJson(value)))
     }
 
-    suspend operator fun invoke(client: ConvexClient, input: Input): List<Map<String, Any?>> {
+    suspend operator fun invoke(client: ConvexClient, input: Input): Output {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "text" to plainOf(x1.getValue("text")),
-            "count" to plainOf(x1.getValue("count")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(convexPlain(x1))
 
         val x2 = queryOnce(
             client,
@@ -12418,7 +13313,8 @@ object FindDocumentsByText {
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_findDocumentsByText from "../pgUXjbQD6/V1x0x0/findDocumentsByText.js";; import { v } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.coroutines.flow.first; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_findDocumentsByText from "../pgUXjbQD6/V1x0x0/findDocumentsByText.js";; import { v } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.coroutines.flow.first; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/FindDocumentsByText.swift
@@ -12462,7 +13358,7 @@ public enum FindDocumentsByText {
         )
     }
 
-    public typealias Output = [[String: AnyCodable]]
+    public typealias Output = [Schemas.Schema1]
 
     /// The zero value of Output: every required field at the zero of its own type, every
     /// optional field absent.
@@ -12470,129 +13366,151 @@ public enum FindDocumentsByText {
         return []
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "array",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        for (x2, x3) in x1.enumerated() {
-            try OutputValidate1(x3, path + "/" + String(x2))
-        }
-    }
+    public enum Schemas {
+        public struct Schema1: Codable, Hashable, Sendable {
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        if x1["id"] == nil {
-            throw Runtime.validationError(
-                path: path + "/id",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        if x1["title"] == nil {
-            throw Runtime.validationError(
-                path: path + "/title",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        if x1["status"] == nil {
-            throw Runtime.validationError(
-                path: path + "/status",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["id", "title", "status"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["id"] {
-            try OutputValidate11(x3, path + "/id")
-        }
-        if let x4 = x1["title"] {
-            try OutputValidate12(x4, path + "/title")
-        }
-        if let x5 = x1["status"] {
-            try OutputValidate13(x5, path + "/status")
-        }
-    }
+            public var id: UUID
+            public var title: String
+            public var status: String
 
-    private static func OutputValidate11(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? String else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
+            public init(id: UUID, title: String, status: String) {
+                self.id = id
+                self.title = title
+                self.status = status
+            }
+
+            public enum CodingKeys: String, CodingKey, CaseIterable {
+                case id
+                case title
+                case status
+            }
+
+            // Encodable protocol methods
+
+            public func encode(to encoder: Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encode(id.uuidString.lowercased(), forKey: .id)
+                try container.encode(title, forKey: .title)
+                try container.encode(status, forKey: .status)
+            }
         }
-        guard Runtime.matchesFormat(x1, "uuid") else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "format uuid",
-                actual: Runtime.jsonCanonical(value)
+
+        /// The zero value of Schema1: every required field at the zero of its own type, every
+        /// optional field absent.
+        public static func Schema1Zero() -> Schema1 {
+            return Schema1(
+                id: UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+                title: "",
+                status: "draft"
             )
         }
     }
 
-    private static func OutputValidate12(_ value: Any?, _ path: String) throws {
-        guard (value as? String) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-    }
-
-    private static func OutputValidate13(_ value: Any?, _ path: String) throws {
-        guard Runtime.jsonInEnum(value, ["s:draft", "s:review", "s:published"]) else {
-            throw Runtime.validationError(
-                path: path,
-                expected: Runtime.expectedOneOf(["\"draft\"", "\"review\"", "\"published\""]),
-                actual: Runtime.jsonCanonical(value)
-            )
-        }
-    }
-
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "array",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            for (x2, x3) in x1.enumerated() {
+                try check2(x3, path + "/" + String(x2))
+            }
         }
 
-        if let x2 = value as? Bool {
-            return x2
+        static func check2(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["id"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/id",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["title"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/title",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["status"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/status",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["id", "title", "status"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["id"] {
+                try check3(x3, path + "/id")
+            }
+            if let x4 = x1["title"] {
+                try check4(x4, path + "/title")
+            }
+            if let x5 = x1["status"] {
+                try check5(x5, path + "/status")
+            }
         }
 
-        if let x3 = value as? Int64 {
-            return x3
+        static func check3(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? String else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            guard Runtime.matchesFormat(x1, "uuid") else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "format uuid",
+                    actual: Runtime.jsonCanonical(value)
+                )
+            }
         }
 
-        if let x4 = value as? Double {
-            return x4
+        static func check4(_ value: Any?, _ path: String) throws {
+            guard (value as? String) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
 
-        return nil
+        static func check5(_ value: Any?, _ path: String) throws {
+            guard Runtime.jsonInEnum(value, ["s:draft", "s:review", "s:published"]) else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: Runtime.expectedOneOf(["\"draft\"", "\"review\"", "\"published\""]),
+                    actual: Runtime.jsonCanonical(value)
+                )
+            }
+        }
     }
 
     private static func queryOnce(
         _ client: ConvexClient,
         _ name: String,
         _ args: [String: ConvexEncodable?]
-    ) async throws -> AnyCodable {
-        let x1 = client.subscribe(to: name, with: args, yielding: AnyCodable.self)
+    ) async throws -> ConvexJson {
+        let x1 = client.subscribe(to: name, with: args, yielding: ConvexJson.self)
 
         for try await x2 in x1.values {
             return x2
@@ -12602,7 +13520,7 @@ public enum FindDocumentsByText {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -12614,12 +13532,8 @@ public enum FindDocumentsByText {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
-
-        let x2: [String: ConvexEncodable?] = [
-            "text": convexArg(x1["text"]),
-            "count": convexArg(x1["count"]),
-        ]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(x1)
 
         let x3 = try await queryOnce(
             client,
@@ -12735,24 +13649,161 @@ export const findDocumentsByText = query({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .find_documents_by_text import FindDocumentsByText
+from .units.find_documents_by_text import FindDocumentsByText
 ...
     'FindDocumentsByText',
---- src/connector/DslDatabaseConnectorConvexConnector/server/find_documents_by_text.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/find_documents_by_text.py
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, StrictInt, StrictStr, TypeAdapter
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StrictInt,
+    StrictStr,
+    StringConstraints,
+    TypeAdapter,
+)
 
-from convex import ConvexClient
+from convex import ConvexClient, ConvexInt64
+from enum import Enum
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['FindDocumentsByText']
+
+
+class Schemas:
+    class Schema1StatusEnum(str, Enum):
+        """
+        Schema1StatusEnum
+        """
+
+        """
+        allowed enum values
+        """
+        DRAFT = 'draft'
+        REVIEW = 'review'
+        PUBLISHED = 'published'
+
+        @classmethod
+        def from_json(cls, json_str: str) -> Self:
+            """Create an instance of Schema1StatusEnum from a JSON string"""
+            def _reject_json_constant(name: str) -> Any:
+                raise ValueError("JSON does not state " + name)
+            return cls(json.loads(json_str, parse_constant=_reject_json_constant))
+
+        @classmethod
+        def validate_value(cls, obj: Any) -> Self:
+            """Validate a raw value against the Schema1StatusEnum schema"""
+            return cls(obj)
+
+        @classmethod
+        def is_valid(cls, obj: Any) -> bool:
+            """Check whether a raw value satisfies the Schema1StatusEnum schema"""
+            try:
+                cls.validate_value(obj)
+            except (ValueError, TypeError):
+                return False
+            return True
+
+    class Schema1(BaseModel):
+        """
+        Schema1
+        """
+        id: Annotated[StrictStr, StringConstraints(to_lower=True)]
+        title: StrictStr
+        status: Schemas.Schema1StatusEnum
+        __properties: ClassVar[List[str]] = ["id", "title", "status"]
+
+        model_config = ConfigDict(
+            populate_by_name=True,
+            validate_assignment=True,
+            protected_namespaces=(),
+            allow_inf_nan=False,
+            extra='forbid',
+        )
+
+
+        def to_str(self) -> str:
+            """Returns the string representation of the model using alias"""
+            return pprint.pformat(self.model_dump(by_alias=True))
+
+        def to_json(self) -> str:
+            """Returns the JSON representation of the model using alias"""
+            return json.dumps(self.model_dump(mode="json", by_alias=True))
+
+        @classmethod
+        def from_json(cls, json_str: str) -> Optional[Self]:
+            """Create an instance of Schema1 from a JSON string"""
+            def _reject_json_constant(name: str) -> Any:
+                raise ValueError("JSON does not state " + name)
+            return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
+
+        def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+            """Return the dictionary representation of the model using alias."""
+            return self.model_dump(by_alias=True, mode=mode)
+
+        @classmethod
+        def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
+            """Create an instance of Schema1 from a dict"""
+            if obj is None:
+                return None
+
+            if not isinstance(obj, dict):
+                return cls.model_validate(obj)
+
+            _obj = cls.model_validate({
+                "id": obj.get("id"),
+                "title": obj.get("title"),
+                "status": obj.get("status")
+            })
+            return _obj
+
+        @classmethod
+        def validate_value(cls, obj: Any) -> Self:
+            """Validate a raw value against the Schema1 schema"""
+            return cls.model_validate(obj)
+
+        @classmethod
+        def is_valid(cls, obj: Any) -> bool:
+            """Check whether a raw value satisfies the Schema1 schema"""
+            try:
+                cls.validate_value(obj)
+            except (ValueError, TypeError):
+                return False
+            return True
+
+
+class Validators:
+    class Check2(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        id: Annotated[
+            Annotated[StrictStr, StringConstraints(to_lower=True)],
+            Field(pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'),
+        ]
+        title: StrictStr
+        status: Literal['draft', 'review', 'published']
+
+
+def _zero_schema1() -> Schemas.Schema1:
+    """The zero value of Schemas.Schema1.
+
+    Every required field at the zero of its own type, every optional field
+    absent.
+    """
+    return Schemas.Schema1(
+        id="00000000-0000-0000-0000-000000000000",
+        title="",
+        status=Schemas.Schema1StatusEnum.DRAFT,
+    )
 
 
 class Input(BaseModel):
@@ -12778,7 +13829,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -12787,25 +13838,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -12849,7 +13884,7 @@ def _zero_input() -> Input:
     )
 
 
-Output = List[Dict[str, Any]]
+Output = List[Schemas.Schema1]
 
 
 _OutputAdapter: TypeAdapter[Output] = TypeAdapter(Output)
@@ -12883,13 +13918,14 @@ async def FindDocumentsByText(client: ConvexClient, input: Input) -> Output:
         "pgUXjbQD6/V1x0x0/findDocumentsByText:findDocumentsByText",
         {
             "text": input.text,
-            "count": input.count,
+            "count": ConvexInt64(input.count),
         },
     )
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(List[Validators.Check2], x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_findDocumentsByText from "../pgUXjbQD6/V1x0x0/findDocumentsByText.js";; import { v } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; from .find_documents_by_text import FindDocumentsByText; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, BeforeValidator, ConfigDict, StrictInt, StrictStr, TypeAdapter; from convex import ConvexClient; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_findDocumentsByText from "../pgUXjbQD6/V1x0x0/findDocumentsByText.js";; import { v } from 'convex/values';; import type { Doc } from '../../_generated/dataModel';; import { query } from '../../_generated/server';; from .units.find_documents_by_text import FindDocumentsByText; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Literal, Optional; from pydantic import (; from convex import ConvexClient, ConvexInt64; from enum import Enum; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.convex.search (FindSimilarDocuments (dsl-database-connector-convex))
 DSL:
 ```
@@ -13013,6 +14049,7 @@ export const findSimilarDocuments = action({
 import type { ConvexClient } from 'convex/browser';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -13099,14 +14136,18 @@ function OutputFromJSONTyped(json: any, ignoreDiscriminator: boolean): Output {
   if (!Array.isArray(json)) {
     return [];
   }
-  return json;
+  return (
+    (json) as Array<any>
+  ).map((v: any) => ((v2: any) => (v2 == null ? v2 : { 'id': ((v2['id']).toLowerCase()), 'title': v2['title'] }))(v));
 }
 
 function OutputToJSON(value?: Output | null): any {
   if (value == null) {
     return value;
   }
-  return value;
+  return (
+    (value) as Array<any>
+  ).map((v: any) => ((v2: any) => (v2 == null ? v2 : { 'id': ((v2['id']).toLowerCase()), 'title': v2['title'] }))(v));
 }
 
 const schemaOfOutput: import('zod').ZodType = z.lazy(() =>
@@ -13140,7 +14181,7 @@ function zeroOfOutput(): Output {
   return [];
 }
 
-export async function FindSimilarDocuments(client: ConvexClient, input: Input): Promise<Output> {
+async function unit(client: ConvexClient, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await client.action(
@@ -13150,8 +14191,10 @@ export async function FindSimilarDocuments(client: ConvexClient, input: Input): 
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as FindSimilarDocuments };
 --- src/connector/DslDatabaseConnectorConvexConnector/client/index.ts
 export * from './FindSimilarDocuments.ts';
 --- src/connector/DslDatabaseConnectorConvexConnector/runner.ts
@@ -13162,6 +14205,7 @@ export * from './FindSimilarDocuments.ts';
 import type { Runner } from '../runner.ts';
 import { makeFunctionReference } from 'convex/server';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -13248,14 +14292,18 @@ function OutputFromJSONTyped(json: any, ignoreDiscriminator: boolean): Output {
   if (!Array.isArray(json)) {
     return [];
   }
-  return json;
+  return (
+    (json) as Array<any>
+  ).map((v: any) => ((v2: any) => (v2 == null ? v2 : { 'id': ((v2['id']).toLowerCase()), 'title': v2['title'] }))(v));
 }
 
 function OutputToJSON(value?: Output | null): any {
   if (value == null) {
     return value;
   }
-  return value;
+  return (
+    (value) as Array<any>
+  ).map((v: any) => ((v2: any) => (v2 == null ? v2 : { 'id': ((v2['id']).toLowerCase()), 'title': v2['title'] }))(v));
 }
 
 const schemaOfOutput: import('zod').ZodType = z.lazy(() =>
@@ -13289,7 +14337,7 @@ function zeroOfOutput(): Output {
   return [];
 }
 
-export async function FindSimilarDocuments(runner: Runner, input: Input): Promise<Output> {
+async function unit(runner: Runner, input: Input): Promise<Output> {
   const x0 = InputToJSON(input);
 
   const x1 = await runner.action(
@@ -13299,8 +14347,10 @@ export async function FindSimilarDocuments(runner: Runner, input: Input): Promis
     },
   );
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as FindSimilarDocuments };
 --- src/connector/DslDatabaseConnectorConvexConnector/server/index.ts
 export * from './FindSimilarDocuments.ts';
 --- src/convex/_generated/api.ts
@@ -13373,7 +14423,8 @@ export const findSimilarDocuments = action({
   },
 });
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_findSimilarDocuments from "../pgUXjbQD6/V1x0x0/findSimilarDocuments.js";; import { v } from 'convex/values';; import { internal } from '../../_generated/api';; import type { Doc } from '../../_generated/dataModel';; import { action, internalQuery } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import type { FunctionReference } from 'convex/server';; import type { Runner } from '../runner.ts';; import { internal } from '../../_generated/api.ts';; import type { Doc } from '../../_generated/dataModel.ts';; import { action, internalQuery } from '../../_generated/server.ts';
+Imports: import type * as pgUXjbQD6_V1x0x0_findSimilarDocuments from "../pgUXjbQD6/V1x0x0/findSimilarDocuments.js";; import { v } from 'convex/values';; import { internal } from '../../_generated/api';; import type { Doc } from '../../_generated/dataModel';; import { action, internalQuery } from '../../_generated/server';; import type { ConvexClient } from 'convex/browser';; import { makeFunctionReference } from 'convex/server';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { FunctionReference } from 'convex/server';; import type { Runner } from '../runner.ts';; import { internal } from '../../_generated/api.ts';; import type { Doc } from '../../_generated/dataModel.ts';; import { action, internalQuery } from '../../_generated/server.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/convex/_generated/api.ts
@@ -13448,9 +14499,17 @@ export const findSimilarDocuments = action({
 --- src/main/kotlin/connector/DslDatabaseConnectorConvexConnector/FindSimilarDocuments.kt
 package com.github.primegraph.dsldatabaseconnectorconvexconnector.DslDatabaseConnectorConvexConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import dev.convex.android.ConvexClient
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.Base64
+import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -13459,12 +14518,13 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 
 object FindSimilarDocuments {
@@ -13496,6 +14556,44 @@ object FindSimilarDocuments {
      * own type, every optional field absent.
      */
     internal fun zeroInput(): Input = Input(embedding = emptyList())
+
+    @JvmInline
+    value class Output(val value: List<Schemas.Schema1>)
+
+    object Schemas {
+        /**
+         * 
+         *
+         * @param id
+         * @param title
+         */
+        @Serializable
+
+        data class Schema1 (
+
+            @Contextual @SerialName(value = "id")
+            val id: java.util.UUID,
+
+            @SerialName(value = "title")
+            val title: kotlin.String
+
+        ) {
+
+            fun toJson(): String = ktJson.encodeToString(this)
+
+            companion object {
+                fun fromJson(text: String): Schema1 =
+                    ktJson.decodeFromJsonElement(integralJson(text))
+            }
+
+        }
+
+        /**
+         * The zero value of Schema1: every required field at the zero of its
+         * own type, every optional field absent.
+         */
+        internal fun zeroSchema1(): Schema1 = Schema1(id = java.util.UUID(0L, 0L), title = "")
+    }
 
     /**
      * Asserts the JSON wire form of Output against its declared schema. Raises a VALIDATION_FAILED
@@ -13592,6 +14690,81 @@ object FindSimilarDocuments {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
+    private fun convexWrapped(value: JsonObject, key: String): String? {
+        if (value.size != 1) {
+            return null
+        }
+        val slot = value[key]
+        return if (slot is JsonPrimitive && slot.isString) slot.content else null
+    }
+
+    private fun convexLongOf(encoded: String): Long =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getLong()
+
+    private fun convexDoubleOf(encoded: String): Double =
+        ByteBuffer.wrap(Base64.getDecoder().decode(encoded))
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .getDouble()
+
+    // A position the graph declares an integer, a number or binary is lowered
+    // from the deployment's own spelling; any other node is already JSON.
+    fun convexReadInteger(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$integer") } ?: return value
+        return JsonPrimitive(convexLongOf(encoded))
+    }
+
+    fun convexReadFloat(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$float") } ?: return value
+        return JsonPrimitive(convexDoubleOf(encoded))
+    }
+
+    fun convexReadBytes(value: JsonElement): JsonElement {
+        val encoded = (value as? JsonObject)?.let { convexWrapped(it, "\$bytes") } ?: return value
+        return JsonPrimitive(encoded)
+    }
+
+    // The SDK's encoder takes maps, lists, JSON primitives and byte arrays and
+    // refuses every other instance, so one of those states itself as its JSON.
+    private fun convexSendable(value: Any?): Any? = when (value) {
+        null, is String, is Boolean, is Number, is ByteArray -> value
+        is Map<*, *> -> convexSendableMap(value)
+        is List<*> -> value.map { convexSendable(it) }
+        else -> convexPlain(jsonElementOfAny(value))
+    }
+
+    internal fun convexSendableMap(value: Map<*, *>): Map<String, Any?> =
+        value.entries.associate { (k, v) -> k.toString() to convexSendable(v) }
+
+    // A slot the graph left untyped takes the answer as plain Kotlin values, the
+    // same shapes a free-form JSON slot holds everywhere else.
+    fun convexPlain(value: JsonElement): Any? = when (value) {
+        is JsonNull -> null
+        is JsonObject -> value.mapValues { convexPlain(it.value) }
+        is JsonArray -> value.map { convexPlain(it) }
+        is JsonPrimitive -> convexPlainPrimitive(value)
+    }
+
+    private fun convexPlainPrimitive(value: JsonPrimitive): Any? = when {
+        value.isString -> value.content
+        value.booleanOrNull != null -> value.boolean
+        value.longOrNull != null -> value.long
+        else -> value.doubleOrNull
+    }
+
+    // The codec writes a byte array as base64 text and a whole number as an
+    // integer; a position declared binary or a number goes out in the kind the
+    // deployment's validator takes.
+    internal fun convexToBytes(value: Any): Any =
+        if (value is String) Base64.getDecoder().decode(value) else value
+
+    internal fun convexToFloat(value: Any): Any =
+        if (value is Number) value.toDouble() else value
+
+    internal fun convexArgsMap(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v } ?: emptyMap()
+
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
         is JsonArray -> value.map { x1 -> plainOf(x1) }
@@ -13604,20 +14777,30 @@ object FindSimilarDocuments {
             }
     }
 
-    private fun rowOf(value: JsonElement): Map<String, Any?> =
-        value.jsonObject.mapValues { (_, x1) -> plainOf(x1) }
-
-    private fun outputOf(value: JsonElement): List<Map<String, Any?>> {
+    private fun outputOf(value: JsonElement): Output {
         validateOutput(value)
-        return value.jsonArray.map { x1 -> rowOf(x1) }
+        return Output(value = ktJson.decodeFromJsonElement(integralJson(value)))
     }
 
-    suspend operator fun invoke(client: ConvexClient, input: Input): List<Map<String, Any?>> {
+    suspend operator fun invoke(client: ConvexClient, input: Input): Output {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
-        val x0: Map<String, Any?> = mapOf(
-            "embedding" to plainOf(x1.getValue("embedding")),
-        )
+        val x0: Map<String, Any?> = convexArgsMap(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = (x3["embedding"] as? List<*>)?.toMutableList()
+                if (x4 != null) {
+                    for (x5 in x4.indices) {
+                        val x6 = x4[x5]
+                        if (x6 != null) {
+                            x4[x5] = convexToFloat(x6)
+                        }
+                    }
+                    x3["embedding"] = x4
+                }
+                return x3
+            }
+        }.x1(convexPlain(x1)))
 
         val x2 = client.action<JsonElement>(
             "pgUXjbQD6/V1x0x0/findSimilarDocuments:findSimilarDocuments",
@@ -13628,7 +14811,8 @@ object FindSimilarDocuments {
     }
 }
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_findSimilarDocuments from "../pgUXjbQD6/V1x0x0/findSimilarDocuments.js";; import { v } from 'convex/values';; import { internal } from '../../_generated/api';; import type { Doc } from '../../_generated/dataModel';; import { action, internalQuery } from '../../_generated/server';; import com.github.primegraph.core.runtime.*; import dev.convex.android.ConvexClient; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import type * as pgUXjbQD6_V1x0x0_findSimilarDocuments from "../pgUXjbQD6/V1x0x0/findSimilarDocuments.js";; import { v } from 'convex/values';; import { internal } from '../../_generated/api';; import type { Doc } from '../../_generated/dataModel';; import { action, internalQuery } from '../../_generated/server';; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import dev.convex.android.ConvexClient; import java.nio.ByteBuffer; import java.nio.ByteOrder; import java.util.Base64; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.boolean; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.long; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorConvexConnector/FindSimilarDocuments.swift
@@ -13666,7 +14850,7 @@ public enum FindSimilarDocuments {
         )
     }
 
-    public typealias Output = [[String: AnyCodable]]
+    public typealias Output = [Schemas.Schema1]
 
     /// The zero value of Output: every required field at the zero of its own type, every
     /// optional field absent.
@@ -13674,105 +14858,138 @@ public enum FindSimilarDocuments {
         return []
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "array",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        for (x2, x3) in x1.enumerated() {
-            try OutputValidate1(x3, path + "/" + String(x2))
-        }
-    }
+    public enum Schemas {
+        public struct Schema1: Codable, Hashable, Sendable {
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        if x1["id"] == nil {
-            throw Runtime.validationError(
-                path: path + "/id",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        if x1["title"] == nil {
-            throw Runtime.validationError(
-                path: path + "/title",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["id", "title"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["id"] {
-            try OutputValidate11(x3, path + "/id")
-        }
-        if let x4 = x1["title"] {
-            try OutputValidate12(x4, path + "/title")
-        }
-    }
+            public var id: UUID
+            public var title: String
 
-    private static func OutputValidate11(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? String else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
+            public init(id: UUID, title: String) {
+                self.id = id
+                self.title = title
+            }
+
+            public enum CodingKeys: String, CodingKey, CaseIterable {
+                case id
+                case title
+            }
+
+            // Encodable protocol methods
+
+            public func encode(to encoder: Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encode(id.uuidString.lowercased(), forKey: .id)
+                try container.encode(title, forKey: .title)
+            }
         }
-        guard Runtime.matchesFormat(x1, "uuid") else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "format uuid",
-                actual: Runtime.jsonCanonical(value)
+
+        /// The zero value of Schema1: every required field at the zero of its own type, every
+        /// optional field absent.
+        public static func Schema1Zero() -> Schema1 {
+            return Schema1(
+                id: UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+                title: ""
             )
         }
     }
 
-    private static func OutputValidate12(_ value: Any?, _ path: String) throws {
-        guard (value as? String) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "array",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            for (x2, x3) in x1.enumerated() {
+                try check2(x3, path + "/" + String(x2))
+            }
+        }
+
+        static func check2(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["id"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/id",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["title"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/title",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["id", "title"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["id"] {
+                try check3(x3, path + "/id")
+            }
+            if let x4 = x1["title"] {
+                try check4(x4, path + "/title")
+            }
+        }
+
+        static func check3(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? String else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            guard Runtime.matchesFormat(x1, "uuid") else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "format uuid",
+                    actual: Runtime.jsonCanonical(value)
+                )
+            }
+        }
+
+        static func check4(_ value: Any?, _ path: String) throws {
+            guard (value as? String) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
-    private static func convexArg(_ value: Any?) -> ConvexEncodable? {
-        if let x1 = value as? String {
-            return x1
+    private static func argumentsOf(_ x0: ConvexJson) -> ConvexJson {
+        func x1(_ x2: ConvexJson) -> ConvexJson {
+            guard case .object(var x3) = x2 else {
+                return x2
+            }
+            if case .array(var x4)? = x3["embedding"] {
+                for x5 in x4.indices {
+                    x4[x5] = ConvexJson.asNumber(x4[x5])
+                }
+                x3["embedding"] = ConvexJson(x4)
+            }
+            return ConvexJson(x3)
         }
-
-        if let x2 = value as? Bool {
-            return x2
-        }
-
-        if let x3 = value as? Int64 {
-            return x3
-        }
-
-        if let x4 = value as? Double {
-            return x4
-        }
-
-        return nil
+        return x1(x0)
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -13784,13 +15001,10 @@ public enum FindSimilarDocuments {
 
     public static func callAsFunction(client: ConvexClient, input: Input) async throws -> Output {
         let x0 = try Runtime.jsonEncoder().encode(input)
-        let x1 = (try JSONSerialization.jsonObject(with: x0) as? [String: Any]) ?? [:]
+        let x1 = try Runtime.jsonDecoder().decode(ConvexJson.self, from: x0)
+        let x2 = try ConvexJson.arguments(argumentsOf(x1))
 
-        let x2: [String: ConvexEncodable?] = [
-            "embedding": convexArg(x1["embedding"]),
-        ]
-
-        let x3: AnyCodable = try await client.action(
+        let x3: ConvexJson = try await client.action(
             "pgUXjbQD6/V1x0x0/findSimilarDocuments:findSimilarDocuments",
             with: x2
         )
@@ -13947,23 +15161,121 @@ export const findSimilarDocuments = action({
   },
 });
 --- src/connector/DslDatabaseConnectorConvexConnector/server/__init__.py
-from .find_similar_documents import FindSimilarDocuments
+from .units.find_similar_documents import FindSimilarDocuments
 ...
     'FindSimilarDocuments',
---- src/connector/DslDatabaseConnectorConvexConnector/server/find_similar_documents.py
+--- src/connector/DslDatabaseConnectorConvexConnector/server/units/find_similar_documents.py
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, StrictFloat, TypeAdapter
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictFloat,
+    StrictStr,
+    StringConstraints,
+    TypeAdapter,
+)
 
 from convex import ConvexClient
+from primegraph_dsldatabaseconnectorconvexconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['FindSimilarDocuments']
+
+
+class Schemas:
+    class Schema1(BaseModel):
+        """
+        Schema1
+        """
+        id: Annotated[StrictStr, StringConstraints(to_lower=True)]
+        title: StrictStr
+        __properties: ClassVar[List[str]] = ["id", "title"]
+
+        model_config = ConfigDict(
+            populate_by_name=True,
+            validate_assignment=True,
+            protected_namespaces=(),
+            allow_inf_nan=False,
+            extra='forbid',
+        )
+
+
+        def to_str(self) -> str:
+            """Returns the string representation of the model using alias"""
+            return pprint.pformat(self.model_dump(by_alias=True))
+
+        def to_json(self) -> str:
+            """Returns the JSON representation of the model using alias"""
+            return json.dumps(self.model_dump(mode="json", by_alias=True))
+
+        @classmethod
+        def from_json(cls, json_str: str) -> Optional[Self]:
+            """Create an instance of Schema1 from a JSON string"""
+            def _reject_json_constant(name: str) -> Any:
+                raise ValueError("JSON does not state " + name)
+            return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
+
+        def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+            """Return the dictionary representation of the model using alias."""
+            return self.model_dump(by_alias=True, mode=mode)
+
+        @classmethod
+        def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
+            """Create an instance of Schema1 from a dict"""
+            if obj is None:
+                return None
+
+            if not isinstance(obj, dict):
+                return cls.model_validate(obj)
+
+            _obj = cls.model_validate({
+                "id": obj.get("id"),
+                "title": obj.get("title")
+            })
+            return _obj
+
+        @classmethod
+        def validate_value(cls, obj: Any) -> Self:
+            """Validate a raw value against the Schema1 schema"""
+            return cls.model_validate(obj)
+
+        @classmethod
+        def is_valid(cls, obj: Any) -> bool:
+            """Check whether a raw value satisfies the Schema1 schema"""
+            try:
+                cls.validate_value(obj)
+            except (ValueError, TypeError):
+                return False
+            return True
+
+
+class Validators:
+    class Check2(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        id: Annotated[
+            Annotated[StrictStr, StringConstraints(to_lower=True)],
+            Field(pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'),
+        ]
+        title: StrictStr
+
+
+def _zero_schema1() -> Schemas.Schema1:
+    """The zero value of Schemas.Schema1.
+
+    Every required field at the zero of its own type, every optional field
+    absent.
+    """
+    return Schemas.Schema1(
+        id="00000000-0000-0000-0000-000000000000",
+        title="",
+    )
 
 
 class Input(BaseModel):
@@ -13988,7 +15300,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -13997,25 +15309,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -14057,7 +15353,7 @@ def _zero_input() -> Input:
     )
 
 
-Output = List[Dict[str, Any]]
+Output = List[Schemas.Schema1]
 
 
 _OutputAdapter: TypeAdapter[Output] = TypeAdapter(Output)
@@ -14094,9 +15390,10 @@ async def FindSimilarDocuments(client: ConvexClient, input: Input) -> Output:
         },
     )
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(List[Validators.Check2], x1))
 ```
-Imports: import type * as pgUXjbQD6_V1x0x0_findSimilarDocuments from "../pgUXjbQD6/V1x0x0/findSimilarDocuments.js";; import { v } from 'convex/values';; import { internal } from '../../_generated/api';; import type { Doc } from '../../_generated/dataModel';; import { action, internalQuery } from '../../_generated/server';; from .find_similar_documents import FindSimilarDocuments; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, StrictFloat, TypeAdapter; from convex import ConvexClient; from typing_extensions import Self; import pprint
+Imports: import type * as pgUXjbQD6_V1x0x0_findSimilarDocuments from "../pgUXjbQD6/V1x0x0/findSimilarDocuments.js";; import { v } from 'convex/values';; import { internal } from '../../_generated/api';; import type { Doc } from '../../_generated/dataModel';; import { action, internalQuery } from '../../_generated/server';; from .units.find_similar_documents import FindSimilarDocuments; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from convex import ConvexClient; from primegraph_dsldatabaseconnectorconvexconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "search needs a store with search or vector indexes (Supabase, Convex)": Only Supabase and Convex rank rows by an index. On this store list rows with a `select`; the store is fixed at creation.
@@ -14137,8 +15434,9 @@ asked. Every kind carries
 `kind`, `input`, `output` and `access`; every field of the kind is present (an absent filter is
 `where: null`, an absent projection `select: []`, no relation read `include: {}`). The target is
 always `<versionId>.yaml#/Name` of a direct database dependency; a physical table name never
-appears. The node name is PascalCase, unique in the graph, named after what the operation does,
-and comes from `peano` for a new operation.
+appears. The node name is PascalCase, unique in the graph and apart from every other in more than
+letter case or separators, named after what the operation does, and comes from `peano` for a new
+operation.
 
 ### The envelope of an operation
 
@@ -14445,11 +15743,13 @@ in deployed function names, which is where its rules come from.
   (extend past the ending: `UserCollection`, not `UserModels`).
 - `backendNode`, `frontendNode` (a block, program, transport or transport event): PascalCase,
   only `A-Z a-z 0-9 _ -` (no dot), at most 48 characters, unique in the whole graph together with
-  every step name.
+  every step name. A block, program or transport name is a letter, then letters, digits
+  and `_`, or it is refused with
+  `Name "X" must start with a letter and hold only letters, digits and underscores`.
 - `step`: letter-initial, then letters, digits, `_`, `-`; at most 48 characters; unique in the
   graph.
-- `variable` (an `assign` name, a loop value or index, a `catch` error name): letter-initial,
-  then letters, digits, `_`, `-`.
+- `variable` (an `assign` name, a call `result`, a response variable, a loop value or index, a
+  `catch` error name): letter-initial, then letters, digits, `_`; never a hyphen.
 
 The 48-character cap exists because deployed function names are built from these names and must
 stay under the platform's 63-character limit.
@@ -14457,7 +15757,7 @@ stay under the platform's 63-character limit.
 Several hundred identifiers are reserved because they are keywords or built-in types of a target
 language or names the compiler emits beside a node: `Error`, `Response`, `Request`, `Result`,
 `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State`, `Transport`,
-`Index`, `Utils`, `Runtime`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
+`Index`, `Utils`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
 Treat the list as unknowable: qualify with the domain instead of shortening (`PaymentError`, not
 `Error`); `return_result` checks it.
 
@@ -14494,8 +15794,8 @@ declaration is needed (`schema must define at least one meaningful declaration`)
 `format` is a closed list (`"format" must be one of [...]`): `int32`, `int64` on `integer`;
 `float`, `double` on `number`; `byte`, `binary`, `file`, `date`, `date-time`, `email`,
 `password`, `uuid`, `uri`, `hostname`, `ipv4`, `ipv6` on `string`. `uuid`, `date`, `date-time`
-are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `file` a
-file with a name and a MIME type.
+are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `byte` is
+base64 text (a string), `file` a file with a name and a MIME type.
 
 ## enum and default
 
@@ -14537,6 +15837,11 @@ file with a name and a MIME type.
 - At most one of `allOf`, `anyOf`, `oneOf` on a node (`only one of allOf, anyOf, oneOf can be
   present (found: <keys>)`), each with at least one member (`"allOf" must contain at least 1
   items`). `allOf` chains may not form a cycle (`cyclic allOf chain detected: A → B → A`).
+- In a models graph a member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map or any other unnamed shape is
+  refused (`branch <i> of oneOf is an inline array, which a union cannot declare: declare the
+  array as a named schema and refer to it with $ref`). Declare it as a schema of its own and
+  refer to it with `$ref`. A typed slot of a block keeps such a member.
 - `not` combines with neither `$ref` nor `type`: `not cannot be combined with $ref`, `not should
   not be combined with type at the same level`.
 - `discriminator` only beside `oneOf` or `anyOf` (`discriminator is only allowed with oneOf or
@@ -14677,7 +15982,7 @@ Schemas the product accepts (refs in the stored form `#/Name`):
 
 - `entity-row-not-object`, refused with "Row schema does not resolve to an object schema": `schema` points at something that is not an object: an unknown `$ref`, or a scalar. A row is always an object: write `type: object` with `properties`, or point `$ref` at a model of a models graph dependency that is one.
 - `entity-key-empty`, refused with "Entity must declare at least one key field": `key` is empty. Name the schema field that identifies a row.
-- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name. Node names are unique in the graph: choose another name.
+- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name, or names apart only by letter case or separators, which emit onto one file. Node names are unique in the graph: choose another name.
 - `entity-store-name-clash`, refused with "Name "order_tags" is stored as "orderTags", which "OrderTags" already claims": Two node names fold to the same store spelling. Rename one of them.
 - `entity-name-too-long`, refused with "Name "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" is too long for store "convex": its Convex table name reaches 65 of 64 characters with the longest version suffix. Shorten the name by 1 characters": The store name carries the published version and a short graph hash after the node name, and the whole must fit the store limit. Shorten the node name by at least the characters the message names.
 - `entity-name-without-letters`, refused with "Name "_-_" has no letter or digit for store "firestore" to spell it with": The store spells a name from its letters and digits only. Give the node a name with letters.

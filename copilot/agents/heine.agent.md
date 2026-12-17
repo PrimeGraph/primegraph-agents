@@ -58,7 +58,7 @@ The client's explicit choice always wins over the default: a client who names an
 
 Inside a cloud the parts have to fit each other, and the dispatchers of the client SDK decide how a backend function is declared. These are read from the extension registry of the product:
 - Firebase, a client calling this project's own backend: `firebase.functions.httpsCallable` reaches only `httpsOnCall` events of a `firebase-functions` transport.
-- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
+- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport; `firebase.functions.deleteTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
 - Supabase, a client calling this project's own backend: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport; `supabase.functions.invokeStream` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Supabase, the backend calling its own functions: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Convex, a client calling this project's own backend: `convex.functions.query` reaches only `query` events of a `convex-functions` transport; `convex.functions.mutation` reaches only `mutation` events of a `convex-functions` transport; `convex.functions.action` reaches only `action` events of a `convex-functions` transport.
@@ -242,6 +242,7 @@ import {
 } from 'firebase/database';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -359,7 +360,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function GetPresence(db: Database, auth: Auth, input: Input): Promise<Output | null> {
+async function unit(db: Database, auth: Auth, input: Input): Promise<Output | null> {
   const x1 = await get(ref(db, '/presenceV1x0x0XYp2LDwr/' + String(input.uid)));
   const x2 = x1.val();
 
@@ -367,13 +368,16 @@ export async function GetPresence(db: Database, auth: Auth, input: Input): Promi
     return null;
   }
 
-  return OutputValidate(x2);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as GetPresence };
 --- src/connector/DslDatabaseConnectorRtdbConnector/client/index.ts
 export * from './GetPresence.ts';
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/GetPresence.ts
 import type { Database } from 'firebase-admin/database';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -491,7 +495,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function GetPresence(db: Database, input: Input): Promise<Output | null> {
+async function unit(db: Database, input: Input): Promise<Output | null> {
   const x1 = await db.ref('/presenceV1x0x0XYp2LDwr/' + String(input.uid)).get();
   const x2 = x1.val();
 
@@ -499,18 +503,25 @@ export async function GetPresence(db: Database, input: Input): Promise<Output | 
     return null;
   }
 
-  return OutputValidate(x2);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as GetPresence };
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/index.ts
 export * from './GetPresence.ts';
 ```
-Imports: import { get, ref, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import type { Database } from 'firebase-admin/database';
+Imports: import { get, ref, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Database } from 'firebase-admin/database';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorRtdbConnector/GetPresence.kt
 package com.github.primegraph.dsldatabaseconnectorrtdbconnector.DslDatabaseConnectorRtdbConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
@@ -659,7 +670,8 @@ object GetPresence {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorRtdbConnector/GetPresence.swift
@@ -700,13 +712,15 @@ public enum GetPresence {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -739,7 +753,7 @@ public enum GetPresence {
             return nil
         }
 
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -800,6 +814,7 @@ import (
 	"encoding/json"
 	"firebase.google.com/go/v4/db"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
 )
 
 func GetPresence(
@@ -824,8 +839,8 @@ func GetPresence(
 		return
 	}
 
-	err = ValidateValue(x2, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x2, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -847,25 +862,27 @@ func GetPresence(
 	return
 }
 ```
-Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"
+Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
+Runtime helpers: Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/__init__.py
-from .get_presence import GetPresence
+from .units.get_presence import GetPresence
 ...
     'GetPresence',
---- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/get_presence.py
+--- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/units/get_presence.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Any, ClassVar, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, StrictStr, TypeAdapter
 
 from firebase_admin.db import Reference
+from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -894,7 +911,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -903,25 +920,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -992,16 +993,17 @@ def _zero_output() -> Output:
     return {}
 
 
-async def GetPresence(db: Reference, input: Input) -> Output | None:
+async def GetPresence(db: Reference, input: Input) -> Optional[Output]:
     x1p = "presenceV1x0x0XYp2LDwr/" + str(input.uid)
     x2 = db.child(x1p).get()
 
     if x2 is None:
         return None
 
-    return _validate_output(x2)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x2))
 ```
-Imports: from .get_presence import GetPresence; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, StrictStr, TypeAdapter; from firebase_admin.db import Reference; from typing_extensions import Self; import pprint
+Imports: from .units.get_presence import GetPresence; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, StrictStr, TypeAdapter; from firebase_admin.db import Reference; from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "output is not compatible with the natural result of "get"": The declared result matches the kind's natural shape: a row for `insert`, `upsert` and a keyed `update`; `{ items, nextCursor }` for `select`; a list of rows for `search`; `{ count }` for a write by filter; the row for `get` and a keyed `delete`, whose absence is in the signature, not in the declared type. Narrowing with `select` narrows the output with it.
@@ -1161,6 +1163,7 @@ import {
 } from 'firebase/database';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1299,7 +1302,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListRoomsByTitle(db: Database, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Database, auth: Auth, input: Input): Promise<Output> {
   let x0 = query(
     ref(db, '/roomsV1x0x0XYp2LDwr'),
     orderByChild('title'),
@@ -1319,7 +1322,7 @@ export async function ListRoomsByTitle(db: Database, auth: Auth, input: Input): 
 
   const x4 = x2[x2.length - 1] ?? null;
 
-  return OutputValidate({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x2.map((x9) => ({
       id: x9.id,
       title: x9.title,
@@ -1332,13 +1335,16 @@ export async function ListRoomsByTitle(db: Database, auth: Auth, input: Input): 
         x4['title'],
         x4['id'],
       ]),
-  });
+  }, '$'));
 }
+
+export { unit as ListRoomsByTitle };
 --- src/connector/DslDatabaseConnectorRtdbConnector/client/index.ts
 export * from './ListRoomsByTitle.ts';
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/ListRoomsByTitle.ts
 import type { Database } from 'firebase-admin/database';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1477,7 +1483,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListRoomsByTitle(db: Database, input: Input): Promise<Output> {
+async function unit(db: Database, input: Input): Promise<Output> {
   let x0 = db.ref('/roomsV1x0x0XYp2LDwr')
     .orderByChild('title')
     .startAt(input.prefix)
@@ -1495,7 +1501,7 @@ export async function ListRoomsByTitle(db: Database, input: Input): Promise<Outp
 
   const x4 = x2[x2.length - 1] ?? null;
 
-  return OutputValidate({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x2.map((x9) => ({
       id: x9.id,
       title: x9.title,
@@ -1508,18 +1514,25 @@ export async function ListRoomsByTitle(db: Database, input: Input): Promise<Outp
         x4['title'],
         x4['id'],
       ]),
-  });
+  }, '$'));
 }
+
+export { unit as ListRoomsByTitle };
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/index.ts
 export * from './ListRoomsByTitle.ts';
 ```
-Imports: import { endAt, get, limitToFirst, orderByChild, query, ref, startAfter, startAt, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import type { Database } from 'firebase-admin/database';
+Imports: import { endAt, get, limitToFirst, orderByChild, query, ref, startAfter, startAt, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Database } from 'firebase-admin/database';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorRtdbConnector/ListRoomsByTitle.kt
 package com.github.primegraph.dsldatabaseconnectorrtdbconnector.DslDatabaseConnectorRtdbConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
@@ -1708,7 +1721,8 @@ object ListRoomsByTitle {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import com.google.firebase.database.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.jsonPrimitive; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import com.google.firebase.database.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.jsonPrimitive; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorRtdbConnector/ListRoomsByTitle.swift
@@ -1758,13 +1772,15 @@ public enum ListRoomsByTitle {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -1795,7 +1811,7 @@ public enum ListRoomsByTitle {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -1902,6 +1918,7 @@ import {
 } from 'firebase/database';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2040,7 +2057,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListRoomMessages(db: Database, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Database, auth: Auth, input: Input): Promise<Output> {
   let x0 = query(
     ref(db, '/roomsV1x0x0XYp2LDwr/' + String(input.roomId) + '/roomMessages'),
     orderByChild('sentAt'),
@@ -2058,7 +2075,7 @@ export async function ListRoomMessages(db: Database, auth: Auth, input: Input): 
 
   const x4 = x2[x2.length - 1] ?? null;
 
-  return OutputValidate({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x2,
     nextCursor:
       x4 === null
@@ -2067,13 +2084,16 @@ export async function ListRoomMessages(db: Database, auth: Auth, input: Input): 
         x4['sentAt'],
         x4['id'],
       ]),
-  });
+  }, '$'));
 }
+
+export { unit as ListRoomMessages };
 --- src/connector/DslDatabaseConnectorRtdbConnector/client/index.ts
 export * from './ListRoomMessages.ts';
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/ListRoomMessages.ts
 import type { Database } from 'firebase-admin/database';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2212,7 +2232,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListRoomMessages(db: Database, input: Input): Promise<Output> {
+async function unit(db: Database, input: Input): Promise<Output> {
   let x0 = db.ref('/roomsV1x0x0XYp2LDwr/' + String(input.roomId) + '/roomMessages')
     .orderByChild('sentAt')
     .limitToFirst(Number(input.pageSize));
@@ -2228,7 +2248,7 @@ export async function ListRoomMessages(db: Database, input: Input): Promise<Outp
 
   const x4 = x2[x2.length - 1] ?? null;
 
-  return OutputValidate({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x2,
     nextCursor:
       x4 === null
@@ -2237,18 +2257,25 @@ export async function ListRoomMessages(db: Database, input: Input): Promise<Outp
         x4['sentAt'],
         x4['id'],
       ]),
-  });
+  }, '$'));
 }
+
+export { unit as ListRoomMessages };
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/index.ts
 export * from './ListRoomMessages.ts';
 ```
-Imports: import { get, limitToFirst, orderByChild, query, ref, startAfter, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import type { Database } from 'firebase-admin/database';
+Imports: import { get, limitToFirst, orderByChild, query, ref, startAfter, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Database } from 'firebase-admin/database';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorRtdbConnector/ListRoomMessages.kt
 package com.github.primegraph.dsldatabaseconnectorrtdbconnector.DslDatabaseConnectorRtdbConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
@@ -2432,7 +2459,8 @@ object ListRoomMessages {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import com.google.firebase.database.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.jsonPrimitive; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import com.google.firebase.database.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.jsonPrimitive; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorRtdbConnector/ListRoomMessages.swift
@@ -2482,13 +2510,15 @@ public enum ListRoomMessages {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -2531,7 +2561,7 @@ public enum ListRoomMessages {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -2628,6 +2658,7 @@ import (
 	"context"
 	"encoding/json"
 	"firebase.google.com/go/v4/db"
+	"github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
 )
 
 func ListRoomsByTitle(
@@ -2680,8 +2711,8 @@ func ListRoomsByTitle(
 		"nextCursor": nil,
 	}
 
-	err = ValidateValue(x8, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x8, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -2703,21 +2734,22 @@ func ListRoomsByTitle(
 	return
 }
 ```
-Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"
+Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
+Runtime helpers: Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/__init__.py
-from .list_rooms_by_title import ListRoomsByTitle
+from .units.list_rooms_by_title import ListRoomsByTitle
 ...
     'ListRoomsByTitle',
---- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/list_rooms_by_title.py
+--- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/units/list_rooms_by_title.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -2731,6 +2763,7 @@ from pydantic import (
 
 from firebase_admin.db import Reference
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -2764,7 +2797,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -2773,25 +2806,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -2881,12 +2898,13 @@ async def ListRoomsByTitle(db: Reference, input: Input) -> Output:
         for x9 in x1
     ]
 
-    return _validate_output({
+    return _validate_output(runtime.validate_schema(Dict[str, Any], {
         "items": x2,
         "nextCursor": None,
-    })
+    }))
 ```
-Imports: from .list_rooms_by_title import ListRoomsByTitle; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from firebase_admin.db import Reference; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: from .units.list_rooms_by_title import ListRoomsByTitle; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from firebase_admin.db import Reference; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.rtdb.select (ListRoomMessages (dsl-database-connector-rtdb-go-python))
 DSL:
 ```
@@ -2932,6 +2950,7 @@ import (
 	"encoding/json"
 	"firebase.google.com/go/v4/db"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
 )
 
 func ListRoomMessages(
@@ -2978,8 +2997,8 @@ func ListRoomMessages(
 		"nextCursor": nil,
 	}
 
-	err = ValidateValue(x8, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x8, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -3001,21 +3020,22 @@ func ListRoomMessages(
 	return
 }
 ```
-Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"
+Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
+Runtime helpers: Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/__init__.py
-from .list_room_messages import ListRoomMessages
+from .units.list_room_messages import ListRoomMessages
 ...
     'ListRoomMessages',
---- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/list_room_messages.py
+--- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/units/list_room_messages.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -3029,6 +3049,7 @@ from pydantic import (
 
 from firebase_admin.db import Reference
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -3062,7 +3083,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -3071,25 +3092,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -3172,12 +3177,13 @@ async def ListRoomMessages(db: Reference, input: Input) -> Output:
 
     x2 = x1
 
-    return _validate_output({
+    return _validate_output(runtime.validate_schema(Dict[str, Any], {
         "items": x2,
         "nextCursor": None,
-    })
+    }))
 ```
-Imports: from .list_room_messages import ListRoomMessages; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from firebase_admin.db import Reference; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: from .units.list_room_messages import ListRoomMessages; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from firebase_admin.db import Reference; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3300,6 +3306,7 @@ import {
 } from 'firebase/database';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -3427,46 +3434,33 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+function wireInstant(value: unknown): unknown {
+  return value instanceof Date ? value.toISOString() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function PostMessage(db: Database, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Database, auth: Auth, input: Input): Promise<Output> {
   const x10 = auth.currentUser;
 
   if (x10 === null) {
     throw new Error('no signed-in user');
   }
 
-  const x1 = wireOf({
+  const x1 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.sentAt;
+        if (x4 != null) {
+          x3.sentAt = wireInstant(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )({
     id: crypto.randomUUID(),
     roomId: input.roomId,
     authorId: x10.uid,
@@ -3476,23 +3470,28 @@ export async function PostMessage(db: Database, auth: Auth, input: Input): Promi
 
   await set(ref(db, '/roomsV1x0x0XYp2LDwr/' + String(input.roomId) + '/roomMessages/' + String(x1.id)), x1);
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as PostMessage };
 --- src/connector/DslDatabaseConnectorRtdbConnector/client/index.ts
 export * from './PostMessage.ts';
 ```
-Imports: import { ref, set, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';
+Imports: import { ref, set, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorRtdbConnector/PostMessage.kt
 package com.github.primegraph.dsldatabaseconnectorrtdbconnector.DslDatabaseConnectorRtdbConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
-import java.math.BigDecimal
-import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
@@ -3600,53 +3599,26 @@ object PostMessage {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
-
-    private fun instantOf(text: String, format: String): java.time.OffsetDateTime =
-        if (format == "date") {
-            java.time.LocalDate.parse(text.substringBefore('T'))
-                .atStartOfDay(java.time.ZoneOffset.UTC)
-                .toOffsetDateTime()
-        } else {
-            java.time.OffsetDateTime.parse(text)
-        }
-
-    private fun valueOf(value: Any?, formats: Map<List<String>, String>, path: List<String>): Any? {
-        val x1 = formatAt(formats, path)
-
-        return when (value) {
-            is UUID -> value.toString()
-            is OffsetDateTime -> wireInstant(value, x1)
-            is String -> if (x1 == null) value else valueOf(instantOf(value, x1), formats, path)
-            is LocalDate -> value.toString()
-            is BigDecimal -> value.toString()
-            is List<*> -> value.map { x2 -> valueOf(x2, formats, path + "[]") }
-            is Map<*, *> -> value.entries.associate { (x2, x3) ->
-                x2.toString() to valueOf(x3, formats, path + x2.toString())
+    private fun storedRow(x0: Map<String, Any?>): Map<String, Any?> =
+        writtenRow(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["sentAt"]
+                if (x4 != null) {
+                    x3["sentAt"] = wireDateTime(instantOfMoment(x4))
+                }
+                return x3
             }
-            is Boolean, is Number -> value
-            else -> value?.let { x4 -> jsonElementOfSerializable(x4) }
-                ?.let { x5 -> valueOf(plainOf(x5), formats, path) }
-                ?: value
-        }
-    }
+        }.x1(x0))
 
-    private fun valuesOf(
-        row: Map<String, Any?>,
-        formats: Map<List<String>, String>,
-    ): Map<String, Any?> = row.mapValues { (x1, x2) -> valueOf(x2, formats, listOf(x1)) }
+    private fun writtenRow(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 } ?: emptyMap()
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
-        } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
-        }
+    private fun instantOfMoment(value: Any): Any =
+        if (value is String) java.time.OffsetDateTime.parse(value) else value
+
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
 
     private fun nodeOf(value: Any?): Map<String, Any?>? =
         (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 }
@@ -3685,7 +3657,7 @@ object PostMessage {
             throw DslThrow(DslError("NO_SIGNED_IN_USER", "no signed-in user"))
         }
 
-        val x1: Map<String, Any?> = valuesOf(mapOf(
+        val x1: Map<String, Any?> = storedRow(mapOf(
             "id" to UUID.randomUUID().toString(),
             "roomId" to input.roomId,
             "authorId" to x10.uid,
@@ -3698,7 +3670,7 @@ object PostMessage {
                             "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                         ),
                     ),
-        ), mapOf(listOf("sentAt") to "date-time"))
+        ))
 
         db.getReference(
             "/roomsV1x0x0XYp2LDwr/" +
@@ -3713,7 +3685,8 @@ object PostMessage {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import java.math.BigDecimal; import java.time.LocalDate; import java.time.OffsetDateTime; import java.time.ZoneOffset; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import java.time.OffsetDateTime; import java.time.ZoneOffset; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorRtdbConnector/PostMessage.swift
@@ -3759,13 +3732,15 @@ public enum PostMessage {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -3781,86 +3756,37 @@ public enum PostMessage {
         return String(describing: value ?? "")
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func instantOf(_ text: String, _ format: String) -> Date {
-        if format == "date" {
-            return Date(
-                timeIntervalSince1970: Double(
-                    (try? Runtime.parseTime(text, "ISO_DATE")) ?? 0
-                ) / 1000.0
-            )
-        }
-
-        return (Date(
-            timeIntervalSince1970: Double((try? Runtime.parseTime(text, "ISO")) ?? 0) / 1000.0
-        ))
-    }
-
-    private static func valueOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String]
-    ) -> Any {
-        if let x1 = value as? UUID {
-            return x1.uuidString.lowercased()
-        }
-
-        if let x2 = value as? Date {
-            return wireInstant(x2, formatAt(formats, path))
-        }
-
-        if let x3 = value as? String, let x4 = formatAt(formats, path) {
-            return wireInstant(instantOf(x3, x4), x4)
-        }
-
-        if let x5 = value as? [Any] {
-            return x5.map { x6 in valueOf(x6, formats, path + ["[]"]) }
-        }
-
-        if let x7 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x7.map { x8 in
-                    (x8.key, valueOf(x8.value, formats, path + [x8.key]))
+    private static func storedRow(_ x0: [String: Any]) -> [String: Any] {
+        return ({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        if value is String || value is NSNumber || value is NSNull {
-            return value ?? NSNull()
-        }
-
-        if let x9 = value as? Encodable,
-            let x10 = try? Runtime.jsonEncoder().encode(x9),
-            let x11 = try? JSONSerialization.jsonObject(with: x10, options: [.fragmentsAllowed]) {
-            return valueOf(x11, formats, path)
-        }
-
-        return value ?? NSNull()
+                if let x4 = x3["sentAt"], !(x4 is NSNull) {
+                    x3["sentAt"] = Self.wireDateTime(Self.instantOfMoment(x4))
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0)) as? [String: Any] ?? x0
     }
 
-    private static func valuesOf(
-        _ row: [String: Any],
-        _ formats: [[String]: String]
-    ) -> [String: Any] {
-        return Dictionary(
-            uniqueKeysWithValues: row.map { x1 in (x1.key, valueOf(x1.value, formats, [x1.key])) }
-        )
-    }
-
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func instantOfMoment(_ value: Any) -> Any {
+        if let x1 = value as? String {
+            return (Date(
+                timeIntervalSince1970: Double((try? Runtime.parseTime(x1, "ISO")) ?? 0) / 1000.0
+            ))
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
+    }
+
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
+        }
+
+        return value
     }
 
     private static func rowOf(_ value: Any?) -> [String: Any]? {
@@ -3876,7 +3802,7 @@ public enum PostMessage {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -3895,13 +3821,15 @@ public enum PostMessage {
             throw DslError(code: "NO_SIGNED_IN_USER", payload: "no signed-in user")
         }
 
-        let x1: [String: Any] = valuesOf([
-            "id": UUID().uuidString.lowercased(),
-            "roomId": input.roomId,
-            "authorId": x10.uid,
-            "body": input.body,
-            "sentAt": Runtime.formatTime(Date(), "ISO"),
-        ], [["sentAt"]: "date-time"])
+        let x1: [String: Any] = storedRow(
+            ([
+                "id": UUID().uuidString.lowercased(),
+                "roomId": input.roomId,
+                "authorId": x10.uid,
+                "body": input.body,
+                "sentAt": Runtime.formatTime(Date(), "ISO"),
+            ] as [String: Any?]).compactMapValues { $0 }
+        )
 
         try await db.reference(
             withPath: "/roomsV1x0x0XYp2LDwr/" +
@@ -3916,7 +3844,7 @@ public enum PostMessage {
 }
 ```
 Imports: import FirebaseAuth; import FirebaseDatabase; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: formatTime, jsonDecoder, jsonEncoder, jsonTypeName, parseTime, validationError
+Runtime helpers: formatTime, jsonDecoder, jsonTypeName, parseTime, validationError
 ##### operation.rtdb.insert (PostMessage (dsl-database-connector-rtdb-go-python))
 DSL:
 ```
@@ -3956,6 +3884,7 @@ import (
 	"encoding/json"
 	"firebase.google.com/go/v4/db"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
 )
 
 func PostMessage(
@@ -3971,11 +3900,11 @@ func PostMessage(
 	err error,
 ) {
 	x1 := map[string]any{
-		"id":       TextUuid(),
+		"id":       runtime.TextUuid(),
 		"roomId":   input.RoomId,
 		"authorId": input.AuthorId,
 		"body":     input.Body,
-		"sentAt":   TimeNow(),
+		"sentAt":   runtime.TimeNow(),
 	}
 
 	x1p := "/roomsV1x0x0XYp2LDwr/" + fmt.Sprint(input.RoomId) + "/roomMessages/" + fmt.Sprint(x1["id"])
@@ -3985,8 +3914,8 @@ func PostMessage(
 		return
 	}
 
-	err = ValidateValue(x1, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x1, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -4007,7 +3936,7 @@ func PostMessage(
 
 	return
 }
---- connector/DslDatabaseConnectorRtdbGoPythonConnector/server/utils.go
+--- runtime/runtime.go
 	cryptorand "crypto/rand"
 ...
 	"time"
@@ -4090,14 +4019,15 @@ func translateTimePattern(p string) string {
 	}
 	return string(b)
 ```
-Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"; import cryptorand "crypto/rand"; import "time"
+Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"; import cryptorand "crypto/rand"; import "time"
+Runtime helpers: Schema, SchemaSet, TextUuid, TimeNow, ValidateValue, go
 Python:
 ```
 --- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/__init__.py
-from .post_message import PostMessage
+from .units.post_message import PostMessage
 ...
     'PostMessage',
---- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/post_message.py
+--- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/units/post_message.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
@@ -4106,11 +4036,13 @@ from datetime import datetime, timezone
 import json
 import uuid
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Any, ClassVar, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter
 
 from firebase_admin.db import Reference
+from primegraph_core import instant_text
+from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -4141,7 +4073,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -4150,25 +4082,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -4249,14 +4165,15 @@ async def PostMessage(db: Reference, input: Input) -> Output:
         "roomId": input.room_id,
         "authorId": input.author_id,
         "body": input.body,
-        "sentAt": datetime.now(timezone.utc).isoformat(),
+        "sentAt": instant_text(datetime.now(timezone.utc)),
     }
 
     db.child("roomsV1x0x0XYp2LDwr/" + str(input.room_id) + "/roomMessages/" + str(x1["id"])).set(x1)
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: from .post_message import PostMessage; from __future__ import annotations; from datetime import datetime, timezone; import json; import uuid; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter; from firebase_admin.db import Reference; from typing_extensions import Self; import pprint
+Imports: from .units.post_message import PostMessage; from __future__ import annotations; from datetime import datetime, timezone; import json; import uuid; from typing import Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter; from firebase_admin.db import Reference; from primegraph_core import instant_text; from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "children key "Lines" is not an owned relation of "Orders"": `children` is keyed by the name of an entity whose `parent` relation points back at this one.
@@ -4370,6 +4287,7 @@ import {
 } from 'firebase/database';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4497,40 +4415,27 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+function wireInstant(value: unknown): unknown {
+  return value instanceof Date ? value.toISOString() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function UpsertPresence(db: Database, auth: Auth, input: Input): Promise<Output> {
-  const x1 = wireOf({
+async function unit(db: Database, auth: Auth, input: Input): Promise<Output> {
+  const x1 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.lastSeen;
+        if (x4 != null) {
+          x3.lastSeen = wireInstant(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )({
     uid: input.uid,
     online: true,
     sessions: 0,
@@ -4539,13 +4444,16 @@ export async function UpsertPresence(db: Database, auth: Auth, input: Input): Pr
 
   await set(ref(db, '/presenceV1x0x0XYp2LDwr/' + String(input.uid)), x1);
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as UpsertPresence };
 --- src/connector/DslDatabaseConnectorRtdbConnector/client/index.ts
 export * from './UpsertPresence.ts';
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/UpsertPresence.ts
 import type { Database } from 'firebase-admin/database';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4673,40 +4581,27 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+function wireInstant(value: unknown): unknown {
+  return value instanceof Date ? value.toISOString() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function UpsertPresence(db: Database, input: Input): Promise<Output> {
-  const x1 = wireOf({
+async function unit(db: Database, input: Input): Promise<Output> {
+  const x1 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.lastSeen;
+        if (x4 != null) {
+          x3.lastSeen = wireInstant(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )({
     uid: input.uid,
     online: true,
     sessions: 0,
@@ -4715,25 +4610,28 @@ export async function UpsertPresence(db: Database, input: Input): Promise<Output
 
   await db.ref('/presenceV1x0x0XYp2LDwr/' + String(input.uid)).set(x1);
 
-  return OutputValidate(x1);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as UpsertPresence };
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/index.ts
 export * from './UpsertPresence.ts';
 ```
-Imports: import { ref, set, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import type { Database } from 'firebase-admin/database';
+Imports: import { ref, set, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Database } from 'firebase-admin/database';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorRtdbConnector/UpsertPresence.kt
 package com.github.primegraph.dsldatabaseconnectorrtdbconnector.DslDatabaseConnectorRtdbConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
-import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.OffsetDateTime
-import java.util.UUID
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
@@ -4842,53 +4740,26 @@ object UpsertPresence {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
-
-    private fun instantOf(text: String, format: String): java.time.OffsetDateTime =
-        if (format == "date") {
-            java.time.LocalDate.parse(text.substringBefore('T'))
-                .atStartOfDay(java.time.ZoneOffset.UTC)
-                .toOffsetDateTime()
-        } else {
-            java.time.OffsetDateTime.parse(text)
-        }
-
-    private fun valueOf(value: Any?, formats: Map<List<String>, String>, path: List<String>): Any? {
-        val x1 = formatAt(formats, path)
-
-        return when (value) {
-            is UUID -> value.toString()
-            is OffsetDateTime -> wireInstant(value, x1)
-            is String -> if (x1 == null) value else valueOf(instantOf(value, x1), formats, path)
-            is LocalDate -> value.toString()
-            is BigDecimal -> value.toString()
-            is List<*> -> value.map { x2 -> valueOf(x2, formats, path + "[]") }
-            is Map<*, *> -> value.entries.associate { (x2, x3) ->
-                x2.toString() to valueOf(x3, formats, path + x2.toString())
+    private fun storedRow(x0: Map<String, Any?>): Map<String, Any?> =
+        writtenRow(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["lastSeen"]
+                if (x4 != null) {
+                    x3["lastSeen"] = wireDateTime(instantOfMoment(x4))
+                }
+                return x3
             }
-            is Boolean, is Number -> value
-            else -> value?.let { x4 -> jsonElementOfSerializable(x4) }
-                ?.let { x5 -> valueOf(plainOf(x5), formats, path) }
-                ?: value
-        }
-    }
+        }.x1(x0))
 
-    private fun valuesOf(
-        row: Map<String, Any?>,
-        formats: Map<List<String>, String>,
-    ): Map<String, Any?> = row.mapValues { (x1, x2) -> valueOf(x2, formats, listOf(x1)) }
+    private fun writtenRow(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 } ?: emptyMap()
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
-        } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
-        }
+    private fun instantOfMoment(value: Any): Any =
+        if (value is String) java.time.OffsetDateTime.parse(value) else value
+
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
 
     private fun nodeOf(value: Any?): Map<String, Any?>? =
         (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 }
@@ -4921,12 +4792,12 @@ object UpsertPresence {
         auth: FirebaseAuth,
         input: Input,
     ): Map<String, Any?> {
-        val x1: Map<String, Any?> = valuesOf(mapOf(
+        val x1: Map<String, Any?> = storedRow(mapOf(
             "uid" to input.uid,
             "online" to true,
             "sessions" to 0L,
             "lastSeen" to input.lastSeen,
-        ), mapOf(listOf("lastSeen") to "date-time"))
+        ))
 
         db.getReference("/presenceV1x0x0XYp2LDwr/" + input.uid.toString()).setValue(x1).await()
 
@@ -4934,7 +4805,8 @@ object UpsertPresence {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import java.math.BigDecimal; import java.time.LocalDate; import java.time.OffsetDateTime; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorRtdbConnector/UpsertPresence.swift
@@ -5021,13 +4893,15 @@ public enum UpsertPresence {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -5043,86 +4917,37 @@ public enum UpsertPresence {
         return String(describing: value ?? "")
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func instantOf(_ text: String, _ format: String) -> Date {
-        if format == "date" {
-            return Date(
-                timeIntervalSince1970: Double(
-                    (try? Runtime.parseTime(text, "ISO_DATE")) ?? 0
-                ) / 1000.0
-            )
-        }
-
-        return (Date(
-            timeIntervalSince1970: Double((try? Runtime.parseTime(text, "ISO")) ?? 0) / 1000.0
-        ))
-    }
-
-    private static func valueOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String]
-    ) -> Any {
-        if let x1 = value as? UUID {
-            return x1.uuidString.lowercased()
-        }
-
-        if let x2 = value as? Date {
-            return wireInstant(x2, formatAt(formats, path))
-        }
-
-        if let x3 = value as? String, let x4 = formatAt(formats, path) {
-            return wireInstant(instantOf(x3, x4), x4)
-        }
-
-        if let x5 = value as? [Any] {
-            return x5.map { x6 in valueOf(x6, formats, path + ["[]"]) }
-        }
-
-        if let x7 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x7.map { x8 in
-                    (x8.key, valueOf(x8.value, formats, path + [x8.key]))
+    private static func storedRow(_ x0: [String: Any]) -> [String: Any] {
+        return ({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        if value is String || value is NSNumber || value is NSNull {
-            return value ?? NSNull()
-        }
-
-        if let x9 = value as? Encodable,
-            let x10 = try? Runtime.jsonEncoder().encode(x9),
-            let x11 = try? JSONSerialization.jsonObject(with: x10, options: [.fragmentsAllowed]) {
-            return valueOf(x11, formats, path)
-        }
-
-        return value ?? NSNull()
+                if let x4 = x3["lastSeen"], !(x4 is NSNull) {
+                    x3["lastSeen"] = Self.wireDateTime(Self.instantOfMoment(x4))
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0)) as? [String: Any] ?? x0
     }
 
-    private static func valuesOf(
-        _ row: [String: Any],
-        _ formats: [[String]: String]
-    ) -> [String: Any] {
-        return Dictionary(
-            uniqueKeysWithValues: row.map { x1 in (x1.key, valueOf(x1.value, formats, [x1.key])) }
-        )
-    }
-
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func instantOfMoment(_ value: Any) -> Any {
+        if let x1 = value as? String {
+            return (Date(
+                timeIntervalSince1970: Double((try? Runtime.parseTime(x1, "ISO")) ?? 0) / 1000.0
+            ))
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
+    }
+
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
+        }
+
+        return value
     }
 
     private static func rowOf(_ value: Any?) -> [String: Any]? {
@@ -5138,7 +4963,7 @@ public enum UpsertPresence {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -5153,12 +4978,14 @@ public enum UpsertPresence {
         auth: Auth,
         input: Input
     ) async throws -> Output {
-        let x1: [String: Any] = valuesOf([
-            "uid": input.uid,
-            "online": true,
-            "sessions": 0,
-            "lastSeen": input.lastSeen,
-        ], [["lastSeen"]: "date-time"])
+        let x1: [String: Any] = storedRow(
+            ([
+                "uid": input.uid,
+                "online": true,
+                "sessions": 0,
+                "lastSeen": input.lastSeen,
+            ] as [String: Any?]).compactMapValues { $0 }
+        )
 
         try await db.reference(withPath: "/presenceV1x0x0XYp2LDwr/" + keyOf(input.uid)).setValue(x1)
 
@@ -5167,7 +4994,7 @@ public enum UpsertPresence {
 }
 ```
 Imports: import FirebaseAuth; import FirebaseDatabase; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: formatTime, jsonDecoder, jsonEncoder, jsonTypeName, parseInstant, parseTime, validationError
+Runtime helpers: formatTime, jsonDecoder, jsonTypeName, parseInstant, parseTime, validationError
 ##### operation.rtdb.upsert (UpsertPresence (dsl-database-connector-rtdb-go-python))
 DSL:
 ```
@@ -5205,6 +5032,7 @@ import (
 	"encoding/json"
 	"firebase.google.com/go/v4/db"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
 	"time"
 )
 
@@ -5233,8 +5061,8 @@ func UpsertPresence(
 		return
 	}
 
-	err = ValidateValue(x1, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x1, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -5256,14 +5084,15 @@ func UpsertPresence(
 	return
 }
 ```
-Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"; import "time"
+Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"; import "time"
+Runtime helpers: Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/__init__.py
-from .upsert_presence import UpsertPresence
+from .units.upsert_presence import UpsertPresence
 ...
     'UpsertPresence',
---- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/upsert_presence.py
+--- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/units/upsert_presence.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
@@ -5271,11 +5100,21 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    StrictStr,
+    TypeAdapter,
+)
 
 from firebase_admin.db import Reference
+from primegraph_core import instant_text, instant_value
+from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -5287,7 +5126,11 @@ class Input(BaseModel):
     Input
     """
     uid: StrictStr
-    last_seen: datetime = Field(..., validation_alias="lastSeen", serialization_alias="lastSeen")
+    last_seen: Annotated[
+        datetime,
+        BeforeValidator(instant_value),
+        PlainSerializer(instant_text, return_type=str, when_used="json"),
+    ] = Field(..., validation_alias="lastSeen", serialization_alias="lastSeen")
     __properties: ClassVar[List[str]] = ["uid", "lastSeen"]
 
     model_config = ConfigDict(
@@ -5305,7 +5148,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -5314,25 +5157,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -5410,14 +5237,15 @@ async def UpsertPresence(db: Reference, input: Input) -> Output:
         "uid": input.uid,
         "online": True,
         "sessions": 0,
-        "lastSeen": input.last_seen.isoformat(),
+        "lastSeen": instant_text(input.last_seen),
     }
 
     db.child("presenceV1x0x0XYp2LDwr/" + str(input.uid)).set(x1)
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: from .upsert_presence import UpsertPresence; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter; from firebase_admin.db import Reference; from typing_extensions import Self; import pprint
+Imports: from .units.upsert_presence import UpsertPresence; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from firebase_admin.db import Reference; from primegraph_core import instant_text, instant_value; from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -5558,6 +5386,7 @@ import {
 } from 'firebase/database';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -5685,39 +5514,11 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+function wireInstant(value: unknown): unknown {
+  return value instanceof Date ? value.toISOString() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function TouchPresence(db: Database, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Database, auth: Auth, input: Input): Promise<Output> {
   const x0 = ref(db, '/presenceV1x0x0XYp2LDwr/' + String(input.uid));
   const x1 = await get(x0);
   const x2 = x1.val();
@@ -5726,20 +5527,38 @@ export async function TouchPresence(db: Database, auth: Auth, input: Input): Pro
     throw new Error('no row matched');
   }
 
-  const x3 = wireOf({
+  const x3 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.lastSeen;
+        if (x4 != null) {
+          x3.lastSeen = wireInstant(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )({
     lastSeen: input.seenAt,
     sessions: (x2.sessions ?? 0) + 1,
   }) as Record<string, unknown>;
 
   await update(x0, x3);
 
-  return OutputValidate({ ...x2, ...x3 });
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, { ...x2, ...x3 }, '$'));
 }
+
+export { unit as TouchPresence };
 --- src/connector/DslDatabaseConnectorRtdbConnector/client/index.ts
 export * from './TouchPresence.ts';
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/TouchPresence.ts
 import type { Database } from 'firebase-admin/database';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -5867,39 +5686,11 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+function wireInstant(value: unknown): unknown {
+  return value instanceof Date ? value.toISOString() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function TouchPresence(db: Database, input: Input): Promise<Output> {
+async function unit(db: Database, input: Input): Promise<Output> {
   const x0 = db.ref('/presenceV1x0x0XYp2LDwr/' + String(input.uid));
   const x1 = await x0.get();
   const x2 = x1.val();
@@ -5908,32 +5699,50 @@ export async function TouchPresence(db: Database, input: Input): Promise<Output>
     throw new Error('no row matched');
   }
 
-  const x3 = wireOf({
+  const x3 = (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        const x4 = x3.lastSeen;
+        if (x4 != null) {
+          x3.lastSeen = wireInstant(x4);
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )({
     lastSeen: input.seenAt,
     sessions: (x2.sessions ?? 0) + 1,
   }) as Record<string, unknown>;
 
   await x0.update(x3);
 
-  return OutputValidate({ ...x2, ...x3 });
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, { ...x2, ...x3 }, '$'));
 }
+
+export { unit as TouchPresence };
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/index.ts
 export * from './TouchPresence.ts';
 ```
-Imports: import { get, ref, update, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import type { Database } from 'firebase-admin/database';
+Imports: import { get, ref, update, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Database } from 'firebase-admin/database';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorRtdbConnector/TouchPresence.kt
 package com.github.primegraph.dsldatabaseconnectorrtdbconnector.DslDatabaseConnectorRtdbConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
-import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.OffsetDateTime
-import java.util.UUID
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
@@ -6042,53 +5851,26 @@ object TouchPresence {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
-
-    private fun instantOf(text: String, format: String): java.time.OffsetDateTime =
-        if (format == "date") {
-            java.time.LocalDate.parse(text.substringBefore('T'))
-                .atStartOfDay(java.time.ZoneOffset.UTC)
-                .toOffsetDateTime()
-        } else {
-            java.time.OffsetDateTime.parse(text)
-        }
-
-    private fun valueOf(value: Any?, formats: Map<List<String>, String>, path: List<String>): Any? {
-        val x1 = formatAt(formats, path)
-
-        return when (value) {
-            is UUID -> value.toString()
-            is OffsetDateTime -> wireInstant(value, x1)
-            is String -> if (x1 == null) value else valueOf(instantOf(value, x1), formats, path)
-            is LocalDate -> value.toString()
-            is BigDecimal -> value.toString()
-            is List<*> -> value.map { x2 -> valueOf(x2, formats, path + "[]") }
-            is Map<*, *> -> value.entries.associate { (x2, x3) ->
-                x2.toString() to valueOf(x3, formats, path + x2.toString())
+    private fun storedRow(x0: Map<String, Any?>): Map<String, Any?> =
+        writtenRow(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["lastSeen"]
+                if (x4 != null) {
+                    x3["lastSeen"] = wireDateTime(instantOfMoment(x4))
+                }
+                return x3
             }
-            is Boolean, is Number -> value
-            else -> value?.let { x4 -> jsonElementOfSerializable(x4) }
-                ?.let { x5 -> valueOf(plainOf(x5), formats, path) }
-                ?: value
-        }
-    }
+        }.x1(x0))
 
-    private fun valuesOf(
-        row: Map<String, Any?>,
-        formats: Map<List<String>, String>,
-    ): Map<String, Any?> = row.mapValues { (x1, x2) -> valueOf(x2, formats, listOf(x1)) }
+    private fun writtenRow(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 } ?: emptyMap()
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
-        } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
-        }
+    private fun instantOfMoment(value: Any): Any =
+        if (value is String) java.time.OffsetDateTime.parse(value) else value
+
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
 
     private fun nodeOf(value: Any?): Map<String, Any?>? =
         (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 }
@@ -6129,10 +5911,10 @@ object TouchPresence {
             throw DslThrow(DslError("NO_ROW_MATCHED", "no row matched"))
         }
 
-        val x3: Map<String, Any?> = valuesOf(mapOf(
+        val x3: Map<String, Any?> = storedRow(mapOf(
             "lastSeen" to input.seenAt,
             "sessions" to (((x2["sessions"] as? Long) ?: 0L) + 1L),
-        ), mapOf(listOf("lastSeen") to "date-time"))
+        ))
 
         x0.updateChildren(x3).await()
 
@@ -6140,7 +5922,8 @@ object TouchPresence {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import java.math.BigDecimal; import java.time.LocalDate; import java.time.OffsetDateTime; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorRtdbConnector/TouchPresence.swift
@@ -6227,13 +6010,15 @@ public enum TouchPresence {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -6249,86 +6034,37 @@ public enum TouchPresence {
         return String(describing: value ?? "")
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func instantOf(_ text: String, _ format: String) -> Date {
-        if format == "date" {
-            return Date(
-                timeIntervalSince1970: Double(
-                    (try? Runtime.parseTime(text, "ISO_DATE")) ?? 0
-                ) / 1000.0
-            )
-        }
-
-        return (Date(
-            timeIntervalSince1970: Double((try? Runtime.parseTime(text, "ISO")) ?? 0) / 1000.0
-        ))
-    }
-
-    private static func valueOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String]
-    ) -> Any {
-        if let x1 = value as? UUID {
-            return x1.uuidString.lowercased()
-        }
-
-        if let x2 = value as? Date {
-            return wireInstant(x2, formatAt(formats, path))
-        }
-
-        if let x3 = value as? String, let x4 = formatAt(formats, path) {
-            return wireInstant(instantOf(x3, x4), x4)
-        }
-
-        if let x5 = value as? [Any] {
-            return x5.map { x6 in valueOf(x6, formats, path + ["[]"]) }
-        }
-
-        if let x7 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x7.map { x8 in
-                    (x8.key, valueOf(x8.value, formats, path + [x8.key]))
+    private static func storedRow(_ x0: [String: Any]) -> [String: Any] {
+        return ({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        if value is String || value is NSNumber || value is NSNull {
-            return value ?? NSNull()
-        }
-
-        if let x9 = value as? Encodable,
-            let x10 = try? Runtime.jsonEncoder().encode(x9),
-            let x11 = try? JSONSerialization.jsonObject(with: x10, options: [.fragmentsAllowed]) {
-            return valueOf(x11, formats, path)
-        }
-
-        return value ?? NSNull()
+                if let x4 = x3["lastSeen"], !(x4 is NSNull) {
+                    x3["lastSeen"] = Self.wireDateTime(Self.instantOfMoment(x4))
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0)) as? [String: Any] ?? x0
     }
 
-    private static func valuesOf(
-        _ row: [String: Any],
-        _ formats: [[String]: String]
-    ) -> [String: Any] {
-        return Dictionary(
-            uniqueKeysWithValues: row.map { x1 in (x1.key, valueOf(x1.value, formats, [x1.key])) }
-        )
-    }
-
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func instantOfMoment(_ value: Any) -> Any {
+        if let x1 = value as? String {
+            return (Date(
+                timeIntervalSince1970: Double((try? Runtime.parseTime(x1, "ISO")) ?? 0) / 1000.0
+            ))
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
+    }
+
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
+        }
+
+        return value
     }
 
     private static func rowOf(_ value: Any?) -> [String: Any]? {
@@ -6344,7 +6080,7 @@ public enum TouchPresence {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -6366,10 +6102,12 @@ public enum TouchPresence {
             throw DslError(code: "NO_ROW_MATCHED", payload: "no row matched")
         }
 
-        let x3: [String: Any] = valuesOf([
-            "lastSeen": input.seenAt,
-            "sessions": ((x2["sessions"] as? Int64) ?? 0) + 1,
-        ], [["lastSeen"]: "date-time"])
+        let x3: [String: Any] = storedRow(
+            ([
+                "lastSeen": input.seenAt,
+                "sessions": ((x2["sessions"] as? Int64) ?? 0) + 1,
+            ] as [String: Any?]).compactMapValues { $0 }
+        )
 
         try await x0.updateChildValues(x3)
 
@@ -6380,7 +6118,7 @@ public enum TouchPresence {
 }
 ```
 Imports: import FirebaseAuth; import FirebaseDatabase; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: formatTime, jsonDecoder, jsonEncoder, jsonTypeName, parseInstant, parseTime, validationError
+Runtime helpers: formatTime, jsonDecoder, jsonTypeName, parseInstant, parseTime, validationError
 ##### operation.rtdb.update (TouchPresence (dsl-database-connector-rtdb-go-python))
 DSL:
 ```
@@ -6427,6 +6165,7 @@ import (
 	"errors"
 	"firebase.google.com/go/v4/db"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
 	"maps"
 	"time"
 )
@@ -6457,7 +6196,7 @@ func TouchPresence(
 		return
 	}
 
-	x42 := AsInt64(x2["sessions"])
+	x42 := runtime.AsInt64(x2["sessions"])
 
 	x3 := map[string]any{
 		"lastSeen": input.SeenAt,
@@ -6473,8 +6212,8 @@ func TouchPresence(
 	x7["lastSeen"] = x3["lastSeen"]
 	x7["sessions"] = x3["sessions"]
 
-	err = ValidateValue(x7, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x7, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -6495,7 +6234,7 @@ func TouchPresence(
 
 	return
 }
---- connector/DslDatabaseConnectorRtdbGoPythonConnector/server/utils.go
+--- runtime/runtime.go
 func AsInt64(v any) int64 {
 	switch x := v.(type) {
 	case int64:
@@ -6531,14 +6270,15 @@ func AsInt64(v any) int64 {
 	return 0
 }
 ```
-Imports: import "context"; import "encoding/json"; import "errors"; import "firebase.google.com/go/v4/db"; import "fmt"; import "maps"; import "time"; import "math"; import "reflect"
+Imports: import "context"; import "encoding/json"; import "errors"; import "firebase.google.com/go/v4/db"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"; import "maps"; import "time"; import "math"; import "reflect"
+Runtime helpers: AsInt64, Schema, SchemaSet, ValidateValue, go
 Python:
 ```
 --- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/__init__.py
-from .touch_presence import TouchPresence
+from .units.touch_presence import TouchPresence
 ...
     'TouchPresence',
---- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/touch_presence.py
+--- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/units/touch_presence.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
@@ -6546,11 +6286,21 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    StrictStr,
+    TypeAdapter,
+)
 
 from firebase_admin.db import Reference
+from primegraph_core import instant_text, instant_value
+from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -6562,7 +6312,11 @@ class Input(BaseModel):
     Input
     """
     uid: StrictStr
-    seen_at: datetime = Field(..., validation_alias="seenAt", serialization_alias="seenAt")
+    seen_at: Annotated[
+        datetime,
+        BeforeValidator(instant_value),
+        PlainSerializer(instant_text, return_type=str, when_used="json"),
+    ] = Field(..., validation_alias="seenAt", serialization_alias="seenAt")
     __properties: ClassVar[List[str]] = ["uid", "seenAt"]
 
     model_config = ConfigDict(
@@ -6580,7 +6334,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -6589,25 +6343,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -6688,15 +6426,16 @@ async def TouchPresence(db: Reference, input: Input) -> Output:
         raise ValueError("no row matched")
 
     x3 = {
-        "lastSeen": input.seen_at.isoformat(),
+        "lastSeen": instant_text(input.seen_at),
         "sessions": (x2.get("sessions", 0) + 1),
     }
 
     x0.update(x3)
 
-    return _validate_output({**x2, **x3})
+    return _validate_output(runtime.validate_schema(Dict[str, Any], {**x2, **x3}))
 ```
-Imports: from .touch_presence import TouchPresence; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter; from firebase_admin.db import Reference; from typing_extensions import Self; import pprint
+Imports: from .units.touch_presence import TouchPresence; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from firebase_admin.db import Reference; from primegraph_core import instant_text, instant_value; from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "a "update" by filter must declare a limit": A write selected by `where` is always bounded: add `limit`, or address one row with `key`.
@@ -6834,6 +6573,7 @@ import {
 } from 'firebase/database';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -6961,7 +6701,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function DeleteMessage(db: Database, auth: Auth, input: Input): Promise<Output | null> {
+async function unit(db: Database, auth: Auth, input: Input): Promise<Output | null> {
   const x0 = ref(db, '/roomsV1x0x0XYp2LDwr/' + String(input.roomId) + '/roomMessages/' + String(input.messageId));
   const x1 = await get(x0);
   const x2 = x1.val();
@@ -6972,13 +6712,16 @@ export async function DeleteMessage(db: Database, auth: Auth, input: Input): Pro
 
   await remove(x0);
 
-  return OutputValidate(x2);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as DeleteMessage };
 --- src/connector/DslDatabaseConnectorRtdbConnector/client/index.ts
 export * from './DeleteMessage.ts';
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/DeleteMessage.ts
 import type { Database } from 'firebase-admin/database';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -7106,7 +6849,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function DeleteMessage(db: Database, input: Input): Promise<Output | null> {
+async function unit(db: Database, input: Input): Promise<Output | null> {
   const x0 = db.ref('/roomsV1x0x0XYp2LDwr/' + String(input.roomId) + '/roomMessages/' + String(input.messageId));
   const x1 = await x0.get();
   const x2 = x1.val();
@@ -7117,18 +6860,25 @@ export async function DeleteMessage(db: Database, input: Input): Promise<Output 
 
   await x0.remove();
 
-  return OutputValidate(x2);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as DeleteMessage };
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/index.ts
 export * from './DeleteMessage.ts';
 ```
-Imports: import { get, ref, remove, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import type { Database } from 'firebase-admin/database';
+Imports: import { get, ref, remove, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Database } from 'firebase-admin/database';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorRtdbConnector/DeleteMessage.kt
 package com.github.primegraph.dsldatabaseconnectorrtdbconnector.DslDatabaseConnectorRtdbConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
@@ -7289,7 +7039,8 @@ object DeleteMessage {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorRtdbConnector/DeleteMessage.swift
@@ -7335,13 +7086,15 @@ public enum DeleteMessage {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -7374,7 +7127,7 @@ public enum DeleteMessage {
             return nil
         }
 
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -7454,6 +7207,7 @@ import {
 } from 'firebase/database';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -7593,7 +7347,7 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function PurgeRoomMessages(db: Database, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Database, auth: Auth, input: Input): Promise<Output> {
   const x1 = await get(query(
     ref(db, '/roomsV1x0x0XYp2LDwr/' + String(input.roomId) + '/roomMessages'),
     limitToFirst(Number(100)),
@@ -7608,13 +7362,16 @@ export async function PurgeRoomMessages(db: Database, auth: Auth, input: Input):
 
   await update(ref(db, '/'), x3);
 
-  return OutputValidate({ count: x2.length });
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, { count: x2.length }, '$'));
 }
+
+export { unit as PurgeRoomMessages };
 --- src/connector/DslDatabaseConnectorRtdbConnector/client/index.ts
 export * from './PurgeRoomMessages.ts';
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/PurgeRoomMessages.ts
 import type { Database } from 'firebase-admin/database';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -7754,7 +7511,7 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function PurgeRoomMessages(db: Database, input: Input): Promise<Output> {
+async function unit(db: Database, input: Input): Promise<Output> {
   const x1 = await db.ref('/roomsV1x0x0XYp2LDwr/' + String(input.roomId) + '/roomMessages')
     .limitToFirst(Number(100)).get();
   const x2 = Object.values<any>(x1.val() ?? {});
@@ -7767,18 +7524,25 @@ export async function PurgeRoomMessages(db: Database, input: Input): Promise<Out
 
   await db.ref('/').update(x3);
 
-  return OutputValidate({ count: x2.length });
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, { count: x2.length }, '$'));
 }
+
+export { unit as PurgeRoomMessages };
 --- src/connector/DslDatabaseConnectorRtdbConnector/server/index.ts
 export * from './PurgeRoomMessages.ts';
 ```
-Imports: import { get, limitToFirst, query, ref, update, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import type { Database } from 'firebase-admin/database';
+Imports: import { get, limitToFirst, query, ref, update, type Database } from 'firebase/database';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Database } from 'firebase-admin/database';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorRtdbConnector/PurgeRoomMessages.kt
 package com.github.primegraph.dsldatabaseconnectorrtdbconnector.DslDatabaseConnectorRtdbConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.FirebaseDatabase
@@ -7890,7 +7654,24 @@ object PurgeRoomMessages {
         }
 
         fun check2(value: JsonElement, path: String) {
+            refuseNonFinite(value, path)
             val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+        }
+
+        private fun refuseNonFinite(value: JsonElement, path: String) {
+            if (
+                value is JsonPrimitive &&
+                value !is JsonNull &&
+                !value.isString &&
+                value.content in setOf("NaN", "Infinity", "-Infinity")
+            ) {
+                throw DslThrow(
+                    DslError(
+                        code = "NON_FINITE_NUMBER",
+                        payload = path + ": " + value.content + " has no decimal representation",
+                    ),
+                )
+            }
         }
 
         private fun longOf(value: JsonElement): Long? =
@@ -7969,7 +7750,8 @@ object PurgeRoomMessages {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.database.FirebaseDatabase; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorRtdbConnector/PurgeRoomMessages.swift
@@ -8036,40 +7818,43 @@ public enum PurgeRoomMessages {
         )
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["count"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/count",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["count"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["count"] {
+                try check2(x3, path + "/count")
+            }
         }
-        if x1["count"] == nil {
-            throw Runtime.validationError(
-                path: path + "/count",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["count"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["count"] {
-            try OutputValidate1(x3, path + "/count")
-        }
-    }
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard Runtime.isJsonInteger(value) else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "integer",
-                actual: Runtime.jsonTypeName(value)
-            )
+        static func check2(_ value: Any?, _ path: String) throws {
+            try Runtime.refuseNonFinite(value, path)
+            guard Runtime.isJsonInteger(value) else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "integer",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -8098,7 +7883,7 @@ public enum PurgeRoomMessages {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -8135,7 +7920,7 @@ public enum PurgeRoomMessages {
 }
 ```
 Imports: import FirebaseAuth; import FirebaseDatabase; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: isJsonInteger, jsonDecoder, jsonTypeName, validationError
+Runtime helpers: isJsonInteger, jsonDecoder, jsonTypeName, refuseNonFinite, validationError
 ##### operation.rtdb.delete (DeleteMessage (dsl-database-connector-rtdb-go-python))
 DSL:
 ```
@@ -8173,6 +7958,7 @@ import (
 	"encoding/json"
 	"firebase.google.com/go/v4/db"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
 )
 
 func DeleteMessage(
@@ -8205,8 +7991,8 @@ func DeleteMessage(
 		return
 	}
 
-	err = ValidateValue(x2, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x2, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -8228,25 +8014,27 @@ func DeleteMessage(
 	return
 }
 ```
-Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"
+Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
+Runtime helpers: Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/__init__.py
-from .delete_message import DeleteMessage
+from .units.delete_message import DeleteMessage
 ...
     'DeleteMessage',
---- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/delete_message.py
+--- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/units/delete_message.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Any, ClassVar, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter
 
 from firebase_admin.db import Reference
+from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -8280,7 +8068,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -8289,25 +8077,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -8380,7 +8152,7 @@ def _zero_output() -> Output:
     return {}
 
 
-async def DeleteMessage(db: Reference, input: Input) -> Output | None:
+async def DeleteMessage(db: Reference, input: Input) -> Optional[Output]:
     x0 = db.child(
         "roomsV1x0x0XYp2LDwr/" + str(input.room_id) + "/roomMessages/" + str(input.message_id)
     )
@@ -8391,9 +8163,10 @@ async def DeleteMessage(db: Reference, input: Input) -> Output | None:
 
     x0.delete()
 
-    return _validate_output(x2)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x2))
 ```
-Imports: from .delete_message import DeleteMessage; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter; from firebase_admin.db import Reference; from typing_extensions import Self; import pprint
+Imports: from .units.delete_message import DeleteMessage; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter; from firebase_admin.db import Reference; from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.rtdb.delete (PurgeRoomMessages (dsl-database-connector-rtdb-go-python))
 DSL:
 ```
@@ -8436,6 +8209,7 @@ import (
 	"encoding/json"
 	"firebase.google.com/go/v4/db"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
 )
 
 func PurgeRoomMessages(
@@ -8491,12 +8265,12 @@ func PurgeRoomMessages(
 		"count": len(x1),
 	}
 
-	err = ValidateValue(x8, &SchemaSet{
-		Root: &Schema{
+	err = runtime.ValidateValue(x8, &runtime.SchemaSet{
+		Root: &runtime.Schema{
 			Type:     "object",
 			Closed:   true,
 			Required: []string{"count"},
-			Properties: map[string]*Schema{
+			Properties: map[string]*runtime.Schema{
 				"count": {Type: "integer"},
 			},
 		},
@@ -8521,30 +8295,38 @@ func PurgeRoomMessages(
 	return
 }
 ```
-Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"
+Imports: import "context"; import "encoding/json"; import "firebase.google.com/go/v4/db"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorrtdbgopythonconnector/runtime"
+Runtime helpers: Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/__init__.py
-from .purge_room_messages import PurgeRoomMessages
+from .units.purge_room_messages import PurgeRoomMessages
 ...
     'PurgeRoomMessages',
---- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/purge_room_messages.py
+--- src/connector/DslDatabaseConnectorRtdbGoPythonConnector/server/units/purge_room_messages.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, StrictStr
 
 from firebase_admin.db import Reference
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['PurgeRoomMessages']
+
+
+class Validators:
+    class Check1(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        count: Annotated[StrictInt, BeforeValidator(whole_int)]
 
 
 class Input(BaseModel):
@@ -8569,7 +8351,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -8578,25 +8360,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -8660,7 +8426,7 @@ class Output(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -8669,25 +8435,9 @@ class Output(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -8742,9 +8492,10 @@ async def PurgeRoomMessages(db: Reference, input: Input) -> Output:
 
     db.update(x3)
 
-    return Output.validate_value({"count": len(x1)})
+    return Output.validate_value(runtime.validate_schema(Validators.Check1, {"count": len(x1)}))
 ```
-Imports: from .purge_room_messages import PurgeRoomMessages; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, StrictStr; from firebase_admin.db import Reference; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: from .units.purge_room_messages import PurgeRoomMessages; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StrictInt, StrictStr; from firebase_admin.db import Reference; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorrtdbgopythonconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -8787,8 +8538,9 @@ asked. Every kind carries
 `kind`, `input`, `output` and `access`; every field of the kind is present (an absent filter is
 `where: null`, an absent projection `select: []`, no relation read `include: {}`). The target is
 always `<versionId>.yaml#/Name` of a direct database dependency; a physical table name never
-appears. The node name is PascalCase, unique in the graph, named after what the operation does,
-and comes from `peano` for a new operation.
+appears. The node name is PascalCase, unique in the graph and apart from every other in more than
+letter case or separators, named after what the operation does, and comes from `peano` for a new
+operation.
 
 ### The envelope of an operation
 
@@ -8954,11 +8706,13 @@ in deployed function names, which is where its rules come from.
   (extend past the ending: `UserCollection`, not `UserModels`).
 - `backendNode`, `frontendNode` (a block, program, transport or transport event): PascalCase,
   only `A-Z a-z 0-9 _ -` (no dot), at most 48 characters, unique in the whole graph together with
-  every step name.
+  every step name. A block, program or transport name is a letter, then letters, digits
+  and `_`, or it is refused with
+  `Name "X" must start with a letter and hold only letters, digits and underscores`.
 - `step`: letter-initial, then letters, digits, `_`, `-`; at most 48 characters; unique in the
   graph.
-- `variable` (an `assign` name, a loop value or index, a `catch` error name): letter-initial,
-  then letters, digits, `_`, `-`.
+- `variable` (an `assign` name, a call `result`, a response variable, a loop value or index, a
+  `catch` error name): letter-initial, then letters, digits, `_`; never a hyphen.
 
 The 48-character cap exists because deployed function names are built from these names and must
 stay under the platform's 63-character limit.
@@ -8966,7 +8720,7 @@ stay under the platform's 63-character limit.
 Several hundred identifiers are reserved because they are keywords or built-in types of a target
 language or names the compiler emits beside a node: `Error`, `Response`, `Request`, `Result`,
 `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State`, `Transport`,
-`Index`, `Utils`, `Runtime`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
+`Index`, `Utils`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
 Treat the list as unknowable: qualify with the domain instead of shortening (`PaymentError`, not
 `Error`); `return_result` checks it.
 
@@ -9003,8 +8757,8 @@ declaration is needed (`schema must define at least one meaningful declaration`)
 `format` is a closed list (`"format" must be one of [...]`): `int32`, `int64` on `integer`;
 `float`, `double` on `number`; `byte`, `binary`, `file`, `date`, `date-time`, `email`,
 `password`, `uuid`, `uri`, `hostname`, `ipv4`, `ipv6` on `string`. `uuid`, `date`, `date-time`
-are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `file` a
-file with a name and a MIME type.
+are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `byte` is
+base64 text (a string), `file` a file with a name and a MIME type.
 
 ## enum and default
 
@@ -9046,6 +8800,11 @@ file with a name and a MIME type.
 - At most one of `allOf`, `anyOf`, `oneOf` on a node (`only one of allOf, anyOf, oneOf can be
   present (found: <keys>)`), each with at least one member (`"allOf" must contain at least 1
   items`). `allOf` chains may not form a cycle (`cyclic allOf chain detected: A → B → A`).
+- In a models graph a member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map or any other unnamed shape is
+  refused (`branch <i> of oneOf is an inline array, which a union cannot declare: declare the
+  array as a named schema and refer to it with $ref`). Declare it as a schema of its own and
+  refer to it with `$ref`. A typed slot of a block keeps such a member.
 - `not` combines with neither `$ref` nor `type`: `not cannot be combined with $ref`, `not should
   not be combined with type at the same level`.
 - `discriminator` only beside `oneOf` or `anyOf` (`discriminator is only allowed with oneOf or
@@ -9186,7 +8945,7 @@ Schemas the product accepts (refs in the stored form `#/Name`):
 
 - `entity-row-not-object`, refused with "Row schema does not resolve to an object schema": `schema` points at something that is not an object: an unknown `$ref`, or a scalar. A row is always an object: write `type: object` with `properties`, or point `$ref` at a model of a models graph dependency that is one.
 - `entity-key-empty`, refused with "Entity must declare at least one key field": `key` is empty. Name the schema field that identifies a row.
-- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name. Node names are unique in the graph: choose another name.
+- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name, or names apart only by letter case or separators, which emit onto one file. Node names are unique in the graph: choose another name.
 - `entity-store-name-clash`, refused with "Name "order_tags" is stored as "orderTags", which "OrderTags" already claims": Two node names fold to the same store spelling. Rename one of them.
 - `entity-name-too-long`, refused with "Name "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" is too long for store "convex": its Convex table name reaches 65 of 64 characters with the longest version suffix. Shorten the name by 1 characters": The store name carries the published version and a short graph hash after the node name, and the whole must fit the store limit. Shorten the node name by at least the characters the message names.
 - `entity-name-without-letters`, refused with "Name "_-_" has no letter or digit for store "firestore" to spell it with": The store spells a name from its letters and digits only. Give the node a name with letters.

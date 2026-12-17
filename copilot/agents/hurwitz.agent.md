@@ -58,7 +58,7 @@ The client's explicit choice always wins over the default: a client who names an
 
 Inside a cloud the parts have to fit each other, and the dispatchers of the client SDK decide how a backend function is declared. These are read from the extension registry of the product:
 - Firebase, a client calling this project's own backend: `firebase.functions.httpsCallable` reaches only `httpsOnCall` events of a `firebase-functions` transport.
-- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
+- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport; `firebase.functions.deleteTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
 - Supabase, a client calling this project's own backend: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport; `supabase.functions.invokeStream` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Supabase, the backend calling its own functions: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Convex, a client calling this project's own backend: `convex.functions.query` reaches only `query` events of a `convex-functions` transport; `convex.functions.mutation` reaches only `mutation` events of a `convex-functions` transport; `convex.functions.action` reaches only `action` events of a `convex-functions` transport.
@@ -299,6 +299,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/GetInvoice.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -420,22 +421,29 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function GetInvoice(client: SupabaseClient<any, string>, input: Input): Promise<Output | null> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output | null> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('get_invoice_v1x0x0_xv2n4m74', {
-    p_invoiceId: input.invoiceId,
+    p_invoiceId: x0.invoiceId,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return x1.data !== null && x1.data !== undefined ? OutputValidate(x1.data) : null;
+  return x1.data !== null && x1.data !== undefined
+    ? OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'))
+    : null;
 }
+
+export { unit as GetInvoice };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './GetInvoice.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/GetInvoice.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -557,21 +565,28 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function GetInvoice(client: SupabaseClient<any, string>, input: Input): Promise<Output | null> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output | null> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('get_invoice_v1x0x0_xv2n4m74', {
-    p_invoiceId: input.invoiceId,
+    p_invoiceId: x0.invoiceId,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return x1.data !== null && x1.data !== undefined ? OutputValidate(x1.data) : null;
+  return x1.data !== null && x1.data !== undefined
+    ? OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'))
+    : null;
 }
+
+export { unit as GetInvoice };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './GetInvoice.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/get_invoice_v1x0x0_xv2n4m74.sql
@@ -624,7 +639,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/GetInvoice.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -760,7 +778,7 @@ object GetInvoice {
             "get_invoice_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_invoiceId" to x1.getValue("invoiceId"),
+                    "p_invoiceId" to (x1["invoiceId"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -769,7 +787,8 @@ object GetInvoice {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/GetInvoice.swift
@@ -809,13 +828,15 @@ public enum GetInvoice {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -824,7 +845,7 @@ public enum GetInvoice {
             return nil
         }
 
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -955,18 +976,19 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .get_invoice import GetInvoice
+from .units.get_invoice import GetInvoice
 ...
     'GetInvoice',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/get_invoice.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/get_invoice.py
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter
 
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -978,11 +1000,10 @@ class Input(BaseModel):
     """
     Input
     """
-    invoice_id: StrictStr = Field(
+    invoice_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="invoiceId",
         serialization_alias="invoiceId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     __properties: ClassVar[List[str]] = ["invoiceId"]
 
@@ -994,12 +1015,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("invoice_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -1007,7 +1022,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -1016,25 +1031,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -1105,14 +1104,19 @@ def _zero_output() -> Output:
     return {}
 
 
-async def GetInvoice(client: Client, input: Input) -> Output | None:
+async def GetInvoice(client: Client, input: Input) -> Optional[Output]:
     x1 = client.rpc("get_invoice_v1x0x0_xv2n4m74", {
         "p_invoiceId": input.invoice_id,
     }).execute()
 
-    return None if x1.data is None else _validate_output(x1.data)
+    return (
+        None
+        if x1.data is None
+        else _validate_output(runtime.validate_schema(Dict[str, Any], x1.data))
+    )
 ```
-Imports: from .get_invoice import GetInvoice; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.get_invoice import GetInvoice; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "output is not compatible with the natural result of "get"": The declared result matches the kind's natural shape: a row for `insert`, `upsert` and a keyed `update`; `{ items, nextCursor }` for `select`; a list of rows for `search`; `{ count }` for a write by filter; the row for `get` and a keyed `delete`, whose absence is in the signature, not in the declared type. Narrowing with `select` narrows the output with it.
@@ -1318,6 +1322,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/ListTenantInvoices.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1456,24 +1461,29 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListTenantInvoices(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('list_tenant_invoices_v1x0x0_xv2n4m74', {
-    p_tenantId: input.tenantId,
-    p_pageSize: input.pageSize,
-    p_cursor: input.cursor,
+    p_tenantId: x0.tenantId,
+    p_pageSize: x0.pageSize,
+    p_cursor: x0.cursor,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as ListTenantInvoices };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './ListTenantInvoices.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/ListTenantInvoices.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1612,23 +1622,28 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListTenantInvoices(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('list_tenant_invoices_v1x0x0_xv2n4m74', {
-    p_tenantId: input.tenantId,
-    p_pageSize: input.pageSize,
-    p_cursor: input.cursor,
+    p_tenantId: x0.tenantId,
+    p_pageSize: x0.pageSize,
+    p_cursor: x0.cursor,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as ListTenantInvoices };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './ListTenantInvoices.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/list_tenant_invoices_v1x0x0_xv2n4m74.sql
@@ -1679,7 +1694,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/ListTenantInvoices.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -1820,9 +1838,9 @@ object ListTenantInvoices {
             "list_tenant_invoices_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_tenantId" to x1.getValue("tenantId"),
-                    "p_pageSize" to x1.getValue("pageSize"),
-                    "p_cursor" to x1.getValue("cursor"),
+                    "p_tenantId" to (x1["tenantId"] ?: JsonNull),
+                    "p_pageSize" to (x1["pageSize"] ?: JsonNull),
+                    "p_cursor" to (x1["cursor"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -1831,7 +1849,8 @@ object ListTenantInvoices {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/ListTenantInvoices.swift
@@ -1880,18 +1899,20 @@ public enum ListTenantInvoices {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -2017,28 +2038,31 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .list_tenant_invoices import ListTenantInvoices
+from .units.list_tenant_invoices import ListTenantInvoices
 ...
     'ListTenantInvoices',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/list_tenant_invoices.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/list_tenant_invoices.py
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
     BeforeValidator,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
     StrictInt,
     StrictStr,
+    StringConstraints,
     TypeAdapter,
-    field_validator,
+    model_serializer,
 )
 
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -2050,11 +2074,10 @@ class Input(BaseModel):
     """
     Input
     """
-    tenant_id: StrictStr = Field(
+    tenant_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="tenantId",
         serialization_alias="tenantId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     page_size: Annotated[StrictInt, BeforeValidator(whole_int)] = Field(
         ...,
@@ -2072,12 +2095,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("tenant_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -2085,7 +2102,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -2094,27 +2111,19 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        if self.cursor is None and "cursor" in self.model_fields_set:
-            _dict['cursor'] = None
-
+    @model_serializer(mode="wrap")
+    def _serialize_wire(
+        self,
+        handler: SerializerFunctionWrapHandler,
+    ) -> Dict[str, Any]:
+        """The fields the model states: an absent one left out, a set null kept."""
+        _dict: Dict[str, Any] = handler(self)
+        if self.cursor is None and "cursor" not in self.model_fields_set:
+            _dict.pop("cursor", None)
         return _dict
 
     @classmethod
@@ -2196,9 +2205,10 @@ async def ListTenantInvoices(client: Client, input: Input) -> Output:
         "p_cursor": input.cursor,
     }).execute()
 
-    return _validate_output(x1.data)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1.data))
 ```
-Imports: from .list_tenant_invoices import ListTenantInvoices; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from primegraph_core import whole_int; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.list_tenant_invoices import ListTenantInvoices; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.supabase.select (ListMyArticles (dsl-database-connector-supabase))
 DSL:
 ```
@@ -2275,6 +2285,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/ListMyArticles.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2394,21 +2405,26 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListMyArticles(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('list_my_articles_v1x0x0_xv2n4m74', {
-    p_pageSize: input.pageSize,
+    p_pageSize: x0.pageSize,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as ListMyArticles };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './ListMyArticles.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/list_my_articles_v1x0x0_xv2n4m74.sql
@@ -2450,7 +2466,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/ListMyArticles.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -2582,7 +2601,7 @@ object ListMyArticles {
             "list_my_articles_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_pageSize" to x1.getValue("pageSize"),
+                    "p_pageSize" to (x1["pageSize"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -2591,7 +2610,8 @@ object ListMyArticles {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/ListMyArticles.swift
@@ -2631,18 +2651,20 @@ public enum ListMyArticles {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -2822,6 +2844,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/ListMyMemberships.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2941,21 +2964,26 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListMyMemberships(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('list_my_memberships_v1x0x0_xv2n4m74', {
-    p_pageSize: input.pageSize,
+    p_pageSize: x0.pageSize,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as ListMyMemberships };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './ListMyMemberships.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/list_my_memberships_v1x0x0_xv2n4m74.sql
@@ -2996,7 +3024,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/ListMyMemberships.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -3128,7 +3159,7 @@ object ListMyMemberships {
             "list_my_memberships_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_pageSize" to x1.getValue("pageSize"),
+                    "p_pageSize" to (x1["pageSize"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -3137,7 +3168,8 @@ object ListMyMemberships {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/ListMyMemberships.swift
@@ -3177,18 +3209,20 @@ public enum ListMyMemberships {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -3380,6 +3414,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/SearchArticles.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -3515,24 +3550,29 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function SearchArticles(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('search_articles_v1x0x0_xv2n4m74', {
-    p_prefix: input.prefix,
-    p_topic: input.topic,
-    p_pageSize: input.pageSize,
+    p_prefix: x0.prefix,
+    p_topic: x0.topic,
+    p_pageSize: x0.pageSize,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as SearchArticles };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './SearchArticles.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/SearchArticles.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -3668,23 +3708,28 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function SearchArticles(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('search_articles_v1x0x0_xv2n4m74', {
-    p_prefix: input.prefix,
-    p_topic: input.topic,
-    p_pageSize: input.pageSize,
+    p_prefix: x0.prefix,
+    p_topic: x0.topic,
+    p_pageSize: x0.pageSize,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as SearchArticles };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './SearchArticles.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/search_articles_v1x0x0_xv2n4m74.sql
@@ -3728,7 +3773,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/SearchArticles.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -3868,9 +3916,9 @@ object SearchArticles {
             "search_articles_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_prefix" to x1.getValue("prefix"),
-                    "p_topic" to x1.getValue("topic"),
-                    "p_pageSize" to x1.getValue("pageSize"),
+                    "p_prefix" to (x1["prefix"] ?: JsonNull),
+                    "p_topic" to (x1["topic"] ?: JsonNull),
+                    "p_pageSize" to (x1["pageSize"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -3879,7 +3927,8 @@ object SearchArticles {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/SearchArticles.swift
@@ -3929,18 +3978,20 @@ public enum SearchArticles {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -4052,15 +4103,15 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .search_articles import SearchArticles
+from .units.search_articles import SearchArticles
 ...
     'SearchArticles',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/search_articles.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/search_articles.py
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -4073,6 +4124,7 @@ from pydantic import (
 )
 
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -4108,7 +4160,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -4117,25 +4169,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -4217,9 +4253,10 @@ async def SearchArticles(client: Client, input: Input) -> Output:
         "p_pageSize": input.page_size,
     }).execute()
 
-    return _validate_output(x1.data)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1.data))
 ```
-Imports: from .search_articles import SearchArticles; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from primegraph_core import whole_int; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.search_articles import SearchArticles; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -4392,6 +4429,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/CreateInvoice.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4540,25 +4578,30 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function CreateInvoice(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('create_invoice_v1x0x0_xv2n4m74', {
-    p_tenantId: input.tenantId,
-    p_number: input.number,
-    p_total: input.total,
-    p_lines: input.lines,
+    p_tenantId: x0.tenantId,
+    p_number: x0.number,
+    p_total: x0.total,
+    p_lines: x0.lines,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as CreateInvoice };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './CreateInvoice.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/CreateInvoice.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4707,24 +4750,29 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function CreateInvoice(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('create_invoice_v1x0x0_xv2n4m74', {
-    p_tenantId: input.tenantId,
-    p_number: input.number,
-    p_total: input.total,
-    p_lines: input.lines,
+    p_tenantId: x0.tenantId,
+    p_number: x0.number,
+    p_total: x0.total,
+    p_lines: x0.lines,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as CreateInvoice };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './CreateInvoice.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/create_invoice_v1x0x0_xv2n4m74.sql
@@ -4775,7 +4823,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/CreateInvoice.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -4927,10 +4978,10 @@ object CreateInvoice {
             "create_invoice_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_tenantId" to x1.getValue("tenantId"),
-                    "p_number" to x1.getValue("number"),
-                    "p_total" to x1.getValue("total"),
-                    "p_lines" to x1.getValue("lines"),
+                    "p_tenantId" to (x1["tenantId"] ?: JsonNull),
+                    "p_number" to (x1["number"] ?: JsonNull),
+                    "p_total" to (x1["total"] ?: JsonNull),
+                    "p_lines" to (x1["lines"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -4939,7 +4990,8 @@ object CreateInvoice {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/CreateInvoice.swift
@@ -4994,18 +5046,20 @@ public enum CreateInvoice {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -5132,15 +5186,15 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .create_invoice import CreateInvoice
+from .units.create_invoice import CreateInvoice
 ...
     'CreateInvoice',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/create_invoice.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/create_invoice.py
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -5148,10 +5202,11 @@ from pydantic import (
     Field,
     StrictFloat,
     StrictStr,
+    StringConstraints,
     TypeAdapter,
-    field_validator,
 )
 
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -5163,11 +5218,10 @@ class Input(BaseModel):
     """
     Input
     """
-    tenant_id: StrictStr = Field(
+    tenant_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="tenantId",
         serialization_alias="tenantId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     number: StrictStr
     total: StrictFloat
@@ -5182,12 +5236,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("tenant_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -5195,7 +5243,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -5204,25 +5252,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -5307,9 +5339,10 @@ async def CreateInvoice(client: Client, input: Input) -> Output:
         "p_lines": input.lines,
     }).execute()
 
-    return _validate_output(x1.data)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1.data))
 ```
-Imports: from .create_invoice import CreateInvoice; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.create_invoice import CreateInvoice; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "children key "Lines" is not an owned relation of "Orders"": `children` is keyed by the name of an entity whose `parent` relation points back at this one.
@@ -5442,6 +5475,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/UpsertCounter.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -5572,23 +5606,28 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function UpsertCounter(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('upsert_counter_v1x0x0_xv2n4m74', {
-    p_tenantId: input.tenantId,
-    p_year: input.year,
+    p_tenantId: x0.tenantId,
+    p_year: x0.year,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as UpsertCounter };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './UpsertCounter.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/UpsertCounter.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -5719,22 +5758,27 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function UpsertCounter(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('upsert_counter_v1x0x0_xv2n4m74', {
-    p_tenantId: input.tenantId,
-    p_year: input.year,
+    p_tenantId: x0.tenantId,
+    p_year: x0.year,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as UpsertCounter };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './UpsertCounter.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/upsert_counter_v1x0x0_xv2n4m74.sql
@@ -5764,7 +5808,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/UpsertCounter.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -5901,8 +5948,8 @@ object UpsertCounter {
             "upsert_counter_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_tenantId" to x1.getValue("tenantId"),
-                    "p_year" to x1.getValue("year"),
+                    "p_tenantId" to (x1["tenantId"] ?: JsonNull),
+                    "p_year" to (x1["year"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -5911,7 +5958,8 @@ object UpsertCounter {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/UpsertCounter.swift
@@ -5956,18 +6004,20 @@ public enum UpsertCounter {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -6050,15 +6100,15 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .upsert_counter import UpsertCounter
+from .units.upsert_counter import UpsertCounter
 ...
     'UpsertCounter',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/upsert_counter.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/upsert_counter.py
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -6067,11 +6117,12 @@ from pydantic import (
     Field,
     StrictInt,
     StrictStr,
+    StringConstraints,
     TypeAdapter,
-    field_validator,
 )
 
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -6083,11 +6134,10 @@ class Input(BaseModel):
     """
     Input
     """
-    tenant_id: StrictStr = Field(
+    tenant_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="tenantId",
         serialization_alias="tenantId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     year: Annotated[StrictInt, BeforeValidator(whole_int)]
     __properties: ClassVar[List[str]] = ["tenantId", "year"]
@@ -6100,12 +6150,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("tenant_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -6113,7 +6157,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -6122,25 +6166,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -6219,9 +6247,10 @@ async def UpsertCounter(client: Client, input: Input) -> Output:
         "p_year": input.year,
     }).execute()
 
-    return _validate_output(x1.data)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1.data))
 ```
-Imports: from .upsert_counter import UpsertCounter; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from primegraph_core import whole_int; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.upsert_counter import UpsertCounter; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -6381,6 +6410,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/BumpCounter.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -6511,23 +6541,28 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function BumpCounter(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('bump_counter_v1x0x0_xv2n4m74', {
-    p_tenantId: input.tenantId,
-    p_year: input.year,
+    p_tenantId: x0.tenantId,
+    p_year: x0.year,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as BumpCounter };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './BumpCounter.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/BumpCounter.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -6658,22 +6693,27 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function BumpCounter(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('bump_counter_v1x0x0_xv2n4m74', {
-    p_tenantId: input.tenantId,
-    p_year: input.year,
+    p_tenantId: x0.tenantId,
+    p_year: x0.year,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as BumpCounter };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './BumpCounter.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/bump_counter_v1x0x0_xv2n4m74.sql
@@ -6707,7 +6747,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/BumpCounter.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -6844,8 +6887,8 @@ object BumpCounter {
             "bump_counter_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_tenantId" to x1.getValue("tenantId"),
-                    "p_year" to x1.getValue("year"),
+                    "p_tenantId" to (x1["tenantId"] ?: JsonNull),
+                    "p_year" to (x1["year"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -6854,7 +6897,8 @@ object BumpCounter {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/BumpCounter.swift
@@ -6899,18 +6943,20 @@ public enum BumpCounter {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -7001,15 +7047,15 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .bump_counter import BumpCounter
+from .units.bump_counter import BumpCounter
 ...
     'BumpCounter',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/bump_counter.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/bump_counter.py
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -7018,11 +7064,12 @@ from pydantic import (
     Field,
     StrictInt,
     StrictStr,
+    StringConstraints,
     TypeAdapter,
-    field_validator,
 )
 
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -7034,11 +7081,10 @@ class Input(BaseModel):
     """
     Input
     """
-    tenant_id: StrictStr = Field(
+    tenant_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="tenantId",
         serialization_alias="tenantId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     year: Annotated[StrictInt, BeforeValidator(whole_int)]
     __properties: ClassVar[List[str]] = ["tenantId", "year"]
@@ -7051,12 +7097,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("tenant_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -7064,7 +7104,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -7073,25 +7113,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -7170,9 +7194,10 @@ async def BumpCounter(client: Client, input: Input) -> Output:
         "p_year": input.year,
     }).execute()
 
-    return _validate_output(x1.data)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1.data))
 ```
-Imports: from .bump_counter import BumpCounter; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from primegraph_core import whole_int; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.bump_counter import BumpCounter; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.supabase.update (VoidStaleInvoices (dsl-database-connector-supabase))
 DSL:
 ```
@@ -7260,6 +7285,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/VoidStaleInvoices.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -7410,23 +7436,28 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function VoidStaleInvoices(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('void_stale_invoices_v1x0x0_xv2n4m74', {
-    p_tenantId: input.tenantId,
-    p_before: input.before,
+    p_tenantId: x0.tenantId,
+    p_before: x0.before,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as VoidStaleInvoices };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './VoidStaleInvoices.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/VoidStaleInvoices.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -7577,22 +7608,27 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function VoidStaleInvoices(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('void_stale_invoices_v1x0x0_xv2n4m74', {
-    p_tenantId: input.tenantId,
-    p_before: input.before,
+    p_tenantId: x0.tenantId,
+    p_before: x0.before,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as VoidStaleInvoices };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './VoidStaleInvoices.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/void_stale_invoices_v1x0x0_xv2n4m74.sql
@@ -7630,7 +7666,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/VoidStaleInvoices.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -7752,7 +7791,24 @@ object VoidStaleInvoices {
         }
 
         fun check2(value: JsonElement, path: String) {
+            refuseNonFinite(value, path)
             val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+        }
+
+        private fun refuseNonFinite(value: JsonElement, path: String) {
+            if (
+                value is JsonPrimitive &&
+                value !is JsonNull &&
+                !value.isString &&
+                value.content in setOf("NaN", "Infinity", "-Infinity")
+            ) {
+                throw DslThrow(
+                    DslError(
+                        code = "NON_FINITE_NUMBER",
+                        payload = path + ": " + value.content + " has no decimal representation",
+                    ),
+                )
+            }
         }
 
         private fun longOf(value: JsonElement): Long? =
@@ -7810,8 +7866,8 @@ object VoidStaleInvoices {
             "void_stale_invoices_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_tenantId" to x1.getValue("tenantId"),
-                    "p_before" to x1.getValue("before"),
+                    "p_tenantId" to (x1["tenantId"] ?: JsonNull),
+                    "p_before" to (x1["before"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -7820,7 +7876,8 @@ object VoidStaleInvoices {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/VoidStaleInvoices.swift
@@ -7932,45 +7989,48 @@ public enum VoidStaleInvoices {
         )
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["count"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/count",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["count"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["count"] {
+                try check2(x3, path + "/count")
+            }
         }
-        if x1["count"] == nil {
-            throw Runtime.validationError(
-                path: path + "/count",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["count"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["count"] {
-            try OutputValidate1(x3, path + "/count")
-        }
-    }
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard Runtime.isJsonInteger(value) else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "integer",
-                actual: Runtime.jsonTypeName(value)
-            )
+        static func check2(_ value: Any?, _ path: String) throws {
+            try Runtime.refuseNonFinite(value, path)
+            guard Runtime.isJsonInteger(value) else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "integer",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -8033,7 +8093,7 @@ end;
 $$;
 ```
 Imports: import Foundation; import PrimeGraphCore; import Runtime; import Supabase
-Runtime helpers: isJsonInteger, jsonDecoder, jsonEncoder, jsonTypeName, parseInstant, validationError
+Runtime helpers: isJsonInteger, jsonDecoder, jsonEncoder, jsonTypeName, parseInstant, refuseNonFinite, validationError
 Python:
 ```
 --- artifacts/sql/functions/void_stale_invoices_v1x0x0_xv2n4m74.sql
@@ -8069,28 +8129,30 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .void_stale_invoices import VoidStaleInvoices
+from .units.void_stale_invoices import VoidStaleInvoices
 ...
     'VoidStaleInvoices',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/void_stale_invoices.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/void_stale_invoices.py
 from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
     BeforeValidator,
     ConfigDict,
     Field,
+    PlainSerializer,
     StrictInt,
     StrictStr,
-    field_validator,
+    StringConstraints,
 )
 
-from primegraph_core import whole_int
+from primegraph_core import instant_text, instant_value, whole_int
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -8098,17 +8160,26 @@ import pprint
 __all__ = ['VoidStaleInvoices']
 
 
+class Validators:
+    class Check1(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        count: Annotated[StrictInt, BeforeValidator(whole_int)]
+
+
 class Input(BaseModel):
     """
     Input
     """
-    tenant_id: StrictStr = Field(
+    tenant_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="tenantId",
         serialization_alias="tenantId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
-    before: datetime
+    before: Annotated[
+        datetime,
+        BeforeValidator(instant_value),
+        PlainSerializer(instant_text, return_type=str, when_used="json"),
+    ]
     __properties: ClassVar[List[str]] = ["tenantId", "before"]
 
     model_config = ConfigDict(
@@ -8119,12 +8190,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("tenant_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -8132,7 +8197,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -8141,25 +8206,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -8225,7 +8274,7 @@ class Output(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -8234,25 +8283,9 @@ class Output(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -8297,12 +8330,13 @@ def _zero_output() -> Output:
 async def VoidStaleInvoices(client: Client, input: Input) -> Output:
     x1 = client.rpc("void_stale_invoices_v1x0x0_xv2n4m74", {
         "p_tenantId": input.tenant_id,
-        "p_before": input.before.isoformat(),
+        "p_before": instant_text(input.before),
     }).execute()
 
-    return Output.validate_value(x1.data)
+    return Output.validate_value(runtime.validate_schema(Validators.Check1, x1.data))
 ```
-Imports: from .void_stale_invoices import VoidStaleInvoices; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from primegraph_core import whole_int; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.void_stale_invoices import VoidStaleInvoices; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from primegraph_core import instant_text, instant_value, whole_int; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "a "update" by filter must declare a limit": A write selected by `where` is always bounded: add `limit`, or address one row with `key`.
@@ -8459,6 +8493,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/DeleteArticle.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -8580,22 +8615,29 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function DeleteArticle(client: SupabaseClient<any, string>, input: Input): Promise<Output | null> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output | null> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('delete_article_v1x0x0_xv2n4m74', {
-    p_articleId: input.articleId,
+    p_articleId: x0.articleId,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return x1.data !== null && x1.data !== undefined ? OutputValidate(x1.data) : null;
+  return x1.data !== null && x1.data !== undefined
+    ? OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'))
+    : null;
 }
+
+export { unit as DeleteArticle };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './DeleteArticle.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/DeleteArticle.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -8717,21 +8759,28 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function DeleteArticle(client: SupabaseClient<any, string>, input: Input): Promise<Output | null> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output | null> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('delete_article_v1x0x0_xv2n4m74', {
-    p_articleId: input.articleId,
+    p_articleId: x0.articleId,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return x1.data !== null && x1.data !== undefined ? OutputValidate(x1.data) : null;
+  return x1.data !== null && x1.data !== undefined
+    ? OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'))
+    : null;
 }
+
+export { unit as DeleteArticle };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './DeleteArticle.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/delete_article_v1x0x0_xv2n4m74.sql
@@ -8764,7 +8813,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/DeleteArticle.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -8900,7 +8952,7 @@ object DeleteArticle {
             "delete_article_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_articleId" to x1.getValue("articleId"),
+                    "p_articleId" to (x1["articleId"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -8909,7 +8961,8 @@ object DeleteArticle {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/DeleteArticle.swift
@@ -8949,13 +9002,15 @@ public enum DeleteArticle {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -8964,7 +9019,7 @@ public enum DeleteArticle {
             return nil
         }
 
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -9055,18 +9110,19 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .delete_article import DeleteArticle
+from .units.delete_article import DeleteArticle
 ...
     'DeleteArticle',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/delete_article.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/delete_article.py
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter
 
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -9078,11 +9134,10 @@ class Input(BaseModel):
     """
     Input
     """
-    article_id: StrictStr = Field(
+    article_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="articleId",
         serialization_alias="articleId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     __properties: ClassVar[List[str]] = ["articleId"]
 
@@ -9094,12 +9149,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("article_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -9107,7 +9156,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -9116,25 +9165,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -9205,14 +9238,19 @@ def _zero_output() -> Output:
     return {}
 
 
-async def DeleteArticle(client: Client, input: Input) -> Output | None:
+async def DeleteArticle(client: Client, input: Input) -> Optional[Output]:
     x1 = client.rpc("delete_article_v1x0x0_xv2n4m74", {
         "p_articleId": input.article_id,
     }).execute()
 
-    return None if x1.data is None else _validate_output(x1.data)
+    return (
+        None
+        if x1.data is None
+        else _validate_output(runtime.validate_schema(Dict[str, Any], x1.data))
+    )
 ```
-Imports: from .delete_article import DeleteArticle; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.delete_article import DeleteArticle; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.supabase.delete (DeleteInvoiceLines (dsl-database-connector-supabase))
 DSL:
 ```
@@ -9281,6 +9319,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/DeleteInvoiceLines.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -9422,22 +9461,27 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function DeleteInvoiceLines(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('delete_invoice_lines_v1x0x0_xv2n4m74', {
-    p_invoiceId: input.invoiceId,
+    p_invoiceId: x0.invoiceId,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as DeleteInvoiceLines };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './DeleteInvoiceLines.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/DeleteInvoiceLines.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -9579,21 +9623,26 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function DeleteInvoiceLines(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('delete_invoice_lines_v1x0x0_xv2n4m74', {
-    p_invoiceId: input.invoiceId,
+    p_invoiceId: x0.invoiceId,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as DeleteInvoiceLines };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './DeleteInvoiceLines.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/delete_invoice_lines_v1x0x0_xv2n4m74.sql
@@ -9629,7 +9678,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/DeleteInvoiceLines.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -9744,7 +9796,24 @@ object DeleteInvoiceLines {
         }
 
         fun check2(value: JsonElement, path: String) {
+            refuseNonFinite(value, path)
             val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+        }
+
+        private fun refuseNonFinite(value: JsonElement, path: String) {
+            if (
+                value is JsonPrimitive &&
+                value !is JsonNull &&
+                !value.isString &&
+                value.content in setOf("NaN", "Infinity", "-Infinity")
+            ) {
+                throw DslThrow(
+                    DslError(
+                        code = "NON_FINITE_NUMBER",
+                        payload = path + ": " + value.content + " has no decimal representation",
+                    ),
+                )
+            }
         }
 
         private fun longOf(value: JsonElement): Long? =
@@ -9802,7 +9871,7 @@ object DeleteInvoiceLines {
             "delete_invoice_lines_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_invoiceId" to x1.getValue("invoiceId"),
+                    "p_invoiceId" to (x1["invoiceId"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -9811,7 +9880,8 @@ object DeleteInvoiceLines {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/DeleteInvoiceLines.swift
@@ -9877,45 +9947,48 @@ public enum DeleteInvoiceLines {
         )
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["count"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/count",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["count"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["count"] {
+                try check2(x3, path + "/count")
+            }
         }
-        if x1["count"] == nil {
-            throw Runtime.validationError(
-                path: path + "/count",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["count"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["count"] {
-            try OutputValidate1(x3, path + "/count")
-        }
-    }
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard Runtime.isJsonInteger(value) else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "integer",
-                actual: Runtime.jsonTypeName(value)
-            )
+        static func check2(_ value: Any?, _ path: String) throws {
+            try Runtime.refuseNonFinite(value, path)
+            guard Runtime.isJsonInteger(value) else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "integer",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -9975,7 +10048,7 @@ end;
 $$;
 ```
 Imports: import Foundation; import PrimeGraphCore; import Runtime; import Supabase
-Runtime helpers: isJsonInteger, jsonDecoder, jsonEncoder, jsonTypeName, validationError
+Runtime helpers: isJsonInteger, jsonDecoder, jsonEncoder, jsonTypeName, refuseNonFinite, validationError
 Python:
 ```
 --- artifacts/sql/functions/delete_invoice_lines_v1x0x0_xv2n4m74.sql
@@ -10009,15 +10082,15 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .delete_invoice_lines import DeleteInvoiceLines
+from .units.delete_invoice_lines import DeleteInvoiceLines
 ...
     'DeleteInvoiceLines',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/delete_invoice_lines.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/delete_invoice_lines.py
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -10026,10 +10099,11 @@ from pydantic import (
     Field,
     StrictInt,
     StrictStr,
-    field_validator,
+    StringConstraints,
 )
 
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -10037,15 +10111,20 @@ import pprint
 __all__ = ['DeleteInvoiceLines']
 
 
+class Validators:
+    class Check1(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        count: Annotated[StrictInt, BeforeValidator(whole_int)]
+
+
 class Input(BaseModel):
     """
     Input
     """
-    invoice_id: StrictStr = Field(
+    invoice_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="invoiceId",
         serialization_alias="invoiceId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     __properties: ClassVar[List[str]] = ["invoiceId"]
 
@@ -10057,12 +10136,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("invoice_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -10070,7 +10143,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -10079,25 +10152,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -10161,7 +10218,7 @@ class Output(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -10170,25 +10227,9 @@ class Output(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -10235,9 +10276,10 @@ async def DeleteInvoiceLines(client: Client, input: Input) -> Output:
         "p_invoiceId": input.invoice_id,
     }).execute()
 
-    return Output.validate_value(x1.data)
+    return Output.validate_value(runtime.validate_schema(Validators.Check1, x1.data))
 ```
-Imports: from .delete_invoice_lines import DeleteInvoiceLines; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from primegraph_core import whole_int; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.delete_invoice_lines import DeleteInvoiceLines; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -10408,6 +10450,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/TopTenants.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -10494,14 +10537,22 @@ function OutputFromJSONTyped(json: any, ignoreDiscriminator: boolean): Output {
   if (!Array.isArray(json)) {
     return [];
   }
-  return json;
+  return ((json) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'tenantId': ((v2['tenantId']).toLowerCase()),
+  'name': v2['name'],
+  'total': v2['total']
+}))(v));
 }
 
 function OutputToJSON(value?: Output | null): any {
   if (value == null) {
     return value;
   }
-  return value;
+  return ((value) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'tenantId': ((v2['tenantId']).toLowerCase()),
+  'name': v2['name'],
+  'total': v2['total']
+}))(v));
 }
 
 const schemaOfOutput: import('zod').ZodType = z.lazy(() =>
@@ -10536,22 +10587,27 @@ function zeroOfOutput(): Output {
   return [];
 }
 
-export async function TopTenants(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('top_tenants_v1x0x0_xv2n4m74', {
-    p_since: input.since,
+    p_since: x0.since,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as TopTenants };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './TopTenants.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/TopTenants.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -10638,14 +10694,22 @@ function OutputFromJSONTyped(json: any, ignoreDiscriminator: boolean): Output {
   if (!Array.isArray(json)) {
     return [];
   }
-  return json;
+  return ((json) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'tenantId': ((v2['tenantId']).toLowerCase()),
+  'name': v2['name'],
+  'total': v2['total']
+}))(v));
 }
 
 function OutputToJSON(value?: Output | null): any {
   if (value == null) {
     return value;
   }
-  return value;
+  return ((value) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'tenantId': ((v2['tenantId']).toLowerCase()),
+  'name': v2['name'],
+  'total': v2['total']
+}))(v));
 }
 
 const schemaOfOutput: import('zod').ZodType = z.lazy(() =>
@@ -10680,21 +10744,26 @@ function zeroOfOutput(): Output {
   return [];
 }
 
-export async function TopTenants(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('top_tenants_v1x0x0_xv2n4m74', {
-    p_since: input.since,
+    p_since: x0.since,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as TopTenants };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './TopTenants.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/top_tenants_v1x0x0_xv2n4m74.sql
@@ -10734,7 +10803,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/TopTenants.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -10749,13 +10821,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.longOrNull
 
 object TopTenants {
     /**
@@ -10788,6 +10856,52 @@ object TopTenants {
     internal fun zeroInput(): Input = Input(
         since = java.time.Instant.EPOCH.atOffset(java.time.ZoneOffset.UTC),
     )
+
+    @JvmInline
+    value class Output(val value: List<Schemas.Schema1>)
+
+    object Schemas {
+        /**
+         * 
+         *
+         * @param tenantId
+         * @param name
+         * @param total
+         */
+        @Serializable
+
+        data class Schema1 (
+
+            @Contextual @SerialName(value = "tenantId")
+            val tenantId: java.util.UUID,
+
+            @SerialName(value = "name")
+            val name: kotlin.String,
+
+            @SerialName(value = "total")
+            val total: kotlin.Double
+
+        ) {
+
+            fun toJson(): String = ktJson.encodeToString(this)
+
+            companion object {
+                fun fromJson(text: String): Schema1 =
+                    ktJson.decodeFromJsonElement(integralJson(text))
+            }
+
+        }
+
+        /**
+         * The zero value of Schema1: every required field at the zero of its
+         * own type, every optional field absent.
+         */
+        internal fun zeroSchema1(): Schema1 = Schema1(
+            tenantId = java.util.UUID(0L, 0L),
+            name = "",
+            total = 0.0,
+        )
+    }
 
     /**
      * Asserts the JSON wire form of Output against its declared schema. Raises a VALIDATION_FAILED
@@ -10858,7 +10972,24 @@ object TopTenants {
         }
 
         fun check5(value: JsonElement, path: String) {
+            refuseNonFinite(value, path)
             val number = decimalOf(value) ?: fail(path, "number", kindOf(value))
+        }
+
+        private fun refuseNonFinite(value: JsonElement, path: String) {
+            if (
+                value is JsonPrimitive &&
+                value !is JsonNull &&
+                !value.isString &&
+                value.content in setOf("NaN", "Infinity", "-Infinity")
+            ) {
+                throw DslThrow(
+                    DslError(
+                        code = "NON_FINITE_NUMBER",
+                        payload = path + ": " + value.content + " has no decimal representation",
+                    ),
+                )
+            }
         }
 
         private fun decimalOf(value: JsonElement): BigDecimal? =
@@ -10899,34 +11030,19 @@ object TopTenants {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun plainOf(value: JsonElement): Any? = when (value) {
-        is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
-        is JsonArray -> value.map { x1 -> plainOf(x1) }
-        is JsonNull -> null
-        is JsonPrimitive ->
-            if (value.isString) {
-                value.content
-            } else {
-                value.longOrNull ?: value.doubleOrNull ?: value.booleanOrNull
-            }
-    }
-
-    private fun rowOf(value: JsonElement): Map<String, Any?> =
-        value.jsonObject.mapValues { (_, x1) -> plainOf(x1) }
-
-    private fun outputOf(value: JsonElement): List<Map<String, Any?>> {
+    private fun outputOf(value: JsonElement): Output {
         validateOutput(value)
-        return value.jsonArray.map { x1 -> rowOf(x1) }
+        return Output(value = ktJson.decodeFromJsonElement(integralJson(value)))
     }
 
-    suspend operator fun invoke(client: SupabaseClient, input: Input): List<Map<String, Any?>> {
+    suspend operator fun invoke(client: SupabaseClient, input: Input): Output {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
         val x2 = client.postgrest.rpc(
             "top_tenants_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_since" to x1.getValue("since"),
+                    "p_since" to (x1["since"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -10935,7 +11051,8 @@ object TopTenants {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import java.math.BigDecimal; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import java.math.BigDecimal; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/TopTenants.swift
@@ -11013,7 +11130,7 @@ public enum TopTenants {
         )
     }
 
-    public typealias Output = [[String: AnyCodable]]
+    public typealias Output = [Schemas.Schema1]
 
     /// The zero value of Output: every required field at the zero of its own type, every
     /// optional field absent.
@@ -11021,105 +11138,148 @@ public enum TopTenants {
         return []
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "array",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        for (x2, x3) in x1.enumerated() {
-            try OutputValidate1(x3, path + "/" + String(x2))
-        }
-    }
+    public enum Schemas {
+        public struct Schema1: Codable, Hashable, Sendable {
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        if x1["tenantId"] == nil {
-            throw Runtime.validationError(
-                path: path + "/tenantId",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        if x1["name"] == nil {
-            throw Runtime.validationError(
-                path: path + "/name",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        if x1["total"] == nil {
-            throw Runtime.validationError(
-                path: path + "/total",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["tenantId", "name", "total"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["tenantId"] {
-            try OutputValidate11(x3, path + "/tenantId")
-        }
-        if let x4 = x1["name"] {
-            try OutputValidate12(x4, path + "/name")
-        }
-        if let x5 = x1["total"] {
-            try OutputValidate13(x5, path + "/total")
-        }
-    }
+            public var tenantId: UUID
+            public var name: String
+            public var total: Double
 
-    private static func OutputValidate11(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? String else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
+            public init(tenantId: UUID, name: String, total: Double) {
+                self.tenantId = tenantId
+                self.name = name
+                self.total = total
+            }
+
+            public enum CodingKeys: String, CodingKey, CaseIterable {
+                case tenantId
+                case name
+                case total
+            }
+
+            // Encodable protocol methods
+
+            public func encode(to encoder: Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encode(tenantId.uuidString.lowercased(), forKey: .tenantId)
+                try container.encode(name, forKey: .name)
+                try container.encode(total, forKey: .total)
+            }
         }
-        guard Runtime.matchesFormat(x1, "uuid") else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "format uuid",
-                actual: Runtime.jsonCanonical(value)
+
+        /// The zero value of Schema1: every required field at the zero of its own type, every
+        /// optional field absent.
+        public static func Schema1Zero() -> Schema1 {
+            return Schema1(
+                tenantId: UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+                name: "",
+                total: 0.0
             )
         }
     }
 
-    private static func OutputValidate12(_ value: Any?, _ path: String) throws {
-        guard (value as? String) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "array",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            for (x2, x3) in x1.enumerated() {
+                try check2(x3, path + "/" + String(x2))
+            }
         }
-    }
 
-    private static func OutputValidate13(_ value: Any?, _ path: String) throws {
-        guard Runtime.jsonDecimal(value) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "number",
-                actual: Runtime.jsonTypeName(value)
-            )
+        static func check2(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["tenantId"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/tenantId",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["name"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/name",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["total"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/total",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["tenantId", "name", "total"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["tenantId"] {
+                try check3(x3, path + "/tenantId")
+            }
+            if let x4 = x1["name"] {
+                try check4(x4, path + "/name")
+            }
+            if let x5 = x1["total"] {
+                try check5(x5, path + "/total")
+            }
+        }
+
+        static func check3(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? String else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            guard Runtime.matchesFormat(x1, "uuid") else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "format uuid",
+                    actual: Runtime.jsonCanonical(value)
+                )
+            }
+        }
+
+        static func check4(_ value: Any?, _ path: String) throws {
+            guard (value as? String) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+        }
+
+        static func check5(_ value: Any?, _ path: String) throws {
+            try Runtime.refuseNonFinite(value, path)
+            guard Runtime.jsonDecimal(value) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "number",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -11183,7 +11343,7 @@ end;
 $$;
 ```
 Imports: import Foundation; import PrimeGraphCore; import Runtime; import Supabase
-Runtime helpers: jsonCanonical, jsonDecimal, jsonDecoder, jsonEncoder, jsonTypeName, matchesFormat, parseInstant, validationError
+Runtime helpers: jsonCanonical, jsonDecimal, jsonDecoder, jsonEncoder, jsonTypeName, matchesFormat, parseInstant, refuseNonFinite, validationError
 Python:
 ```
 --- artifacts/sql/functions/top_tenants_v1x0x0_xv2n4m74.sql
@@ -11221,19 +11381,32 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .top_tenants import TopTenants
+from .units.top_tenants import TopTenants
 ...
     'TopTenants',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/top_tenants.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/top_tenants.py
 from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, TypeAdapter
+from pydantic import (
+    AllowInfNan,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    PlainSerializer,
+    StrictFloat,
+    StrictStr,
+    StringConstraints,
+    TypeAdapter,
+)
 
+from primegraph_core import instant_text, instant_value
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -11241,11 +11414,112 @@ import pprint
 __all__ = ['TopTenants']
 
 
+class Schemas:
+    class Schema1(BaseModel):
+        """
+        Schema1
+        """
+        tenant_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
+            ...,
+            validation_alias="tenantId",
+            serialization_alias="tenantId",
+        )
+        name: StrictStr
+        total: StrictFloat
+        __properties: ClassVar[List[str]] = ["tenantId", "name", "total"]
+
+        model_config = ConfigDict(
+            populate_by_name=True,
+            validate_assignment=True,
+            protected_namespaces=(),
+            allow_inf_nan=False,
+            extra='forbid',
+        )
+
+
+        def to_str(self) -> str:
+            """Returns the string representation of the model using alias"""
+            return pprint.pformat(self.model_dump(by_alias=True))
+
+        def to_json(self) -> str:
+            """Returns the JSON representation of the model using alias"""
+            return json.dumps(self.model_dump(mode="json", by_alias=True))
+
+        @classmethod
+        def from_json(cls, json_str: str) -> Optional[Self]:
+            """Create an instance of Schema1 from a JSON string"""
+            def _reject_json_constant(name: str) -> Any:
+                raise ValueError("JSON does not state " + name)
+            return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
+
+        def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+            """Return the dictionary representation of the model using alias."""
+            return self.model_dump(by_alias=True, mode=mode)
+
+        @classmethod
+        def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
+            """Create an instance of Schema1 from a dict"""
+            if obj is None:
+                return None
+
+            if not isinstance(obj, dict):
+                return cls.model_validate(obj)
+
+            _obj = cls.model_validate({
+                "tenantId": obj.get("tenantId"),
+                "name": obj.get("name"),
+                "total": obj.get("total")
+            })
+            return _obj
+
+        @classmethod
+        def validate_value(cls, obj: Any) -> Self:
+            """Validate a raw value against the Schema1 schema"""
+            return cls.model_validate(obj)
+
+        @classmethod
+        def is_valid(cls, obj: Any) -> bool:
+            """Check whether a raw value satisfies the Schema1 schema"""
+            try:
+                cls.validate_value(obj)
+            except (ValueError, TypeError):
+                return False
+            return True
+
+
+class Validators:
+    class Check2(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        tenant_id: Annotated[
+            Annotated[StrictStr, StringConstraints(to_lower=True)],
+            Field(pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'),
+        ] = Field(alias='tenantId')
+        name: StrictStr
+        total: Annotated[StrictFloat, AllowInfNan(False)]
+
+
+def _zero_schema1() -> Schemas.Schema1:
+    """The zero value of Schemas.Schema1.
+
+    Every required field at the zero of its own type, every optional field
+    absent.
+    """
+    return Schemas.Schema1(
+        tenant_id="00000000-0000-0000-0000-000000000000",
+        name="",
+        total=0.0,
+    )
+
+
 class Input(BaseModel):
     """
     Input
     """
-    since: datetime
+    since: Annotated[
+        datetime,
+        BeforeValidator(instant_value),
+        PlainSerializer(instant_text, return_type=str, when_used="json"),
+    ]
     __properties: ClassVar[List[str]] = ["since"]
 
     model_config = ConfigDict(
@@ -11263,7 +11537,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -11272,25 +11546,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -11332,7 +11590,7 @@ def _zero_input() -> Input:
     )
 
 
-Output = List[Dict[str, Any]]
+Output = List[Schemas.Schema1]
 
 
 _OutputAdapter: TypeAdapter[Output] = TypeAdapter(Output)
@@ -11363,12 +11621,13 @@ def _zero_output() -> Output:
 
 async def TopTenants(client: Client, input: Input) -> Output:
     x1 = client.rpc("top_tenants_v1x0x0_xv2n4m74", {
-        "p_since": input.since.isoformat(),
+        "p_since": instant_text(input.since),
     }).execute()
 
-    return _validate_output(x1.data)
+    return _validate_output(runtime.validate_schema(List[Validators.Check2], x1.data))
 ```
-Imports: from .top_tenants import TopTenants; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, TypeAdapter; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.top_tenants import TopTenants; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from primegraph_core import instant_text, instant_value; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "sql comparison: Orders.total (a numeric column) cannot be compared with input.since (a text value)": Supabase types each comparison by the column; no cast reconciles the pair. Change the type of the field or of the value compared with it.
@@ -11590,6 +11849,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/FindArticlesByText.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -11696,14 +11956,22 @@ function OutputFromJSONTyped(json: any, ignoreDiscriminator: boolean): Output {
   if (!Array.isArray(json)) {
     return [];
   }
-  return json;
+  return ((json) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'id': ((v2['id']).toLowerCase()),
+  'title': v2['title'],
+  'publishedAt': (new Date(v2['publishedAt']))
+}))(v));
 }
 
 function OutputToJSON(value?: Output | null): any {
   if (value == null) {
     return value;
   }
-  return value;
+  return ((value) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'id': ((v2['id']).toLowerCase()),
+  'title': v2['title'],
+  'publishedAt': ((v2['publishedAt']).toISOString())
+}))(v));
 }
 
 const schemaOfOutput: import('zod').ZodType = z.lazy(() =>
@@ -11738,24 +12006,29 @@ function zeroOfOutput(): Output {
   return [];
 }
 
-export async function FindArticlesByText(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('find_articles_by_text_v1x0x0_xv2n4m74', {
-    p_text: input.text,
-    p_tenantId: input.tenantId,
-    p_count: input.count,
+    p_text: x0.text,
+    p_tenantId: x0.tenantId,
+    p_count: x0.count,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as FindArticlesByText };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './FindArticlesByText.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/FindArticlesByText.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -11862,14 +12135,22 @@ function OutputFromJSONTyped(json: any, ignoreDiscriminator: boolean): Output {
   if (!Array.isArray(json)) {
     return [];
   }
-  return json;
+  return ((json) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'id': ((v2['id']).toLowerCase()),
+  'title': v2['title'],
+  'publishedAt': (new Date(v2['publishedAt']))
+}))(v));
 }
 
 function OutputToJSON(value?: Output | null): any {
   if (value == null) {
     return value;
   }
-  return value;
+  return ((value) as Array<any>).map((v: any) => ((v2: any) => (v2 == null ? v2 : {
+  'id': ((v2['id']).toLowerCase()),
+  'title': v2['title'],
+  'publishedAt': ((v2['publishedAt']).toISOString())
+}))(v));
 }
 
 const schemaOfOutput: import('zod').ZodType = z.lazy(() =>
@@ -11904,23 +12185,28 @@ function zeroOfOutput(): Output {
   return [];
 }
 
-export async function FindArticlesByText(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('find_articles_by_text_v1x0x0_xv2n4m74', {
-    p_text: input.text,
-    p_tenantId: input.tenantId,
-    p_count: input.count,
+    p_text: x0.text,
+    p_tenantId: x0.tenantId,
+    p_count: x0.count,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as FindArticlesByText };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './FindArticlesByText.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/find_articles_by_text_v1x0x0_xv2n4m74.sql
@@ -11963,7 +12249,10 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/FindArticlesByText.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
@@ -11978,13 +12267,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.longOrNull
 
 object FindArticlesByText {
     /**
@@ -12024,6 +12309,52 @@ object FindArticlesByText {
      */
     internal fun zeroInput(): Input =
         Input(text = "", tenantId = java.util.UUID(0L, 0L), count = 0L)
+
+    @JvmInline
+    value class Output(val value: List<Schemas.Schema1>)
+
+    object Schemas {
+        /**
+         * 
+         *
+         * @param id
+         * @param title
+         * @param publishedAt
+         */
+        @Serializable
+
+        data class Schema1 (
+
+            @Contextual @SerialName(value = "id")
+            val id: java.util.UUID,
+
+            @SerialName(value = "title")
+            val title: kotlin.String,
+
+            @Contextual @SerialName(value = "publishedAt")
+            val publishedAt: java.time.OffsetDateTime
+
+        ) {
+
+            fun toJson(): String = ktJson.encodeToString(this)
+
+            companion object {
+                fun fromJson(text: String): Schema1 =
+                    ktJson.decodeFromJsonElement(integralJson(text))
+            }
+
+        }
+
+        /**
+         * The zero value of Schema1: every required field at the zero of its
+         * own type, every optional field absent.
+         */
+        internal fun zeroSchema1(): Schema1 = Schema1(
+            id = java.util.UUID(0L, 0L),
+            title = "",
+            publishedAt = java.time.Instant.EPOCH.atOffset(java.time.ZoneOffset.UTC),
+        )
+    }
 
     /**
      * Asserts the JSON wire form of Output against its declared schema. Raises a VALIDATION_FAILED
@@ -12136,36 +12467,21 @@ object FindArticlesByText {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun plainOf(value: JsonElement): Any? = when (value) {
-        is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
-        is JsonArray -> value.map { x1 -> plainOf(x1) }
-        is JsonNull -> null
-        is JsonPrimitive ->
-            if (value.isString) {
-                value.content
-            } else {
-                value.longOrNull ?: value.doubleOrNull ?: value.booleanOrNull
-            }
-    }
-
-    private fun rowOf(value: JsonElement): Map<String, Any?> =
-        value.jsonObject.mapValues { (_, x1) -> plainOf(x1) }
-
-    private fun outputOf(value: JsonElement): List<Map<String, Any?>> {
+    private fun outputOf(value: JsonElement): Output {
         validateOutput(value)
-        return value.jsonArray.map { x1 -> rowOf(x1) }
+        return Output(value = ktJson.decodeFromJsonElement(integralJson(value)))
     }
 
-    suspend operator fun invoke(client: SupabaseClient, input: Input): List<Map<String, Any?>> {
+    suspend operator fun invoke(client: SupabaseClient, input: Input): Output {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
         val x2 = client.postgrest.rpc(
             "find_articles_by_text_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_text" to x1.getValue("text"),
-                    "p_tenantId" to x1.getValue("tenantId"),
-                    "p_count" to x1.getValue("count"),
+                    "p_text" to (x1["text"] ?: JsonNull),
+                    "p_tenantId" to (x1["tenantId"] ?: JsonNull),
+                    "p_count" to (x1["count"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -12174,7 +12490,8 @@ object FindArticlesByText {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import java.time.OffsetDateTime; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import java.time.OffsetDateTime; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/FindArticlesByText.swift
@@ -12222,7 +12539,7 @@ public enum FindArticlesByText {
         )
     }
 
-    public typealias Output = [[String: AnyCodable]]
+    public typealias Output = [Schemas.Schema1]
 
     /// The zero value of Output: every required field at the zero of its own type, every
     /// optional field absent.
@@ -12230,112 +12547,196 @@ public enum FindArticlesByText {
         return []
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "array",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        for (x2, x3) in x1.enumerated() {
-            try OutputValidate1(x3, path + "/" + String(x2))
-        }
-    }
+    public enum Schemas {
+        public struct Schema1: Codable, Hashable, Sendable {
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        if x1["id"] == nil {
-            throw Runtime.validationError(
-                path: path + "/id",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        if x1["title"] == nil {
-            throw Runtime.validationError(
-                path: path + "/title",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        if x1["publishedAt"] == nil {
-            throw Runtime.validationError(
-                path: path + "/publishedAt",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["id", "title", "publishedAt"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["id"] {
-            try OutputValidate11(x3, path + "/id")
-        }
-        if let x4 = x1["title"] {
-            try OutputValidate12(x4, path + "/title")
-        }
-        if let x5 = x1["publishedAt"] {
-            try OutputValidate13(x5, path + "/publishedAt")
-        }
-    }
+            // One reading of a moment, wherever the declared shape puts it: a moment
+            // arrives in its own type from a store that keeps instants natively, and as
+            // RFC 3339 text from a producer that wrote the same instant as text.
+            // Neither is a mismatch; anything else raises.
+            private struct InstantWire: Codable, Hashable {
+                let value: Date
 
-    private static func OutputValidate11(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? String else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        guard Runtime.matchesFormat(x1, "uuid") else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "format uuid",
-                actual: Runtime.jsonCanonical(value)
-            )
-        }
-    }
+                init(_ value: Date) {
+                    self.value = value
+                }
 
-    private static func OutputValidate12(_ value: Any?, _ path: String) throws {
-        guard (value as? String) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
+                init(from decoder: Decoder) throws {
+                    let container = try decoder.singleValueContainer()
+                    if let instant = try? container.decode(Date.self) {
+                        self.value = instant
+                        return
+                    }
+                    let text = try container.decode(String.self)
+                    guard let instant = Runtime.parseInstant(text) else {
+                        throw DecodingError.dataCorruptedError(
+                            in: container,
+                            debugDescription: "expected format date-time"
+                        )
+                    }
+                    self.value = instant
+                }
+
+                func encode(to encoder: Encoder) throws {
+                    var container = encoder.singleValueContainer()
+                    try container.encode(value)
+                }
+            }
+
+            public var id: UUID
+            public var title: String
+            public var publishedAt: Date
+
+            public init(id: UUID, title: String, publishedAt: Date) {
+                self.id = id
+                self.title = title
+                self.publishedAt = publishedAt
+            }
+
+            public enum CodingKeys: String, CodingKey, CaseIterable {
+                case id
+                case title
+                case publishedAt
+            }
+
+            // Encodable protocol methods
+
+            public func encode(to encoder: Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encode(id.uuidString.lowercased(), forKey: .id)
+                try container.encode(title, forKey: .title)
+                try container.encode(InstantWire(publishedAt), forKey: .publishedAt)
+            }
+
+            // Decodable protocol methods
+
+            public init(from decoder: Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                id = try container.decode(UUID.self, forKey: .id)
+                title = try container.decode(String.self, forKey: .title)
+                publishedAt = try container.decode(InstantWire.self, forKey: .publishedAt).value
+            }
+        }
+
+        /// The zero value of Schema1: every required field at the zero of its own type, every
+        /// optional field absent.
+        public static func Schema1Zero() -> Schema1 {
+            return Schema1(
+                id: UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+                title: "",
+                publishedAt: Date(timeIntervalSince1970: 0)
             )
         }
     }
 
-    private static func OutputValidate13(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? String else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "array",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            for (x2, x3) in x1.enumerated() {
+                try check2(x3, path + "/" + String(x2))
+            }
         }
-        guard Runtime.matchesFormat(x1, "date-time") else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "format date-time",
-                actual: Runtime.jsonCanonical(value)
-            )
+
+        static func check2(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["id"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/id",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["title"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/title",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["publishedAt"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/publishedAt",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["id", "title", "publishedAt"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["id"] {
+                try check3(x3, path + "/id")
+            }
+            if let x4 = x1["title"] {
+                try check4(x4, path + "/title")
+            }
+            if let x5 = x1["publishedAt"] {
+                try check5(x5, path + "/publishedAt")
+            }
+        }
+
+        static func check3(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? String else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            guard Runtime.matchesFormat(x1, "uuid") else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "format uuid",
+                    actual: Runtime.jsonCanonical(value)
+                )
+            }
+        }
+
+        static func check4(_ value: Any?, _ path: String) throws {
+            guard (value as? String) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+        }
+
+        static func check5(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? String else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            guard Runtime.matchesFormat(x1, "date-time") else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "format date-time",
+                    actual: Runtime.jsonCanonical(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -12404,7 +12805,7 @@ end;
 $$;
 ```
 Imports: import Foundation; import PrimeGraphCore; import Runtime; import Supabase
-Runtime helpers: jsonCanonical, jsonDecoder, jsonEncoder, jsonTypeName, matchesFormat, validationError
+Runtime helpers: jsonCanonical, jsonDecoder, jsonEncoder, jsonTypeName, matchesFormat, parseInstant, validationError
 Python:
 ```
 --- artifacts/sql/functions/find_articles_by_text_v1x0x0_xv2n4m74.sql
@@ -12445,28 +12846,31 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .find_articles_by_text import FindArticlesByText
+from .units.find_articles_by_text import FindArticlesByText
 ...
     'FindArticlesByText',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/find_articles_by_text.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/find_articles_by_text.py
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
     BeforeValidator,
     ConfigDict,
     Field,
+    PlainSerializer,
     StrictInt,
     StrictStr,
+    StringConstraints,
     TypeAdapter,
-    field_validator,
 )
 
-from primegraph_core import whole_int
+from primegraph_core import instant_text, instant_value, whole_int
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
@@ -12474,16 +12878,114 @@ import pprint
 __all__ = ['FindArticlesByText']
 
 
+class Schemas:
+    class Schema1(BaseModel):
+        """
+        Schema1
+        """
+        id: Annotated[StrictStr, StringConstraints(to_lower=True)]
+        title: StrictStr
+        published_at: Annotated[
+            datetime,
+            BeforeValidator(instant_value),
+            PlainSerializer(instant_text, return_type=str, when_used="json"),
+        ] = Field(..., validation_alias="publishedAt", serialization_alias="publishedAt")
+        __properties: ClassVar[List[str]] = ["id", "title", "publishedAt"]
+
+        model_config = ConfigDict(
+            populate_by_name=True,
+            validate_assignment=True,
+            protected_namespaces=(),
+            allow_inf_nan=False,
+            extra='forbid',
+        )
+
+
+        def to_str(self) -> str:
+            """Returns the string representation of the model using alias"""
+            return pprint.pformat(self.model_dump(by_alias=True))
+
+        def to_json(self) -> str:
+            """Returns the JSON representation of the model using alias"""
+            return json.dumps(self.model_dump(mode="json", by_alias=True))
+
+        @classmethod
+        def from_json(cls, json_str: str) -> Optional[Self]:
+            """Create an instance of Schema1 from a JSON string"""
+            def _reject_json_constant(name: str) -> Any:
+                raise ValueError("JSON does not state " + name)
+            return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
+
+        def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+            """Return the dictionary representation of the model using alias."""
+            return self.model_dump(by_alias=True, mode=mode)
+
+        @classmethod
+        def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
+            """Create an instance of Schema1 from a dict"""
+            if obj is None:
+                return None
+
+            if not isinstance(obj, dict):
+                return cls.model_validate(obj)
+
+            _obj = cls.model_validate({
+                "id": obj.get("id"),
+                "title": obj.get("title"),
+                "publishedAt": obj.get("publishedAt")
+            })
+            return _obj
+
+        @classmethod
+        def validate_value(cls, obj: Any) -> Self:
+            """Validate a raw value against the Schema1 schema"""
+            return cls.model_validate(obj)
+
+        @classmethod
+        def is_valid(cls, obj: Any) -> bool:
+            """Check whether a raw value satisfies the Schema1 schema"""
+            try:
+                cls.validate_value(obj)
+            except (ValueError, TypeError):
+                return False
+            return True
+
+
+class Validators:
+    class Check2(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        id: Annotated[
+            Annotated[StrictStr, StringConstraints(to_lower=True)],
+            Field(pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'),
+        ]
+        title: StrictStr
+        published_at: Annotated[datetime, BeforeValidator(instant_value)] = Field(
+            alias='publishedAt'
+        )
+
+
+def _zero_schema1() -> Schemas.Schema1:
+    """The zero value of Schemas.Schema1.
+
+    Every required field at the zero of its own type, every optional field
+    absent.
+    """
+    return Schemas.Schema1(
+        id="00000000-0000-0000-0000-000000000000",
+        title="",
+        published_at=datetime(1970, 1, 1, tzinfo=timezone.utc),
+    )
+
+
 class Input(BaseModel):
     """
     Input
     """
     text: StrictStr
-    tenant_id: StrictStr = Field(
+    tenant_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="tenantId",
         serialization_alias="tenantId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     count: Annotated[StrictInt, BeforeValidator(whole_int)]
     __properties: ClassVar[List[str]] = ["text", "tenantId", "count"]
@@ -12496,12 +12998,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("tenant_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -12509,7 +13005,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -12518,25 +13014,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -12582,7 +13062,7 @@ def _zero_input() -> Input:
     )
 
 
-Output = List[Dict[str, Any]]
+Output = List[Schemas.Schema1]
 
 
 _OutputAdapter: TypeAdapter[Output] = TypeAdapter(Output)
@@ -12618,9 +13098,10 @@ async def FindArticlesByText(client: Client, input: Input) -> Output:
         "p_count": input.count,
     }).execute()
 
-    return _validate_output(x1.data)
+    return _validate_output(runtime.validate_schema(List[Validators.Check2], x1.data))
 ```
-Imports: from .find_articles_by_text import FindArticlesByText; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from primegraph_core import whole_int; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.find_articles_by_text import FindArticlesByText; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from primegraph_core import instant_text, instant_value, whole_int; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.supabase.search (FindSimilarArticles (dsl-database-connector-supabase))
 DSL:
 ```
@@ -12696,6 +13177,7 @@ $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/FindSimilarArticles.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -12782,14 +13264,18 @@ function OutputFromJSONTyped(json: any, ignoreDiscriminator: boolean): Output {
   if (!Array.isArray(json)) {
     return [];
   }
-  return json;
+  return (
+    (json) as Array<any>
+  ).map((v: any) => ((v2: any) => (v2 == null ? v2 : { 'id': ((v2['id']).toLowerCase()), 'title': v2['title'] }))(v));
 }
 
 function OutputToJSON(value?: Output | null): any {
   if (value == null) {
     return value;
   }
-  return value;
+  return (
+    (value) as Array<any>
+  ).map((v: any) => ((v2: any) => (v2 == null ? v2 : { 'id': ((v2['id']).toLowerCase()), 'title': v2['title'] }))(v));
 }
 
 const schemaOfOutput: import('zod').ZodType = z.lazy(() =>
@@ -12823,22 +13309,27 @@ function zeroOfOutput(): Output {
   return [];
 }
 
-export async function FindSimilarArticles(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('find_similar_articles_v1x0x0_xv2n4m74', {
-    p_embedding: input.embedding,
+    p_embedding: x0.embedding,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as FindSimilarArticles };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/client/index.ts
 export * from './FindSimilarArticles.ts';
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/FindSimilarArticles.ts
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -12925,14 +13416,18 @@ function OutputFromJSONTyped(json: any, ignoreDiscriminator: boolean): Output {
   if (!Array.isArray(json)) {
     return [];
   }
-  return json;
+  return (
+    (json) as Array<any>
+  ).map((v: any) => ((v2: any) => (v2 == null ? v2 : { 'id': ((v2['id']).toLowerCase()), 'title': v2['title'] }))(v));
 }
 
 function OutputToJSON(value?: Output | null): any {
   if (value == null) {
     return value;
   }
-  return value;
+  return (
+    (value) as Array<any>
+  ).map((v: any) => ((v2: any) => (v2 == null ? v2 : { 'id': ((v2['id']).toLowerCase()), 'title': v2['title'] }))(v));
 }
 
 const schemaOfOutput: import('zod').ZodType = z.lazy(() =>
@@ -12966,21 +13461,26 @@ function zeroOfOutput(): Output {
   return [];
 }
 
-export async function FindSimilarArticles(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+async function unit(client: SupabaseClient<any, string>, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await client.rpc('find_similar_articles_v1x0x0_xv2n4m74', {
-    p_embedding: input.embedding,
+    p_embedding: x0.embedding,
   });
 
   if (x1.error !== null) {
     throw x1.error;
   }
 
-  return OutputValidate(x1.data);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1.data, '$'));
 }
+
+export { unit as FindSimilarArticles };
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/index.ts
 export * from './FindSimilarArticles.ts';
 ```
-Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';
+Imports: import type { SupabaseClient } from '@supabase/supabase-js';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- artifacts/sql/functions/find_similar_articles_v1x0x0_xv2n4m74.sql
@@ -13015,11 +13515,15 @@ $$;
 --- src/main/kotlin/connector/DslDatabaseConnectorSupabaseConnector/FindSimilarArticles.kt
 package com.github.primegraph.dsldatabaseconnectorsupabaseconnector.DslDatabaseConnectorSupabaseConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
 
 import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.rpc
+import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -13028,13 +13532,9 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
-import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.encodeToJsonElement
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.longOrNull
 
 object FindSimilarArticles {
     /**
@@ -13065,6 +13565,44 @@ object FindSimilarArticles {
      * own type, every optional field absent.
      */
     internal fun zeroInput(): Input = Input(embedding = emptyList())
+
+    @JvmInline
+    value class Output(val value: List<Schemas.Schema1>)
+
+    object Schemas {
+        /**
+         * 
+         *
+         * @param id
+         * @param title
+         */
+        @Serializable
+
+        data class Schema1 (
+
+            @Contextual @SerialName(value = "id")
+            val id: java.util.UUID,
+
+            @SerialName(value = "title")
+            val title: kotlin.String
+
+        ) {
+
+            fun toJson(): String = ktJson.encodeToString(this)
+
+            companion object {
+                fun fromJson(text: String): Schema1 =
+                    ktJson.decodeFromJsonElement(integralJson(text))
+            }
+
+        }
+
+        /**
+         * The zero value of Schema1: every required field at the zero of its
+         * own type, every optional field absent.
+         */
+        internal fun zeroSchema1(): Schema1 = Schema1(id = java.util.UUID(0L, 0L), title = "")
+    }
 
     /**
      * Asserts the JSON wire form of Output against its declared schema. Raises a VALIDATION_FAILED
@@ -13161,34 +13699,19 @@ object FindSimilarArticles {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun plainOf(value: JsonElement): Any? = when (value) {
-        is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
-        is JsonArray -> value.map { x1 -> plainOf(x1) }
-        is JsonNull -> null
-        is JsonPrimitive ->
-            if (value.isString) {
-                value.content
-            } else {
-                value.longOrNull ?: value.doubleOrNull ?: value.booleanOrNull
-            }
-    }
-
-    private fun rowOf(value: JsonElement): Map<String, Any?> =
-        value.jsonObject.mapValues { (_, x1) -> plainOf(x1) }
-
-    private fun outputOf(value: JsonElement): List<Map<String, Any?>> {
+    private fun outputOf(value: JsonElement): Output {
         validateOutput(value)
-        return value.jsonArray.map { x1 -> rowOf(x1) }
+        return Output(value = ktJson.decodeFromJsonElement(integralJson(value)))
     }
 
-    suspend operator fun invoke(client: SupabaseClient, input: Input): List<Map<String, Any?>> {
+    suspend operator fun invoke(client: SupabaseClient, input: Input): Output {
         val x1 = ktJson.encodeToJsonElement(input).jsonObject
 
         val x2 = client.postgrest.rpc(
             "find_similar_articles_v1x0x0_xv2n4m74",
             JsonObject(
                 mapOf(
-                    "p_embedding" to x1.getValue("embedding"),
+                    "p_embedding" to (x1["embedding"] ?: JsonNull),
                 ),
             ),
         ).decodeAs<JsonElement>()
@@ -13197,7 +13720,8 @@ object FindSimilarArticles {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import io.github.jan.supabase.SupabaseClient; import io.github.jan.supabase.postgrest.postgrest; import io.github.jan.supabase.postgrest.rpc; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject
+Runtime helpers: DslError, DslThrow, integralJson, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorSupabaseConnector/FindSimilarArticles.swift
@@ -13235,7 +13759,7 @@ public enum FindSimilarArticles {
         )
     }
 
-    public typealias Output = [[String: AnyCodable]]
+    public typealias Output = [Schemas.Schema1]
 
     /// The zero value of Output: every required field at the zero of its own type, every
     /// optional field absent.
@@ -13243,85 +13767,122 @@ public enum FindSimilarArticles {
         return []
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "array",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        for (x2, x3) in x1.enumerated() {
-            try OutputValidate1(x3, path + "/" + String(x2))
-        }
-    }
+    public enum Schemas {
+        public struct Schema1: Codable, Hashable, Sendable {
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        if x1["id"] == nil {
-            throw Runtime.validationError(
-                path: path + "/id",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        if x1["title"] == nil {
-            throw Runtime.validationError(
-                path: path + "/title",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["id", "title"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["id"] {
-            try OutputValidate11(x3, path + "/id")
-        }
-        if let x4 = x1["title"] {
-            try OutputValidate12(x4, path + "/title")
-        }
-    }
+            public var id: UUID
+            public var title: String
 
-    private static func OutputValidate11(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? String else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
+            public init(id: UUID, title: String) {
+                self.id = id
+                self.title = title
+            }
+
+            public enum CodingKeys: String, CodingKey, CaseIterable {
+                case id
+                case title
+            }
+
+            // Encodable protocol methods
+
+            public func encode(to encoder: Encoder) throws {
+                var container = encoder.container(keyedBy: CodingKeys.self)
+                try container.encode(id.uuidString.lowercased(), forKey: .id)
+                try container.encode(title, forKey: .title)
+            }
         }
-        guard Runtime.matchesFormat(x1, "uuid") else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "format uuid",
-                actual: Runtime.jsonCanonical(value)
+
+        /// The zero value of Schema1: every required field at the zero of its own type, every
+        /// optional field absent.
+        public static func Schema1Zero() -> Schema1 {
+            return Schema1(
+                id: UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)),
+                title: ""
             )
         }
     }
 
-    private static func OutputValidate12(_ value: Any?, _ path: String) throws {
-        guard (value as? String) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "array",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            for (x2, x3) in x1.enumerated() {
+                try check2(x3, path + "/" + String(x2))
+            }
+        }
+
+        static func check2(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["id"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/id",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["title"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/title",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["id", "title"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["id"] {
+                try check3(x3, path + "/id")
+            }
+            if let x4 = x1["title"] {
+                try check4(x4, path + "/title")
+            }
+        }
+
+        static func check3(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? String else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            guard Runtime.matchesFormat(x1, "uuid") else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "format uuid",
+                    actual: Runtime.jsonCanonical(value)
+                )
+            }
+        }
+
+        static func check4(_ value: Any?, _ path: String) throws {
+            guard (value as? String) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        try OutputValidate(value, "$")
+        try Validators.check1(value, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: value as Any,
@@ -13413,23 +13974,121 @@ begin
 end;
 $$;
 --- src/connector/DslDatabaseConnectorSupabaseConnector/server/__init__.py
-from .find_similar_articles import FindSimilarArticles
+from .units.find_similar_articles import FindSimilarArticles
 ...
     'FindSimilarArticles',
---- src/connector/DslDatabaseConnectorSupabaseConnector/server/find_similar_articles.py
+--- src/connector/DslDatabaseConnectorSupabaseConnector/server/units/find_similar_articles.py
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, StrictFloat, TypeAdapter
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictFloat,
+    StrictStr,
+    StringConstraints,
+    TypeAdapter,
+)
 
+from primegraph_dsldatabaseconnectorsupabaseconnector import runtime
 from supabase import Client
 from typing_extensions import Self
 import pprint
 
 __all__ = ['FindSimilarArticles']
+
+
+class Schemas:
+    class Schema1(BaseModel):
+        """
+        Schema1
+        """
+        id: Annotated[StrictStr, StringConstraints(to_lower=True)]
+        title: StrictStr
+        __properties: ClassVar[List[str]] = ["id", "title"]
+
+        model_config = ConfigDict(
+            populate_by_name=True,
+            validate_assignment=True,
+            protected_namespaces=(),
+            allow_inf_nan=False,
+            extra='forbid',
+        )
+
+
+        def to_str(self) -> str:
+            """Returns the string representation of the model using alias"""
+            return pprint.pformat(self.model_dump(by_alias=True))
+
+        def to_json(self) -> str:
+            """Returns the JSON representation of the model using alias"""
+            return json.dumps(self.model_dump(mode="json", by_alias=True))
+
+        @classmethod
+        def from_json(cls, json_str: str) -> Optional[Self]:
+            """Create an instance of Schema1 from a JSON string"""
+            def _reject_json_constant(name: str) -> Any:
+                raise ValueError("JSON does not state " + name)
+            return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
+
+        def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+            """Return the dictionary representation of the model using alias."""
+            return self.model_dump(by_alias=True, mode=mode)
+
+        @classmethod
+        def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
+            """Create an instance of Schema1 from a dict"""
+            if obj is None:
+                return None
+
+            if not isinstance(obj, dict):
+                return cls.model_validate(obj)
+
+            _obj = cls.model_validate({
+                "id": obj.get("id"),
+                "title": obj.get("title")
+            })
+            return _obj
+
+        @classmethod
+        def validate_value(cls, obj: Any) -> Self:
+            """Validate a raw value against the Schema1 schema"""
+            return cls.model_validate(obj)
+
+        @classmethod
+        def is_valid(cls, obj: Any) -> bool:
+            """Check whether a raw value satisfies the Schema1 schema"""
+            try:
+                cls.validate_value(obj)
+            except (ValueError, TypeError):
+                return False
+            return True
+
+
+class Validators:
+    class Check2(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        id: Annotated[
+            Annotated[StrictStr, StringConstraints(to_lower=True)],
+            Field(pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'),
+        ]
+        title: StrictStr
+
+
+def _zero_schema1() -> Schemas.Schema1:
+    """The zero value of Schemas.Schema1.
+
+    Every required field at the zero of its own type, every optional field
+    absent.
+    """
+    return Schemas.Schema1(
+        id="00000000-0000-0000-0000-000000000000",
+        title="",
+    )
 
 
 class Input(BaseModel):
@@ -13454,7 +14113,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -13463,25 +14122,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -13523,7 +14166,7 @@ def _zero_input() -> Input:
     )
 
 
-Output = List[Dict[str, Any]]
+Output = List[Schemas.Schema1]
 
 
 _OutputAdapter: TypeAdapter[Output] = TypeAdapter(Output)
@@ -13557,9 +14200,10 @@ async def FindSimilarArticles(client: Client, input: Input) -> Output:
         "p_embedding": input.embedding,
     }).execute()
 
-    return _validate_output(x1.data)
+    return _validate_output(runtime.validate_schema(List[Validators.Check2], x1.data))
 ```
-Imports: from .find_similar_articles import FindSimilarArticles; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, StrictFloat, TypeAdapter; from supabase import Client; from typing_extensions import Self; import pprint
+Imports: from .units.find_similar_articles import FindSimilarArticles; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from primegraph_dsldatabaseconnectorsupabaseconnector import runtime; from supabase import Client; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Rules the validators hold it to
 - Refused with "search needs a store with search or vector indexes (Supabase, Convex)": Only Supabase and Convex rank rows by an index. On this store list rows with a `select`; the store is fixed at creation.
@@ -13600,8 +14244,9 @@ asked. Every kind carries
 `kind`, `input`, `output` and `access`; every field of the kind is present (an absent filter is
 `where: null`, an absent projection `select: []`, no relation read `include: {}`). The target is
 always `<versionId>.yaml#/Name` of a direct database dependency; a physical table name never
-appears. The node name is PascalCase, unique in the graph, named after what the operation does,
-and comes from `peano` for a new operation.
+appears. The node name is PascalCase, unique in the graph and apart from every other in more than
+letter case or separators, named after what the operation does, and comes from `peano` for a new
+operation.
 
 ### The envelope of an operation
 
@@ -13925,11 +14570,13 @@ in deployed function names, which is where its rules come from.
   (extend past the ending: `UserCollection`, not `UserModels`).
 - `backendNode`, `frontendNode` (a block, program, transport or transport event): PascalCase,
   only `A-Z a-z 0-9 _ -` (no dot), at most 48 characters, unique in the whole graph together with
-  every step name.
+  every step name. A block, program or transport name is a letter, then letters, digits
+  and `_`, or it is refused with
+  `Name "X" must start with a letter and hold only letters, digits and underscores`.
 - `step`: letter-initial, then letters, digits, `_`, `-`; at most 48 characters; unique in the
   graph.
-- `variable` (an `assign` name, a loop value or index, a `catch` error name): letter-initial,
-  then letters, digits, `_`, `-`.
+- `variable` (an `assign` name, a call `result`, a response variable, a loop value or index, a
+  `catch` error name): letter-initial, then letters, digits, `_`; never a hyphen.
 
 The 48-character cap exists because deployed function names are built from these names and must
 stay under the platform's 63-character limit.
@@ -13937,7 +14584,7 @@ stay under the platform's 63-character limit.
 Several hundred identifiers are reserved because they are keywords or built-in types of a target
 language or names the compiler emits beside a node: `Error`, `Response`, `Request`, `Result`,
 `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State`, `Transport`,
-`Index`, `Utils`, `Runtime`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
+`Index`, `Utils`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
 Treat the list as unknowable: qualify with the domain instead of shortening (`PaymentError`, not
 `Error`); `return_result` checks it.
 
@@ -13974,8 +14621,8 @@ declaration is needed (`schema must define at least one meaningful declaration`)
 `format` is a closed list (`"format" must be one of [...]`): `int32`, `int64` on `integer`;
 `float`, `double` on `number`; `byte`, `binary`, `file`, `date`, `date-time`, `email`,
 `password`, `uuid`, `uri`, `hostname`, `ipv4`, `ipv6` on `string`. `uuid`, `date`, `date-time`
-are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `file` a
-file with a name and a MIME type.
+are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `byte` is
+base64 text (a string), `file` a file with a name and a MIME type.
 
 ## enum and default
 
@@ -14017,6 +14664,11 @@ file with a name and a MIME type.
 - At most one of `allOf`, `anyOf`, `oneOf` on a node (`only one of allOf, anyOf, oneOf can be
   present (found: <keys>)`), each with at least one member (`"allOf" must contain at least 1
   items`). `allOf` chains may not form a cycle (`cyclic allOf chain detected: A → B → A`).
+- In a models graph a member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map or any other unnamed shape is
+  refused (`branch <i> of oneOf is an inline array, which a union cannot declare: declare the
+  array as a named schema and refer to it with $ref`). Declare it as a schema of its own and
+  refer to it with `$ref`. A typed slot of a block keeps such a member.
 - `not` combines with neither `$ref` nor `type`: `not cannot be combined with $ref`, `not should
   not be combined with type at the same level`.
 - `discriminator` only beside `oneOf` or `anyOf` (`discriminator is only allowed with oneOf or
@@ -14157,7 +14809,7 @@ Schemas the product accepts (refs in the stored form `#/Name`):
 
 - `entity-row-not-object`, refused with "Row schema does not resolve to an object schema": `schema` points at something that is not an object: an unknown `$ref`, or a scalar. A row is always an object: write `type: object` with `properties`, or point `$ref` at a model of a models graph dependency that is one.
 - `entity-key-empty`, refused with "Entity must declare at least one key field": `key` is empty. Name the schema field that identifies a row.
-- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name. Node names are unique in the graph: choose another name.
+- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name, or names apart only by letter case or separators, which emit onto one file. Node names are unique in the graph: choose another name.
 - `entity-store-name-clash`, refused with "Name "order_tags" is stored as "orderTags", which "OrderTags" already claims": Two node names fold to the same store spelling. Rename one of them.
 - `entity-name-too-long`, refused with "Name "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" is too long for store "convex": its Convex table name reaches 65 of 64 characters with the longest version suffix. Shorten the name by 1 characters": The store name carries the published version and a short graph hash after the node name, and the whole must fit the store limit. Shorten the node name by at least the characters the message names.
 - `entity-name-without-letters`, refused with "Name "_-_" has no letter or digit for store "firestore" to spell it with": The store spells a name from its letters and digits only. Give the node a name with letters.

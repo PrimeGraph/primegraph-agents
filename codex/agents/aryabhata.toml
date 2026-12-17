@@ -106,8 +106,8 @@ on every platform and language; take the first rung that carries the need:
 
 What `any` is carried as, and where it stays the same object:
 
-- The program's signature names the empty schema as Kotlin `Any?`, TypeScript `unknown`, Go `any`
-  and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
+- The program's signature names the empty schema as Kotlin `kotlin.Any?`, TypeScript `any`, Go
+  `any` and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
   as the same object.
 - Swift carries it as `AnyCodable`, a JSON value: a window scene or a client boxed into it arrives
   as its description, so on the Apple platforms a handle never travels as `any`; the part that
@@ -126,15 +126,18 @@ The forms, as the product writes them:
   a callback with its `answer` fields;
 - a part schema: `{"kind":"internal","schema":{"type":"object","required":["activity"],
   "properties":{"activity":{}}}}`;
-- the generated Kotlin: `data class Input(val activity: Any?, ...)`, `data class Callbacks(val
-  presenter: suspend (value: String) -> Any?)`; the Swift: `public let activity: AnyCodable`,
-  `presenter: @Sendable (String) async throws -> AnyCodable`.
+- the generated Kotlin: `data class Input(val activity: kotlin.Any?, ...)`, `data class
+  Callbacks(val presenter: suspend (value: String) -> Any?)`; the Swift: `public var activity:
+  AnyCodable?`, `public let presenter: @Sendable (String) async throws -> AnyCodable`; the
+  TypeScript: `activity: any;`.
 
 **Backend, Redis on a custom backend** (Fastify, Next.js, Go chi, Python FastAPI) and on a
 serverless one (Firebase, Supabase, Convex functions) alike: the program holding the Redis calls
 declares the client package (`redis`, `github.com/redis/go-redis/v9`, `redis` on PyPI) and the
 deployment variable `REDIS_URL` (`secret` when it carries a password); its body opens the client
 from `REDIS_URL`, makes its calls and closes it, one connection per call, the same on every kind.
+On Convex only an action with `runtime: "node"` can call such a program: a query, a mutation and a
+`v8` action open no connection.
 A Go program's file holds only its function, and a body is the body of one function in every
 language, so no client outlives a call; two programs needing Redis each open their own. Callbacks fit a step the caller's DSL makes (a store write, an HTTP call, a publish through an
 extension): a program declaring `publish(channel: string, message: string)` leaves that step to

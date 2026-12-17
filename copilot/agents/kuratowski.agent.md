@@ -67,6 +67,17 @@ Every operator takes the types below; written this way, no typing refusal can ha
 - A field of a `(nullable)` value is read through `default(value, fallback)` first:
   `default(input.profile, {"city": ""}).city`; `value == null` and `value != null` take it as
   it is.
+- The fallback has the type of the value. `""` is no uuid and no date: the text of such a
+  `(nullable)` value is `string(value)`, its presence is `value != null`, never `value != ""`.
+- The fallback of an untyped value must not be `(nullable)` itself: nest another `default()`.
+- `+ - * / %`, `< <= > >=`, `and`, `or` and `not` refuse a `(nullable)` operand: wrap the operand,
+  `default(input.qty, 0) + 1`. A `value != null and ...` guard does not replace it.
+- Bytes (`format: binary`) and text never mix: text becomes bytes through
+  `bytes.from_base64(text)` or `bytes.from_string(text)`, bytes become text through
+  `bytes.to_base64(raw)` or `bytes.to_string(raw)`. A `format: byte` field is base64 text, a
+  `string`.
+- `string(...)` of a value that may be absent gives `""`, and `"0"` or `"false"` for an absent
+  number or boolean.
 
 An object value is written as an object literal inside one wrapper with string keys:
 `${{"order": request.body, "rate": 0.2}}`.
@@ -193,7 +204,7 @@ Every function of `object`, `json`, with what it does:
 A call that fails at run time raises one of these codes, which a `try` step catches by its code like a `raise`; guard the input (`default`, a `switch` before it) where the goal expects such input:
 
 - `DIVIDE_BY_ZERO`: an int `/` or `%` by zero, or `decimal.div` by zero.
-- `NON_FINITE_NUMBER`: double arithmetic leaving the finite range, `math.pow`, `math.sqrt` or `math.log` with no finite answer, a non-finite double given to `int`, `math.floor`, `math.ceil` or `math.round`.
+- `NON_FINITE_NUMBER`: double arithmetic leaving the finite range, `math.pow`, `math.sqrt` or `math.log` with no finite answer, a non-finite double given to `int`, `math.floor`, `math.ceil` or `math.round`; also raised at a seam by a declared number that has no decimal representation.
 - `INDEX_OUT_OF_RANGE`: an index read `items[i]` outside the list.
 - `ENUM_VALUE_NOT_A_MEMBER`: text put into an enumeration slot that is not one of its members.
 - `VALIDATION_FAILED`: a value read at run time that does not fit the type it lands in: `json.unmarshal` into a typed slot, an integer beyond the range a target holds exactly.

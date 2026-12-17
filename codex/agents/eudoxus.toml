@@ -56,7 +56,7 @@ The client's explicit choice always wins over the default: a client who names an
 
 Inside a cloud the parts have to fit each other, and the dispatchers of the client SDK decide how a backend function is declared. These are read from the extension registry of the product:
 - Firebase, a client calling this project's own backend: `firebase.functions.httpsCallable` reaches only `httpsOnCall` events of a `firebase-functions` transport.
-- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
+- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport; `firebase.functions.deleteTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
 - Supabase, a client calling this project's own backend: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport; `supabase.functions.invokeStream` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Supabase, the backend calling its own functions: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Convex, a client calling this project's own backend: `convex.functions.query` reaches only `query` events of a `convex-functions` transport; `convex.functions.mutation` reaches only `mutation` events of a `convex-functions` transport; `convex.functions.action` reaches only `action` events of a `convex-functions` transport.
@@ -265,8 +265,8 @@ server and refused by another. These are the patterns:
 | `uuid` | `^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$` | 8-4-4-4-12 hex in EITHER case; rejects braces, a `urn:uuid:` prefix and unhyphenated forms |
 | `date` | `^\\d{4}-\\d{2}-\\d{2}$` | shape only — a day number no calendar has is caught by the parser, not here |
 | `date-time` | `^\\d{4}-\\d{2}-\\d{2}[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]\\|[+-]\\d{2}:\\d{2})$` | the ZONE IS REQUIRED — a zoneless timestamp names no instant and is rejected; the separator and the zulu marker are accepted in either case; the fractional second is optional and any width |
-| `binary` | `^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==\\|[A-Za-z0-9+/]{3}=)?$` | standard base64 WITH padding, length a multiple of four; the empty string matches (it encodes no bytes) |
-| `byte` | same as `binary` | same |
+| `binary` | `^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==\\|[A-Za-z0-9+/]{3}=)?$` | standard base64 WITH padding, length a multiple of four; the empty string matches (it encodes no bytes). This is the wire text: in code a `binary` value is bytes |
+| `byte` | same as `binary` | same; in code a `byte` value stays this base64 text, a string |
 | `email` | `^[^@\\s]+@[^@\\s.]+(?:\\.[^@\\s.]+)*\\.[A-Za-z]{2,}$` | a local part, `@`, a dotted host with a final label of two letters or more — shape only, on purpose |
 | `uri` | `^[A-Za-z][A-Za-z0-9+.-]*:\\S+$` | ANY absolute URI: a scheme, `:`, a non-empty remainder |
 | `url` | `^https?://\\S+$` | the narrower of the two — `http` or `https` only |
@@ -294,7 +294,8 @@ and rejects the empty text. Each format's zero is the format's own placeholder:
 | `email` | `zero@example.invalid` |
 | `uri` | `https://example.invalid` |
 | `url` | `https://example.invalid` |
-| `binary` / `byte` | `""` — the empty base64 text, which already passes the pattern |
+| `byte` | `""` — the empty base64 text, which already passes the pattern |
+| `binary` | no bytes, written on the wire as the empty base64 text `""` |
 
 `.invalid` is the top-level name reserved to never resolve, so neither
 placeholder can reach a mailbox or a host. The instant zero is the epoch and
@@ -367,6 +368,15 @@ graph validation then requires it to match the declared `type`.
 - Exactly **one** of `allOf`, `anyOf`, `oneOf` may appear on a node. Combining
   two of them is rejected.
 - Each of them must contain at least one member.
+- A member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map
+  (`additionalProperties`) or any other schema that is neither a scalar nor an
+  object with properties is refused, because no generated package can name it:
+  `branch <i> of oneOf is an inline array, which a union cannot declare: declare
+  the array as a named schema and refer to it with $ref` (zero-based `<i>`;
+  `an inline map` / `the map`, `an inline schema that is neither a scalar nor an
+  object with properties` / `the branch` for the other two). Declare the member
+  as a schema of its own and refer to it with `$ref`.
 - `allOf` chains may not form a cycle: a schema that reaches itself through
   `allOf` members is rejected for the whole graph.
 - `not` may not be combined with `$ref`, nor with `type` at the same level.
@@ -466,6 +476,9 @@ never include them in any payload.
 - Names are compared after normalisation to PascalCase (every non-alphanumeric
   run becomes a word boundary), so `user-profile` and `UserProfile` normalise to
   the same `UserProfile` and collide as duplicates.
+- Names may also not differ only by letter case or separators: `AbTest` beside `ABTest`,
+  or `UserId` beside `user_ID`, would emit onto one file (`ab_test.py`, or `AbTest.ts` and
+  `ABTest.ts` on a case-insensitive file system) and are rejected at publish.
 - A name may not equal the namespace of an imported package — that package's
   name with the `Models` suffix appended.
 
@@ -482,7 +495,7 @@ rather than shortening: `PaymentError`, not `Error`; `PaymentAttemptState`,
 not `State`. The validator names the offending identifier when it rejects one.
 The names of the files and runtime symbols the compiler emits beside the
 models are reserved too — `Index`, `Utils`, `Validation`, `Serialization`,
-`Validators`, `Runtime`, `Schema`, `Input`, `Output` and the like — compared
+`Validators`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output` and the like — compared
 ignoring case, `-` and `_`.
 
 ##### Reserved endings
@@ -552,6 +565,7 @@ and report what the validator said.
 | `required contains properties that are not defined` | The named keys are missing from `properties` — add them or remove them from `required`. |
 | `properties`/`additionalProperties` `is only allowed when type is "object" or omitted` | Change `type` to `object`, or remove the keyword. |
 | `uniqueItems is only allowed when type is "array"` | Move it onto the array, or drop it. |
+| `branch <i> of oneOf is an inline array, which a union cannot declare: …` (or `an inline map`, `an inline schema that is neither a scalar nor an object with properties`; `anyOf` alike) | The union member at zero-based index `<i>` is written in place and no package can name it. Declare it as a schema of its own and put `$ref: '#/ThatName'` in the union. |
 | `only one of allOf, anyOf, oneOf can be present` | Keep one. Nest the other inside a member if you truly need both. |
 | `"allOf" must contain at least 1 items` | Remove the empty composition or fill it. |
 | `cyclic allOf chain detected: A -> B -> A` | Two schemas inherit from each other. Break the cycle by extracting the shared part into a third schema. |
@@ -585,6 +599,7 @@ and report what the validator said.
 | `Forbidden model name: "X"` | Reserved identifier — qualify it: `UserError` instead of `Error`. |
 | `Identifier cannot end with reserved suffix "Models"/"Backend"/"Frontend"` | Extend past the ending: `UserCollection`, `PaymentBackendConfig`. |
 | `Duplicate normalized node name "X"` | Two nodes normalise to the same PascalCase name. Rename one. |
+| `Name "X" differs from "Y" only by letter case or separators` | The two names emit onto one file. Rename one so they differ in more than case. |
 | `Name "X" exceeds the 48-character limit` | Shorten. |
 | `Identifier cannot start with a digit` / `Identifier is empty after normalization` | Start with a letter and use characters that survive normalisation. |
 | `collides with imported package namespace` | Rename the node — it equals a dependency package's namespace. |
@@ -669,8 +684,8 @@ declaration is needed (`schema must define at least one meaningful declaration`)
 `format` is a closed list (`"format" must be one of [...]`): `int32`, `int64` on `integer`;
 `float`, `double` on `number`; `byte`, `binary`, `file`, `date`, `date-time`, `email`,
 `password`, `uuid`, `uri`, `hostname`, `ipv4`, `ipv6` on `string`. `uuid`, `date`, `date-time`
-are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `file` a
-file with a name and a MIME type.
+are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `byte` is
+base64 text (a string), `file` a file with a name and a MIME type.
 
 ### enum and default
 
@@ -712,6 +727,11 @@ file with a name and a MIME type.
 - At most one of `allOf`, `anyOf`, `oneOf` on a node (`only one of allOf, anyOf, oneOf can be
   present (found: <keys>)`), each with at least one member (`"allOf" must contain at least 1
   items`). `allOf` chains may not form a cycle (`cyclic allOf chain detected: A → B → A`).
+- In a models graph a member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map or any other unnamed shape is
+  refused (`branch <i> of oneOf is an inline array, which a union cannot declare: declare the
+  array as a named schema and refer to it with $ref`). Declare it as a schema of its own and
+  refer to it with `$ref`. A typed slot of a block keeps such a member.
 - `not` combines with neither `$ref` nor `type`: `not cannot be combined with $ref`, `not should
   not be combined with type at the same level`.
 - `discriminator` only beside `oneOf` or `anyOf` (`discriminator is only allowed with oneOf or
@@ -808,11 +828,13 @@ in deployed function names, which is where its rules come from.
   (extend past the ending: `UserCollection`, not `UserModels`).
 - `backendNode`, `frontendNode` (a block, program, transport or transport event): PascalCase,
   only `A-Z a-z 0-9 _ -` (no dot), at most 48 characters, unique in the whole graph together with
-  every step name.
+  every step name. A block, program or transport name is a letter, then letters, digits
+  and `_`, or it is refused with
+  `Name "X" must start with a letter and hold only letters, digits and underscores`.
 - `step`: letter-initial, then letters, digits, `_`, `-`; at most 48 characters; unique in the
   graph.
-- `variable` (an `assign` name, a loop value or index, a `catch` error name): letter-initial,
-  then letters, digits, `_`, `-`.
+- `variable` (an `assign` name, a call `result`, a response variable, a loop value or index, a
+  `catch` error name): letter-initial, then letters, digits, `_`; never a hyphen.
 
 The 48-character cap exists because deployed function names are built from these names and must
 stay under the platform's 63-character limit.
@@ -820,7 +842,7 @@ stay under the platform's 63-character limit.
 Several hundred identifiers are reserved because they are keywords or built-in types of a target
 language or names the compiler emits beside a node: `Error`, `Response`, `Request`, `Result`,
 `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State`, `Transport`,
-`Index`, `Utils`, `Runtime`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
+`Index`, `Utils`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
 Treat the list as unknowable: qualify with the domain instead of shortening (`PaymentError`, not
 `Error`); `return_result` checks it.
 

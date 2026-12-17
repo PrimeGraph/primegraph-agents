@@ -62,7 +62,7 @@ The client's explicit choice always wins over the default: a client who names an
 
 Inside a cloud the parts have to fit each other, and the dispatchers of the client SDK decide how a backend function is declared. These are read from the extension registry of the product:
 - Firebase, a client calling this project's own backend: `firebase.functions.httpsCallable` reaches only `httpsOnCall` events of a `firebase-functions` transport.
-- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
+- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport; `firebase.functions.deleteTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
 - Supabase, a client calling this project's own backend: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport; `supabase.functions.invokeStream` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Supabase, the backend calling its own functions: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Convex, a client calling this project's own backend: `convex.functions.query` reaches only `query` events of a `convex-functions` transport; `convex.functions.mutation` reaches only `mutation` events of a `convex-functions` transport; `convex.functions.action` reaches only `action` events of a `convex-functions` transport.
@@ -95,7 +95,7 @@ A block is `{"kind": "block", "doc": "...", "input": <TypeRef>, "output": <TypeR
 
 ## Variable scope
 
-- Every identifier a step introduces (a variable, a loop value or index, a `catch` error name, a `result` binding) starts with a letter and continues with letters, digits, `_` or `-` (`^[A-Za-z][A-Za-z0-9_-]*$`), and is not a reserved identifier of the target languages (`Error`, `Result`, `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State` and several hundred more: qualify with the domain instead).
+- Every identifier a step introduces (a variable, a loop value or index, a `catch` error name, a `result` binding, a response variable) starts with a letter and continues with letters, digits or `_`, never a hyphen (`^[A-Za-z][A-Za-z0-9_]*$`), and is not a reserved identifier of the target languages (`Error`, `Result`, `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State` and several hundred more: qualify with the domain instead).
 - `input` is always in scope, typed by the block input. `env` is always in scope and is not a variable: `env.NAME` is a non-optional `string`, `""` when unset.
 - Scope is block-level and strictly sequential: a variable declared by step N is visible to the steps after it. The `result` fields of `call`, `callback` and `http` declare a variable too.
 - A `for` value and index live only in its body, a `catch` error name only in the catch steps.
@@ -415,8 +415,8 @@ server and refused by another. These are the patterns:
 | `uuid` | `^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$` | 8-4-4-4-12 hex in EITHER case; rejects braces, a `urn:uuid:` prefix and unhyphenated forms |
 | `date` | `^\d{4}-\d{2}-\d{2}$` | shape only — a day number no calendar has is caught by the parser, not here |
 | `date-time` | `^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]\|[+-]\d{2}:\d{2})$` | the ZONE IS REQUIRED — a zoneless timestamp names no instant and is rejected; the separator and the zulu marker are accepted in either case; the fractional second is optional and any width |
-| `binary` | `^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==\|[A-Za-z0-9+/]{3}=)?$` | standard base64 WITH padding, length a multiple of four; the empty string matches (it encodes no bytes) |
-| `byte` | same as `binary` | same |
+| `binary` | `^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==\|[A-Za-z0-9+/]{3}=)?$` | standard base64 WITH padding, length a multiple of four; the empty string matches (it encodes no bytes). This is the wire text: in code a `binary` value is bytes |
+| `byte` | same as `binary` | same; in code a `byte` value stays this base64 text, a string |
 | `email` | `^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)*\.[A-Za-z]{2,}$` | a local part, `@`, a dotted host with a final label of two letters or more — shape only, on purpose |
 | `uri` | `^[A-Za-z][A-Za-z0-9+.-]*:\S+$` | ANY absolute URI: a scheme, `:`, a non-empty remainder |
 | `url` | `^https?://\S+$` | the narrower of the two — `http` or `https` only |
@@ -444,7 +444,8 @@ and rejects the empty text. Each format's zero is the format's own placeholder:
 | `email` | `zero@example.invalid` |
 | `uri` | `https://example.invalid` |
 | `url` | `https://example.invalid` |
-| `binary` / `byte` | `""` — the empty base64 text, which already passes the pattern |
+| `byte` | `""` — the empty base64 text, which already passes the pattern |
+| `binary` | no bytes, written on the wire as the empty base64 text `""` |
 
 `.invalid` is the top-level name reserved to never resolve, so neither
 placeholder can reach a mailbox or a host. The instant zero is the epoch and
@@ -517,6 +518,15 @@ graph validation then requires it to match the declared `type`.
 - Exactly **one** of `allOf`, `anyOf`, `oneOf` may appear on a node. Combining
   two of them is rejected.
 - Each of them must contain at least one member.
+- A member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map
+  (`additionalProperties`) or any other schema that is neither a scalar nor an
+  object with properties is refused, because no generated package can name it:
+  `branch <i> of oneOf is an inline array, which a union cannot declare: declare
+  the array as a named schema and refer to it with $ref` (zero-based `<i>`;
+  `an inline map` / `the map`, `an inline schema that is neither a scalar nor an
+  object with properties` / `the branch` for the other two). Declare the member
+  as a schema of its own and refer to it with `$ref`.
 - `allOf` chains may not form a cycle: a schema that reaches itself through
   `allOf` members is rejected for the whole graph.
 - `not` may not be combined with `$ref`, nor with `type` at the same level.
@@ -616,6 +626,9 @@ never include them in any payload.
 - Names are compared after normalisation to PascalCase (every non-alphanumeric
   run becomes a word boundary), so `user-profile` and `UserProfile` normalise to
   the same `UserProfile` and collide as duplicates.
+- Names may also not differ only by letter case or separators: `AbTest` beside `ABTest`,
+  or `UserId` beside `user_ID`, would emit onto one file (`ab_test.py`, or `AbTest.ts` and
+  `ABTest.ts` on a case-insensitive file system) and are rejected at publish.
 - A name may not equal the namespace of an imported package — that package's
   name with the `Models` suffix appended.
 
@@ -632,7 +645,7 @@ rather than shortening: `PaymentError`, not `Error`; `PaymentAttemptState`,
 not `State`. The validator names the offending identifier when it rejects one.
 The names of the files and runtime symbols the compiler emits beside the
 models are reserved too — `Index`, `Utils`, `Validation`, `Serialization`,
-`Validators`, `Runtime`, `Schema`, `Input`, `Output` and the like — compared
+`Validators`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output` and the like — compared
 ignoring case, `-` and `_`.
 
 ##### Reserved endings
@@ -649,10 +662,11 @@ word you need: `UserCollection` rather than `UserModels`.
 #### Identity
 - A block is identified by its globally unique `name` (PascalCase).
 - Allowed characters: A-Z, a-z, 0-9, hyphen (-), underscore (_). Pattern: /^[A-Za-z0-9_-]+$/ — a DOT is **not** accepted inside a name. The `#/`-reference pattern tolerates one for historical reasons, but a name containing a dot is rejected with `Must contain only letters, digits, underscores, hyphens`.
-- Cannot be empty. A leading digit is not rejected for a block, program or transport name, but a STEP name must start with a letter and a Models graph node name must too — keep every name letter-initial so one convention covers all three.
+- Cannot be empty. A block, program or transport name is an identifier: a letter, then letters, digits and `_` (`Checkout`, not `Check-out` or `1Checkout`), rejected otherwise with `Name "X" must start with a letter and hold only letters, digits and underscores`; PascalCase is the convention, not a requirement. A STEP name must start with a letter.
 - At most **48 characters**. The cap exists because deployed function names are built from these names and must stay under the platform's 63-character limit.
 - The name must not collide with any block, program, transport, transport event, or step anywhere in the graph — all of these are stored as independent nodes in the same flat collection.
-- Reserved names are a LARGE set — several hundred identifiers that become type names or keywords in the five target languages and the runtime, plus `frontend`, `backend`, and (backend graphs only) `functions`. Among them: `Error`, `Response`, `Request`, `Result`, `Data`, `Type`, `Any`, `Object`, `String`, `Number`, `Boolean`, `Array`, `Map`, `Set`, `List`, `File`, `Date`, `Function`, `Class`, `Interface`, `Enum`, `Transport`, `Event`, `State`. Treat the list as unknowable and qualify with the domain rather than shortening: `UserError`, not `Error`. The validator names the offending identifier when it rejects one. The names of the files and runtime symbols the compiler emits beside a block, program or transport are reserved too — `Index`, `Utils`, `Runtime`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and the like — compared ignoring case, `-` and `_`.
+- Two block, program or transport names may not differ only by letter case or separators (`SendInvoice` beside `send-invoice`): they emit onto one file. An event or a step may still take the name of its block in another case (`sendInvoice` for the block `SendInvoice`).
+- Reserved names are a LARGE set — several hundred identifiers that become type names or keywords in the five target languages and the runtime, plus `frontend`, `backend`, and (backend graphs only) `functions`. Among them: `Error`, `Response`, `Request`, `Result`, `Data`, `Type`, `Any`, `Object`, `String`, `Number`, `Boolean`, `Array`, `Map`, `Set`, `List`, `File`, `Date`, `Function`, `Class`, `Interface`, `Enum`, `Transport`, `Event`, `State`. Treat the list as unknowable and qualify with the domain rather than shortening: `UserError`, not `Error`. The validator names the offending identifier when it rejects one. The names of the files and runtime symbols the compiler emits beside a block, program or transport are reserved too — `Index`, `Utils`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and the like — compared ignoring case, `-` and `_`.
 - A name may not equal the namespace of an imported package — that dependency's package name with `Models`, `Backend` or `Frontend` appended. The reserved *ending* rule itself is enforced on Models graph node names; on a block, program or transport name an ending like `…Backend` passes validation but reads as a package namespace, so avoid it anyway.
 
 #### Shape
@@ -728,7 +742,7 @@ Used in call actions and HTTP target fields:
 - Recursive calls are allowed — a block CAN call itself via "#/BlockName".
 
 #### Variable scope
-- Every identifier you introduce — a variable, a loop variable or index, a `catch` error name, a transaction `ctxName` — must START with a letter and continue with letters, digits, underscores or hyphens (`/^[A-Za-z][A-Za-z0-9_-]*$/`), and may not be one of the reserved identifiers listed under Identity.
+- Every identifier you introduce — a variable, a call `result`, a response variable, a loop variable or index, a `catch` error name, a transaction `ctxName` — must START with a letter and continue with letters, digits or underscores (`/^[A-Za-z][A-Za-z0-9_]*$/`; a hyphen would read as a minus), and may not be one of the reserved identifiers listed under Identity.
 - `input` is always available (from the block's input type).
 - `env` is always available too, and is NOT a variable: you never declare it, and `env.NAME` / `env["NAME"]` always resolve to a non-optional `string`. An unset key reads as `""`, never `null` — so `default(env.NAME, "")` is rejected, and a numeric setting must be converted (`int(env.TIMEOUT_MS)`) before it can be used as a number. A bracket key that is not a string is rejected with `env[] key must be string, got <T>`.
 - Variables are declared by `assign` actions (the entries[].name field).
@@ -962,7 +976,7 @@ Make an external HTTP request from inside a block.
     `{ "type": "oauth2", "tokenUrl": "${env.OAUTH_TOKEN_URL}", "clientId": "${env.OAUTH_CLIENT_ID}", "clientSecret": "${env.OAUTH_CLIENT_SECRET}", "scopes": ["payments:write"] }`.
   - `openIdConnect` — `{ type, openIdConnectUrl }`. The URL may not be blank (`OpenID Connect URL must not be empty`).
 - Optional: `result: string` — variable name bound to the RAW response envelope `{ status: integer, body: string, headers: object }`. `body` is the response text exactly as it arrived — it is NOT decoded and NOT validated. To read a field out of it, either declare `responses` (below) or apply `json.unmarshal` yourself.
-- Optional: `responses: Record<string, { variable: string, type: TypeRef }>` — keyed by status code as a string (`"200"`, `"404"`). Each entry binds its OWN block-scope variable to the body decoded and schema-validated against `type` for that status. This is the only way to obtain a typed body.
+- Optional: `responses: Record<string, { variable: string, type: TypeRef }>` — keyed by status code as a string (`"200"`, `"404"`). Each entry binds its OWN block-scope variable to the body decoded and schema-validated against `type` for that status. This is the only way to obtain a typed body. A response typed as bytes (`{ "type": "string", "format": "binary" }` at the root) is NOT JSON: the variable takes the body itself, which is how a file is downloaded. Bytes inside an object or a list are base64 text and are decoded. With `target` set the body is always JSON, so root bytes are base64 text there too.
 - Optional: `target: string` — `"#/EventName"` or `"<verId>.yaml#/EventName"` to enable request/response contract validation against a transport event. In a BACKEND graph both forms are accepted; in a FRONTEND graph only the external form is — a local `#/EventName` is rejected, because a frontend graph holds no HTTP endpoints of its own. The target must resolve: an unknown event, or a `<verId>` that is not a declared backend dependency, is rejected. When the endpoint is served by a backend graph of the SAME project, the target IS the link: a bare url composed over `env` with no target builds a channel nothing checks — declare the backend dependency and point the target at its event, so the url, method, parameters, body and responses below are all held against the real contract.
   Once `target` is set the whole call is checked against that endpoint's contract:
   - `url` — what it must carry depends on the transport the target belongs to:
@@ -979,7 +993,10 @@ A status that is not listed in `responses` does NOT raise: the emitted code is a
 plain `if / else if` chain over the declared statuses with no `else` arm, so an
 undeclared status leaves every `responses` variable at its default and only the
 `result` envelope carries what happened. Declare every status you care about, and
-branch on `result.status` for the rest.
+branch on `result.status` for the rest. A target endpoint's contract does not stop
+other answers either: the server can still answer a status it does not declare (a
+`500` on an unexpected failure), and a proxy or gateway in front of it can answer
+`502` or `504`. The generated code does not check for such a status.
 
 #### Versions and emit targets
 
@@ -1199,9 +1216,9 @@ action:
 ```
 TypeScript:
 ```
-scope.found = await Lookup(input);
+scope.found = await Example.Lookup(input);
 ```
-Imports: import { Lookup } from './Lookup';
+Imports: import * as Example from './index';
 ##### step.call (a system function as a step)
 DSL:
 ```
@@ -1505,6 +1522,7 @@ for (const [i, n] of (input).entries()) {
 #### Rules the validators hold it to
 - Refused with "Parallel for must have at least 1 step": The loop body is empty. Add the step the loop exists to run.
 - Refused with "For-in expression must be list, got string": `for.in` iterates a list. An object is not iterable — take `object.keys(...)` or `object.values(...)` first.
+- Refused with "For-in expression cannot be an optional or nullable list — wrap it in default(value, fallback) to provide a non-null fallback.": The list may be missing and a loop needs one. Say what to loop over when it is missing: `${default(input.lines, [])}`.
 
 ##### for
 The same, word for word, as under "Block rules" above.
@@ -1646,7 +1664,7 @@ TypeScript:
 {
   const tasks: Array<() => Promise<void>> = (input).map((item: string) => async () => {
     // step: fetch
-    scope.last = await Lookup(item);
+    scope.last = await Example.Lookup(item);
   });
   let next = 0;
   const worker = async (): Promise<void> => {
@@ -1663,7 +1681,7 @@ TypeScript:
   await Promise.all(workers);
 }
 ```
-Imports: import { Lookup } from './Lookup';
+Imports: import * as Example from './index';
 
 #### Rules the validators hold it to
 - Refused with "Parallel must use either branches or for, not both": They are mutually exclusive. `branches` is a static list of concurrent paths; `for` fans out over a list. One step is one shape: a single concurrent wave mixing fixed tasks with per-item ones is not expressible. Run the two as separate `parallel` steps, or fold the fixed work into the list the `for` walks.
@@ -1784,7 +1802,7 @@ TypeScript:
     auth: { type: 'http', scheme: 'bearer', token: "TOKEN" },
   });
   if (response.status === 200) {
-    scope.user = runtime.parseResponse(z.object({ "id": z.string() }).strict(), response.body, 200);
+    scope.user = runtime.parseResponse(Validators.check1, response.body, 200);
   }
 }
 ```
@@ -1821,7 +1839,7 @@ TypeScript:
     body: { "name": input },
   });
   if (response.status === 201) {
-    scope.created = runtime.parseResponse(z.object({ "id": z.string() }).strict(), response.body, 201);
+    scope.created = runtime.parseResponse(Validators.check1, response.body, 201);
   }
 }
 ```
@@ -1972,22 +1990,22 @@ TypeScript:
 ```
 try {
   // step: attempt
-  scope.result = await Lookup(input);
+  scope.result = await Example.Lookup(input);
 } catch (e) {
   const x1 = runtime.coerceError(e, undefined).code;
   const x2: any =
     e instanceof runtime.DslError
-      ? runtime.wireShape(e.payload)
+      ? e.payload
       : { code: x1, message: runtime.defaultErrorMessage(x1) };
-  if (!readSchema1.safeParse(x2).success) {
+  if (!Validators.check1.safeParse(x2).success) {
     throw e;
   }
   // step: fallback
   scope.result = "fallback";
 }
 ```
-Imports: import { runtime } from '../runtime';; import { Lookup } from './Lookup';
-Runtime helpers: DslError, coerceError, defaultErrorMessage, wireShape
+Imports: import { runtime } from '../runtime';; import * as Example from './index';
+Runtime helpers: DslError, coerceError, defaultErrorMessage
 ##### step.try (retry only)
 DSL:
 ```
@@ -2013,7 +2031,7 @@ TypeScript:
 for (let attempt = 1; attempt <= 3; attempt++) {
   try {
     // step: attempt
-    scope.result = await Lookup(input);
+    scope.result = await Example.Lookup(input);
     break;
   } catch (e) {
     const isLast = attempt === 3;
@@ -2024,7 +2042,7 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   }
 }
 ```
-Imports: import { runtime } from '../runtime';; import { Lookup } from './Lookup';
+Imports: import { runtime } from '../runtime';; import * as Example from './index';
 Runtime helpers: coerceError
 ##### step.try (retry then catch)
 DSL:
@@ -2067,7 +2085,7 @@ TypeScript:
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       // step: attempt
-      scope.result = await Lookup(input);
+      scope.result = await Example.Lookup(input);
       caught = false;
       break;
     } catch (e) {
@@ -2087,9 +2105,9 @@ TypeScript:
     const x1 = runtime.coerceError(lastError, undefined).code;
     const x2: any =
       lastError instanceof runtime.DslError
-        ? runtime.wireShape(lastError.payload)
+        ? lastError.payload
         : { code: x1, message: runtime.defaultErrorMessage(x1) };
-    if (!readSchema1.safeParse(x2).success) {
+    if (!Validators.check1.safeParse(x2).success) {
       throw lastError;
     }
     // step: fallback
@@ -2097,8 +2115,8 @@ TypeScript:
   }
 }
 ```
-Imports: import { runtime } from '../runtime';; import { Lookup } from './Lookup';
-Runtime helpers: DslError, coerceError, defaultErrorMessage, wireShape
+Imports: import { runtime } from '../runtime';; import * as Example from './index';
+Runtime helpers: DslError, coerceError, defaultErrorMessage
 
 #### Rules the validators hold it to
 - Refused with "Try block must have at least one step": The protected body is empty. Put the operation that can fail inside `steps`.
@@ -2526,7 +2544,7 @@ A template literal is a backtick-delimited expression that constructs a `string`
 TemplateLiteral → string    (always)
 ```
 
-Each `Path` resolves through the standard scope resolver and is implicitly stringified at emit-time using the language's native string-conversion rules for its resolved type (see `string()` in §4.3 — template-interpolation reuses the same conversion paths).
+Each `Path` resolves through the standard scope resolver and is implicitly stringified at emit-time using the language's native string-conversion rules for its resolved type (see `string()` in §4.3 — template-interpolation reuses the same conversion paths). Bytes (`format: binary`, written in place or through a model) interpolate as their base64 text and absent bytes as empty text, exactly as `string()` writes them.
 
 **Composition:** templates may not nest, but two templates can be concatenated via `+`, and templates can appear anywhere an expression of type `string` is expected:
 
@@ -2691,7 +2709,7 @@ wait(ms)            : (int) → void
 
 > **`int(v)`**: `int(3)` noop; `int(3.7)` truncates toward zero; `int("5")` parses; `int(true)` → 1, `int(false)` → 0.
 > **`double(v)`**: `double(3.14)` noop; `double(3)` widens; `double("3.14")` parses; `double(true)` → 1.0, `double(false)` → 0.0.
-> **`string(v)`**: Converts any value to its string representation. Objects and lists produce JSON strings.
+> **`string(v)`**: Converts any value to its string representation. Objects and lists produce JSON strings. An absent value converts to its zero: `""` for text, bytes and every other value, `"0"` for an absent `integer` or `number`, `"false"` for an absent `boolean`. A value typed by a model that names a scalar (a string, number, integer, boolean or enum model) gives the same text as the same inline schema.
 > **`bool(v)`**: JS-style falsy semantics — `0`, `0.0`, `""`, `null`, `false` → false; everything else → true.
 > **`range(start, end)`**: returns a list of integers from `start` (inclusive) to `end` (exclusive). range(0, 5) → [0, 1, 2, 3, 4]. range(3, 3) → []. range(5, 0) → [].
 > **`wait(ms)`**: pauses execution for `ms` milliseconds. Returns `void` — use inside an `assign` entry whose target is a discard variable, or in any expression context where the return value is not consumed.
@@ -2715,13 +2733,51 @@ Two rules bound its use, both enforced:
   really can be absent, declare the slot it comes from as `nullable`.
 - The fallback must be a value of the SAME type as the value. A fallback of another type is
   rejected with `Fallback of default(value, fallback) is not a value of 'V'` — the fallback
-  stands in for the value, so it has to be one.
+  stands in for the value, so it has to be one. The empty text is no `uuid`, `date` or
+  `date-time`, so `default(input.orderId, "")` is refused for such a value.
+
+For a `uuid`, `date` or `date-time` that may be absent, pick the form by what is needed:
+its text is `${string(input.orderId)}` (`""` when absent), its presence is
+`${input.orderId != null}`, and a value of the same type needs a real one as the fallback
+(`default(input.orderId, input.parentId)`, `default(input.at, time.timestamp())`). Never test
+presence with `== ""`: a formatted value is never the empty text.
+
+For a value that declares no type (`any`), the fallback must be there: one that may be null or
+absent itself is refused, so give it a fallback of its own —
+`${default(input.raw, default(input.day, time.timestamp()))}`. `default(input.raw, null)` fits
+only a slot that is nullable.
 
 READING through a nullable value is the same rule. `a.b` where `a` may be null is rejected
 with `Cannot access property 'b' on a nullable value — wrap it in default(value, fallback)
 to provide a non-null fallback.`, and a field that is simply absent from its parent's
 `required` list gives the same message with `on an optional value`. Coalesce first, then
 read: `${default(input.profile, {}).name}`.
+
+An OPERATOR reads its operands too. `+` `-` `*` `/` `%`, unary `-`, `<` `<=` `>` `>=`, `and`, `or`
+and `not` refuse an operand that may be null or absent with `Cannot apply operator '<' on a nullable
+value: input.qty is declared as integer and may be null, …` (`an optional value … may be left out`
+for a field absent from its parent's `required`); the message ends with the `default(...)` to write. Wrap the OPERAND, not the result:
+`${default(input.qty, 0) + 1}`, `${default(input.active, false) and input.ready}` — in
+`${default(input.qty + 1, 0)}` the `+` still reads the absent `qty`. A test against `null`
+beside it changes nothing: `${input.qty != null and input.qty > 0}` is refused, write
+`${default(input.qty, 0) > 0}`. `==`, `!=` and `in` take an absent value as it stands.
+
+A FUNCTION reads its arguments as well: a parameter that declares its type refuses a value that may
+be null or absent with `Cannot pass an optional value to 'text.len': input.nick is declared as string
+but may be left out, …`. Wrap the ARGUMENT: `${text.len(default(input.nick, ""))}`. The conversions
+`int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and
+`type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` may be absent too, the headers a
+security scheme brings among them: `${text.substring(default(request.headers.Authorization, ""), 7, 20)}`.
+
+A WRITE builds on the value it is handed, so `object.set`, `object.merge` and `object.delete` refuse
+a first argument that may be null or absent with `Cannot write through an optional value:
+object.set builds on input.user.address, which is declared as object but may be left out — …`;
+write `object.set(default(input.user.address, {}), "city", "x")`.
+
+A `$ref` to a model that declares `nullable: true` is a nullable value like any other, through an
+alias of it as well. A model that names a scalar IS that scalar: operators and the `text`, `math`,
+`time` and `bytes` functions take it exactly as the same schema written in place, an enumeration
+included (its case is read as its value).
 
 ###### 4.3.2 Assignment failures worth knowing before you write
 
@@ -2730,8 +2786,7 @@ mismatches that actually come up:
 
 - **An enumerated slot takes a declared member, never a free string.**
   `Enum mismatch: a plain string is not assignable to an enumerated slot that admits only
-  [a, b] — assign a declared member, or route the value through the enumeration's own type
-  so its membership is checked`. Assigning a wider enum into a narrower one gives
+  [a, b] — write one of these members, or declare the source with the same enum`. Assigning a wider enum into a narrower one gives
   `Incompatible enum values: [x] not in expected enum`. Never invent a member: read the
   declared list and use one of it.
 - **An untyped value cannot fill a typed slot.** `Type "any" is not assignable to "T" — the
@@ -2748,9 +2803,25 @@ mismatches that actually come up:
 - **A rich format is its own type.** A plain string does not fit a `format: uuid` /
   `date-time` slot: `Incompatible format: "A" vs "B"`, or `"A" is not assignable to
   "format: B" — declare the source as "format: B" or convert it explicitly`. Declare the
-  format where the value is produced. `date` and `date-time` are two such types over one
+  format where the value is produced. A text WRITTEN OUT in the form of the format is that
+  format and fits: `"2026-01-02"` a `date`, `"2026-01-02T03:04:05Z"` a `date-time`,
+  `"6f1c2a8e-4b1d-4c55-9a0e-2d6b1f3e7c90"` a `uuid` — in a field, a list item, a variable, the
+  input of a call and a returned value, and alike where the slot names a model that is such a
+  text (`BirthDay: { type: string, format: date }`) or a list of them. A uuid written in
+  capitals is held in lower case. `date` and `date-time` are two such types over one
   carrier: neither assigns to the other directly — cross with `time.to_date(...)` /
   `time.to_datetime(...)`, which retype the value without touching it.
+- **Bytes and text never mix.** `format: binary` (`bytes`) and `format: file` (`file`) are
+  native values with no text form of their own, so no string fits them and they fit no string
+  slot — plain, `byte`, `uuid` or a date — at any depth: a field, a list item, a map value.
+  The call says what the text is: `bytes.from_base64(text)` / `bytes.to_base64(raw)`, or
+  `bytes.from_string` / `bytes.to_string` for the characters; a file crosses through
+  `file.data(doc)` and `file.new(raw, name, mime_type)`. An empty string is no placeholder
+  for bytes: write `${default(input.raw, bytes.from_base64(""))}`. `format: byte` is base64
+  TEXT, so it assigns to and from a plain string and takes the same calls to become bytes.
+- **A plain `{ type: object }` declares no fields.** It is passed on whole; reading a field of
+  it, `page.items` or `page["items"]`, is refused with `Property 'items' does not exist on type
+  object`. Declare the fields in its schema to read them.
 - **Objects are compared field by field.** A freeform object cannot fill a declared one
   (`Object type without properties is not assignable to object with defined properties`), a
   field the target requires may not be optional in the source (`Field "F" is required in
@@ -2863,7 +2934,10 @@ list.zip(a, b)                       : (list, list) → list
 ```
 
 > `list.slice`: `end` is exclusive.
-> `list.sort`: requires a homogeneous list of `int`, `double`, or `string`.
+> `list.sort`: ascending order of a list that declares its elements as `int`, `double`, `string`
+> (text, `uuid`, enumerated text) or one of `date` / `date-time`, none of them nullable. Any other
+> element is refused: `Function 'list.sort' cannot order a list of T`. A `decimal` is text, so
+> sort by `double(...)` values instead.
 > `list.set`: returns a new list with the element at `index` replaced by `value`.
 
 ###### 4.4.5 `list` — Higher-Order Functions
@@ -2905,6 +2979,8 @@ object.set(m, key, value)  : (object, string, any) → object
 object.from_list(l, keyFn)  : (list, (any) → string) → object
 ```
 
+> On an object literal, `set`, `merge` and `delete` answer the literal with those keys written or
+> dropped, so a new key is declared from then on; a key known only at run time makes it a free-form object.
 > `object.set`: returns a new object with `key` set to `value`. Does not mutate the original. If key exists, it is replaced; if not, it is added.
 > `object.from_list`: creates an object from a list using keyFn to extract the key from each element.
 
@@ -2915,7 +2991,11 @@ json.marshal(value) : (any) → string
 json.unmarshal(s)   : (string) → unknown
 ```
 
-> `json.marshal`: serializes any value to a JSON string.
+> `json.marshal`: serializes any value to a JSON string. A value that holds a `format: file` is
+> rejected, as it is in `string(value)` and in an HTTP body sent as JSON: write
+> `bytes.to_base64(file.data(doc))` instead.
+> A value held as `any` is written by the form of its own type; a `date` held as `any` may be
+> written as the instant of its midnight, so declare the field where the day alone matters.
 > `json.unmarshal`: parses a JSON string. Returns `unknown` — specify type in assign entry for type safety, otherwise runtime error on type mismatch.
 
 ###### 4.4.8 `b64`
@@ -4142,7 +4222,7 @@ source: |-
   type TrackMarkets = Record<number, string[]>;
 
   interface Input {
-    tracks: Record<string, unknown>;
+    tracks: { [key: string]: any; };
   }
 
   interface MarketLookup {
@@ -4151,8 +4231,8 @@ source: |-
   }
 
   interface Output {
-    globalResults: Array<Record<string, unknown>>;
-    markets: Array<Record<string, unknown>>;
+    globalResults: Array<{ [key: string]: any; }>;
+    markets: Array<{ [key: string]: any; }>;
   }
 
   function arrayDiff(a: number[], b: number[]): number[] {
@@ -5078,6 +5158,9 @@ TypeScript:
 [...scope.s].length
 ```
 
+#### Rules the validators hold it to
+- Refused with "Cannot pass an optional value to 'text.len': input.nick is declared as string but may be left out, and parameter 'value' needs a value that is always there — wrap it in default(value, fallback) to provide a non-null fallback: default(input.nick, "").": A function reads its arguments, so one that may be absent is coalesced first: `${text.len(default(input.nick, ""))}`. Wrap the argument, not the call. The conversions `int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and `type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` is such a value too, the headers a security scheme brings among them.
+
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
 From shared/dsl/project-showcase/graphs/backend/api-gateway.yaml at DslSyntaxShowcase.steps.5.action.entries.0:
@@ -5815,7 +5898,7 @@ value: ${list.reverse(myList)}
 A system function of the expression language: its call form and its result. What it does: a new list in ascending order; the elements are all `int`, all `double` or all `string`.
 
 #### Facts
-A call the validator accepts: `${list.sort(list)}` (where list: list), of type list.
+A call the validator accepts: `${list.sort(list)}` (where list: list<int>), of type list<int>.
 The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 
 #### Fields
@@ -5831,6 +5914,9 @@ TypeScript:
 ```
 [...scope.xs].sort((a, b) => a < b ? -1 : a > b ? 1 : 0)
 ```
+
+#### Rules the validators hold it to
+- Refused with "Function 'list.sort' cannot order a list of boolean: it orders elements declared as integer, number or string, dates and date-times included, that are always there — map them to one of these types first: list.sort(list.map(input.flags, (x) => ...)).": Give absent elements a value first (`list.map(xs, (x) => default(x, 0))`), or map a list of objects to the one field to order.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -6244,7 +6330,7 @@ ${object.values(counts)}
 ```
 TypeScript:
 ```
-(Object.entries(scope.counts).sort(([a], [b]) => runtime.textCompare(a, b)).map(([, v]) => v) as number[])
+(Object.entries(scope.counts).sort(([a], [b]) => runtime.textCompare(a, b)).map(([, v]) => v) as Array<number>)
 ```
 Runtime helpers: textCompare
 
@@ -6302,7 +6388,7 @@ ${object.delete(counts, s)}
 ```
 TypeScript:
 ```
-(Object.fromEntries(Object.entries(scope.counts).filter(([k]) => k !== scope.s)) as Record<string, number>)
+(Object.fromEntries(Object.entries(scope.counts).filter(([k]) => k !== scope.s)) as { [key: string]: number; })
 ```
 
 #### Example (technical capability)
@@ -6392,9 +6478,12 @@ ${json.marshal(counts)}
 ```
 TypeScript:
 ```
-runtime.jsonMarshal(scope.counts)
+((x1: any): string => ("{" + Object.keys(x1)
+  .sort(runtime.textCompare)
+  .map((x2: string) => JSON.stringify(x2) + ":" + JSON.stringify(x1[x2]))
+  .join(",") + "}"))(scope.counts)
 ```
-Runtime helpers: bytesToBase64, jsonMarshal, logError, textCompare
+Runtime helpers: textCompare
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -7938,7 +8027,7 @@ Available scope in `handler.input`:
 | Variable | Type | Description |
 |----------|------|-------------|
 | `event.body` | bodyType | The JSON body the scheduled call carries |
-| `event.jobName` | string | Name of the `pg_cron` job that fired |
+| `event.jobName` | string, nullable | The `jobName` key of the JSON the cron job posts, read beside the fields of `bodyType`; null when the job posts none. `pg_cron` adds no name of its own |
 
 ---
 
@@ -8059,10 +8148,10 @@ TypeScript / deno:
     },
     async (req: Request, ctx) => {
       if (req.method !== 'POST') {
-        return jsonResponse(405, errorResponse('METHOD_NOT_ALLOWED', 'Method not allowed'));
+        return runtime.jsonResponse(405, runtime.errorResponse('METHOD_NOT_ALLOWED', 'Method not allowed'));
       }
-      let captured: CapturedResponse | undefined;
-      function capture(r: CapturedResponse): void {
+      let captured: ReturnType<typeof runtime.errorCapture> | undefined;
+      function capture(r: ReturnType<typeof runtime.errorCapture>): void {
         if (captured !== undefined) {
           return;
         }
@@ -8099,17 +8188,17 @@ TypeScript / deno:
           stack: e instanceof Error ? e.stack : undefined,
         });
         if (captured === undefined) {
-          capture(errorCapture(e, 500));
+          capture(runtime.errorCapture(e, 500));
         }
       }
       if (captured === undefined) {
         capture({
           status: 500,
-          body: errorResponse('NO_RESPONSE', 'Block did not produce a response'),
+          body: runtime.errorResponse('NO_RESPONSE', 'Block did not produce a response'),
         });
       }
-      const x2 = captured as CapturedResponse;
-      return jsonResponse(x2.status, x2.body, x2.headers);
+      const x2 = captured as ReturnType<typeof runtime.errorCapture>;
+      return runtime.jsonResponse(x2.status, x2.body, x2.headers);
     },
   );
 ...
@@ -8130,7 +8219,8 @@ export default {
   fetch: DslTransportSupabaseEdgeFunctionsBackend.SupabaseEdgeFunctions(undefined, {}).functions.GetItem,
 };
 ```
-Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import { runtime } from '../../runtime/index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Runtime helpers: errorCapture, errorResponse, jsonResponse
 
 #### Rules the validators hold it to
 - Refused with "Path transport "http" does not match parent transport kind "firebase-functions"": Every event envelope `{ name, transport, spec }` repeats the transport kind in `transport`, and it must equal the `kind` of the transport that holds it.
@@ -8146,6 +8236,7 @@ Imports: import { withSupabase } from '@supabase/server';; import * as DslTransp
 - Refused with "handler wires 'ok: request.send' but block does not declare callback 'ok'": The event wires a streaming callback the block never declares. Wire only the callbacks the handler block declares.
 - Refused with "request.send callbacks are not supported on httpsOnCall — callable functions return a single value": A callable answers once. Return the value from the block instead of streaming it.
 - Refused with "Option "region" must not be empty": A blank option or config value. Remove the key or give it a value.
+- Refused with "Option "cpu" of event "TestEvent" of transport "T" must be a number or "gcf_gen1", but is "gcf_gen2". Write a number such as 1, or "gcf_gen1".": An option is written into the deployment as a literal, so it is a value of the shape the message names, never a variable or a call: one of the listed members for `memory`, `ingressSettings` and `vpcConnectorEgressSettings`, a number or `"gcf_gen1"` for `cpu`. The last sentence of the message shows how to write it.
 - Refused with "timeoutSeconds must be between 0 and 540 for background functions: got 900": The SDK caps `timeoutSeconds` per family: 7 for the blocking `identityBefore*` events, 3600 for HTTPS and callable, 1800 for scheduler and tasks, 540 for every other trigger. Lower the event's own option.
 - Refused with "Document parameter {orderId} must be defined in parameters": A Firestore `document` or Realtime Database `ref` template and its `parameters` agree exactly, like an HTTP path: every `{param}` has an entry and every entry its placeholder.
 - Refused with "Topic is required": The trigger needs the field that names what it listens to: the Pub/Sub `topic`, the `schedule` (a cron expression or an `every …` interval), the CloudEvent type, the collection or the ref, as the event type declares it.
@@ -8201,8 +8292,6 @@ Available scope in `handler.input`:
 | `request.query` | object | Query string parameters |
 | `request.params` | object | Route parameters |
 | `request.body` | schema | Parsed request body |
-| `request.cookies` | object | Parsed cookies |
-| `request.signedCookies` | object | Signed cookies |
 | `request.secure` | boolean | True if HTTPS |
 | `request.xhr` | boolean | True if XMLHttpRequest |
 | `request.fresh` | boolean | Content not modified |
@@ -8303,7 +8392,7 @@ TypeScript / deno:
           message: e instanceof Error ? e.message : String((e as { message?: unknown } | null)?.message ?? e),
           stack: e instanceof Error ? e.stack : undefined,
         });
-        return jsonResponse(500, errorResponse('INTERNAL_ERROR', 'Internal server error'));
+        return runtime.jsonResponse(500, runtime.errorResponse('INTERNAL_ERROR', 'Internal server error'));
       }
       return new Response(null, { status: 200 });
     },
@@ -8326,7 +8415,8 @@ export default {
   fetch: DslTransportSupabaseEdgeFunctionsBackend.SupabaseEdgeFunctions(undefined, {}).functions.OnOrderChanged,
 };
 ```
-Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import { runtime } from '../../runtime/index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Runtime helpers: errorResponse, jsonResponse
 
 #### Rules the validators hold it to
 The same, word for word, as under "transportEvent supabase-edge-functions/httpsOnRequest" above.
@@ -8413,7 +8503,7 @@ TypeScript / deno:
           message: e instanceof Error ? e.message : String((e as { message?: unknown } | null)?.message ?? e),
           stack: e instanceof Error ? e.stack : undefined,
         });
-        return jsonResponse(500, errorResponse('INTERNAL_ERROR', 'Internal server error'));
+        return runtime.jsonResponse(500, runtime.errorResponse('INTERNAL_ERROR', 'Internal server error'));
       }
       return new Response(null, { status: 200 });
     },
@@ -8436,7 +8526,8 @@ export default {
   fetch: DslTransportSupabaseEdgeFunctionsBackend.SupabaseEdgeFunctions(undefined, {}).functions.OnObjectChanged,
 };
 ```
-Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import { runtime } from '../../runtime/index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Runtime helpers: errorResponse, jsonResponse
 
 #### Rules the validators hold it to
 The same, word for word, as under "transportEvent supabase-edge-functions/httpsOnRequest" above.
@@ -8502,8 +8593,8 @@ TypeScript / deno:
     async (req: Request) => {
       try {
         const x1 = await req.text();
-        if (!(await verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
-          return jsonResponse(401, errorResponse('AUTH_REQUIRED', 'Authorization required'));
+        if (!(await runtime.verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
+          return runtime.jsonResponse(401, runtime.errorResponse('AUTH_REQUIRED', 'Authorization required'));
         }
         const event = JSON.parse(x1);
         await DslTransportSupabaseEdgeFunctionsBackend.DslSyntaxShowcase({
@@ -8519,7 +8610,7 @@ TypeScript / deno:
           message: e instanceof Error ? e.message : String((e as { message?: unknown } | null)?.message ?? e),
           stack: e instanceof Error ? e.stack : undefined,
         });
-        return jsonResponse(500, errorResponse('INTERNAL_ERROR', 'Internal server error'));
+        return runtime.jsonResponse(500, runtime.errorResponse('INTERNAL_ERROR', 'Internal server error'));
       }
       return new Response(null, { status: 200 });
     },
@@ -8542,7 +8633,8 @@ export default {
   fetch: DslTransportSupabaseEdgeFunctionsBackend.SupabaseEdgeFunctions(undefined, {}).functions.BeforeUserCreated,
 };
 ```
-Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import { runtime } from '../../runtime/index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Runtime helpers: errorResponse, jsonResponse, verifyWebhookSignature
 
 #### Rules the validators hold it to
 The same, word for word, as under "transportEvent supabase-edge-functions/httpsOnRequest" above.
@@ -8620,8 +8712,8 @@ TypeScript / deno:
       },
     },
     async (req: Request) => {
-      let captured: CapturedResponse | undefined;
-      function capture(r: CapturedResponse): void {
+      let captured: ReturnType<typeof runtime.errorCapture> | undefined;
+      function capture(r: ReturnType<typeof runtime.errorCapture>): void {
         if (captured !== undefined) {
           return;
         }
@@ -8629,8 +8721,8 @@ TypeScript / deno:
       }
       try {
         const x1 = await req.text();
-        if (!(await verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
-          return jsonResponse(401, errorResponse('AUTH_REQUIRED', 'Authorization required'));
+        if (!(await runtime.verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
+          return runtime.jsonResponse(401, runtime.errorResponse('AUTH_REQUIRED', 'Authorization required'));
         }
         const event = JSON.parse(x1);
         const x2 = await DslTransportSupabaseEdgeFunctionsBackend.DslSyntaxShowcase({
@@ -8654,17 +8746,17 @@ TypeScript / deno:
           stack: e instanceof Error ? e.stack : undefined,
         });
         if (captured === undefined) {
-          capture(errorCapture(e, 500));
+          capture(runtime.errorCapture(e, 500));
         }
       }
       if (captured === undefined) {
         capture({
           status: 500,
-          body: errorResponse('NO_RESPONSE', 'Block did not produce a response'),
+          body: runtime.errorResponse('NO_RESPONSE', 'Block did not produce a response'),
         });
       }
-      const x3 = captured as CapturedResponse;
-      return jsonResponse(x3.status, x3.body, x3.headers);
+      const x3 = captured as ReturnType<typeof runtime.errorCapture>;
+      return runtime.jsonResponse(x3.status, x3.body, x3.headers);
     },
   );
 ...
@@ -8685,7 +8777,8 @@ export default {
   fetch: DslTransportSupabaseEdgeFunctionsBackend.SupabaseEdgeFunctions(undefined, {}).functions.CustomAccessToken,
 };
 ```
-Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import { runtime } from '../../runtime/index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Runtime helpers: errorCapture, errorResponse, jsonResponse, verifyWebhookSignature
 
 #### Rules the validators hold it to
 The same, word for word, as under "transportEvent supabase-edge-functions/httpsOnRequest" above.
@@ -8766,8 +8859,8 @@ TypeScript / deno:
     async (req: Request) => {
       try {
         const x1 = await req.text();
-        if (!(await verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
-          return jsonResponse(401, errorResponse('AUTH_REQUIRED', 'Authorization required'));
+        if (!(await runtime.verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
+          return runtime.jsonResponse(401, runtime.errorResponse('AUTH_REQUIRED', 'Authorization required'));
         }
         const event = JSON.parse(x1);
         await DslTransportSupabaseEdgeFunctionsBackend.DslSyntaxShowcase({
@@ -8783,7 +8876,7 @@ TypeScript / deno:
           message: e instanceof Error ? e.message : String((e as { message?: unknown } | null)?.message ?? e),
           stack: e instanceof Error ? e.stack : undefined,
         });
-        return jsonResponse(500, errorResponse('INTERNAL_ERROR', 'Internal server error'));
+        return runtime.jsonResponse(500, runtime.errorResponse('INTERNAL_ERROR', 'Internal server error'));
       }
       return new Response(null, { status: 200 });
     },
@@ -8806,7 +8899,8 @@ export default {
   fetch: DslTransportSupabaseEdgeFunctionsBackend.SupabaseEdgeFunctions(undefined, {}).functions.SendEmail,
 };
 ```
-Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import { runtime } from '../../runtime/index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Runtime helpers: errorResponse, jsonResponse, verifyWebhookSignature
 
 #### Rules the validators hold it to
 The same, word for word, as under "transportEvent supabase-edge-functions/httpsOnRequest" above.
@@ -8873,8 +8967,8 @@ TypeScript / deno:
     async (req: Request) => {
       try {
         const x1 = await req.text();
-        if (!(await verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
-          return jsonResponse(401, errorResponse('AUTH_REQUIRED', 'Authorization required'));
+        if (!(await runtime.verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
+          return runtime.jsonResponse(401, runtime.errorResponse('AUTH_REQUIRED', 'Authorization required'));
         }
         const event = JSON.parse(x1);
         await DslTransportSupabaseEdgeFunctionsBackend.DslSyntaxShowcase({
@@ -8890,7 +8984,7 @@ TypeScript / deno:
           message: e instanceof Error ? e.message : String((e as { message?: unknown } | null)?.message ?? e),
           stack: e instanceof Error ? e.stack : undefined,
         });
-        return jsonResponse(500, errorResponse('INTERNAL_ERROR', 'Internal server error'));
+        return runtime.jsonResponse(500, runtime.errorResponse('INTERNAL_ERROR', 'Internal server error'));
       }
       return new Response(null, { status: 200 });
     },
@@ -8913,7 +9007,8 @@ export default {
   fetch: DslTransportSupabaseEdgeFunctionsBackend.SupabaseEdgeFunctions(undefined, {}).functions.SendSms,
 };
 ```
-Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import { runtime } from '../../runtime/index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Runtime helpers: errorResponse, jsonResponse, verifyWebhookSignature
 
 #### Rules the validators hold it to
 The same, word for word, as under "transportEvent supabase-edge-functions/httpsOnRequest" above.
@@ -8994,8 +9089,8 @@ TypeScript / deno:
       },
     },
     async (req: Request) => {
-      let captured: CapturedResponse | undefined;
-      function capture(r: CapturedResponse): void {
+      let captured: ReturnType<typeof runtime.errorCapture> | undefined;
+      function capture(r: ReturnType<typeof runtime.errorCapture>): void {
         if (captured !== undefined) {
           return;
         }
@@ -9003,8 +9098,8 @@ TypeScript / deno:
       }
       try {
         const x1 = await req.text();
-        if (!(await verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
-          return jsonResponse(401, errorResponse('AUTH_REQUIRED', 'Authorization required'));
+        if (!(await runtime.verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
+          return runtime.jsonResponse(401, runtime.errorResponse('AUTH_REQUIRED', 'Authorization required'));
         }
         const event = JSON.parse(x1);
         const x2 = await DslTransportSupabaseEdgeFunctionsBackend.DslSyntaxShowcase({
@@ -9029,17 +9124,17 @@ TypeScript / deno:
           stack: e instanceof Error ? e.stack : undefined,
         });
         if (captured === undefined) {
-          capture(errorCapture(e, 500));
+          capture(runtime.errorCapture(e, 500));
         }
       }
       if (captured === undefined) {
         capture({
           status: 500,
-          body: errorResponse('NO_RESPONSE', 'Block did not produce a response'),
+          body: runtime.errorResponse('NO_RESPONSE', 'Block did not produce a response'),
         });
       }
-      const x3 = captured as CapturedResponse;
-      return jsonResponse(x3.status, x3.body, x3.headers);
+      const x3 = captured as ReturnType<typeof runtime.errorCapture>;
+      return runtime.jsonResponse(x3.status, x3.body, x3.headers);
     },
   );
 ...
@@ -9060,7 +9155,8 @@ export default {
   fetch: DslTransportSupabaseEdgeFunctionsBackend.SupabaseEdgeFunctions(undefined, {}).functions.MfaVerificationAttempt,
 };
 ```
-Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import { runtime } from '../../runtime/index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Runtime helpers: errorCapture, errorResponse, jsonResponse, verifyWebhookSignature
 
 #### Rules the validators hold it to
 The same, word for word, as under "transportEvent supabase-edge-functions/httpsOnRequest" above.
@@ -9156,8 +9252,8 @@ TypeScript / deno:
       },
     },
     async (req: Request) => {
-      let captured: CapturedResponse | undefined;
-      function capture(r: CapturedResponse): void {
+      let captured: ReturnType<typeof runtime.errorCapture> | undefined;
+      function capture(r: ReturnType<typeof runtime.errorCapture>): void {
         if (captured !== undefined) {
           return;
         }
@@ -9165,8 +9261,8 @@ TypeScript / deno:
       }
       try {
         const x1 = await req.text();
-        if (!(await verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
-          return jsonResponse(401, errorResponse('AUTH_REQUIRED', 'Authorization required'));
+        if (!(await runtime.verifyWebhookSignature(req.headers, "whsec_c2hvd2Nhc2U=", x1))) {
+          return runtime.jsonResponse(401, runtime.errorResponse('AUTH_REQUIRED', 'Authorization required'));
         }
         const event = JSON.parse(x1);
         const x2 = await DslTransportSupabaseEdgeFunctionsBackend.DslSyntaxShowcase({
@@ -9191,17 +9287,17 @@ TypeScript / deno:
           stack: e instanceof Error ? e.stack : undefined,
         });
         if (captured === undefined) {
-          capture(errorCapture(e, 500));
+          capture(runtime.errorCapture(e, 500));
         }
       }
       if (captured === undefined) {
         capture({
           status: 500,
-          body: errorResponse('NO_RESPONSE', 'Block did not produce a response'),
+          body: runtime.errorResponse('NO_RESPONSE', 'Block did not produce a response'),
         });
       }
-      const x3 = captured as CapturedResponse;
-      return jsonResponse(x3.status, x3.body, x3.headers);
+      const x3 = captured as ReturnType<typeof runtime.errorCapture>;
+      return runtime.jsonResponse(x3.status, x3.body, x3.headers);
     },
   );
 ...
@@ -9222,7 +9318,8 @@ export default {
   fetch: DslTransportSupabaseEdgeFunctionsBackend.SupabaseEdgeFunctions(undefined, {}).functions.PasswordVerificationAttempt,
 };
 ```
-Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import { runtime } from '../../runtime/index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Runtime helpers: errorCapture, errorResponse, jsonResponse, verifyWebhookSignature
 
 #### Rules the validators hold it to
 The same, word for word, as under "transportEvent supabase-edge-functions/httpsOnRequest" above.
@@ -9286,7 +9383,9 @@ spec:
   schedule: 0 3 * * *
   handler:
     call: '#/DslSyntaxShowcase'
-    input: '${{ "userId": "", "items": [], "payload": event.jobName, "secret": "", "threshold": 0 }}'
+    input: >-
+      ${{ "userId": "", "items": [], "payload": default(event.jobName, ""), "secret": "",
+      "threshold": 0 }}
 ```
 TypeScript / deno:
 ```
@@ -9308,12 +9407,12 @@ TypeScript / deno:
         const x2 = x1 === '' ? {} : JSON.parse(x1);
         const event = {
           body: x2,
-          jobName: typeof x2['jobName'] === 'string' ? x2['jobName'] : '',
+          jobName: typeof x2['jobName'] === 'string' ? x2['jobName'] : null,
         };
         await DslTransportSupabaseEdgeFunctionsBackend.DslSyntaxShowcase({
           "userId": "",
           "items": [],
-          "payload": event.jobName,
+          "payload": (event.jobName ?? ""),
           "secret": "",
           "threshold": 0,
         } as Parameters<typeof DslTransportSupabaseEdgeFunctionsBackend.DslSyntaxShowcase>[0]);
@@ -9323,7 +9422,7 @@ TypeScript / deno:
           message: e instanceof Error ? e.message : String((e as { message?: unknown } | null)?.message ?? e),
           stack: e instanceof Error ? e.stack : undefined,
         });
-        return jsonResponse(500, errorResponse('INTERNAL_ERROR', 'Internal server error'));
+        return runtime.jsonResponse(500, runtime.errorResponse('INTERNAL_ERROR', 'Internal server error'));
       }
       return new Response(null, { status: 200 });
     },
@@ -9346,7 +9445,8 @@ export default {
   fetch: DslTransportSupabaseEdgeFunctionsBackend.SupabaseEdgeFunctions(undefined, {}).functions.NightlyReconcile,
 };
 ```
-Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Imports: import { withSupabase } from '@supabase/server';; import * as DslTransportSupabaseEdgeFunctionsBackend from './index.ts';; import { runtime } from '../../runtime/index.ts';; import * as DslTransportSupabaseEdgeFunctionsBackend from '../../../index.ts';
+Runtime helpers: errorResponse, jsonResponse
 
 #### Rules the validators hold it to
 The same, word for word, as under "transportEvent supabase-edge-functions/httpsOnRequest" above.
@@ -9362,7 +9462,9 @@ type: scheduledOnCron
 schedule: 0 3 * * *
 handler:
   call: '#/DslSyntaxShowcase'
-  input: '${{ "userId": "", "items": [], "payload": event.jobName, "secret": "", "threshold": 0 }}'
+  input: >-
+    ${{ "userId": "", "items": [], "payload": default(event.jobName, ""), "secret": "", "threshold":
+    0 }}
 ```
 
 ## Every config setting of the supabase-edge-functions transport
@@ -9576,28 +9678,15 @@ Each per-language snippet below is the compiler's own canonical skeleton: it is
 what `validateProgramSkeleton` checks the source against, so copying its shape
 and filling in the body passes validation by construction.
 
-##### Output type must match the declared output schema
+##### The signature is the signature of a block
 
-The rule is stated in TypeScript terms below; the same structural obligation
-applies to the Python `Output` model and the Go output struct — neither of which
-has a cast escape hatch, so they must mirror the schema exactly.
-
-A program's return value is assigned — uncast — into the caller's scope
-variable, whose type the compiler derives from the program's declared
-`output` schema. The hand-written `interface Output` MUST therefore mirror
-that schema structurally; never widen a structured field to
-`Record<string, unknown>` or `unknown`:
-- a structured array `{ items: [...] }` → `Array<{ ...fields }>`, not `Array<Record<string, unknown>>`;
-- a field that `$ref`s a model → the model type imported from its models
-  package (`import type * as <Pkg>Models from '<Pkg>Models'`, then
-  `field: <Pkg>Models.<Type>`), not `unknown`.
-
-Build the value in a local of a looser, convenient type and cast to `Output`
-at every `return` (`return value as unknown as Output;`). `Input` is cast by
-the caller, so its fields MAY stay loose (`unknown` /
-`Record<string, unknown>`) — only `Output` is checked strictly at publish.
-That looseness covers objects and models alone: a scalar keeps its exact carrier
-in `Input` too, so an instant is a `Date` there and never a `string`.
+A program declares exactly the types a block of the same `input`, `output` and
+`callbacks` declares: one generator writes both, and a caller calls a program the
+way it calls a block. The check compares the declarations of the source with the
+text of that generator, the input as strictly as the output. Never widen, narrow or
+respell a type: a field declared `integer`, a date, a file, a nested object or a
+`$ref` to a model has one spelling in each language, the one the skeleton renders.
+When the body needs another type, convert inside the body.
 
 ##### Rich formats are native values
 
@@ -9608,13 +9697,14 @@ holds and reads the result back as one, so none of these is text:
 | --- | --- | --- | --- |
 | `string` + `date-time` | `Date` | `datetime` | `time.Time` |
 | `string` + `date` | `Date` | `datetime` | `primegraphcore.Date` |
-| `string` + `file` | `File` (the global) | `File` (from `primegraph_core`) | `primegraphcore.File` |
+| `string` + `file` | `File` (the global) | `runtime.File` (`import primegraph_core as runtime`) | `primegraphcore.File` |
 | `string` + `binary` | `Uint8Array` | `bytes` | `[]byte` |
+| `string` + `byte` (base64 text) | `string` | `str` | `string` |
 | `string` + `uuid`, any other `string` | `string` | `str` | `string` |
 | `integer` | `number` | `int` | `int64` |
 | `number` | `number` | `float` | `float64` |
 | `boolean` | `boolean` | `bool` | `bool` |
-| no type (`{}`) | `unknown` | `Any` | `any` |
+| no type (`{}`) | `any` | `Any` | `any` |
 | `nullable: true` | `T \| null` | `T \| None` | `*T` (a slice, a map and `any` stay as they are) |
 
 The rendered skeleton spells every one of them and imports what they need.
@@ -9636,7 +9726,7 @@ interface Input {
   placedAt: Date;
   note: string | null;
   avatar?: File;
-  lines: Array<Record<string, unknown>>;
+  lines: Array<{ sku: string; qty?: number }>;
 }
 
 interface Output {
@@ -9647,9 +9737,13 @@ interface Output {
   items?: Array<string>;
 }
 
+namespace Schemas {
+  export type OnDoneInput = AuthModels.User;
+}
+
 interface Callbacks {
-  onDone: (input: AuthModels.User) => Promise<void>;
-  onTick: (input: void) => Promise<void>;
+  onDone: (input: Schemas.OnDoneInput) => Promise<void>;
+  onTick: () => Promise<void>;
 }
 
 export async function SomeProgram(input: Input, callbacks: Callbacks): Promise<Output> {
@@ -9657,27 +9751,29 @@ export async function SomeProgram(input: Input, callbacks: Callbacks): Promise<O
 }
 ```
 
-Optional schema fields carry `?`; required ones do not. A nullable field adds
-`| null`, and a key that is no identifier is quoted. An enum is `string` in
-`Input` and the union of its members in `Output` and in a callback. Nested
-objects of `Output` and of callbacks are inline type literals
-(`{ sku: string; qty?: number }`). A carrier that declares no fields is an alias,
-`type Output = Record<string, number>;`, and so is a nullable object,
-`type Output = { ... } | null;`.
+Optional schema fields carry `?`, a nullable field adds `| null`, and a key that is no
+identifier is quoted. A nested object is an inline type literal
+(`{ sku: string; qty?: number }`), an object that declares no fields is
+`{ [key: string]: any }`, a map of integers `{ [key: string]: number; }`, a value with
+no type `any`. An enum field is the union of its members; an enum that is the whole
+input, output or payload is `string`. A carrier that is no object is an alias:
+`type Output = Array<string>;`.
 
-Each `Callbacks` member is a property holding an async function, not a method.
-Its parameter and its result are written as strictly as `Output`, because the
-caller passes its own callback uncast: the declared fields, never
-`Record<string, unknown>`. The result is always wrapped in `Promise<...>`
-(`Promise<void>` for a void callback output). A `$ref` to a models
-package is imported as a namespace (`import type * as <Pkg>Models from '<Pkg>Models'`)
-and referenced as `<Pkg>Models.<Type>`.
+Each `Callbacks` member is a property holding an async function, not a method. Its
+payload and its answer are types of their own, `<Name>Input` and `<Name>Output`,
+exported members of the one `namespace Schemas` declared above `Callbacks` and named as
+`Schemas.<Name>Input`; never at the top of the module, where a sibling unit of that name
+would collide with them. A callback that takes nothing has no parameter and declares no
+type, one that answers nothing is `Promise<void>`, and a program whose callbacks declare
+no type has no `Schemas`. The `export`s inside `Schemas` are no exports of the module. A `$ref` to a models package is imported as a
+namespace (`import type * as <Pkg>Models from '<Pkg>Models'`) and referenced as
+`<Pkg>Models.<Type>`.
 
-A void input carrier is `type Input = any;` and a void output carrier is
-`type Output = void;`. A program with no declared callbacks drops the second
-parameter:
+A void input is `type Input = void;` and a void output `type Output = void;`. A program
+with no declared callbacks drops the second parameter:
 ```ts
-type Input = any;
+type Input = void;
+
 type Output = void;
 
 export async function SomeProgram(input: Input): Promise<Output> {
@@ -9703,48 +9799,71 @@ checked, and it is what keeps the module's surface to the program alone.
 
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
-from typing import List
-
-from primegraph_core import File
-from pydantic import BaseModel, ConfigDict, Field
+from primegraph_core import instant_text, instant_value, whole_int
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, PlainSerializer, StrictInt, StrictStr, StringConstraints
+from typing import Annotated, Awaitable, Callable, List, Optional
+import primegraph_core as runtime
 
 import models.AuthModels as AuthModels
 
 __all__ = ['SomeProgram']
 
-class InputLinesItem(BaseModel):
-    sku: str
-    qty: int | None = None
+class Schemas:
+    class Schema1(BaseModel):
+        sku: StrictStr
+        qty: Optional[Annotated[StrictInt, BeforeValidator(whole_int)]] = None
+
+        model_config = ConfigDict(
+            populate_by_name=True,
+            validate_assignment=True,
+            protected_namespaces=(),
+            allow_inf_nan=False,
+            extra='forbid',
+        )
 
 class Input(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-    key: str
-    n: int | None = None
-    tags: List[str] | None = None
-    placed_at: datetime = Field(validation_alias="placedAt", serialization_alias="placedAt")
-    note: str | None
-    avatar: File | None = None
-    lines: List[InputLinesItem]
+    key: StrictStr
+    owner: Annotated[StrictStr, StringConstraints(to_lower=True)]
+    n: Optional[Annotated[StrictInt, BeforeValidator(whole_int)]] = None
+    tags: Optional[List[StrictStr]] = None
+    placed_at: Annotated[
+        datetime,
+        BeforeValidator(instant_value),
+        PlainSerializer(instant_text, return_type=str, when_used="json"),
+    ] = Field(..., validation_alias="placedAt", serialization_alias="placedAt")
+    note: Optional[StrictStr]
+    avatar: Optional[runtime.File] = None
+    lines: List[Schemas.Schema1]
+
+    model_config = ConfigDict(
+        populate_by_name=True,
+        validate_assignment=True,
+        protected_namespaces=(),
+        allow_inf_nan=False,
+        extra='forbid',
+    )
 
 class OutputStateEnum(str, Enum):
-    OPEN = "open"
-    CLOSED = "closed"
-
-class OutputFirst(BaseModel):
-    sku: str
-    qty: int | None = None
+    OPEN = 'open'
+    CLOSED = 'closed'
 
 class Output(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-    total: int
+    total: Annotated[StrictInt, BeforeValidator(whole_int)]
     state: OutputStateEnum
-    x_id: str = Field(validation_alias="x-id", serialization_alias="x-id")
-    first: OutputFirst | None = None
-    items: List[str] | None = None
+    x_id: StrictStr = Field(..., validation_alias="x-id", serialization_alias="x-id")
+    first: Optional[Schemas.Schema1] = None
+    items: Optional[List[StrictStr]] = None
+
+    model_config = ConfigDict(
+        populate_by_name=True,
+        validate_assignment=True,
+        protected_namespaces=(),
+        allow_inf_nan=False,
+        extra='forbid',
+    )
 
 @dataclass(frozen=True)
 class Callbacks:
@@ -9755,32 +9874,40 @@ async def SomeProgram(input: Input, callbacks: Callbacks) -> Output:
     ...
 ```
 
-Field rules, which the check enforces exactly, in schema order:
-- a required field is `name: <type>` with no default, nullable or not
-  (`note: str | None`); an optional one is `name: <type> | None = None`;
-- the attribute is the schema key in the spelling the generated pydantic models
-  use (the way `toPythonAttrName` spells it). When the two differ the field names
-  the key in both aliases, `Field(validation_alias="placedAt", serialization_alias="placedAt")`,
-  preceded by `default=None, ` when it is optional, and the class opens with
-  `model_config = ConfigDict(populate_by_name=True)`. Without the aliases the
-  caller's value never reaches the attribute;
-- a nested object is a class of its own, named after its owner and its field
-  (`OutputFirst`), with `Item` for a list element (`InputLinesItem`);
-- an enum field is a `str` enum class named `<Owner><Field>Enum`;
-- a list is `List[...]` and a map is `Dict[str, ...]`, both from `typing`.
+The skeleton renders all of it, and the check compares it line by line:
+- a field is the type a block's field has: strict scalars (`StrictStr`, `StrictInt`,
+  ...) with no bound of the schema (the receiving seam checks those), `Optional[...]` for a
+  field that may be absent or null. A required field has no default, nullable or not; an optional one ends in
+  `= None`;
+- the attribute is the schema key in the spelling the generated models use. When the
+  two differ the field names the key in both aliases,
+  `Field(..., validation_alias="placedAt", serialization_alias="placedAt")`; the body
+  reads `input.placed_at`;
+- every model class ends in the same `model_config`. It is part of the signature: without
+  it a caller's keyword would not reach a renamed field;
+- a nested object is a class `Schema1`, `Schema2`, ... in the order the objects first
+  appear, declared inside one `class Schemas:` and named `Schemas.Schema1` everywhere else;
+  two places of one shape share one class;
+- an enum field is a `str` enum class named `<Owner><Field>Enum`; the enum class of a
+  field of a nested object stands in `Schemas` beside its owner (`Schemas.Schema1StatusEnum`);
+- an integer is `Annotated[StrictInt, BeforeValidator(whole_int)]`, and a file is
+  `runtime.File`, both from `primegraph_core`;
+- a `uuid` is `Annotated[StrictStr, StringConstraints(to_lower=True)]`, and a `date-time` is the
+  `Annotated[datetime, ...]` of `placed_at` above. A `date` has the same three lines with
+  `BeforeValidator(day_value)` and
+  `PlainSerializer(lambda v: v.date().isoformat(), return_type=str)`.
 
 A callback attribute keeps the callback's declared name and is
 `Callable[[<input>], Awaitable[<output>]]`; a void input empties the parameter
-list (`Callable[[], ...]`) and a void output is `Awaitable[None]`. An object
-payload is a pydantic class of the module (`OnDoneInput`, `OnDoneOutput`), so the
-body passes an instance: `await callbacks.onDone(OnDoneInput(...))`. A `$ref` to a
-models package is imported as `import models.<Pkg>Models as <Pkg>Models` and
-referenced as `<Pkg>Models.<Type>`.
+list (`Callable[[], ...]`) and a void output is `Awaitable[None]`. An object payload is a
+class of the module, so the body passes an instance. A `$ref` to a models package is
+imported as `import models.<Pkg>Models as <Pkg>Models` and referenced as
+`<Pkg>Models.<Type>`.
 
-A void input carrier is `Input: TypeAlias = Any` and a void output carrier is
-`Output: TypeAlias = None` (both need `from typing import Any, TypeAlias`). A
-program with no declared callbacks drops the `Callbacks` class and the
-parameter: `async def SomeProgram(input: Input) -> Output:`.
+A void carrier is an alias, `Input: TypeAlias = None` or `Output: TypeAlias = None`
+(`from typing import TypeAlias`), and a carrier that is no object is one too:
+`Output = List[AuthModels.User]`. A program with no declared callbacks drops the
+`Callbacks` class and the parameter: `async def SomeProgram(input: Input) -> Output:`.
 
 ##### Go
 
@@ -9796,9 +9923,9 @@ package backend
 
 import (
 	"context"
-	"github.com/primegraph/myappbackend/models/AuthModels"
-	primegraphcore "github.com/primegraph/primegraph-core-go"
 	"time"
+	primegraphcore "github.com/primegraph/primegraph-core-go"
+	"github.com/primegraph/myapp/models/AuthModels"
 )
 
 func SomeProgram(
@@ -9822,6 +9949,8 @@ func SomeProgram(
 ) (
 	output struct {
 		Total int64 `json:"total" firestore:"total"`
+		State string `json:"state" firestore:"state"`
+		XId string `json:"x-id" firestore:"x-id"`
 		First *struct {
 			Sku string `json:"sku" firestore:"sku"`
 			Qty *int64 `json:"qty,omitempty" firestore:"qty,omitempty"`
@@ -9861,8 +9990,9 @@ carry the node's name, and there may be only one of it.
 
 A models `$ref` is imported as `"github.com/primegraph/<packagename-lowercase>/models/<Pkg>Models"`
 — the path segment is `version.packageName + "Backend"` lowercased — and the type
-is referenced as `<Pkg>Models.<Type>`. A void input or output carrier is the
-empty `struct { }`, and a program with no declared callbacks drops the
+is referenced as `<Pkg>Models.<Type>`. A void input is
+the empty `struct {}` and a void output is `output any`, for which the body returns `nil`.
+A program with no declared callbacks drops the
 `callbacks` parameter entirely.
 
 #### Working from a skeleton
@@ -9905,8 +10035,8 @@ Two details of the rendered shape trip authors up, in every backend language:
   `datetime` or a `time.Time`, never text. Retyping it as a string and parsing it in
   the body breaks the carrier against the declaration; render it to text inside the
   body where text is needed.
-- **Callback payloads are typed as declared, in all three languages**: an inline
-  type literal in TypeScript, a pydantic class in Python, an anonymous struct with
+- **Callback payloads are typed as declared, in all three languages**: a type
+  `Schemas.<Name>Input` in TypeScript, a pydantic class in Python, an anonymous struct with
   its tags in Go. Retyping a payload as an open map is rejected.
 
 Adding an import the body needs is allowed and does not break the check — in Go
@@ -10062,12 +10192,14 @@ message names rather than rewriting the whole block.
 | Message says | Fix |
 | --- | --- |
 | `Duplicate name "X" (also used by "Y")` | Names are unique across the WHOLE graph, steps included — not just within a block. Rename one of the two. |
+| `Name "X" must start with a letter and hold only letters, digits and underscores` | A block, program or transport name starts with a digit or `_`, or holds a dash; it becomes a function name in every target language, so write a letter, then letters, digits and `_` (`SendInvoice`, not `Send-invoice`). |
+| `Name "X" differs from "Y" only by letter case or separators` | Block, program and transport names emit as files of one package; rename one so the two differ in more than letter case, `-` or `_`. |
 | `Duplicate node name "X" in action plan` | The write you sent introduces a name the graph already holds, or that another node in the same write also claims. Rename, or edit the existing node instead of adding a second one. |
 | `Duplicate step name "X"` | Two steps of the same block share a name. Step names are how `next` addresses them, so they have to be distinct. |
 | `Step name must not be empty` | Every step needs a `name`. It is the jump target and the error path, not decoration. |
 | `Must contain only letters, digits, underscores, hyphens` | A block, program or transport name carries something else — most often a DOT. Dots are not accepted in a logic node name, and there is no namespacing convention to reach for: group by a prefix in the name itself (`BillingCharge`, not `billing.charge`). |
-| `Must start with a letter and contain only letters, digits, underscores, hyphens` | A step or variable name starts with a digit, or contains a dot or a space. Order is carried by the step list and by `next`, never by the name, so a leading number buys nothing — write `Step1` if you want the number visible. |
-| `Name must not be empty` / `Name must start with a letter and contain only letters, digits, underscores, hyphens` | The same rule for an identifier you introduce inside a block — a variable, a loop variable, a `catch` error name, a transaction `ctxName`. |
+| `Must start with a letter and contain only letters, digits, underscores, hyphens` | A step name starts with a digit, or contains a dot or a space. Order is carried by the step list and by `next`, never by the name, so a leading number buys nothing — write `Step1` if you want the number visible. |
+| `Name must not be empty` / `Name must start with a letter and contain only letters, digits, underscores` | The rule for an identifier you introduce inside a block — a variable, a call `result`, a response variable, a loop variable or index, a `catch` error name, a transaction `ctxName`. Unlike a step name it takes no hyphen, which an expression reads as a minus: `orderTotal`, not `order-total`. |
 | `Name "X" is reserved and cannot be used` / `"X" is a reserved name and cannot be used` | The identifier collides with the reserved set — language keywords, runtime names, and `frontend` / `backend`. Qualify it: `orderStatus` instead of `status`, `reportDate` instead of `date`, `UserService` instead of `service`. |
 | `Name "X" exceeds the 48-character limit (N chars).` | Shorten it. The cap covers every node, step, transport-event and model name. |
 | `Name "X" is already used by another node` | The rename you attempted lands on a name the graph already holds. |
@@ -10128,17 +10260,22 @@ message names rather than rewriting the whole block.
 | `Cannot index into type T` | `[...]` works on lists, objects and `env`. Read a field with `.` instead, or take the value out of its wrapper first. |
 | The FORK: `Cannot access property 'P' on a nullable value — wrap it in default(value, fallback)` and `default(value, fallback) has nothing to drop` are the two sides of ONE rule | Adding `default()` because of the first message and stripping it because of the second is a loop, and neither message is what decides. The VALUE decides, and it decides once: `default()` is REQUIRED on a value the schema lets be absent — what a lookup handed back (`${default(snap.data, {}).role}`), a field its parent does not list under `required`, a slot declared `nullable` — and REJECTED on a value that is already guaranteed, which is what a required field of `input`, of a request body, or of a declared step result is. So read the value the path names, check whether its own schema admits null, and write the one form that matches: wrapped for nullable, bare for required. Never alternate between the two hoping one passes. |
 | `default(value, fallback) has nothing to drop: the value is 'V', which is required and not nullable, so it can never be null — read the value directly, or declare the slot it comes from as nullable if it really can be absent` | `default()` exists only to remove nullability. Wrapping a value that is already guaranteed hides nothing. Read it directly — or, if it genuinely can be absent, fix the schema that declares it. |
-| `Fallback of default(value, fallback) is not a value of 'V': R — the fallback stands in for the value, so it has to be one` | The fallback must be assignable to the value's own type. `default(user.age, "none")` cannot stand in for an integer. |
+| `Fallback of default(value, fallback) is not a value of 'V': R — the fallback stands in for the value, so it has to be one` | The fallback must be assignable to the value's own type. `default(user.age, "none")` cannot stand in for an integer, and `""` cannot stand in for a `uuid`, `date` or `date-time`: write `string(value)` for its text, which is `""` when the value is absent, or compare it with `null`. `it may be null itself`: the fallback of an untyped value needs a fallback of its own, `default(value, default(fallback, ...))`. |
 | `Cannot access property 'P' on a nullable value — wrap it in default(value, fallback)` / `Cannot access property 'P' on an optional value` | You read a field off something that may be null, or off a field its parent does not list as `required`. Coalesce first: `${default(input.profile, {}).name}`, or make the field required in the schema. |
+| `Cannot apply operator 'O' on a nullable value: V is declared as T and may be null …` / `Cannot apply operator 'O' on an optional value: V is declared as T but may be left out …` | An arithmetic, ordering or logical operator reads its operands, so one that may be absent is coalesced first: `${default(input.qty, 0) + 1}`, `${not default(input.done, false)}`. Wrap the operand, never the whole expression, and do not guard it with `x != null and …` — the guard does not make the operand readable. `==`, `!=` and `in` take an absent value as it stands. |
+| `Cannot pass a nullable value to 'F': V is declared as T and may be null …` / `Cannot pass an optional value to 'F': V is declared as T but may be left out …` | A function reads its arguments, so one that may be absent is coalesced first: `${text.len(default(input.nick, ""))}`. Wrap the argument, not the call. The conversions `int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and `type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` is such a value too, the headers a security scheme brings among them. |
+| `Cannot write through a nullable value: C builds on V, which is declared as T and may be null …` / `Cannot write through an optional value: …` | `object.set`, `object.merge` and `object.delete` build a new value out of their first argument, so it has to be there: `${object.set(default(input.user.address, {}), "city", "x")}`. |
+| `Function 'list.sort' cannot order a list of T` | `list.sort` orders `int`, `double`, `string`, `date` and `date-time` elements that are always there. Drop the absent ones or give them a value first (`list.map(xs, (x) => default(x, 0))`); sort a list of objects by the one field you need with `list.map`. |
 | `Cannot assign a nullable value to a non-null target — wrap it in default(value, fallback)` / `Cannot assign a nullable value to non-null field 'F'` | The same rule at an assignment. The target does not admit null, so the null has to be removed before it gets there. When the message names the object rather than the field, assign the fields one at a time: the error then points at the single nullable one. |
 | `null is not assignable to a required field that is not nullable at 'F'` / `null is not assignable to a map value that is not nullable at 'M.K'` / `null is not assignable to a slot that is not nullable` / `null is not assignable to an item that is not nullable at '[i]'` | A written `null` goes only where the slot admits null: a field or item declared `nullable` (or naming a model that is), a field its object does not list under `required`, a map whose values are `nullable`, a variable seen for the first time. A required field takes a value — write one, or leave the key out where the field is optional instead of writing `null`. Where null is a real value of the slot, declare it `nullable` in the schema. |
 | `Nullability mismatch: cannot assign an optional or nullable value to … — use default(value, fallback)` | The structural form of the same rule, reported when a whole object is assigned and one of its fields is the nullable one. |
 | `Missing required field 'F' (of T) (allowed: …)` | An object literal omits a field the target schema marks required. The message lists what the schema accepts. |
 | `Unknown field 'F'` | The literal carries a key the target schema does not declare. The surface is strict — there is nowhere to hang extra data. Add the property to the model, or drop the key. |
 | `Key 'K' (of T) expects E, got G` / `Field 'F' expects E, got G` | One field of an object literal has the wrong type. |
-| `Enum mismatch: a plain string is not assignable to an enumerated slot that admits only […] — assign a declared member` / `Incompatible enum values: […] not in expected enum` | An enumerated slot only accepts its own declared members. A free string, or a wider enum, does not fit. Write one of the listed members verbatim — the compiler never invents one. |
+| `Enum mismatch: a plain string is not assignable to an enumerated slot that admits only […] — write one of these members` / `Incompatible enum values: […] not in expected enum` | An enumerated slot only accepts its own declared members. A free string, or a wider enum, does not fit. Write one of the listed members verbatim — the compiler never invents one. |
 | `Type "any" is not assignable to "T" — the source declares nothing about what it holds; declare its element type or build the value with declared elements` | The value came from something opaque — an untyped decode, an untyped list. Declare the element type, or build the value out of typed parts. |
 | `Incompatible format: "A" vs "B"` / `"A" is not assignable to "format: B" — declare the source as "format: B" or convert it explicitly` | A formatted slot (`uuid`, `date`, `date-time`) is a distinct carrier, not plain text. Declare the source with the same `format`, or convert it explicitly. |
+| `text is not assignable to bytes ("format: binary") — convert it with …` (also bytes into text, and either against a file, `"format: file"`) | `format: binary` and `format: file` are native values, never text: the empty string is no placeholder for them either. Cross with the call that says what the text is — `bytes.from_base64(text)` / `bytes.to_base64(raw)`, `bytes.from_string` / `bytes.to_string` for the characters, `file.data(doc)` / `file.new(raw, name, mime_type)` for a file. An empty byte value is `bytes.from_base64("")`. A field that travels as base64 text declares `format: byte`. |
 | `The element list.append writes does not fit a list of T: got U (…)` (also `list.prepend`, `list.set`) / `The list list.concat adds does not fit a list of T: got U (…)` | A write into a list that declares its element type is held to that type like any assignment; the reason in parentheses names the rule. A nullable value into non-null items: write `default(x, …)` with a fallback of the element type — `list.append(path, default(input.parent, ""))`. A format mismatch (`a plain string is not assignable to "format: uuid"`): do not convert a uuid to text — `string(id)` makes it plain text, so write the uuid itself (`{ "onboardingId": variant.onboardingId }`). A non-member into a list of an enumeration: write a declared member. For `list.concat`, the added list's element type is what has to fit. |
 | `The element 'in' looks up does not fit a list of T: got U (…)` (also `list.contains`) | A membership check compares the element with every item, so it is held to the rule `==` applies: the same type, or a uuid against text. A number against a list of strings, an integer against a list of doubles, a timestamp against plain text are refused. Look up a value of the item type — convert explicitly (`string(n)`, `double(n)`) or search a list whose items are that type. A list with no declared item type takes any element. |
 | `Incompatible format: "date-time" vs "date"` (or the reverse) — a stored instant meeting the other instant slot | `date` and `date-time` never assign to each other directly. Cross explicitly: `time.to_date(value)` for a day slot, `time.to_datetime(value)` for a moment slot — pure retypes, the value is untouched. |
@@ -10311,6 +10448,10 @@ with the bound connector in the version state.
 | `Duplicate event name "E"` | Event names are unique graph-wide, like every other name. |
 | `Endpoint path 'P' is not a valid URL path.` plus the detail — `must start with "/"` / `parameter "{p}" has an invalid name` / `segment "s" contains embedded placeholder` / `segment "s" contains invalid characters` | A path is `/` followed by segments that are either plain unreserved text or a WHOLE `{param}` placeholder. A placeholder glued to text in the same segment (`/user-{id}`) is refused; split it into `/user/{id}`. |
 | `Path is required` | The endpoint's `spec.path` is missing. |
+| `Path "P" of event "E" of transport "T" contains "*", …` / `… contains "%", …` | A server reads `*` as a wildcard and compares the decoded path, so neither character can be part of a route. Write the character itself instead of its `%` code, and a `{parameter}` segment where any value is taken. A `:` is an ordinary character. |
+| `Path "P" of event "E" of transport "T" contains the segment "S", which a next application leaves out of the address it serves. …` | Only in a `next` graph: rename the segment so that it does not start with `@` or `(`. |
+| `Config "basePath" of transport "T" must be empty or a path, but is V. …` / `Config "port" of transport "T" must be an integer, …` / `Config "host" of transport "T" must be a string, …` | Write the value the message shows; a number carries no quotes inside the expression string. |
+| `Parameter "p" of event "E" of transport "T" is an object, but a parameter travels as text …` / `… declares no type, …` / `… is typed by "R", which names no type, …` | A parameter is a string, a number, an integer, a boolean or a list of those. Declare one of these types, split an object into a parameter per field, or move the value to the request body. |
 | `Duplicate path parameter: {p}` | The same placeholder appears twice in one template. |
 | `Path parameter "p" is not in the path template` / `Path parameter {p} must be defined in parameters with in: path` | The template and the `parameters` array must agree exactly: every `{param}` needs an `in: path` entry and every such entry needs its placeholder. |
 | `Duplicate parameter name: "p"` | Two `parameters` entries share a name. |
@@ -10351,7 +10492,9 @@ with the bound connector in the version state.
 | `config is required on a firebase-functions transport` | The transport `config` carries the admin initialisation and global options. |
 | `Event type is required. Valid types: …` / `Invalid event type "T". Valid types: …` | `spec.type` picks the trigger. The message lists every accepted value. |
 | `Option "K" must not be empty` / `Config "K" must not be empty` | A blank option or config value. Remove the key or give it a value. |
-| `Config "K" must be a <T> expression, but resolves to <U>. The emitted setGlobalOptions passes the value straight to the Firebase SDK, which declares this option as <T>.` | The value's TYPE is wrong, not its content — a number written as a quoted string, a boolean written as text. Write the literal of the declared type. |
+| `Config "K" of transport "T" must be a <type> expression, but resolves to <type>` | The value's TYPE is wrong, not its content — a number written as a quoted string, a boolean written as text. Write the literal of the declared type. |
+| `Option "K" of event "E" of transport "T" must be <shape>, but is <value>. …` / `… but <value> is computed, and the value is fixed when the function is deployed. …` / the same opening with `Config "K"` | An option is written into the deployment, so it is a literal of the shape the message names: no variable, no call. The last sentence shows how to write it. |
+| `Event "E" of transport "T" is deployed under the name "N", and so is event "F" of transport "T". …` | Two event names keep the same letters and digits once the platform has cut them to its form. Rename one. The supabase-edge-functions transport raises it too. |
 | `Firestore setting "K" must be a non-empty string` / `… must be a number` / `… must be a boolean` | Same rule inside `config.firestoreSettings`. |
 | `timeoutSeconds must be between 0 and <N> for <family> functions: got <V>` / `…: "T.config.timeoutSeconds" sets <V> for every function of the transport — set "options.timeoutSeconds" on this event to override it` | The SDK caps `timeoutSeconds` per family: 7 for the blocking `identityBefore*` events, 3600 for HTTPS and callable, 1800 for scheduler and tasks, 540 for every other trigger. Lower the event's own option, or add `options.timeoutSeconds` on the event when the transport-wide `config.timeoutSeconds` is what exceeds its ceiling. |
 | `Document path is required` / `Invalid document parameter name: {p}` / `Duplicate document parameter: {p}` / `Parameter "p" is not in the document path template` / `Document parameter {p} must be defined in parameters` | A Firestore trigger's `document` template and its `parameters` must agree, exactly like an HTTP path. |

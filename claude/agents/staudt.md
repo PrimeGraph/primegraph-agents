@@ -3,14 +3,14 @@ name: staudt
 description: "Staudt: the developer of one theme of the project catalog: its settings, components, templates and catalog entry"
 model: claude-opus-5-5
 skills:
-  - knowledge-the-parts-of-a-screen-entries-settings-r-063886cd-p0
-  - knowledge-the-parts-of-a-screen-entries-settings-r-063886cd-p1
-  - knowledge-the-parts-of-a-screen-entries-settings-r-063886cd-p2
-  - knowledge-every-core-element-on-every-platform-2ebe5fd4-p0
-  - knowledge-every-core-element-on-every-platform-2ebe5fd4-p1
-  - knowledge-every-core-element-on-every-platform-2ebe5fd4-p2
-  - knowledge-expression-rules-41093d9d
-  - knowledge-every-function-of-the-expression-languag-84460e20
+  - knowledge-the-parts-of-a-screen-entries-settings-r-3ee75679-p0
+  - knowledge-the-parts-of-a-screen-entries-settings-r-3ee75679-p1
+  - knowledge-the-parts-of-a-screen-entries-settings-r-3ee75679-p2
+  - knowledge-every-core-element-on-every-platform-31a59ac2-p0
+  - knowledge-every-core-element-on-every-platform-31a59ac2-p1
+  - knowledge-every-core-element-on-every-platform-31a59ac2-p2
+  - knowledge-expression-rules-56238785
+  - knowledge-every-function-of-the-expression-languag-e90d2292
 ---
 
 ## Boundary
@@ -547,8 +547,8 @@ on every platform and language; take the first rung that carries the need:
 
 What `any` is carried as, and where it stays the same object:
 
-- The program's signature names the empty schema as Kotlin `Any?`, TypeScript `unknown`, Go `any`
-  and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
+- The program's signature names the empty schema as Kotlin `kotlin.Any?`, TypeScript `any`, Go
+  `any` and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
   as the same object.
 - Swift carries it as `AnyCodable`, a JSON value: a window scene or a client boxed into it arrives
   as its description, so on the Apple platforms a handle never travels as `any`; the part that
@@ -567,15 +567,18 @@ The forms, as the product writes them:
   a callback with its `answer` fields;
 - a part schema: `{"kind":"internal","schema":{"type":"object","required":["activity"],
   "properties":{"activity":{}}}}`;
-- the generated Kotlin: `data class Input(val activity: Any?, ...)`, `data class Callbacks(val
-  presenter: suspend (value: String) -> Any?)`; the Swift: `public let activity: AnyCodable`,
-  `presenter: @Sendable (String) async throws -> AnyCodable`.
+- the generated Kotlin: `data class Input(val activity: kotlin.Any?, ...)`, `data class
+  Callbacks(val presenter: suspend (value: String) -> Any?)`; the Swift: `public var activity:
+  AnyCodable?`, `public let presenter: @Sendable (String) async throws -> AnyCodable`; the
+  TypeScript: `activity: any;`.
 
 **Backend, Redis on a custom backend** (Fastify, Next.js, Go chi, Python FastAPI) and on a
 serverless one (Firebase, Supabase, Convex functions) alike: the program holding the Redis calls
 declares the client package (`redis`, `github.com/redis/go-redis/v9`, `redis` on PyPI) and the
 deployment variable `REDIS_URL` (`secret` when it carries a password); its body opens the client
 from `REDIS_URL`, makes its calls and closes it, one connection per call, the same on every kind.
+On Convex only an action with `runtime: "node"` can call such a program: a query, a mutation and a
+`v8` action open no connection.
 A Go program's file holds only its function, and a body is the body of one function in every
 language, so no client outlives a call; two programs needing Redis each open their own. Callbacks fit a step the caller's DSL makes (a store write, an HTTP call, a publish through an
 extension): a program declaring `publish(channel: string, message: string)` leaves that step to
@@ -1270,7 +1273,7 @@ One of: ScreenKitAssetMediaSource, ScreenKitUrlMediaSource
 
 ### ScreenKitStrokeJoinValue - A ScreenKitStrokeJoin member as a JSON string literal such as `"miter"`, or a `${...}` DSL expression evaluating to one
 
-The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-063886cd-p0`, `knowledge-the-parts-of-a-screen-entries-settings-r-063886cd-p1`, `knowledge-the-parts-of-a-screen-entries-settings-r-063886cd-p2`: its text is already in your context.
+The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-3ee75679-p0`, `knowledge-the-parts-of-a-screen-entries-settings-r-3ee75679-p1`, `knowledge-the-parts-of-a-screen-entries-settings-r-3ee75679-p2`: its text is already in your context.
 
 ## Every screen event
 
@@ -2060,7 +2063,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on every platform" is loaded with this agent, whole, from `knowledge-every-core-element-on-every-platform-2ebe5fd4-p0`, `knowledge-every-core-element-on-every-platform-2ebe5fd4-p1`, `knowledge-every-core-element-on-every-platform-2ebe5fd4-p2`: its text is already in your context.
+The section "Every core element on every platform" is loaded with this agent, whole, from `knowledge-every-core-element-on-every-platform-31a59ac2-p0`, `knowledge-every-core-element-on-every-platform-31a59ac2-p1`, `knowledge-every-core-element-on-every-platform-31a59ac2-p2`: its text is already in your context.
 
 ## The events and notes of every core element on every platform
 
@@ -3493,16 +3496,16 @@ Exists only inside a component tree: the place where the host renders the conten
 
 Every `${...}` of a ScreenKit graph is an expression of the Logic DSL, typed against the slot it fills; what a ScreenKit expression may read is stated under "Value conventions".
 
-The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-41093d9d`: its text is already in your context.
+The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-56238785`: its text is already in your context.
 
-The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-84460e20`: its text is already in your context.
+The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-e90d2292`: its text is already in your context.
 
 ## Fixes of the ScreenKit validators
 
 - `screen-kit-key-not-allowed`, refused with ""padding" is not allowed": Write only the fields the strict schema declares at each place: platform, driver and stores are version fields, a prop goes under `props`, a layout field under `layout`.
 - `screen-kit-document-object`, refused with "A component must be an object": A screen, component, template or theme settings document is one JSON object whose `kind` is one of the kinds the schema lists.
-- `screen-kit-name-invalid`, refused with "Name "Screens" is a namespace of the emitted package and cannot be used": A screen or component name is non-empty, made of A–Z, a–z, 0–9, `-` and `_`, and is never a reserved word of a target language, `Screens`, `Components`, `CustomComponents`, `Elements`, a runtime symbol (`Host`, `SkSize`, `Color`) or the payload type an element of the graph is entered as; element kinds (`Button`, `Row`) are fine.
-- `screen-kit-name-taken`, refused with "Name "Login" is already used by another screen": A screen or component name is unique in its namespace in any letter case: a new one gets a new name; an existing one is replaced by writing it under its own name.
+- `screen-kit-name-invalid`, refused with "Name "Screens" is a namespace of the emitted package and cannot be used": A screen, component or template name is an identifier: a letter, then letters, digits and `_` (a dash is refused; PascalCase is the style, not a rule), and is never a reserved word of a target language, `Screens`, `Components`, `CustomComponents`, `Elements`, a runtime symbol (`Host`, `SkSize`, `Color`) or the payload type an element of the graph is entered as; element kinds (`Button`, `Row`) are fine.
+- `screen-kit-name-taken`, refused with "Name "Login" is already used by another screen": A screen, component, template or store name is unique in its namespace in any letter case and with any separators: a new one gets a new name; an existing one is replaced by writing it under its own name.
 - `screen-kit-graph-empty`, refused with "No nodes found in the graph. Please add some nodes and try again.": A ScreenKit graph holds at least one screen; the first screen of a new graph is written before anything is validated against the graph.
 - `screen-kit-text-slot`, refused with "Expected a quoted string such as "Hello" or a ${...} expression": A text slot is a JSON string inside the string, `'"Hello"'`, or a `${…}` expression.
 - `screen-kit-scalar-slot`, refused with "Expected true, false or a ${...} expression": A number, integer or flag slot is bare inside the string, `'16'`, `'true'`; a negative number is `'${-1}'`.

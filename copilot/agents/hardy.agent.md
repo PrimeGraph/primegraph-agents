@@ -52,7 +52,10 @@ enum, a list, an entity, an operation, a process, a block, a transport, a transp
 client block, a screen, a component, a program.
 
 - PascalCase: letters and digits only, every word starting with a capital, nothing between the
-  words (`DeleteOrder`, never `deleteOrder`, `delete_order` or `delete-order`).
+  words (`DeleteOrder`, never `deleteOrder`, `delete_order` or `delete-order`). The validators
+  ask only for an identifier (a letter, then letters, digits and `_`) and refuse any other name of
+  a block, program, transport, operation, screen, component or template with
+  `Name "X" must start with a letter and hold only letters, digits and underscores`.
 - The name says what the part is or does, on what, in the words of the domain, so a reader knows
   what it is for without opening it. A part that does something is the verb and the thing it
   acts on (`InsertOrder`, `DeleteOrder`, `ListOpenOrders`, `SendOrderReceipt`); a part that is
@@ -104,7 +107,7 @@ The client's explicit choice always wins over the default: a client who names an
 
 Inside a cloud the parts have to fit each other, and the dispatchers of the client SDK decide how a backend function is declared. These are read from the extension registry of the product:
 - Firebase, a client calling this project's own backend: `firebase.functions.httpsCallable` reaches only `httpsOnCall` events of a `firebase-functions` transport.
-- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
+- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport; `firebase.functions.deleteTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
 - Supabase, a client calling this project's own backend: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport; `supabase.functions.invokeStream` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Supabase, the backend calling its own functions: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Convex, a client calling this project's own backend: `convex.functions.query` reaches only `query` events of a `convex-functions` transport; `convex.functions.mutation` reaches only `mutation` events of a `convex-functions` transport; `convex.functions.action` reaches only `action` events of a `convex-functions` transport.

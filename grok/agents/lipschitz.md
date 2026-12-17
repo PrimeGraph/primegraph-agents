@@ -58,7 +58,7 @@ The client's explicit choice always wins over the default: a client who names an
 
 Inside a cloud the parts have to fit each other, and the dispatchers of the client SDK decide how a backend function is declared. These are read from the extension registry of the product:
 - Firebase, a client calling this project's own backend: `firebase.functions.httpsCallable` reaches only `httpsOnCall` events of a `firebase-functions` transport.
-- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
+- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport; `firebase.functions.deleteTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
 - Supabase, a client calling this project's own backend: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport; `supabase.functions.invokeStream` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Supabase, the backend calling its own functions: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Convex, a client calling this project's own backend: `convex.functions.query` reaches only `query` events of a `convex-functions` transport; `convex.functions.mutation` reaches only `mutation` events of a `convex-functions` transport; `convex.functions.action` reaches only `action` events of a `convex-functions` transport.
@@ -280,6 +280,7 @@ query getProject(
 import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';
 import type { DataConnect } from 'firebase/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -401,26 +402,31 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function GetProject(dc: DataConnect, input: Input): Promise<Output | null> {
+async function unit(dc: DataConnect, input: Input): Promise<Output | null> {
+  const x0 = InputToJSON(input);
+
   const x1 = await executeQuery(
     queryRef<any, any>(
       dc,
       'getProject',
       {
-        projectId: input.projectId,
+        projectId: x0.projectId,
       },
     ),
   );
 
   const x2 = x1.data.projectsV1x0x0XJTzXVQi ?? null;
 
-  return x2 === null ? null : OutputValidate(x2);
+  return x2 === null ? null : OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as GetProject };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/client/index.ts
 export * from './GetProject.ts';
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/GetProject.ts
 import type { DataConnect } from 'firebase-admin/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -542,7 +548,9 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function GetProject(dc: DataConnect, input: Input): Promise<Output | null> {
+async function unit(dc: DataConnect, input: Input): Promise<Output | null> {
+  const x0 = InputToJSON(input);
+
   const x1 = await dc.executeGraphql<any, any>(
     [
       'query getProject(',
@@ -578,19 +586,22 @@ export async function GetProject(dc: DataConnect, input: Input): Promise<Output 
     ].join('\n'),
     {
       variables: {
-        projectId: input.projectId,
+        projectId: x0.projectId,
       },
     },
   );
 
   const x2 = x1.data.projectsV1x0x0XJTzXVQi ?? null;
 
-  return x2 === null ? null : OutputValidate(x2);
+  return x2 === null ? null : OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as GetProject };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/index.ts
 export * from './GetProject.ts';
 ```
-Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import type { DataConnect } from 'firebase-admin/data-connect';
+Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { DataConnect } from 'firebase-admin/data-connect';
+Runtime helpers: validateSchema
 
 #### Rules the validators hold it to
 - Refused with "output is not compatible with the natural result of "get"": The declared result matches the kind's natural shape: a row for `insert`, `upsert` and a keyed `update`; `{ items, nextCursor }` for `select`; a list of rows for `search`; `{ count }` for a write by filter; the row for `get` and a keyed `delete`, whose absence is in the signature, not in the declared type. Narrowing with `select` narrows the output with it.
@@ -777,6 +788,7 @@ query listProjectTasks(
 import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';
 import type { DataConnect } from 'firebase/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -915,7 +927,9 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListProjectTasks(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   let x1 = 0;
 
   if (input.cursor !== null && input.cursor !== undefined) {
@@ -927,8 +941,8 @@ export async function ListProjectTasks(dc: DataConnect, input: Input): Promise<O
       dc,
       'listProjectTasks',
       {
-        projectId: input.projectId,
-        pageSize: input.pageSize,
+        projectId: x0.projectId,
+        pageSize: x0.pageSize,
         pageOffset: x1,
       },
     ),
@@ -936,16 +950,19 @@ export async function ListProjectTasks(dc: DataConnect, input: Input): Promise<O
 
   const x3 = x2.data.tasksV1x0x0XJTzXVQis;
 
-  return OutputValidate({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x3,
     nextCursor: x3.length === 0 ? null : JSON.stringify([x1 + x3.length]),
-  });
+  }, '$'));
 }
+
+export { unit as ListProjectTasks };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/client/index.ts
 export * from './ListProjectTasks.ts';
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/ListProjectTasks.ts
 import type { DataConnect } from 'firebase-admin/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1084,7 +1101,9 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function ListProjectTasks(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   let x1 = 0;
 
   if (input.cursor !== null && input.cursor !== undefined) {
@@ -1118,8 +1137,8 @@ export async function ListProjectTasks(dc: DataConnect, input: Input): Promise<O
     ].join('\n'),
     {
       variables: {
-        projectId: input.projectId,
-        pageSize: input.pageSize,
+        projectId: x0.projectId,
+        pageSize: x0.pageSize,
         pageOffset: x1,
       },
     },
@@ -1127,15 +1146,18 @@ export async function ListProjectTasks(dc: DataConnect, input: Input): Promise<O
 
   const x3 = x2.data.tasksV1x0x0XJTzXVQis;
 
-  return OutputValidate({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x3,
     nextCursor: x3.length === 0 ? null : JSON.stringify([x1 + x3.length]),
-  });
+  }, '$'));
 }
+
+export { unit as ListProjectTasks };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/index.ts
 export * from './ListProjectTasks.ts';
 ```
-Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import type { DataConnect } from 'firebase-admin/data-connect';
+Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { DataConnect } from 'firebase-admin/data-connect';
+Runtime helpers: validateSchema
 ##### operation.data-connect.select (SearchTasks (dsl-database-connector-data-connect))
 DSL:
 ```
@@ -1203,6 +1225,7 @@ query searchTasks(
 import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';
 import type { DataConnect } from 'firebase/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1338,29 +1361,34 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function SearchTasks(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await executeQuery(
     queryRef<any, any>(
       dc,
       'searchTasks',
       {
-        prefix: input.prefix,
-        tag: input.tag,
-        pageSize: input.pageSize,
+        prefix: x0.prefix,
+        tag: x0.tag,
+        pageSize: x0.pageSize,
       },
     ),
   );
 
-  return OutputValidate({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x1.data.tasksV1x0x0XJTzXVQis,
     nextCursor: null,
-  });
+  }, '$'));
 }
+
+export { unit as SearchTasks };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/client/index.ts
 export * from './SearchTasks.ts';
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/SearchTasks.ts
 import type { DataConnect } from 'firebase-admin/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1496,7 +1524,9 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function SearchTasks(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await dc.executeGraphql<any, any>(
     [
       'query searchTasks(',
@@ -1522,22 +1552,25 @@ export async function SearchTasks(dc: DataConnect, input: Input): Promise<Output
     ].join('\n'),
     {
       variables: {
-        prefix: input.prefix,
-        tag: input.tag,
-        pageSize: input.pageSize,
+        prefix: x0.prefix,
+        tag: x0.tag,
+        pageSize: x0.pageSize,
       },
     },
   );
 
-  return OutputValidate({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x1.data.tasksV1x0x0XJTzXVQis,
     nextCursor: null,
-  });
+  }, '$'));
 }
+
+export { unit as SearchTasks };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/index.ts
 export * from './SearchTasks.ts';
 ```
-Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import type { DataConnect } from 'firebase-admin/data-connect';
+Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { DataConnect } from 'firebase-admin/data-connect';
+Runtime helpers: validateSchema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -1688,6 +1721,7 @@ query createProject_row(
 import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';
 import type { DataConnect } from 'firebase/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1827,14 +1861,16 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function CreateProject(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await executeMutation(
     mutationRef<any, any>(
       dc,
       'createProject',
       {
-        slug: input.slug,
-        title: input.title,
+        slug: x0.slug,
+        title: x0.title,
       },
     ),
   );
@@ -1861,12 +1897,15 @@ export async function CreateProject(dc: DataConnect, input: Input): Promise<Outp
     throw new Error('no row matched');
   }
 
-  return OutputValidate(x4);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x4, '$'));
 }
+
+export { unit as CreateProject };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/client/index.ts
 export * from './CreateProject.ts';
 ```
-Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';
+Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 
 #### Rules the validators hold it to
 - Refused with "children key "Lines" is not an owned relation of "Orders"": `children` is keyed by the name of an entity whose `parent` relation points back at this one.
@@ -2013,6 +2052,7 @@ query upsertMember_row(
 import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';
 import type { DataConnect } from 'firebase/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2152,15 +2192,17 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function UpsertMember(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await executeMutation(
     mutationRef<any, any>(
       dc,
       'upsertMember',
       {
-        id: input.id,
-        projectId: input.projectId,
-        userId: input.userId,
+        id: x0.id,
+        projectId: x0.projectId,
+        userId: x0.userId,
       },
     ),
   );
@@ -2176,7 +2218,7 @@ export async function UpsertMember(dc: DataConnect, input: Input): Promise<Outpu
       dc,
       'upsertMember_row',
       {
-        id: input.id,
+        id: x0.id,
       },
     ),
   );
@@ -2187,13 +2229,16 @@ export async function UpsertMember(dc: DataConnect, input: Input): Promise<Outpu
     throw new Error('no row matched');
   }
 
-  return OutputValidate(x4);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x4, '$'));
 }
+
+export { unit as UpsertMember };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/client/index.ts
 export * from './UpsertMember.ts';
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/UpsertMember.ts
 import type { DataConnect } from 'firebase-admin/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2333,7 +2378,9 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function UpsertMember(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await dc.executeGraphql<any, any>(
     [
       'mutation upsertMember(',
@@ -2356,9 +2403,9 @@ export async function UpsertMember(dc: DataConnect, input: Input): Promise<Outpu
     ].join('\n'),
     {
       variables: {
-        id: input.id,
-        projectId: input.projectId,
-        userId: input.userId,
+        id: x0.id,
+        projectId: x0.projectId,
+        userId: x0.userId,
       },
     },
   );
@@ -2387,7 +2434,7 @@ export async function UpsertMember(dc: DataConnect, input: Input): Promise<Outpu
     ].join('\n'),
     {
       variables: {
-        id: input.id,
+        id: x0.id,
       },
     },
   );
@@ -2398,12 +2445,15 @@ export async function UpsertMember(dc: DataConnect, input: Input): Promise<Outpu
     throw new Error('no row matched');
   }
 
-  return OutputValidate(x4);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x4, '$'));
 }
+
+export { unit as UpsertMember };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/index.ts
 export * from './UpsertMember.ts';
 ```
-Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import type { DataConnect } from 'firebase-admin/data-connect';
+Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { DataConnect } from 'firebase-admin/data-connect';
+Runtime helpers: validateSchema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2579,6 +2629,7 @@ query assignTask_row(
 import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';
 import type { DataConnect } from 'firebase/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2718,15 +2769,17 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function AssignTask(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await executeMutation(
     mutationRef<any, any>(
       dc,
       'assignTask',
       {
-        taskId: input.taskId,
-        assigneeId: input.assigneeId,
-        tag: input.tag,
+        taskId: x0.taskId,
+        assigneeId: x0.assigneeId,
+        tag: x0.tag,
       },
     ),
   );
@@ -2742,7 +2795,7 @@ export async function AssignTask(dc: DataConnect, input: Input): Promise<Output>
       dc,
       'assignTask_row',
       {
-        taskId: input.taskId,
+        taskId: x0.taskId,
       },
     ),
   );
@@ -2753,13 +2806,16 @@ export async function AssignTask(dc: DataConnect, input: Input): Promise<Output>
     throw new Error('no row matched');
   }
 
-  return OutputValidate(x4);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x4, '$'));
 }
+
+export { unit as AssignTask };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/client/index.ts
 export * from './AssignTask.ts';
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/AssignTask.ts
 import type { DataConnect } from 'firebase-admin/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2899,7 +2955,9 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function AssignTask(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await dc.executeGraphql<any, any>(
     [
       'mutation assignTask(',
@@ -2916,9 +2974,9 @@ export async function AssignTask(dc: DataConnect, input: Input): Promise<Output>
     ].join('\n'),
     {
       variables: {
-        taskId: input.taskId,
-        assigneeId: input.assigneeId,
-        tag: input.tag,
+        taskId: x0.taskId,
+        assigneeId: x0.assigneeId,
+        tag: x0.tag,
       },
     },
   );
@@ -2951,7 +3009,7 @@ export async function AssignTask(dc: DataConnect, input: Input): Promise<Output>
     ].join('\n'),
     {
       variables: {
-        taskId: input.taskId,
+        taskId: x0.taskId,
       },
     },
   );
@@ -2962,12 +3020,15 @@ export async function AssignTask(dc: DataConnect, input: Input): Promise<Output>
     throw new Error('no row matched');
   }
 
-  return OutputValidate(x4);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x4, '$'));
 }
+
+export { unit as AssignTask };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/index.ts
 export * from './AssignTask.ts';
 ```
-Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import type { DataConnect } from 'firebase-admin/data-connect';
+Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { DataConnect } from 'firebase-admin/data-connect';
+Runtime helpers: validateSchema
 ##### operation.data-connect.update (ArchiveIdleProjects (dsl-database-connector-data-connect))
 DSL:
 ```
@@ -3021,6 +3082,7 @@ mutation archiveIdleProjects(
 import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';
 import type { DataConnect } from 'firebase/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -3160,24 +3222,31 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function ArchiveIdleProjects(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await executeMutation(
     mutationRef<any, any>(
       dc,
       'archiveIdleProjects',
       {
-        archivedAt: input.archivedAt,
+        archivedAt: x0.archivedAt,
       },
     ),
   );
 
-  return OutputValidate({ count: x1.data.projectsV1x0x0XJTzXVQi_updateMany });
+  return OutputFromJSON(
+    runtime.validateSchema(schemaOfOutput, { count: x1.data.projectsV1x0x0XJTzXVQi_updateMany }, '$'),
+  );
 }
+
+export { unit as ArchiveIdleProjects };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/client/index.ts
 export * from './ArchiveIdleProjects.ts';
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/ArchiveIdleProjects.ts
 import type { DataConnect } from 'firebase-admin/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -3317,7 +3386,9 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function ArchiveIdleProjects(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await dc.executeGraphql<any, any>(
     [
       'mutation archiveIdleProjects(',
@@ -3332,17 +3403,22 @@ export async function ArchiveIdleProjects(dc: DataConnect, input: Input): Promis
     ].join('\n'),
     {
       variables: {
-        archivedAt: input.archivedAt,
+        archivedAt: x0.archivedAt,
       },
     },
   );
 
-  return OutputValidate({ count: x1.data.projectsV1x0x0XJTzXVQi_updateMany });
+  return OutputFromJSON(
+    runtime.validateSchema(schemaOfOutput, { count: x1.data.projectsV1x0x0XJTzXVQi_updateMany }, '$'),
+  );
 }
+
+export { unit as ArchiveIdleProjects };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/index.ts
 export * from './ArchiveIdleProjects.ts';
 ```
-Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import type { DataConnect } from 'firebase-admin/data-connect';
+Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { DataConnect } from 'firebase-admin/data-connect';
+Runtime helpers: validateSchema
 
 #### Rules the validators hold it to
 - Refused with "a "update" by filter must declare a limit": A write selected by `where` is always bounded: add `limit`, or address one row with `key`.
@@ -3500,6 +3576,7 @@ query deleteTask_row(
 import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';
 import type { DataConnect } from 'firebase/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -3621,13 +3698,15 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function DeleteTask(dc: DataConnect, input: Input): Promise<Output | null> {
+async function unit(dc: DataConnect, input: Input): Promise<Output | null> {
+  const x0 = InputToJSON(input);
+
   const x1 = await executeQuery(
     queryRef<any, any>(
       dc,
       'deleteTask_row',
       {
-        taskId: input.taskId,
+        taskId: x0.taskId,
       },
     ),
   );
@@ -3643,18 +3722,21 @@ export async function DeleteTask(dc: DataConnect, input: Input): Promise<Output 
       dc,
       'deleteTask',
       {
-        taskId: input.taskId,
+        taskId: x0.taskId,
       },
     ),
   );
 
-  return OutputValidate(x2);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as DeleteTask };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/client/index.ts
 export * from './DeleteTask.ts';
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/DeleteTask.ts
 import type { DataConnect } from 'firebase-admin/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -3776,7 +3858,9 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-export async function DeleteTask(dc: DataConnect, input: Input): Promise<Output | null> {
+async function unit(dc: DataConnect, input: Input): Promise<Output | null> {
+  const x0 = InputToJSON(input);
+
   const x1 = await dc.executeGraphql<any, any>(
     [
       'query deleteTask_row(',
@@ -3799,7 +3883,7 @@ export async function DeleteTask(dc: DataConnect, input: Input): Promise<Output 
     ].join('\n'),
     {
       variables: {
-        taskId: input.taskId,
+        taskId: x0.taskId,
       },
     },
   );
@@ -3823,17 +3907,20 @@ export async function DeleteTask(dc: DataConnect, input: Input): Promise<Output 
     ].join('\n'),
     {
       variables: {
-        taskId: input.taskId,
+        taskId: x0.taskId,
       },
     },
   );
 
-  return OutputValidate(x2);
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as DeleteTask };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/index.ts
 export * from './DeleteTask.ts';
 ```
-Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import type { DataConnect } from 'firebase-admin/data-connect';
+Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { DataConnect } from 'firebase-admin/data-connect';
+Runtime helpers: validateSchema
 ##### operation.data-connect.delete (RemoveTaskLabel (dsl-database-connector-data-connect))
 DSL:
 ```
@@ -3889,6 +3976,7 @@ mutation removeTaskLabel(
 import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';
 import type { DataConnect } from 'firebase/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4039,25 +4127,32 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function RemoveTaskLabel(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await executeMutation(
     mutationRef<any, any>(
       dc,
       'removeTaskLabel',
       {
-        taskId: input.taskId,
-        labelId: input.labelId,
+        taskId: x0.taskId,
+        labelId: x0.labelId,
       },
     ),
   );
 
-  return OutputValidate({ count: x1.data.taskLabelsV1x0x0XJTzXVQi_deleteMany });
+  return OutputFromJSON(
+    runtime.validateSchema(schemaOfOutput, { count: x1.data.taskLabelsV1x0x0XJTzXVQi_deleteMany }, '$'),
+  );
 }
+
+export { unit as RemoveTaskLabel };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/client/index.ts
 export * from './RemoveTaskLabel.ts';
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/RemoveTaskLabel.ts
 import type { DataConnect } from 'firebase-admin/data-connect';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4208,7 +4303,9 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function RemoveTaskLabel(dc: DataConnect, input: Input): Promise<Output> {
+async function unit(dc: DataConnect, input: Input): Promise<Output> {
+  const x0 = InputToJSON(input);
+
   const x1 = await dc.executeGraphql<any, any>(
     [
       'mutation removeTaskLabel(',
@@ -4221,18 +4318,23 @@ export async function RemoveTaskLabel(dc: DataConnect, input: Input): Promise<Ou
     ].join('\n'),
     {
       variables: {
-        taskId: input.taskId,
-        labelId: input.labelId,
+        taskId: x0.taskId,
+        labelId: x0.labelId,
       },
     },
   );
 
-  return OutputValidate({ count: x1.data.taskLabelsV1x0x0XJTzXVQi_deleteMany });
+  return OutputFromJSON(
+    runtime.validateSchema(schemaOfOutput, { count: x1.data.taskLabelsV1x0x0XJTzXVQi_deleteMany }, '$'),
+  );
 }
+
+export { unit as RemoveTaskLabel };
 --- src/connector/DslDatabaseConnectorDataConnectConnector/server/index.ts
 export * from './RemoveTaskLabel.ts';
 ```
-Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import type { DataConnect } from 'firebase-admin/data-connect';
+Imports: import { executeMutation, executeQuery, mutationRef, queryRef } from 'firebase/data-connect';; import type { DataConnect } from 'firebase/data-connect';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { DataConnect } from 'firebase-admin/data-connect';
+Runtime helpers: validateSchema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -4275,8 +4377,9 @@ asked. Every kind carries
 `kind`, `input`, `output` and `access`; every field of the kind is present (an absent filter is
 `where: null`, an absent projection `select: []`, no relation read `include: {}`). The target is
 always `<versionId>.yaml#/Name` of a direct database dependency; a physical table name never
-appears. The node name is PascalCase, unique in the graph, named after what the operation does,
-and comes from `peano` for a new operation.
+appears. The node name is PascalCase, unique in the graph and apart from every other in more than
+letter case or separators, named after what the operation does, and comes from `peano` for a new
+operation.
 
 ### The envelope of an operation
 
@@ -4564,11 +4667,13 @@ in deployed function names, which is where its rules come from.
   (extend past the ending: `UserCollection`, not `UserModels`).
 - `backendNode`, `frontendNode` (a block, program, transport or transport event): PascalCase,
   only `A-Z a-z 0-9 _ -` (no dot), at most 48 characters, unique in the whole graph together with
-  every step name.
+  every step name. A block, program or transport name is a letter, then letters, digits
+  and `_`, or it is refused with
+  `Name "X" must start with a letter and hold only letters, digits and underscores`.
 - `step`: letter-initial, then letters, digits, `_`, `-`; at most 48 characters; unique in the
   graph.
-- `variable` (an `assign` name, a loop value or index, a `catch` error name): letter-initial,
-  then letters, digits, `_`, `-`.
+- `variable` (an `assign` name, a call `result`, a response variable, a loop value or index, a
+  `catch` error name): letter-initial, then letters, digits, `_`; never a hyphen.
 
 The 48-character cap exists because deployed function names are built from these names and must
 stay under the platform's 63-character limit.
@@ -4576,7 +4681,7 @@ stay under the platform's 63-character limit.
 Several hundred identifiers are reserved because they are keywords or built-in types of a target
 language or names the compiler emits beside a node: `Error`, `Response`, `Request`, `Result`,
 `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State`, `Transport`,
-`Index`, `Utils`, `Runtime`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
+`Index`, `Utils`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
 Treat the list as unknowable: qualify with the domain instead of shortening (`PaymentError`, not
 `Error`); `return_result` checks it.
 
@@ -4613,8 +4718,8 @@ declaration is needed (`schema must define at least one meaningful declaration`)
 `format` is a closed list (`"format" must be one of [...]`): `int32`, `int64` on `integer`;
 `float`, `double` on `number`; `byte`, `binary`, `file`, `date`, `date-time`, `email`,
 `password`, `uuid`, `uri`, `hostname`, `ipv4`, `ipv6` on `string`. `uuid`, `date`, `date-time`
-are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `file` a
-file with a name and a MIME type.
+are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `byte` is
+base64 text (a string), `file` a file with a name and a MIME type.
 
 ## enum and default
 
@@ -4656,6 +4761,11 @@ file with a name and a MIME type.
 - At most one of `allOf`, `anyOf`, `oneOf` on a node (`only one of allOf, anyOf, oneOf can be
   present (found: <keys>)`), each with at least one member (`"allOf" must contain at least 1
   items`). `allOf` chains may not form a cycle (`cyclic allOf chain detected: A → B → A`).
+- In a models graph a member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map or any other unnamed shape is
+  refused (`branch <i> of oneOf is an inline array, which a union cannot declare: declare the
+  array as a named schema and refer to it with $ref`). Declare it as a schema of its own and
+  refer to it with `$ref`. A typed slot of a block keeps such a member.
 - `not` combines with neither `$ref` nor `type`: `not cannot be combined with $ref`, `not should
   not be combined with type at the same level`.
 - `discriminator` only beside `oneOf` or `anyOf` (`discriminator is only allowed with oneOf or
@@ -4796,7 +4906,7 @@ Schemas the product accepts (refs in the stored form `#/Name`):
 
 - `entity-row-not-object`, refused with "Row schema does not resolve to an object schema": `schema` points at something that is not an object: an unknown `$ref`, or a scalar. A row is always an object: write `type: object` with `properties`, or point `$ref` at a model of a models graph dependency that is one.
 - `entity-key-empty`, refused with "Entity must declare at least one key field": `key` is empty. Name the schema field that identifies a row.
-- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name. Node names are unique in the graph: choose another name.
+- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name, or names apart only by letter case or separators, which emit onto one file. Node names are unique in the graph: choose another name.
 - `entity-store-name-clash`, refused with "Name "order_tags" is stored as "orderTags", which "OrderTags" already claims": Two node names fold to the same store spelling. Rename one of them.
 - `entity-name-too-long`, refused with "Name "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" is too long for store "convex": its Convex table name reaches 65 of 64 characters with the longest version suffix. Shorten the name by 1 characters": The store name carries the published version and a short graph hash after the node name, and the whole must fit the store limit. Shorten the node name by at least the characters the message names.
 - `entity-name-without-letters`, refused with "Name "_-_" has no letter or digit for store "firestore" to spell it with": The store spells a name from its letters and digits only. Give the node a name with letters.

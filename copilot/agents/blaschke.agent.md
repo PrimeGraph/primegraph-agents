@@ -288,8 +288,8 @@ on every platform and language; take the first rung that carries the need:
 
 What `any` is carried as, and where it stays the same object:
 
-- The program's signature names the empty schema as Kotlin `Any?`, TypeScript `unknown`, Go `any`
-  and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
+- The program's signature names the empty schema as Kotlin `kotlin.Any?`, TypeScript `any`, Go
+  `any` and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
   as the same object.
 - Swift carries it as `AnyCodable`, a JSON value: a window scene or a client boxed into it arrives
   as its description, so on the Apple platforms a handle never travels as `any`; the part that
@@ -308,15 +308,18 @@ The forms, as the product writes them:
   a callback with its `answer` fields;
 - a part schema: `{"kind":"internal","schema":{"type":"object","required":["activity"],
   "properties":{"activity":{}}}}`;
-- the generated Kotlin: `data class Input(val activity: Any?, ...)`, `data class Callbacks(val
-  presenter: suspend (value: String) -> Any?)`; the Swift: `public let activity: AnyCodable`,
-  `presenter: @Sendable (String) async throws -> AnyCodable`.
+- the generated Kotlin: `data class Input(val activity: kotlin.Any?, ...)`, `data class
+  Callbacks(val presenter: suspend (value: String) -> Any?)`; the Swift: `public var activity:
+  AnyCodable?`, `public let presenter: @Sendable (String) async throws -> AnyCodable`; the
+  TypeScript: `activity: any;`.
 
 **Backend, Redis on a custom backend** (Fastify, Next.js, Go chi, Python FastAPI) and on a
 serverless one (Firebase, Supabase, Convex functions) alike: the program holding the Redis calls
 declares the client package (`redis`, `github.com/redis/go-redis/v9`, `redis` on PyPI) and the
 deployment variable `REDIS_URL` (`secret` when it carries a password); its body opens the client
 from `REDIS_URL`, makes its calls and closes it, one connection per call, the same on every kind.
+On Convex only an action with `runtime: "node"` can call such a program: a query, a mutation and a
+`v8` action open no connection.
 A Go program's file holds only its function, and a body is the body of one function in every
 language, so no client outlives a call; two programs needing Redis each open their own. Callbacks fit a step the caller's DSL makes (a store write, an HTTP call, a publish through an
 extension): a program declaring `publish(channel: string, message: string)` leaves that step to
@@ -1022,7 +1025,9 @@ Kotlin / compose:
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Entries.kt
 import androidx.compose.runtime.DisposableEffect
 ...
-import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome as DslScreenKitAndroidLogicFrontendLoadHome
+...
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login as DslScreenKitAndroidScreenKitLogin
 ...
 import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore
 ...
@@ -1032,28 +1037,26 @@ fun HomeStartedEntry() {
     val cartStore = LocalCartStore.current
     val navigation = LocalNavigation.current
     val handler: suspend () -> Unit = {
-        var state = ktJson.decodeFromJsonElement<Home.State>(
+        var state = ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
             integralJson(
                 "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
             ),
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x3 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x3 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x3,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -1065,7 +1068,7 @@ fun HomeStartedEntry() {
             if (error == null) {
                 error = catchError(x4, "Home: entry Started", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -1081,8 +1084,8 @@ fun HomeStartedEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -1113,7 +1116,7 @@ fun HomeStartedEntry() {
     }
 }
 ...
-            val x7 = ktJson
+            val x7 = DslScreenKitAndroidLogicFrontendSearch.Input(query = state.query)
 ...
                 x7,
 ...
@@ -1212,7 +1215,7 @@ fun HomeStartedEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
 fun startDestination(): String = "Home"
 ```
-Imports: import androidx.compose.runtime.DisposableEffect; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import androidx.compose.runtime.DisposableEffect; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome as DslScreenKitAndroidLogicFrontendLoadHome; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login as DslScreenKitAndroidScreenKitLogin; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 Runtime helpers: DisposableEffect
 ##### screen.entry.android (Home.Appear (dsl-screen-kit-android))
 DSL:
@@ -1237,17 +1240,14 @@ Kotlin / compose:
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 ...
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.Search as DslScreenKitAndroidLogicFrontendSearch
+...
 /** `Home`: the entry Appear, subscribed to appear. */
 ...
 fun HomeAppearEntry() {
 ...
-            val x7 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.Search.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("query" to state.query))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .Search(
+            val x7 = DslScreenKitAndroidLogicFrontendSearch.Input(query = state.query)
+            DslScreenKitAndroidLogicFrontendSearch(
                 x7,
             )
         } catch (x8: Throwable) {
@@ -1276,7 +1276,7 @@ fun HomeBackEntry() {
     val navigation = LocalNavigation.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -1373,7 +1373,7 @@ fun HomeBackEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeAppearEntry()
 ```
-Imports: import androidx.lifecycle.Lifecycle; import androidx.lifecycle.compose.LifecycleEventEffect; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import androidx.lifecycle.Lifecycle; import androidx.lifecycle.compose.LifecycleEventEffect; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.Search as DslScreenKitAndroidLogicFrontendSearch; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.Back (dsl-screen-kit-android))
 DSL:
 ```
@@ -1399,7 +1399,7 @@ fun HomeBackEntry() {
     val navigation = LocalNavigation.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -1502,7 +1502,7 @@ fun HomeBackEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeBackEntry()
 ```
-Imports: import androidx.activity.compose.BackHandler; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import androidx.activity.compose.BackHandler; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OrderLink (dsl-screen-kit-android))
 DSL:
 ```
@@ -1541,7 +1541,7 @@ Kotlin / compose:
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Entries.kt
-import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Receipt
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Receipt as DslScreenKitAndroidScreenKitReceipt
 ...
 import kotlinx.serialization.Contextual
 ...
@@ -1627,12 +1627,8 @@ fun HomeOrderLinkEntry(entry: NavBackStackEntry) {
         try {
             navigation.open(NavigationTarget(
                 screen = "Receipt",
-                input = ktJson.decodeFromJsonElement<Receipt.Input>(
-                    integralJson(
-                        jsonElementOfAny(mapOf<String, Any?>("orderId" to event.params.id)),
-                    ),
-                ),
-                callbacks = Receipt.Callbacks(),
+                input = DslScreenKitAndroidScreenKitReceipt.Input(orderId = event.params.id),
+                callbacks = DslScreenKitAndroidScreenKitReceipt.Callbacks(),
                 presentation = "push",
                 transition = NavigationTransition(
                     kind = "slideLeft",
@@ -1741,7 +1737,7 @@ fun HomeOrderLinkEntry(entry: NavBackStackEntry) {
 ...
                         HomeOrderLinkEntry(entry)
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Receipt; import kotlinx.serialization.Contextual; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import androidx.core.os.BundleCompat; import androidx.navigation.NavBackStackEntry; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import androidx.navigation.compose.composable; import androidx.navigation.navDeepLink
+Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Receipt as DslScreenKitAndroidScreenKitReceipt; import kotlinx.serialization.Contextual; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import androidx.core.os.BundleCompat; import androidx.navigation.NavBackStackEntry; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import androidx.navigation.compose.composable; import androidx.navigation.navDeepLink
 ##### screen.entry.android (Home.Resized (dsl-screen-kit-android))
 DSL:
 ```
@@ -1802,7 +1798,7 @@ fun HomeResizedEntry() {
     val navigation = LocalNavigation.current
     val handler: suspend (HomeResizedEvent) -> Unit = { event ->
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -1886,7 +1882,7 @@ fun HomeResizedEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeResizedEntry()
 ```
-Imports: import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import kotlinx.coroutines.flow.drop; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable
+Imports: import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import kotlinx.coroutines.flow.drop; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable
 Runtime helpers: snapshotFlow
 ##### screen.entry.android (Home.PermissionAnswered (dsl-screen-kit-android))
 DSL:
@@ -1907,7 +1903,7 @@ entry:
 Kotlin / compose:
 ```
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Entries.kt
-import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Settings
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Settings as DslScreenKitAndroidScreenKitSettings
 ...
  * @param permission The requested permission
  * @param status Outcome of the request
@@ -2012,8 +2008,8 @@ fun HomePermissionAnsweredEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Settings",
-                    input = Settings.Input(),
-                    callbacks = Settings.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitSettings.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitSettings.Callbacks(),
                     presentation = "push",
                     transition = NavigationTransition(
                         kind = "platformDefault",
@@ -2079,7 +2075,7 @@ fun HomePermissionAnsweredEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomePermissionAnsweredEntry()
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Settings; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable
+Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Settings as DslScreenKitAndroidScreenKitSettings; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable
 ##### screen.entry.android (Home.OnDisappear (dsl-screen-kit-android))
 DSL:
 ```
@@ -2116,7 +2112,7 @@ fun HomeOnDisappearEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -2124,21 +2120,19 @@ fun HomeOnDisappearEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -2150,7 +2144,7 @@ fun HomeOnDisappearEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnDisappear", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -2166,8 +2160,8 @@ fun HomeOnDisappearEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -2217,7 +2211,7 @@ fun HomeOnDisappearEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnDisappearEntry()
 ```
-Imports: import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.lifecycle.Lifecycle; import androidx.lifecycle.compose.LifecycleEventEffect; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.lifecycle.Lifecycle; import androidx.lifecycle.compose.LifecycleEventEffect; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnResume (dsl-screen-kit-android))
 DSL:
 ```
@@ -2257,7 +2251,7 @@ fun HomeOnResumeEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -2265,21 +2259,19 @@ fun HomeOnResumeEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -2291,7 +2283,7 @@ fun HomeOnResumeEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnResume", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -2307,8 +2299,8 @@ fun HomeOnResumeEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -2369,7 +2361,7 @@ fun HomeOnResumeEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnResumeEntry()
 ```
-Imports: import androidx.lifecycle.LifecycleEventObserver; import androidx.lifecycle.ProcessLifecycleOwner; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.lifecycle.Lifecycle; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import androidx.lifecycle.LifecycleEventObserver; import androidx.lifecycle.ProcessLifecycleOwner; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.lifecycle.Lifecycle; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnPause (dsl-screen-kit-android))
 DSL:
 ```
@@ -2409,7 +2401,7 @@ fun HomeOnPauseEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -2417,21 +2409,19 @@ fun HomeOnPauseEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -2443,7 +2433,7 @@ fun HomeOnPauseEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnPause", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -2459,8 +2449,8 @@ fun HomeOnPauseEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -2521,7 +2511,7 @@ fun HomeOnPauseEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnPauseEntry()
 ```
-Imports: import androidx.lifecycle.LifecycleEventObserver; import androidx.lifecycle.ProcessLifecycleOwner; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.lifecycle.Lifecycle; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import androidx.lifecycle.LifecycleEventObserver; import androidx.lifecycle.ProcessLifecycleOwner; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.lifecycle.Lifecycle; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnBreakpointChange (dsl-screen-kit-android))
 DSL:
 ```
@@ -2560,7 +2550,7 @@ fun HomeOnBreakpointChangeEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -2568,21 +2558,19 @@ fun HomeOnBreakpointChangeEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -2594,7 +2582,7 @@ fun HomeOnBreakpointChangeEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnBreakpointChange", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -2610,8 +2598,8 @@ fun HomeOnBreakpointChangeEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -2665,7 +2653,7 @@ fun HomeOnBreakpointChangeEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnBreakpointChangeEntry()
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.theme.LocalThemeBand; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.theme.LocalThemeBand; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnOrientationChange (dsl-screen-kit-android))
 DSL:
 ```
@@ -2706,7 +2694,7 @@ fun HomeOnOrientationChangeEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -2714,21 +2702,19 @@ fun HomeOnOrientationChangeEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -2740,7 +2726,7 @@ fun HomeOnOrientationChangeEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnOrientationChange", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -2756,8 +2742,8 @@ fun HomeOnOrientationChangeEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -2811,7 +2797,7 @@ fun HomeOnOrientationChangeEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnOrientationChangeEntry()
 ```
-Imports: import android.content.res.Configuration; import androidx.compose.ui.platform.LocalConfiguration; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import android.content.res.Configuration; import androidx.compose.ui.platform.LocalConfiguration; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnThemeChange (dsl-screen-kit-android))
 DSL:
 ```
@@ -2850,7 +2836,7 @@ fun HomeOnThemeChangeEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -2858,21 +2844,19 @@ fun HomeOnThemeChangeEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -2884,7 +2868,7 @@ fun HomeOnThemeChangeEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnThemeChange", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -2900,8 +2884,8 @@ fun HomeOnThemeChangeEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -2955,7 +2939,7 @@ fun HomeOnThemeChangeEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnThemeChangeEntry()
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.theme.LocalThemeMode; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.theme.LocalThemeMode; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnLocaleChange (dsl-screen-kit-android))
 DSL:
 ```
@@ -2994,7 +2978,7 @@ fun HomeOnLocaleChangeEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -3002,21 +2986,19 @@ fun HomeOnLocaleChangeEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -3028,7 +3010,7 @@ fun HomeOnLocaleChangeEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnLocaleChange", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -3044,8 +3026,8 @@ fun HomeOnLocaleChangeEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -3099,7 +3081,7 @@ fun HomeOnLocaleChangeEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnLocaleChangeEntry()
 ```
-Imports: import androidx.compose.ui.platform.LocalConfiguration; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import androidx.compose.ui.platform.LocalConfiguration; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnFontScaleChange (dsl-screen-kit-android))
 DSL:
 ```
@@ -3136,7 +3118,7 @@ fun HomeOnFontScaleChangeEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -3144,21 +3126,19 @@ fun HomeOnFontScaleChangeEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -3170,7 +3150,7 @@ fun HomeOnFontScaleChangeEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnFontScaleChange", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -3186,8 +3166,8 @@ fun HomeOnFontScaleChangeEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -3241,7 +3221,7 @@ fun HomeOnFontScaleChangeEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnFontScaleChangeEntry()
 ```
-Imports: import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.platform.LocalDensity; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnOnline (dsl-screen-kit-android))
 DSL:
 ```
@@ -3283,7 +3263,7 @@ fun HomeOnOnlineEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -3291,21 +3271,19 @@ fun HomeOnOnlineEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -3317,7 +3295,7 @@ fun HomeOnOnlineEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnOnline", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -3333,8 +3311,8 @@ fun HomeOnOnlineEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -3405,7 +3383,7 @@ fun HomeOnOnlineEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnOnlineEntry()
 ```
-Imports: import android.net.ConnectivityManager; import android.net.Network; import androidx.compose.ui.platform.LocalContext; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import android.net.ConnectivityManager; import android.net.Network; import androidx.compose.ui.platform.LocalContext; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnOffline (dsl-screen-kit-android))
 DSL:
 ```
@@ -3447,7 +3425,7 @@ fun HomeOnOfflineEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -3455,21 +3433,19 @@ fun HomeOnOfflineEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -3481,7 +3457,7 @@ fun HomeOnOfflineEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnOffline", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -3497,8 +3473,8 @@ fun HomeOnOfflineEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -3569,7 +3545,7 @@ fun HomeOnOfflineEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnOfflineEntry()
 ```
-Imports: import android.net.ConnectivityManager; import android.net.Network; import androidx.compose.ui.platform.LocalContext; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import android.net.ConnectivityManager; import android.net.Network; import androidx.compose.ui.platform.LocalContext; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnKeyboardShow (dsl-screen-kit-android))
 DSL:
 ```
@@ -3613,7 +3589,7 @@ fun HomeOnKeyboardShowEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -3621,21 +3597,19 @@ fun HomeOnKeyboardShowEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -3647,7 +3621,7 @@ fun HomeOnKeyboardShowEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnKeyboardShow", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -3663,8 +3637,8 @@ fun HomeOnKeyboardShowEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -3732,7 +3706,7 @@ fun HomeOnKeyboardShowEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnKeyboardShowEntry()
 ```
-Imports: import android.view.ViewTreeObserver; import androidx.compose.ui.platform.LocalView; import androidx.core.view.ViewCompat; import androidx.core.view.WindowInsetsCompat; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.ui.platform.LocalDensity; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import android.view.ViewTreeObserver; import androidx.compose.ui.platform.LocalView; import androidx.core.view.ViewCompat; import androidx.core.view.WindowInsetsCompat; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.ui.platform.LocalDensity; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 ##### screen.entry.android (Home.OnKeyboardHide (dsl-screen-kit-android))
 DSL:
 ```
@@ -3776,7 +3750,7 @@ fun HomeOnKeyboardHideEntry() {
     val navigationOwner = LocalNavigationOwner.current
     val handler: suspend () -> Unit = {
         var state by ScreenStates.Home.entryState(
-            ktJson.decodeFromJsonElement<Home.State>(
+            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                 integralJson(
                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                 ),
@@ -3784,21 +3758,19 @@ fun HomeOnKeyboardHideEntry() {
         )
         var error: DslErrorView<Any?>? = null
         val result = try {
-            val x26 = ktJson
-                .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                    integralJson(jsonElementOfAny(mapOf<String, Any?>("userId" to state.userId))),
-                )
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .LoadHome(
+            val x26 = DslScreenKitAndroidLogicFrontendLoadHome.Input(userId = state.userId)
+            DslScreenKitAndroidLogicFrontendLoadHome(
                 x26,
-                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                    .frontend.LoadHome
-                        .Callbacks(
+                DslScreenKitAndroidLogicFrontendLoadHome.Callbacks(
                     setItems = { _ -> },
                     setCart = { value ->
                         cartStore.set(
-                            ktJson.decodeFromJsonElement(integralJson(jsonElementOfAny(value))),
+                            com.github.primegraph.dslscreenkitandroidscreenkit
+                                .DslScreenKitAndroidScreenKit.screen_kit.stores.CartStore
+                                    .Value(
+                                        productIds = value.productIds,
+                                        count = value.count,
+                                    ),
                         )
                     },
                 ),
@@ -3810,7 +3782,7 @@ fun HomeOnKeyboardHideEntry() {
             if (error == null) {
                 error = catchError(x27, "Home: entry OnKeyboardHide", "logic")
             }
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+            DslScreenKitAndroidLogicFrontendLoadHome.zeroOutput()
         }
         when {
             try {
@@ -3826,8 +3798,8 @@ fun HomeOnKeyboardHideEntry() {
             } -> try {
                 navigation.open(NavigationTarget(
                     screen = "Login",
-                    input = Login.Input(),
-                    callbacks = Login.Callbacks(),
+                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                     presentation = "replace",
                     transition = NavigationTransition(
                         kind = "fade",
@@ -3894,7 +3866,7 @@ fun HomeOnKeyboardHideEntry() {
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/app/Router.kt
     HomeOnKeyboardHideEntry()
 ```
-Imports: import android.view.ViewTreeObserver; import androidx.compose.ui.platform.LocalView; import androidx.core.view.ViewCompat; import androidx.core.view.WindowInsetsCompat; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.ui.platform.LocalDensity; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
+Imports: import android.view.ViewTreeObserver; import androidx.compose.ui.platform.LocalView; import androidx.core.view.ViewCompat; import androidx.core.view.WindowInsetsCompat; import android.content.Intent; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.saveable.rememberSaveable; import androidx.compose.ui.platform.LocalDensity; import androidx.core.os.BundleCompat; import androidx.navigation.NavController; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.stores.LocalCartStore; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 
 #### Whether the graph in hand supports it
 The graph in hand: screenKit, android, Kotlin, compose.
@@ -3949,9 +3921,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.github.primegraph.core.runtime.*
-import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home
-import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login
+import com.github.primegraph.core.runtime.DslErrorView
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.ktJson
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.AuthListener as DslScreenKitAndroidLogicFrontendAuthListener
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home as DslScreenKitAndroidScreenKitHome
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login as DslScreenKitAndroidScreenKitLogin
 import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError
 import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -3965,18 +3940,13 @@ import kotlinx.serialization.json.decodeFromJsonElement
 fun TransportSubscriptions() {
     val navigation = LocalNavigation.current
     DisposableEffect(Unit) {
-        val x4 =
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend
-                    .AuthListener(
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.AuthListener.Input,
-            com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend
-                .frontend.AuthListener
-                    .Callbacks(
+        val x4 = DslScreenKitAndroidLogicFrontendAuthListener(
+            DslScreenKitAndroidLogicFrontendAuthListener.Input,
+            DslScreenKitAndroidLogicFrontendAuthListener.Callbacks(
                 onUserChanged = { event ->
                     enqueueEvent(navigation.scope) {
                         var state by ScreenStates.Home.entryState(
-                            ktJson.decodeFromJsonElement<Home.State>(
+                            ktJson.decodeFromJsonElement<DslScreenKitAndroidScreenKitHome.State>(
                                 integralJson(
                                     "{\"userId\":\"\",\"query\":\"\",\"items\":[],\"category\":\"all\",\"notify\":false,\"volume\":50,\"showDialog\":false,\"showSnack\":false,\"showSheet\":false,\"draft\":{\"total\":0,\"counts\":[1,2]}}",
                                 ),
@@ -4008,8 +3978,8 @@ fun TransportSubscriptions() {
                             } -> try {
                                 navigation.open(NavigationTarget(
                                     screen = "Login",
-                                    input = Login.Input(),
-                                    callbacks = Login.Callbacks(),
+                                    input = DslScreenKitAndroidScreenKitLogin.Input(),
+                                    callbacks = DslScreenKitAndroidScreenKitLogin.Callbacks(),
                                     presentation = "replace",
                                     transition = NavigationTransition(
                                         kind = "platformDefault",
@@ -4036,8 +4006,8 @@ fun TransportSubscriptions() {
     }
 }
 ```
-Imports: import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.setValue; import com.github.primegraph.core.runtime.*; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent; import kotlinx.serialization.json.decodeFromJsonElement
-Runtime helpers: Composable, DisposableEffect, catchError, enqueueEvent, getValue, setValue
+Imports: import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.setValue; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.AuthListener as DslScreenKitAndroidLogicFrontendAuthListener; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Home as DslScreenKitAndroidScreenKitHome; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Login as DslScreenKitAndroidScreenKitLogin; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.enqueueEvent; import kotlinx.serialization.json.decodeFromJsonElement
+Runtime helpers: Composable, DisposableEffect, DslErrorView, catchError, enqueueEvent, getValue, integralJson, ktJson, setValue
 
 #### Example (technical capability)
 The same, word for word, as under "screen entry.web" above.
@@ -4075,121 +4045,15 @@ entry:
 Kotlin / compose:
 ```
 --- src/main/kotlin/runtime/Runtime.kt
-import java.math.BigDecimal
-...
-fun Runtime.jsonWireValue(value: Any?): Any? = when (value) {
-    is DslErrorView<*> -> kotlin.collections.mapOf(
-        "code" to value.code,
-        "payload" to jsonWireValue(value.payload),
-    )
-    is kotlin.collections.Map<*, *> ->
-        value.entries.associate { (k, v) -> k.toString() to jsonWireValue(v) }
-    is kotlin.collections.List<*> -> value.map { jsonWireValue(it) }
-    else -> value
-}
-
-fun Runtime.jsonMarshal(value: Any?): String =
-    runCatching {
-        jsonText(jsonElementOfAny(jsonWireValue(value)))
-    }.getOrElse {
+fun Runtime.jsonMarshal(write: () -> String): String =
+    runCatching { write() }.getOrElse {
         logError("[dsl] json.marshal could not encode the value: $it")
         "null"
     }
 
-fun Runtime.jsonText(element: kotlinx.serialization.json.JsonElement): String =
-    when (element) {
-        is kotlinx.serialization.json.JsonObject -> element.entries
-            .sortedWith(compareBy(textOrder()) { it.key })
-            .joinToString(",", "{", "}") { (key, item) ->
-                kotlinx.serialization.json.JsonPrimitive(key).toString() + ":" + jsonText(item)
-            }
-        is kotlinx.serialization.json.JsonArray ->
-            element.joinToString(",", "[", "]") { jsonText(it) }
-        is kotlinx.serialization.json.JsonPrimitive -> jsonPrimitiveText(element)
-    }
-
-fun Runtime.jsonPrimitiveText(element: kotlinx.serialization.json.JsonPrimitive): String {
-    val content = element.content
-    if (element.isString || element is kotlinx.serialization.json.JsonNull) {
-        return element.toString()
-    }
-    if (content.none { it == '.' || it == 'e' || it == 'E' }) {
-        return content
-    }
-    val number = content.toDoubleOrNull() ?: return content
-    return if (number.isFinite()) jsonNumberText(number) else "null"
-}
-
-fun Runtime.jsonNumberText(value: Double): String {
-    if (value == 0.0) {
-        return "0"
-    }
-    val text = kotlin.math.abs(value).toString()
-    val cut = text.indexOfFirst { it == 'E' || it == 'e' }
-    val mantissa = if (cut < 0) text else text.substring(0, cut)
-    val exponent = if (cut < 0) 0 else text.substring(cut + 1).toInt()
-    val whole = mantissa.substringBefore('.')
-    val digits = whole + mantissa.substringAfter('.', "")
-    val significant = digits.trimStart('0')
-    val point = whole.length + exponent - (digits.length - significant.length)
-    val (shortest, shortestPoint) =
-        jsonOneDigit(kotlin.math.abs(value), significant.trimEnd('0'), point)
-    val sign = if (value < 0) "-" else ""
-    return sign + jsonPlacePoint(shortest, shortestPoint)
-}
-
-// `Double.toString` writes at least two significant digits, so a double one
-// digit already names (`5e-324`, written `4.9E-324`) is put back on that digit:
-// of the one-digit neighbours that read back as the same double, the closer.
-fun Runtime.jsonOneDigit(value: Double, digits: String, point: Int): Pair<String, Int> {
-    if (digits.length != 2) {
-        return digits to point
-    }
-    val low = digits.substring(0, 1).toInt()
-    val candidates = listOf(
-        low.toString() to point,
-        if (low == 9) "1" to point + 1 else (low + 1).toString() to point,
-    )
-    val exact = java.math.BigDecimal(value)
-    return candidates
-        .map { (d, p) -> Triple(d, p, java.math.BigDecimal("0." + d).scaleByPowerOfTen(p)) }
-        .filter { (_, _, decimal) -> decimal.toDouble() == value }
-        .minByOrNull { (_, _, decimal) -> decimal.subtract(exact).abs() }
-        ?.let { (d, p, _) -> d to p }
-        ?: (digits to point)
-}
-
-fun Runtime.jsonPlacePoint(digits: String, point: Int): String {
-    val count = digits.length
-    return when {
-        point in count..21 -> digits + "0".repeat(point - count)
-        point in 1..21 -> digits.substring(0, point) + "." + digits.substring(point)
-        point in -5..0 -> "0." + "0".repeat(-point) + digits
-        else -> {
-            val exponent = point - 1
-            val head = if (count > 1) digits.substring(0, 1) + "." + digits.substring(1) else digits
-            head + "e" + (if (exponent >= 0) "+" else "-") + kotlin.math.abs(exponent)
-        }
-    }
-}
-
 fun Runtime.logError(message: Any?) {
     System.err.println(message)
 }
-...
-fun Runtime.textCompare(a: String, b: String): Int {
-    val n = minOf(a.length, b.length)
-    for (i in 0 until n) {
-        val x = a.codePointAt(i)
-        val y = b.codePointAt(i)
-        if (x != y) {
-            return x - y
-        }
-    }
-    return a.length - b.length
-}
-
-fun Runtime.textOrder(): Comparator<String> = Comparator { a, b -> textCompare(a, b) }
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidPlainScreenKit/app/App.kt
                     ErrorSubscriptions()
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidPlainScreenKit/app/Errors.kt
@@ -4199,17 +4063,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import com.github.primegraph.core.runtime.*
-import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.screens.Oops
-import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslErrorView
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.Runtime
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
+import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidLogicFrontend.frontend.ReportFailure as DslScreenKitAndroidLogicFrontendReportFailure
+import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.schemas.Schemas
+import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.screens.Oops as DslScreenKitAndroidPlainScreenKitOops
 import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.catchUndelivered
 import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.enqueueEvent
+import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.jsonMarshal
 import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.onCaughtError
 import java.time.OffsetDateTime
-import kotlinx.serialization.Contextual
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -4219,82 +4087,6 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 
 object ErrorSubscriptions {
-    /**
-     * 
-     *
-     * @param code The code of the error
-     * @param payload The payload the error was raised with, of no declared type
-     * @param place The handler or the element the error arose in
-     * @param step The step of the handler it arose at: logic, assign <path>, route <n>, ...
-     * @param time When the package caught it
-     */
-    @Serializable
-
-    data class UnhandledErrorEvent (
-
-        /* The code of the error */
-        @SerialName(value = "code")
-        val code: kotlin.String,
-
-        /* The payload the error was raised with, of no declared type */
-        @Contextual @SerialName(value = "payload")
-        val payload: kotlin.Any?,
-
-        /* The handler or the element the error arose in */
-        @SerialName(value = "place")
-        val place: kotlin.String,
-
-        /* The step of the handler it arose at: logic, assign <path>, route <n>, ... */
-        @SerialName(value = "step")
-        val step: kotlin.String,
-
-        /* When the package caught it */
-        @Contextual @SerialName(value = "time")
-        val time: java.time.OffsetDateTime
-
-    ) {
-
-        fun toJson(): String = ktJson.encodeToString(this)
-
-        companion object {
-            fun fromJson(text: String): UnhandledErrorEvent =
-                ktJson.decodeFromJsonElement(integralJson(text))
-        }
-
-    }
-
-    /**
-     * The zero value of UnhandledErrorEvent: every required field at the zero of its
-     * own type, every optional field absent.
-     */
-    internal fun zeroUnhandledErrorEvent(): UnhandledErrorEvent = UnhandledErrorEvent(
-        code = "",
-        payload = null,
-        place = "",
-        step = "",
-        time = java.time.Instant.EPOCH.atOffset(java.time.ZoneOffset.UTC),
-    )
-
-    /**
-     * Asserts the JSON wire form of UnhandledErrorEvent against its declared schema. Raises a
-     * VALIDATION_FAILED DslError carrying the offending path on the first mismatch.
-     */
-    internal fun validateUnhandledErrorEvent(value: JsonElement, path: String = "#") {
-        Validators.check1(value, path)
-    }
-
-    /**
-     * Reports whether the JSON wire form of UnhandledErrorEvent satisfies its declared schema.
-     * Asserts exactly what [validateUnhandledErrorEvent] asserts, by calling it.
-     */
-    internal fun instanceOfUnhandledErrorEvent(value: JsonElement): Boolean =
-        try {
-            validateUnhandledErrorEvent(value)
-            true
-        } catch (e: DslThrow) {
-            false
-        }
-
     internal object Validators {
         fun check1(value: JsonElement, path: String) {
             if (value !is JsonObject) {
@@ -4395,7 +4187,7 @@ object ErrorSubscriptions {
         DisposableEffect(Unit) {
             val x8 = onCaughtError { x9 ->
                 val x10 = ktJson.encodeToJsonElement(
-                    UnhandledErrorEvent(
+                    Schemas.Schema7(
                         code = x9.error.code,
                         payload = x9.error.payload,
                         place = x9.place,
@@ -4408,8 +4200,8 @@ object ErrorSubscriptions {
                     try {
                         navigation.open(NavigationTarget(
                             screen = "Oops",
-                            input = Oops.Input(),
-                            callbacks = Oops.Callbacks(),
+                            input = DslScreenKitAndroidPlainScreenKitOops.Input(),
+                            callbacks = DslScreenKitAndroidPlainScreenKitOops.Callbacks(),
                             presentation = "push",
                             transition = NavigationTransition(
                                 kind = "platformDefault",
@@ -4429,15 +4221,15 @@ object ErrorSubscriptions {
                 enqueueEvent(navigation.scope) {
                     val x6 = x10
                     var state by ScreenStates.Oops.entryState(
-                        ktJson.decodeFromJsonElement<Oops.State>(
+                        ktJson.decodeFromJsonElement<DslScreenKitAndroidPlainScreenKitOops.State>(
                             integralJson("{\"code\":\"\",\"details\":\"\"}"),
                         ),
                     )
                     var error: DslErrorView<Any?>? = null
-                    var event = zeroUnhandledErrorEvent()
+                    var event = Schemas.zeroSchema7()
                     try {
-                        validateUnhandledErrorEvent(x6, "event")
-                        event = ktJson.decodeFromJsonElement<UnhandledErrorEvent>(x6)
+                        Validators.check1(x6, "event")
+                        event = ktJson.decodeFromJsonElement<Schemas.Schema7>(x6)
                     } catch (x7: Throwable) {
                         if (x7 is kotlinx.coroutines.CancellationException) {
                             throw x7
@@ -4447,20 +4239,11 @@ object ErrorSubscriptions {
                         }
                     }
                     try {
-                        val x4 = ktJson
-                            .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidLogicFrontend.frontend.ReportFailure.Input>(
-                                integralJson(
-                                    jsonElementOfAny(
-                                        mapOf<String, Any?>(
-                                            "code" to event.code,
-                                            "place" to event.place,
-                                        ),
-                                    ),
-                                ),
-                            )
-                        com.github.primegraph.dslscreenkitandroidplainscreenkit
-                            .DslScreenKitAndroidLogicFrontend.frontend
-                                .ReportFailure(
+                        val x4 = DslScreenKitAndroidLogicFrontendReportFailure.Input(
+                            code = event.code,
+                            place = event.place,
+                        )
+                        DslScreenKitAndroidLogicFrontendReportFailure(
                             x4,
                         )
                     } catch (x5: Throwable) {
@@ -4482,7 +4265,10 @@ object ErrorSubscriptions {
                         }
                     }
                     try {
-                        state = state.copy(details = Runtime.jsonMarshal(event.payload))
+                        state = state.copy(
+                            details =
+                                Runtime.jsonMarshal { jsonElementOfAny(event.payload).toString() },
+                        )
                     } catch (x3: Throwable) {
                         if (x3 is kotlinx.coroutines.CancellationException) {
                             throw x3
@@ -4499,11 +4285,71 @@ object ErrorSubscriptions {
 }
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidPlainScreenKit/app/Router.kt
         CompositionLocalProvider(LocalNavigationLayer provides layer.key) {
-            Oops(layer.target.input as Oops.Input, layer.target.callbacks as Oops.Callbacks)
+            DslScreenKitAndroidPlainScreenKitOops(
+                layer.target.input as DslScreenKitAndroidPlainScreenKitOops.Input,
+                layer.target.callbacks as DslScreenKitAndroidPlainScreenKitOops.Callbacks,
+            )
         }
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidPlainScreenKit/app/ScreenStates.kt
-    val Oops =
-        HeldStates<com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.screens.Oops.State>()
+import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.screens.Oops as DslScreenKitAndroidPlainScreenKitOops
+...
+    val Oops = HeldStates<DslScreenKitAndroidPlainScreenKitOops.State>()
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidPlainScreenKit/schemas/Schemas.kt
+    /**
+     * 
+     *
+     * @param code The code of the error
+     * @param payload The payload the error was raised with, of no declared type
+     * @param place The handler or the element the error arose in
+     * @param step The step of the handler it arose at: logic, assign <path>, route <n>, ...
+     * @param time When the package caught it
+     */
+    @Serializable
+
+    data class Schema7 (
+
+        /* The code of the error */
+        @SerialName(value = "code")
+        val code: kotlin.String,
+
+        /* The payload the error was raised with, of no declared type */
+        @Contextual @SerialName(value = "payload")
+        val payload: kotlin.Any?,
+
+        /* The handler or the element the error arose in */
+        @SerialName(value = "place")
+        val place: kotlin.String,
+
+        /* The step of the handler it arose at: logic, assign <path>, route <n>, ... */
+        @SerialName(value = "step")
+        val step: kotlin.String,
+
+        /* When the package caught it */
+        @Contextual @SerialName(value = "time")
+        val time: java.time.OffsetDateTime
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): Schema7 =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of Schema7: every required field at the zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroSchema7(): Schema7 = Schema7(
+        code = "",
+        payload = null,
+        place = "",
+        step = "",
+        time = java.time.Instant.EPOCH.atOffset(java.time.ZoneOffset.UTC),
+    )
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidPlainScreenKit/screens/Oops.kt
 import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.app.ScreenStates
 ...
@@ -4511,8 +4357,8 @@ import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndro
 ...
         var state by rememberHeldState(ScreenStates.Oops) {
 ```
-Imports: import java.math.BigDecimal; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.setValue; import com.github.primegraph.core.runtime.*; import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.screens.Oops; import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.*; import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.catchUndelivered; import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.enqueueEvent; import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.onCaughtError; import java.time.OffsetDateTime; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.encodeToJsonElement; import androidx.compose.runtime.CompositionLocalProvider; import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.app.ScreenStates; import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.app.rememberHeldState
-Runtime helpers: Composable, DisposableEffect, catchUndelivered, enqueueEvent, getValue, jsonMarshal, jsonNumberText, jsonOneDigit, jsonPlacePoint, jsonPrimitiveText, jsonText, jsonWireValue, kt, logError, onCaughtError, setValue, textCompare, textOrder
+Imports: import com.github.primegraph.core.runtime.Runtime; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.setValue; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidLogicFrontend.frontend.ReportFailure as DslScreenKitAndroidLogicFrontendReportFailure; import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.screens.Oops as DslScreenKitAndroidPlainScreenKitOops; import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.catchUndelivered; import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.enqueueEvent; import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.jsonMarshal; import com.github.primegraph.dslscreenkitandroidplainscreenkit.runtime.onCaughtError; import java.time.OffsetDateTime; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.encodeToJsonElement; import androidx.compose.runtime.CompositionLocalProvider; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.app.ScreenStates; import com.github.primegraph.dslscreenkitandroidplainscreenkit.DslScreenKitAndroidPlainScreenKit.screen_kit.app.rememberHeldState
+Runtime helpers: Composable, DisposableEffect, DslError, DslErrorView, DslThrow, Runtime, catchUndelivered, enqueueEvent, getValue, integralJson, jsonElementOfAny, jsonMarshal, kt, ktJson, logError, onCaughtError, setValue
 
 #### Example (technical capability)
 The same, word for word, as under "screen entry.web" above.
@@ -5134,24 +4980,21 @@ routes:
 Kotlin / compose:
 ```
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
-                                            events = ProductCardSizeCompact.Events(
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product as DslScreenKitAndroidScreenKitProduct
+...
                                                 opened = latestPayloadEvent(scope) { event ->
                                                     var error: DslErrorView<Any?>? = null
                                                     try {
                                                         navigation.open(NavigationTarget(
                                                             screen = "Product",
-                                                            input = ktJson
-                                                                .decodeFromJsonElement<Product.Input>(
-                                                                    integralJson(
-                                                                        jsonElementOfAny(
-                                                                            mapOf<String, Any?>(
-                                                                                "productId" to
-                                                                                    event.productId,
-                                                                            ),
-                                                                        ),
+                                                            input =
+                                                                DslScreenKitAndroidScreenKitProduct
+                                                                    .Input(
+                                                                        productId = event.productId,
                                                                     ),
-                                                                ),
-                                                            callbacks = Product.Callbacks(),
+                                                            callbacks =
+                                                                DslScreenKitAndroidScreenKitProduct
+                                                                    .Callbacks(),
                                                             presentation = "push",
                                                             transition = NavigationTransition(
                                                                 kind = "slideLeft",
@@ -5174,9 +5017,8 @@ Kotlin / compose:
                                                         }
                                                     }
                                                 },
-                                            ),
 ...
-                                                val x17 = ktJson
+                                                val x17 = DslScreenKitAndroidLogicFrontendLoadHome
 ...
                                                     x17,
 ...
@@ -5236,7 +5078,7 @@ Kotlin / compose:
 ...
                                                         x21,
 ...
-                                                val x25 =
+                                                val x25 = DslScreenKitAndroidLogicFrontendCheckout
 ...
                                                     x25,
 ...
@@ -5306,7 +5148,7 @@ Kotlin / compose:
 ...
                                     onDismiss = latestPayloadEvent(scope) { x32 ->
 ...
-                                            validateInfoDialogDismissEvent(x32, "event")
+                                            Validators.check5(x32, "event")
                                         } catch (x33: Throwable) {
                                             if (x33 is kotlinx.coroutines.CancellationException) {
                                                 throw x33
@@ -5321,7 +5163,7 @@ Kotlin / compose:
 ...
                                     onDismiss = latestPayloadEvent(scope) { x35 ->
 ...
-                                            validateSavedSnackDismissEvent(x35, "event")
+                                            Validators.check6(x35, "event")
                                         } catch (x36: Throwable) {
                                             if (x36 is kotlinx.coroutines.CancellationException) {
                                                 throw x36
@@ -5337,7 +5179,7 @@ Kotlin / compose:
                                     val x41: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x38 ->
 ...
-                                                validateM3SearchChangeEvent(x38, "event")
+                                                Validators.check2(x38, "event")
 ...
                                                         x38,
 ...
@@ -5363,7 +5205,7 @@ Kotlin / compose:
                                     val x46: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x43 ->
 ...
-                                                validateM3NotifyChangeEvent(x43, "event")
+                                                Validators.check8(x43, "event")
 ...
                                                         x43,
 ...
@@ -5389,7 +5231,7 @@ Kotlin / compose:
                                     val x51: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x48 ->
 ...
-                                                validateM3VolumeChangeEvent(x48, "event")
+                                                Validators.check9(x48, "event")
 ...
                                                         x48,
 ...
@@ -5417,7 +5259,7 @@ Kotlin / compose:
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
 ...
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
 ...
                                                         x53,
 ...
@@ -5512,7 +5354,7 @@ Kotlin / compose:
 ...
                                                                     x65,
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.components.ProductCardSizeCompact; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.json.JsonElement
+Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product as DslScreenKitAndroidScreenKitProduct; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.json.JsonElement
 
 #### Example (technical capability)
 The same, word for word, as under "screen entry.web" above.
@@ -5560,7 +5402,7 @@ Kotlin / compose:
                             },
                         ),
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostEvents; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostEvents; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError
 
 #### Example (technical capability)
 The same, word for word, as under "screen entry.web" above.
@@ -5630,7 +5472,7 @@ Kotlin / compose:
 ...
                                     onDismiss = latestPayloadEvent(scope) { x32 ->
 ...
-                                            validateInfoDialogDismissEvent(x32, "event")
+                                            Validators.check5(x32, "event")
                                         } catch (x33: Throwable) {
                                             if (x33 is kotlinx.coroutines.CancellationException) {
                                                 throw x33
@@ -5645,7 +5487,7 @@ Kotlin / compose:
 ...
                                     onDismiss = latestPayloadEvent(scope) { x35 ->
 ...
-                                            validateSavedSnackDismissEvent(x35, "event")
+                                            Validators.check6(x35, "event")
                                         } catch (x36: Throwable) {
                                             if (x36 is kotlinx.coroutines.CancellationException) {
                                                 throw x36
@@ -5661,7 +5503,7 @@ Kotlin / compose:
                                     val x41: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x38 ->
 ...
-                                                validateM3SearchChangeEvent(x38, "event")
+                                                Validators.check2(x38, "event")
 ...
                                                         x38,
 ...
@@ -5687,7 +5529,7 @@ Kotlin / compose:
                                     val x46: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x43 ->
 ...
-                                                validateM3NotifyChangeEvent(x43, "event")
+                                                Validators.check8(x43, "event")
 ...
                                                         x43,
 ...
@@ -5713,7 +5555,7 @@ Kotlin / compose:
                                     val x51: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x48 ->
 ...
-                                                validateM3VolumeChangeEvent(x48, "event")
+                                                Validators.check9(x48, "event")
 ...
                                                         x48,
 ...
@@ -5741,7 +5583,7 @@ Kotlin / compose:
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
 ...
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
 ...
                                                         x53,
 ...
@@ -5836,7 +5678,7 @@ Kotlin / compose:
 ...
                                                                     x65,
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostEvents; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.json.JsonElement
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostEvents; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.json.JsonElement
 
 #### Example (technical capability)
 The same, word for word, as under "screen entry.web" above.
@@ -5889,62 +5731,34 @@ events:
 ```
 Kotlin / compose:
 ```
---- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/schemas/Schemas.kt
      * @param `value`
-     */
-    @Serializable
-
-    data class SearchSubmitEvent (
-
+...
         @SerialName(value = "value")
         val `value`: kotlin.String
-
-    ) {
-
-        fun toJson(): String = ktJson.encodeToString(this)
-
-        companion object {
-            fun fromJson(text: String): SearchSubmitEvent =
-                ktJson.decodeFromJsonElement(integralJson(text))
+...
+    internal fun zeroSchema5(): Schema5 = Schema5(`value` = "")
+...
+     * @param result
+...
+        @SerialName(value = "result")
+        val result: Result
+...
+        /**
+         * 
+         *
+         * Values: ACTION, TIMEOUT, DISMISSED
+         */
+        @Serializable
+        enum class Result(val value: kotlin.String) {
+            @SerialName(value = "action") ACTION("action"),
+            @SerialName(value = "timeout") TIMEOUT("timeout"),
+            @SerialName(value = "dismissed") DISMISSED("dismissed");
         }
-
-    }
-
-    /**
-     * The zero value of SearchSubmitEvent: every required field at the zero of its
-     * own type, every optional field absent.
-     */
-    internal fun zeroSearchSubmitEvent(): SearchSubmitEvent = SearchSubmitEvent(`value` = "")
-
-    /**
-     * Asserts the JSON wire form of SearchSubmitEvent against its declared schema. Raises a
-     * VALIDATION_FAILED DslError carrying the offending path on the first mismatch.
-     */
-    internal fun validateSearchSubmitEvent(value: JsonElement, path: String = "#") {
-        Validators.check2(value, path)
-    }
-
-    /**
-     * Reports whether the JSON wire form of SearchSubmitEvent satisfies its declared schema.
-     * Asserts exactly what [validateSearchSubmitEvent] asserts, by calling it.
-     */
-    internal fun instanceOfSearchSubmitEvent(value: JsonElement): Boolean =
-        try {
-            validateSearchSubmitEvent(value)
-            true
-        } catch (e: DslThrow) {
-            false
-        }
-
-    /**
-     * 
-     *
 ...
-        Validators.check5(value, path)
-...
-        Validators.check6(value, path)
-...
-        Validators.check2(value, path)
+    internal fun zeroSchema6(): Schema6 = Schema6(result = Schema6.Result.ACTION)
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.Search as DslScreenKitAndroidLogicFrontendSearch
 ...
             if (value !is JsonObject) {
                 fail(path, "object", kindOf(value))
@@ -5979,7 +5793,7 @@ Kotlin / compose:
                                 onSubmit = latestPayloadEvent(scope) { x5 ->
                                     var error: DslErrorView<Any?>? = null
                                     try {
-                                        validateSearchSubmitEvent(x5, "event")
+                                        Validators.check2(x5, "event")
                                     } catch (x6: Throwable) {
                                         if (x6 is kotlinx.coroutines.CancellationException) {
                                             throw x6
@@ -5993,17 +5807,10 @@ Kotlin / compose:
                                         }
                                     }
                                     try {
-                                        val x3 = ktJson
-                                            .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.Search.Input>(
-                                                integralJson(
-                                                    jsonElementOfAny(
-                                                        mapOf<String, Any?>("query" to state.query),
-                                                    ),
-                                                ),
-                                            )
-                                        com.github.primegraph.dslscreenkitandroidscreenkit
-                                            .DslScreenKitAndroidLogicFrontend.frontend
-                                                .Search(
+                                        val x3 = DslScreenKitAndroidLogicFrontendSearch.Input(
+                                            query = state.query,
+                                        )
+                                        DslScreenKitAndroidLogicFrontendSearch(
                                             x3,
                                         )
                                     } catch (x4: Throwable) {
@@ -6054,7 +5861,7 @@ Kotlin / compose:
 ...
                                                                 x13,
 ...
-                                                val x17 = ktJson
+                                                val x17 = DslScreenKitAndroidLogicFrontendLoadHome
 ...
                                                     x17,
 ...
@@ -6114,7 +5921,7 @@ Kotlin / compose:
 ...
                                                         x21,
 ...
-                                                val x25 =
+                                                val x25 = DslScreenKitAndroidLogicFrontendCheckout
 ...
                                                     x25,
 ...
@@ -6184,7 +5991,7 @@ Kotlin / compose:
 ...
                                     onDismiss = latestPayloadEvent(scope) { x32 ->
 ...
-                                            validateInfoDialogDismissEvent(x32, "event")
+                                            Validators.check5(x32, "event")
                                         } catch (x33: Throwable) {
                                             if (x33 is kotlinx.coroutines.CancellationException) {
                                                 throw x33
@@ -6199,7 +6006,7 @@ Kotlin / compose:
 ...
                                     onDismiss = latestPayloadEvent(scope) { x35 ->
 ...
-                                            validateSavedSnackDismissEvent(x35, "event")
+                                            Validators.check6(x35, "event")
                                         } catch (x36: Throwable) {
                                             if (x36 is kotlinx.coroutines.CancellationException) {
                                                 throw x36
@@ -6215,8 +6022,11 @@ Kotlin / compose:
                                     val x41: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x38 ->
 ...
-                                                validateM3SearchChangeEvent(x38, "event")
+                                            var event = Schemas.zeroSchema5()
 ...
+                                                Validators.check2(x38, "event")
+...
+                                                    .decodeFromJsonElement<Schemas.Schema5>(
                                                         x38,
 ...
                                             } catch (x39: Throwable) {
@@ -6241,7 +6051,7 @@ Kotlin / compose:
                                     val x46: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x43 ->
 ...
-                                                validateM3NotifyChangeEvent(x43, "event")
+                                                Validators.check8(x43, "event")
 ...
                                                         x43,
 ...
@@ -6267,7 +6077,7 @@ Kotlin / compose:
                                     val x51: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x48 ->
 ...
-                                                validateM3VolumeChangeEvent(x48, "event")
+                                                Validators.check9(x48, "event")
 ...
                                                         x48,
 ...
@@ -6295,7 +6105,7 @@ Kotlin / compose:
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
 ...
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
 ...
                                                         x53,
 ...
@@ -6389,8 +6199,16 @@ Kotlin / compose:
                                                                 throw x65
 ...
                                                                     x65,
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/SignUp.kt
+                                var event = Schemas.zeroSchema5()
+...
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema5>(x6)
+...
+                                var event = Schemas.zeroSchema5()
+...
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema5>(x13)
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
+Imports: import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.Search as DslScreenKitAndroidLogicFrontendSearch; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject; import com.github.primegraph.core.runtime.ktJson
 
 #### Example (technical capability)
 The same, word for word, as under "screen entry.web" above.
@@ -6415,7 +6233,7 @@ assign:
 Kotlin / compose:
 ```
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
-                                                val x17 = ktJson
+                                                val x17 = DslScreenKitAndroidLogicFrontendLoadHome
 ...
                                                     x17,
 ...
@@ -6484,7 +6302,7 @@ Kotlin / compose:
 ...
                                                         x21,
 ...
-                                                val x25 =
+                                                val x25 = DslScreenKitAndroidLogicFrontendCheckout
 ...
                                                     x25,
 ...
@@ -6554,7 +6372,7 @@ Kotlin / compose:
 ...
                                     onDismiss = latestPayloadEvent(scope) { x32 ->
 ...
-                                            validateInfoDialogDismissEvent(x32, "event")
+                                            Validators.check5(x32, "event")
                                         } catch (x33: Throwable) {
                                             if (x33 is kotlinx.coroutines.CancellationException) {
                                                 throw x33
@@ -6569,7 +6387,7 @@ Kotlin / compose:
 ...
                                     onDismiss = latestPayloadEvent(scope) { x35 ->
 ...
-                                            validateSavedSnackDismissEvent(x35, "event")
+                                            Validators.check6(x35, "event")
                                         } catch (x36: Throwable) {
                                             if (x36 is kotlinx.coroutines.CancellationException) {
                                                 throw x36
@@ -6585,7 +6403,7 @@ Kotlin / compose:
                                     val x41: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x38 ->
 ...
-                                                validateM3SearchChangeEvent(x38, "event")
+                                                Validators.check2(x38, "event")
 ...
                                                         x38,
 ...
@@ -6611,7 +6429,7 @@ Kotlin / compose:
                                     val x46: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x43 ->
 ...
-                                                validateM3NotifyChangeEvent(x43, "event")
+                                                Validators.check8(x43, "event")
 ...
                                                         x43,
 ...
@@ -6637,7 +6455,7 @@ Kotlin / compose:
                                     val x51: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x48 ->
 ...
-                                                validateM3VolumeChangeEvent(x48, "event")
+                                                Validators.check9(x48, "event")
 ...
                                                         x48,
 ...
@@ -6665,7 +6483,7 @@ Kotlin / compose:
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
 ...
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
 ...
                                                         x53,
 ...
@@ -7191,7 +7009,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                 onSubmit = latestPayloadEvent(scope) { x5 ->
                                     var error: DslErrorView<Any?>? = null
                                     try {
-                                        validateSearchSubmitEvent(x5, "event")
+                                        Validators.check2(x5, "event")
                                     } catch (x6: Throwable) {
                                         if (x6 is kotlinx.coroutines.CancellationException) {
                                             throw x6
@@ -7203,21 +7021,14 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                                 "seam",
                                             )
                                         }
-                                    }
+...
                                     try {
-                                        val x3 = ktJson
-                                            .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.Search.Input>(
-                                                integralJson(
-                                                    jsonElementOfAny(
-                                                        mapOf<String, Any?>("query" to state.query),
-                                                    ),
+                                        val x3 = DslScreenKitAndroidLogicFrontendSearch.Input(
+                                            query = state.query,
 ...
-                                            )
-                                        com.github.primegraph.dslscreenkitandroidscreenkit
-                                            .DslScreenKitAndroidLogicFrontend.frontend
-                                                .Search(
+                                        DslScreenKitAndroidLogicFrontendSearch(
                                             x3,
-...
+                                        )
                                     } catch (x4: Throwable) {
                                         if (x4 is kotlinx.coroutines.CancellationException) {
                                             throw x4
@@ -7255,7 +7066,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     cap = "none",
                                     join = "miter",
                                 ),
-                            ),
+...
                         ) {
                             DropDown(
                                 error = false,
@@ -7349,11 +7160,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                         Validators.check1(
                                             integralJson(jsonElementOfAny(x7)),
                                             "bind",
-...
+                                        )
                                         state = state.copy(category = x7)
                                     } catch (x8: Throwable) {
                                         catchError(x8, "Home: element category", "bind category")
-...
+                                    }
                                 },
                             )
                         }
@@ -7472,41 +7283,44 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     key = { productIndex, product -> product.id },
                                 ) { productIndex, product ->
                                     Host(id = "productItem") {
-                                        ProductCardSizeCompact(
-                                            input = ktJson
-                                                .decodeFromJsonElement<ProductCardSizeCompact.Input>(
-                                                    integralJson(
-                                                        jsonElementOfAny(
-                                                            mapOf<String, Any?>(
-                                                                "product" to product,
-                                                            ),
-                                                        ),
-...
-                                            callbacks = ProductCardSizeCompact.Callbacks(
+                                        DslScreenKitAndroidScreenKitProductCardSizeCompact(
+                                            input =
+                                                DslScreenKitAndroidScreenKitProductCardSizeCompact
+                                                    .Input(
+                                                        product = product,
+                                                    ),
+                                            callbacks =
+                                                DslScreenKitAndroidScreenKitProductCardSizeCompact
+                                                    .Callbacks(
                                                 onAdd = { value ->
                                                     cartStore.set(
-                                                        ktJson.decodeFromJsonElement(
-                                                            integralJson(jsonElementOfAny(value)),
-                                                        ),
+                                                        com.github.primegraph
+                                                            .dslscreenkitandroidscreenkit
+                                                            .DslScreenKitAndroidScreenKit.screen_kit
+                                                            .stores.CartStore
+                                                                .Value(
+                                                                    productIds = value.productIds,
+                                                                    count = value.count,
+                                                                ),
                                                     )
                                                 },
 ...
-                                            events = ProductCardSizeCompact.Events(
+                                            events =
+                                                DslScreenKitAndroidScreenKitProductCardSizeCompact
+                                                    .Events(
                                                 opened = latestPayloadEvent(scope) { event ->
                                                     var error: DslErrorView<Any?>? = null
                                                     try {
                                                         navigation.open(NavigationTarget(
                                                             screen = "Product",
-                                                            input = ktJson
-                                                                .decodeFromJsonElement<Product.Input>(
-                                                                    integralJson(
-                                                                        jsonElementOfAny(
-                                                                            mapOf<String, Any?>(
-                                                                                "productId" to
-                                                                                    event.productId,
-                                                                            ),
-...
-                                                            callbacks = Product.Callbacks(),
+                                                            input =
+                                                                DslScreenKitAndroidScreenKitProduct
+                                                                    .Input(
+                                                                        productId = event.productId,
+                                                                    ),
+                                                            callbacks =
+                                                                DslScreenKitAndroidScreenKitProduct
+                                                                    .Callbacks(),
                                                             presentation = "push",
                                                             transition = NavigationTransition(
                                                                 kind = "slideLeft",
@@ -7530,7 +7344,9 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
 ...
                                                 },
                                             ),
-                                            slots = ProductCardSizeCompact.Slots(
+                                            slots =
+                                                DslScreenKitAndroidScreenKitProductCardSizeCompact
+                                                    .Slots(
                                                 action = {
                                                     Host(id = "productAdd") {
                                                         Button(
@@ -8227,12 +8043,13 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                 .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
                             look = HostLook(width = SkSize.Fill),
                         ) {
-                            ToneChip(
-                                input = ktJson.decodeFromJsonElement<ToneChip.Input>(
-                                    integralJson("{\"tone\":\"accent\",\"paddingTop\":6}"),
-                                ),
-                                callbacks = ToneChip.Callbacks(),
-                                events = ToneChip.Events(),
+                            DslScreenKitAndroidScreenKitToneChip(
+                                input = ktJson
+                                    .decodeFromJsonElement<DslScreenKitAndroidScreenKitToneChip.Input>(
+                                        integralJson("{\"tone\":\"accent\",\"paddingTop\":6}"),
+                                    ),
+                                callbacks = DslScreenKitAndroidScreenKitToneChip.Callbacks(),
+                                events = DslScreenKitAndroidScreenKitToneChip.Events(),
                                 rootLook = HostLook(width = SkSize.Fill),
                             )
                         }
@@ -8242,10 +8059,10 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                 .fillMaxWidth()
                                 .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
                         ) {
-                            RatingBadge(
-                                input = RatingBadge.Input(),
-                                callbacks = RatingBadge.Callbacks(),
-                                events = RatingBadge.Events(),
+                            DslScreenKitAndroidScreenKitRatingBadge(
+                                input = DslScreenKitAndroidScreenKitRatingBadge.Input(),
+                                callbacks = DslScreenKitAndroidScreenKitRatingBadge.Callbacks(),
+                                events = DslScreenKitAndroidScreenKitRatingBadge.Events(),
                             )
                         }
                         Host(
@@ -8274,39 +8091,43 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                         onTap = latestEvent(scope) {
                                             var error: DslErrorView<Any?>? = null
                                             val result = try {
-                                                val x17 = ktJson
-                                                    .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.Input>(
-                                                        integralJson(
-                                                            jsonElementOfAny(
-                                                                mapOf<String, Any?>(
-                                                                    "userId" to state.userId,
-                                                                ),
-                                                            ),
-                                                        ),
+                                                val x17 = DslScreenKitAndroidLogicFrontendLoadHome
+                                                    .Input(
+                                                        userId = state.userId,
                                                     )
-                                                com.github.primegraph.dslscreenkitandroidscreenkit
-                                                    .DslScreenKitAndroidLogicFrontend.frontend
-                                                        .LoadHome(
+                                                DslScreenKitAndroidLogicFrontendLoadHome(
                                                     x17,
-                                                    com.github.primegraph
-                                                        .dslscreenkitandroidscreenkit
-                                                        .DslScreenKitAndroidLogicFrontend.frontend
-                                                        .LoadHome
-                                                            .Callbacks(
+                                                    DslScreenKitAndroidLogicFrontendLoadHome
+                                                        .Callbacks(
                                                         setItems = { value ->
-                                                            state = ktJson.decodeFromJsonElement(
-                                                                integralJson(
-                                                                    jsonElementOfAny(value),
+                                                            state = State(
+                                                                userId = value.userId,
+                                                                query = value.query,
+                                                                items = value.items,
+                                                                category = value.category,
+                                                                notify = value.notify,
+                                                                volume = value.volume,
+                                                                showDialog = value.showDialog,
+                                                                showSnack = value.showSnack,
+                                                                showSheet = value.showSheet,
+                                                                draft = StateDraft(
+                                                                    total = value.draft.total,
+                                                                    counts = value.draft.counts,
+                                                                    rating = value.draft.rating,
                                                                 ),
                                                             )
                                                         },
                                                         setCart = { value ->
                                                             cartStore.set(
-                                                                ktJson.decodeFromJsonElement(
-                                                                    integralJson(
-                                                                        jsonElementOfAny(value),
-                                                                    ),
-                                                                ),
+                                                                com.github.primegraph
+                                                                    .dslscreenkitandroidscreenkit
+                                                                    .DslScreenKitAndroidScreenKit
+                                                                    .screen_kit.stores.CartStore
+                                                                        .Value(
+                                                                            productIds =
+                                                                                value.productIds,
+                                                                            count = value.count,
+                                                                        ),
                                                             )
                                                         },
 ...
@@ -8323,7 +8144,8 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                                         "logic",
                                                     )
                                                 }
-                                                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidLogicFrontend.frontend.LoadHome.zeroOutput()
+                                                DslScreenKitAndroidLogicFrontendLoadHome
+                                                    .zeroOutput()
 ...
                                             try {
                                                 state = state.copy(showSnack = true)
@@ -8362,8 +8184,12 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                                 } -> try {
                                                     navigation.open(NavigationTarget(
                                                         screen = "Login",
-                                                        input = Login.Input(),
-                                                        callbacks = Login.Callbacks(),
+                                                        input =
+                                                            DslScreenKitAndroidScreenKitLogin
+                                                                .Input(),
+                                                        callbacks =
+                                                            DslScreenKitAndroidScreenKitLogin
+                                                                .Callbacks(),
                                                         presentation = "replace",
                                                         transition = NavigationTransition(
                                                             kind = "fade",
@@ -8438,8 +8264,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                             try {
                                                 navigation.open(NavigationTarget(
                                                     screen = "Filters",
-                                                    input = Filters.Input(),
-                                                    callbacks = Filters.Callbacks(),
+                                                    input =
+                                                        DslScreenKitAndroidScreenKitFilters.Input(),
+                                                    callbacks =
+                                                        DslScreenKitAndroidScreenKitFilters
+                                                            .Callbacks(),
                                                     presentation = "modal",
                                                     transition = NavigationTransition(
                                                         kind = "platformDefault",
@@ -8508,8 +8337,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
 ...
                                                 navigation.open(NavigationTarget(
                                                     screen = "Basket",
-                                                    input = Basket.Input(),
-                                                    callbacks = Basket.Callbacks(),
+                                                    input =
+                                                        DslScreenKitAndroidScreenKitBasket.Input(),
+                                                    callbacks =
+                                                        DslScreenKitAndroidScreenKitBasket
+                                                            .Callbacks(),
                                                     presentation = "sheet",
                                                     transition = NavigationTransition(
                                                         kind = "slideUp",
@@ -8581,12 +8413,14 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
 ...
                                                     screen = "ConfirmLeave",
                                                     input = ktJson
-                                                        .decodeFromJsonElement<ConfirmLeave.Input>(
+                                                        .decodeFromJsonElement<DslScreenKitAndroidScreenKitConfirmLeave.Input>(
                                                             integralJson(
                                                                 "{\"message\":\"Leave the shop?\"}",
                                                             ),
                                                         ),
-                                                    callbacks = ConfirmLeave.Callbacks(),
+...
+                                                        DslScreenKitAndroidScreenKitConfirmLeave
+...
                                                     presentation = "dialog",
 ...
                                                         kind = "scale",
@@ -8652,25 +8486,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                         onTap = latestEvent(scope) {
                                             var error: DslErrorView<Any?>? = null
                                             val result = try {
-                                                val x25 =
-                                                    com.github.primegraph
-                                                        .dslscreenkitandroidscreenkit
-                                                        .DslScreenKitAndroidLogicFrontend.frontend
-                                                        .Checkout
-                                                            .Input(
-                                                                ktJson
-                                                                    .decodeFromJsonElement<com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitWebModelsModels.models.CheckoutInput>(
-                                                                        integralJson(
-                                                                            jsonElementOfAny(
-                                                                                mapOf<String, Any?>(
-                                                                                    "productIds" to
-                                                                                        cartStore.value.productIds,
-                                                                                ),
-...
-                                                            )
-                                                com.github.primegraph.dslscreenkitandroidscreenkit
-                                                    .DslScreenKitAndroidLogicFrontend.frontend
-                                                        .Checkout(
+                                                val x25 = DslScreenKitAndroidLogicFrontendCheckout
+                                                    .Input(DslScreenKitWebModelsModelsCheckoutInput(
+                                                    productIds = cartStore.value.productIds,
+                                                ))
+                                                DslScreenKitAndroidLogicFrontendCheckout(
                                                     x25,
                                                 ).value
                                             } catch (x26: Throwable) {
@@ -8683,7 +8503,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
 ...
                                                         "logic",
 ...
-                                                com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitWebModelsModels.models.zeroOrder()
+                                                DslScreenKitWebModelsModelsZeroOrder()
                                             }
                                             when {
                                                 try {
@@ -8705,16 +8525,13 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                                 } -> try {
                                                     navigation.open(NavigationTarget(
                                                         screen = "Receipt",
-                                                        input = ktJson
-                                                            .decodeFromJsonElement<Receipt.Input>(
-                                                                integralJson(
-                                                                    jsonElementOfAny(
-                                                                        mapOf<String, Any?>(
-                                                                            "orderId" to
-                                                                                result.orderId,
-                                                                        ),
-...
-                                                        callbacks = Receipt.Callbacks(),
+                                                        input = DslScreenKitAndroidScreenKitReceipt
+                                                            .Input(
+                                                                orderId = result.orderId,
+                                                            ),
+                                                        callbacks =
+                                                            DslScreenKitAndroidScreenKitReceipt
+                                                                .Callbacks(),
                                                         presentation = "push",
                                                         transition = NavigationTransition(
                                                             kind = "platformDefault",
@@ -8739,11 +8556,15 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                                 else -> try {
                                                     navigation.open(NavigationTarget(
                                                         screen = "Checkout",
-                                                        input = Checkout.Input(
-                                                            total =
-                                                                (cartStore.value.count).toDouble(),
-                                                        ),
-                                                        callbacks = Checkout.Callbacks(),
+                                                        input = DslScreenKitAndroidScreenKitCheckout
+                                                            .Input(
+                                                                total =
+                                                                    (cartStore.value.count)
+                                                                        .toDouble(),
+                                                            ),
+                                                        callbacks =
+                                                            DslScreenKitAndroidScreenKitCheckout
+                                                                .Callbacks(),
                                                         presentation = "push",
                                                         transition = NavigationTransition(
                                                             kind = "platformDefault",
@@ -8818,8 +8639,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                             try {
                                                 navigation.open(NavigationTarget(
                                                     screen = "Settings",
-                                                    input = Settings.Input(),
-                                                    callbacks = Settings.Callbacks(),
+                                                    input =
+                                                        DslScreenKitAndroidScreenKitSettings
+                                                            .Input(),
+...
+                                                        DslScreenKitAndroidScreenKitSettings
 ...
                                                         kind = "slideLeft",
                                                         duration = (300.0).toInt(),
@@ -8885,8 +8709,10 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                             try {
 ...
                                                     screen = "Gallery",
-                                                    input = Gallery.Input(),
-                                                    callbacks = Gallery.Callbacks(),
+                                                    input =
+                                                        DslScreenKitAndroidScreenKitGallery.Input(),
+...
+                                                        DslScreenKitAndroidScreenKitGallery
 ...
                                                         kind = "slideLeft",
                                                         duration = (300.0).toInt(),
@@ -9121,7 +8947,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
 ...
                                     onDismiss = latestPayloadEvent(scope) { x32 ->
 ...
-                                            validateInfoDialogDismissEvent(x32, "event")
+                                            Validators.check5(x32, "event")
                                         } catch (x33: Throwable) {
                                             if (x33 is kotlinx.coroutines.CancellationException) {
                                                 throw x33
@@ -9168,7 +8994,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     radius = SkCorners(4f, 4f, 4f, 4f),
                                     onDismiss = latestPayloadEvent(scope) { x35 ->
 ...
-                                            validateSavedSnackDismissEvent(x35, "event")
+                                            Validators.check6(x35, "event")
                                         } catch (x36: Throwable) {
                                             if (x36 is kotlinx.coroutines.CancellationException) {
                                                 throw x36
@@ -9236,6 +9062,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                                         null,
                                                     ),
                                                     iconColor = parseColor(colors.primaryText),
+                                                )
 ...
                                         },
                                         actions = {
@@ -9255,11 +9082,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     val x41: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x38 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3SearchChangeEvent()
+                                            var event = Schemas.zeroSchema5()
                                             try {
-                                                validateM3SearchChangeEvent(x38, "event")
+                                                Validators.check2(x38, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3SearchChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema5>(
                                                         x38,
                                                     )
                                             } catch (x39: Throwable) {
@@ -9336,11 +9163,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     val x46: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x43 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3NotifyChangeEvent()
+                                            var event = Schemas.zeroSchema3()
                                             try {
-                                                validateM3NotifyChangeEvent(x43, "event")
+                                                Validators.check8(x43, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3NotifyChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema3>(
                                                         x43,
                                                     )
                                             } catch (x44: Throwable) {
@@ -9384,11 +9211,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     val x51: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x48 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3VolumeChangeEvent()
+                                            var event = Schemas.zeroSchema7()
                                             try {
-                                                validateM3VolumeChangeEvent(x48, "event")
+                                                Validators.check9(x48, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3VolumeChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema7>(
                                                         x48,
                                                     )
                                             } catch (x49: Throwable) {
@@ -9436,11 +9263,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3AgreeChangeEvent()
+                                            var event = Schemas.zeroSchema3()
                                             try {
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3AgreeChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema3>(
                                                         x53,
                                                     )
                                             } catch (x54: Throwable) {
@@ -9792,8 +9619,12 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
 ...
                                                         navigation.open(NavigationTarget(
                                                             screen = "Settings",
-                                                            input = Settings.Input(),
-                                                            callbacks = Settings.Callbacks(),
+                                                            input =
+                                                                DslScreenKitAndroidScreenKitSettings
+                                                                    .Input(),
+                                                            callbacks =
+                                                                DslScreenKitAndroidScreenKitSettings
+                                                                    .Callbacks(),
                                                             presentation = "push",
                                                             transition = NavigationTransition(
                                                                 kind = "platformDefault",
@@ -10047,7 +9878,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                                             animationCurve = "easeInAndOut",
                                                         )
 ```
-Imports: import androidx.compose.runtime.CompositionLocalProvider; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.LocalAnimations; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.rememberAnimations; import androidx.compose.material3.NavigationBarItem; import androidx.compose.material3.SegmentedButton; import androidx.compose.runtime.Composable; import androidx.compose.ui.BiasAlignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.components.ProductCardSizeCompact; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.components.ToneChip; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.customcomponents.RatingBadge; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.AnimationValues; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Barcode; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Button; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Calendar; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Card; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Chart; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Column; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.ConditionalBuilder; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Dialog; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.DrawingPad; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.DropDown; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostAnimation; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostEvents; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostLook; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Image; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.ListView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.LottieAnimation; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Map; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Markdown; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.PdfViewer; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Row; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkButtonColors; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkChartAxis; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkChartBar; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkChartPie; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkChartPoint; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkChartSeries; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkCorners; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkDecoration; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkFieldDecoration; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkImage; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkInsets; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkLayer; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkOption; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkPaint; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkRefreshLook; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkSize; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkStackChild; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkStackEnd; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkStackMiddle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkStroke; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkSwitchColors; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkSwitchSize; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTab; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTabButton; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Slider; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SnackBar; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SpringEasing; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Stack; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Switch; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.TabBar; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.TextField; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.chartLabel; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.chartValue; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.itemsIndexed; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skElevation; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.theme.ThemeBand; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+Imports: import androidx.compose.runtime.CompositionLocalProvider; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.LocalAnimations; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.rememberAnimations; import androidx.compose.material3.NavigationBarItem; import androidx.compose.material3.SegmentedButton; import androidx.compose.runtime.Composable; import androidx.compose.ui.BiasAlignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.Runtime; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.AnimationValues; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Barcode; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Button; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Calendar; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Card; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Chart; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Column; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.ConditionalBuilder; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Dialog; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.DrawingPad; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.DropDown; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostAnimation; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostEvents; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostLook; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Image; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.ListView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.LottieAnimation; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Map; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Markdown; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.PdfViewer; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Row; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkButtonColors; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkChartAxis; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkChartBar; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkChartPie; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkChartPoint; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkChartSeries; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkCorners; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkDecoration; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkFieldDecoration; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkImage; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkInsets; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkLayer; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkOption; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkPaint; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkRefreshLook; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkSize; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkStackChild; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkStackEnd; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkStackMiddle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkStroke; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkSwitchColors; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkSwitchSize; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTab; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTabButton; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Slider; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SnackBar; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SpringEasing; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Stack; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Switch; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.TabBar; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.TextField; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.chartLabel; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.chartValue; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.itemsIndexed; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skElevation; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.theme.ThemeBand; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
 Runtime helpers: CompositionLocalProvider, numberDiv
 
 #### Example (technical capability)
@@ -10101,15 +9932,7 @@ Kotlin / compose:
                 onTap = latestEvent(scope) {
                     var error: DslErrorView<Any?>? = null
                     try {
-                        events.opened(
-                            ktJson.decodeFromJsonElement(
-                                integralJson(
-                                    jsonElementOfAny(
-                                        mapOf<String, Any?>("productId" to input.product.id),
-                                    ),
-                                ),
-                            ),
-                        )
+                        events.opened(OpenedPayload(productId = input.product.id))
                     } catch (x2: Throwable) {
                         if (x2 is kotlinx.coroutines.CancellationException) {
                             throw x2
@@ -10122,7 +9945,7 @@ Kotlin / compose:
                 },
             ),
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostEvents; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostEvents; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError
 
 #### Example (technical capability)
 The same, word for word, as under "screen entry.web" above.
@@ -18708,48 +18531,50 @@ events:
 Kotlin / compose:
 ```
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
-import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.components.ProductCardSizeCompact
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.components.ProductCardSizeCompact as DslScreenKitAndroidScreenKitProductCardSizeCompact
+...
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product as DslScreenKitAndroidScreenKitProduct
 ...
                                 ) { productIndex, product ->
                                     Host(id = "productItem") {
-                                        ProductCardSizeCompact(
-                                            input = ktJson
-                                                .decodeFromJsonElement<ProductCardSizeCompact.Input>(
-                                                    integralJson(
-                                                        jsonElementOfAny(
-                                                            mapOf<String, Any?>(
-                                                                "product" to product,
-                                                            ),
-                                                        ),
+                                        DslScreenKitAndroidScreenKitProductCardSizeCompact(
+                                            input =
+                                                DslScreenKitAndroidScreenKitProductCardSizeCompact
+                                                    .Input(
+                                                        product = product,
                                                     ),
-                                                ),
-                                            callbacks = ProductCardSizeCompact.Callbacks(
+                                            callbacks =
+                                                DslScreenKitAndroidScreenKitProductCardSizeCompact
+                                                    .Callbacks(
                                                 onAdd = { value ->
                                                     cartStore.set(
-                                                        ktJson.decodeFromJsonElement(
-                                                            integralJson(jsonElementOfAny(value)),
-                                                        ),
+                                                        com.github.primegraph
+                                                            .dslscreenkitandroidscreenkit
+                                                            .DslScreenKitAndroidScreenKit.screen_kit
+                                                            .stores.CartStore
+                                                                .Value(
+                                                                    productIds = value.productIds,
+                                                                    count = value.count,
+                                                                ),
                                                     )
                                                 },
                                             ),
-                                            events = ProductCardSizeCompact.Events(
+                                            events =
+                                                DslScreenKitAndroidScreenKitProductCardSizeCompact
+                                                    .Events(
                                                 opened = latestPayloadEvent(scope) { event ->
                                                     var error: DslErrorView<Any?>? = null
                                                     try {
                                                         navigation.open(NavigationTarget(
                                                             screen = "Product",
-                                                            input = ktJson
-                                                                .decodeFromJsonElement<Product.Input>(
-                                                                    integralJson(
-                                                                        jsonElementOfAny(
-                                                                            mapOf<String, Any?>(
-                                                                                "productId" to
-                                                                                    event.productId,
-                                                                            ),
-                                                                        ),
+                                                            input =
+                                                                DslScreenKitAndroidScreenKitProduct
+                                                                    .Input(
+                                                                        productId = event.productId,
                                                                     ),
-                                                                ),
-                                                            callbacks = Product.Callbacks(),
+                                                            callbacks =
+                                                                DslScreenKitAndroidScreenKitProduct
+                                                                    .Callbacks(),
                                                             presentation = "push",
                                                             transition = NavigationTransition(
                                                                 kind = "slideLeft",
@@ -18773,7 +18598,9 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                                     }
                                                 },
                                             ),
-                                            slots = ProductCardSizeCompact.Slots(
+                                            slots =
+                                                DslScreenKitAndroidScreenKitProductCardSizeCompact
+                                                    .Slots(
                                                 action = {
                                                     Host(id = "productAdd") {
                                                         Button(
@@ -18827,7 +18654,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     }
                                 }
 ...
-                                                val x17 = ktJson
+                                                val x17 = DslScreenKitAndroidLogicFrontendLoadHome
 ...
                                                     x17,
 ...
@@ -18887,7 +18714,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
 ...
                                                         x21,
 ...
-                                                val x25 =
+                                                val x25 = DslScreenKitAndroidLogicFrontendCheckout
 ...
                                                     x25,
 ...
@@ -18957,7 +18784,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
 ...
                                     onDismiss = latestPayloadEvent(scope) { x32 ->
 ...
-                                            validateInfoDialogDismissEvent(x32, "event")
+                                            Validators.check5(x32, "event")
                                         } catch (x33: Throwable) {
                                             if (x33 is kotlinx.coroutines.CancellationException) {
                                                 throw x33
@@ -18972,7 +18799,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
 ...
                                     onDismiss = latestPayloadEvent(scope) { x35 ->
 ...
-                                            validateSavedSnackDismissEvent(x35, "event")
+                                            Validators.check6(x35, "event")
                                         } catch (x36: Throwable) {
                                             if (x36 is kotlinx.coroutines.CancellationException) {
                                                 throw x36
@@ -18988,7 +18815,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     val x41: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x38 ->
 ...
-                                                validateM3SearchChangeEvent(x38, "event")
+                                                Validators.check2(x38, "event")
 ...
                                                         x38,
 ...
@@ -19014,7 +18841,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     val x46: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x43 ->
 ...
-                                                validateM3NotifyChangeEvent(x43, "event")
+                                                Validators.check8(x43, "event")
 ...
                                                         x43,
 ...
@@ -19040,7 +18867,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     val x51: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x48 ->
 ...
-                                                validateM3VolumeChangeEvent(x48, "event")
+                                                Validators.check9(x48, "event")
 ...
                                                         x48,
 ...
@@ -19068,7 +18895,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
 ...
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
 ...
                                                         x53,
 ...
@@ -19163,7 +18990,7 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
 ...
                                                                     x65,
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.components.ProductCardSizeCompact; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Button; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkButtonColors; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkInsets; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.components.ProductCardSizeCompact as DslScreenKitAndroidScreenKitProductCardSizeCompact; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.screens.Product as DslScreenKitAndroidScreenKitProduct; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Button; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkButtonColors; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkInsets; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
 
 #### Rules the validators hold it to
 - Refused with "Component "#/ProductCard" is not in the theme of the graph": `ref` is `#/Name` of a component of the graph's theme (`list_theme_entries`) or `<versionId>.yaml#/Name` of one of a direct ScreenKit dependency's theme.
@@ -19535,7 +19362,6 @@ slots: {}
 Kotlin / compose:
 ```
 --- src/main/kotlin/runtime/Runtime.kt
-import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 ...
@@ -19601,14 +19427,7 @@ private val glyphMaterialStorefront: ImageVector by lazy {
         "material:shopping_basket" -> glyphMaterialShoppingBasket
 ...
         "material:storefront" -> glyphMaterialStorefront
---- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.SegmentedButton
-...
-import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload
-...
-import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
-...
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/schemas/Schemas.kt
     /**
      * 
      *
@@ -19616,48 +19435,37 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
      */
     @Serializable
 
-    data class M3SearchChangeEvent (
+    data class Schema7 (
 
         @SerialName(value = "value")
-        val `value`: kotlin.String
+        val `value`: kotlin.Double
 
     ) {
 
         fun toJson(): String = ktJson.encodeToString(this)
 
         companion object {
-            fun fromJson(text: String): M3SearchChangeEvent =
+            fun fromJson(text: String): Schema7 =
                 ktJson.decodeFromJsonElement(integralJson(text))
         }
 
     }
 
     /**
-     * The zero value of M3SearchChangeEvent: every required field at the zero of its
+     * The zero value of Schema7: every required field at the zero of its
      * own type, every optional field absent.
      */
-    internal fun zeroM3SearchChangeEvent(): M3SearchChangeEvent = M3SearchChangeEvent(`value` = "")
-
-    /**
-     * Asserts the JSON wire form of M3SearchChangeEvent against its declared schema. Raises a
-     * VALIDATION_FAILED DslError carrying the offending path on the first mismatch.
-     */
-    internal fun validateM3SearchChangeEvent(value: JsonElement, path: String = "#") {
-        Validators.check2(value, path)
-    }
-
-    /**
-     * Reports whether the JSON wire form of M3SearchChangeEvent satisfies its declared schema.
-     * Asserts exactly what [validateM3SearchChangeEvent] asserts, by calling it.
-     */
-    internal fun instanceOfM3SearchChangeEvent(value: JsonElement): Boolean =
-        try {
-            validateM3SearchChangeEvent(value)
-            true
-        } catch (e: DslThrow) {
-            false
-        }
-
+    internal fun zeroSchema7(): Schema7 = Schema7(`value` = 0.0)
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.SegmentedButton
+...
+import com.github.primegraph.core.runtime.Runtime
+...
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload
+...
+import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.numberDiv
+...
     /**
      * 
      *
@@ -19696,56 +19504,6 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
      */
     @Serializable
 
-    data class M3NotifyChangeEvent (
-
-        @SerialName(value = "value")
-        val `value`: kotlin.Boolean
-
-    ) {
-
-        fun toJson(): String = ktJson.encodeToString(this)
-
-        companion object {
-            fun fromJson(text: String): M3NotifyChangeEvent =
-                ktJson.decodeFromJsonElement(integralJson(text))
-        }
-
-    }
-
-    /**
-     * The zero value of M3NotifyChangeEvent: every required field at the zero of its
-     * own type, every optional field absent.
-     */
-    internal fun zeroM3NotifyChangeEvent(): M3NotifyChangeEvent =
-        M3NotifyChangeEvent(`value` = false)
-
-    /**
-     * Asserts the JSON wire form of M3NotifyChangeEvent against its declared schema. Raises a
-     * VALIDATION_FAILED DslError carrying the offending path on the first mismatch.
-     */
-    internal fun validateM3NotifyChangeEvent(value: JsonElement, path: String = "#") {
-        Validators.check8(value, path)
-    }
-
-    /**
-     * Reports whether the JSON wire form of M3NotifyChangeEvent satisfies its declared schema.
-     * Asserts exactly what [validateM3NotifyChangeEvent] asserts, by calling it.
-     */
-    internal fun instanceOfM3NotifyChangeEvent(value: JsonElement): Boolean =
-        try {
-            validateM3NotifyChangeEvent(value)
-            true
-        } catch (e: DslThrow) {
-            false
-        }
-
-    /**
-     * 
-     *
-     * @param `value`
-     */
-    @Serializable
-
     data class M3SwitchChangeEvent (
 
         @SerialName(value = "value")
@@ -19776,55 +19534,6 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
      */
     @Serializable
 
-    data class M3VolumeChangeEvent (
-
-        @SerialName(value = "value")
-        val `value`: kotlin.Double
-
-    ) {
-
-        fun toJson(): String = ktJson.encodeToString(this)
-
-        companion object {
-            fun fromJson(text: String): M3VolumeChangeEvent =
-                ktJson.decodeFromJsonElement(integralJson(text))
-        }
-
-    }
-
-    /**
-     * The zero value of M3VolumeChangeEvent: every required field at the zero of its
-     * own type, every optional field absent.
-     */
-    internal fun zeroM3VolumeChangeEvent(): M3VolumeChangeEvent = M3VolumeChangeEvent(`value` = 0.0)
-
-    /**
-     * Asserts the JSON wire form of M3VolumeChangeEvent against its declared schema. Raises a
-     * VALIDATION_FAILED DslError carrying the offending path on the first mismatch.
-     */
-    internal fun validateM3VolumeChangeEvent(value: JsonElement, path: String = "#") {
-        Validators.check9(value, path)
-    }
-
-    /**
-     * Reports whether the JSON wire form of M3VolumeChangeEvent satisfies its declared schema.
-     * Asserts exactly what [validateM3VolumeChangeEvent] asserts, by calling it.
-     */
-    internal fun instanceOfM3VolumeChangeEvent(value: JsonElement): Boolean =
-        try {
-            validateM3VolumeChangeEvent(value)
-            true
-        } catch (e: DslThrow) {
-            false
-        }
-
-    /**
-     * 
-     *
-     * @param `value`
-     */
-    @Serializable
-
     data class M3SliderChangeEvent (
 
         @SerialName(value = "value")
@@ -19846,55 +19555,6 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
      * own type, every optional field absent.
      */
     internal fun zeroM3SliderChangeEvent(): M3SliderChangeEvent = M3SliderChangeEvent(`value` = 0.0)
-
-    /**
-     * 
-     *
-     * @param `value`
-     */
-    @Serializable
-
-    data class M3AgreeChangeEvent (
-
-        @SerialName(value = "value")
-        val `value`: kotlin.Boolean
-
-    ) {
-
-        fun toJson(): String = ktJson.encodeToString(this)
-
-        companion object {
-            fun fromJson(text: String): M3AgreeChangeEvent =
-                ktJson.decodeFromJsonElement(integralJson(text))
-        }
-
-    }
-
-    /**
-     * The zero value of M3AgreeChangeEvent: every required field at the zero of its
-     * own type, every optional field absent.
-     */
-    internal fun zeroM3AgreeChangeEvent(): M3AgreeChangeEvent = M3AgreeChangeEvent(`value` = false)
-
-    /**
-     * Asserts the JSON wire form of M3AgreeChangeEvent against its declared schema. Raises a
-     * VALIDATION_FAILED DslError carrying the offending path on the first mismatch.
-     */
-    internal fun validateM3AgreeChangeEvent(value: JsonElement, path: String = "#") {
-        Validators.check8(value, path)
-    }
-
-    /**
-     * Reports whether the JSON wire form of M3AgreeChangeEvent satisfies its declared schema.
-     * Asserts exactly what [validateM3AgreeChangeEvent] asserts, by calling it.
-     */
-    internal fun instanceOfM3AgreeChangeEvent(value: JsonElement): Boolean =
-        try {
-            validateM3AgreeChangeEvent(value)
-            true
-        } catch (e: DslThrow) {
-            false
-        }
 
     /**
      * 
@@ -20031,11 +19691,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
                                     val x41: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x38 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3SearchChangeEvent()
+                                            var event = Schemas.zeroSchema5()
                                             try {
-                                                validateM3SearchChangeEvent(x38, "event")
+                                                Validators.check2(x38, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3SearchChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema5>(
                                                         x38,
                                                     )
                                             } catch (x39: Throwable) {
@@ -20114,11 +19774,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
                                     val x46: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x43 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3NotifyChangeEvent()
+                                            var event = Schemas.zeroSchema3()
                                             try {
-                                                validateM3NotifyChangeEvent(x43, "event")
+                                                Validators.check8(x43, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3NotifyChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema3>(
                                                         x43,
                                                     )
                                             } catch (x44: Throwable) {
@@ -20163,11 +19823,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
                                     val x51: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x48 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3VolumeChangeEvent()
+                                            var event = Schemas.zeroSchema7()
                                             try {
-                                                validateM3VolumeChangeEvent(x48, "event")
+                                                Validators.check9(x48, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3VolumeChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema7>(
                                                         x48,
                                                     )
                                             } catch (x49: Throwable) {
@@ -20217,11 +19877,11 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3AgreeChangeEvent()
+                                            var event = Schemas.zeroSchema3()
                                             try {
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3AgreeChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema3>(
                                                         x53,
                                                     )
                                             } catch (x54: Throwable) {
@@ -20668,8 +20328,12 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
                                                     try {
                                                         navigation.open(NavigationTarget(
                                                             screen = "Settings",
-                                                            input = Settings.Input(),
-                                                            callbacks = Settings.Callbacks(),
+                                                            input =
+                                                                DslScreenKitAndroidScreenKitSettings
+                                                                    .Input(),
+                                                            callbacks =
+                                                                DslScreenKitAndroidScreenKitSettings
+                                                                    .Callbacks(),
                                                             presentation = "push",
                                                             transition = NavigationTransition(
                                                                 kind = "platformDefault",
@@ -20937,8 +20601,8 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
                                     }
                                 }
 ```
-Imports: import java.math.BigDecimal; import java.math.MathContext; import java.math.RoundingMode; import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.material3.NavigationBarItem; import androidx.compose.material3.SegmentedButton; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*; import androidx.compose.ui.Modifier; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.ConditionalBuilder; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
-Runtime helpers: kt, numberDiv
+Imports: import java.math.MathContext; import java.math.RoundingMode; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.Runtime; import androidx.compose.ui.graphics.vector.ImageVector; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import androidx.compose.material3.NavigationBarItem; import androidx.compose.material3.SegmentedButton; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.numberDiv; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.ConditionalBuilder; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
+Runtime helpers: Runtime, kt, numberDiv
 ##### driver.m3 (m3.TopAppBar (m3TopBar) (dsl-screen-kit-android))
 DSL:
 ```
@@ -21077,55 +20741,6 @@ events:
 Kotlin / compose:
 ```
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
-    data class M3SearchChangeEvent (
-
-        @SerialName(value = "value")
-        val `value`: kotlin.String
-
-    ) {
-
-        fun toJson(): String = ktJson.encodeToString(this)
-
-        companion object {
-            fun fromJson(text: String): M3SearchChangeEvent =
-                ktJson.decodeFromJsonElement(integralJson(text))
-        }
-
-    }
-
-    /**
-     * The zero value of M3SearchChangeEvent: every required field at the zero of its
-     * own type, every optional field absent.
-     */
-    internal fun zeroM3SearchChangeEvent(): M3SearchChangeEvent = M3SearchChangeEvent(`value` = "")
-
-    /**
-     * Asserts the JSON wire form of M3SearchChangeEvent against its declared schema. Raises a
-     * VALIDATION_FAILED DslError carrying the offending path on the first mismatch.
-     */
-    internal fun validateM3SearchChangeEvent(value: JsonElement, path: String = "#") {
-        Validators.check2(value, path)
-    }
-
-    /**
-     * Reports whether the JSON wire form of M3SearchChangeEvent satisfies its declared schema.
-     * Asserts exactly what [validateM3SearchChangeEvent] asserts, by calling it.
-     */
-    internal fun instanceOfM3SearchChangeEvent(value: JsonElement): Boolean =
-        try {
-            validateM3SearchChangeEvent(value)
-            true
-        } catch (e: DslThrow) {
-            false
-        }
-
-    /**
-     * 
-     *
-     * @param `value`
-     */
-    @Serializable
-
     data class M3TextFieldChangeEvent (
 
         @SerialName(value = "value")
@@ -21159,11 +20774,11 @@ Kotlin / compose:
 ...
                                 Host(id = "m3Search") {
 ...
-                                            var event = zeroM3SearchChangeEvent()
+                                            var event = Schemas.zeroSchema5()
 ...
-                                                validateM3SearchChangeEvent(x38, "event")
+                                                Validators.check2(x38, "event")
 ...
-                                                    .decodeFromJsonElement<M3SearchChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema5>(
 ...
                                                         "Home: element m3Search: events.change",
 ...
@@ -21214,11 +20829,11 @@ Kotlin / compose:
 ...
                                 Host(id = "m3Notify") {
 ...
-                                            var event = zeroM3NotifyChangeEvent()
+                                            var event = Schemas.zeroSchema3()
 ...
-                                                validateM3NotifyChangeEvent(x43, "event")
+                                                Validators.check8(x43, "event")
 ...
-                                                    .decodeFromJsonElement<M3NotifyChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema3>(
 ...
                                                         "Home: element m3Notify: events.change",
 ...
@@ -21241,11 +20856,11 @@ Kotlin / compose:
                                     val x51: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x48 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3VolumeChangeEvent()
+                                            var event = Schemas.zeroSchema7()
                                             try {
-                                                validateM3VolumeChangeEvent(x48, "event")
+                                                Validators.check9(x48, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3VolumeChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema7>(
                                                         x48,
                                                     )
                                             } catch (x49: Throwable) {
@@ -21283,7 +20898,7 @@ Kotlin / compose:
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
 ...
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
 ...
                                                         x53,
 ...
@@ -21378,7 +20993,7 @@ Kotlin / compose:
 ...
                                                                     x65,
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
 ##### driver.m3 (m3.Switch (m3Notify) (dsl-screen-kit-android))
 DSL:
 ```
@@ -21400,56 +21015,6 @@ events:
 Kotlin / compose:
 ```
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
-    data class M3NotifyChangeEvent (
-
-        @SerialName(value = "value")
-        val `value`: kotlin.Boolean
-
-    ) {
-
-        fun toJson(): String = ktJson.encodeToString(this)
-
-        companion object {
-            fun fromJson(text: String): M3NotifyChangeEvent =
-                ktJson.decodeFromJsonElement(integralJson(text))
-        }
-
-    }
-
-    /**
-     * The zero value of M3NotifyChangeEvent: every required field at the zero of its
-     * own type, every optional field absent.
-     */
-    internal fun zeroM3NotifyChangeEvent(): M3NotifyChangeEvent =
-        M3NotifyChangeEvent(`value` = false)
-
-    /**
-     * Asserts the JSON wire form of M3NotifyChangeEvent against its declared schema. Raises a
-     * VALIDATION_FAILED DslError carrying the offending path on the first mismatch.
-     */
-    internal fun validateM3NotifyChangeEvent(value: JsonElement, path: String = "#") {
-        Validators.check8(value, path)
-    }
-
-    /**
-     * Reports whether the JSON wire form of M3NotifyChangeEvent satisfies its declared schema.
-     * Asserts exactly what [validateM3NotifyChangeEvent] asserts, by calling it.
-     */
-    internal fun instanceOfM3NotifyChangeEvent(value: JsonElement): Boolean =
-        try {
-            validateM3NotifyChangeEvent(value)
-            true
-        } catch (e: DslThrow) {
-            false
-        }
-
-    /**
-     * 
-     *
-     * @param `value`
-     */
-    @Serializable
-
     data class M3SwitchChangeEvent (
 
         @SerialName(value = "value")
@@ -21480,21 +21045,15 @@ Kotlin / compose:
      */
     @Serializable
 ...
-        Validators.check9(value, path)
-...
-        Validators.check8(value, path)
-...
             value["value"]?.let { check3(it, "$path/value") }
 ...
             value["value"]?.let { check4(it, "$path/value") }
 ...
                                 Host(id = "m3Notify") {
 ...
-                                            var event = zeroM3NotifyChangeEvent()
+                                            var event = Schemas.zeroSchema3()
 ...
-                                                validateM3NotifyChangeEvent(x43, "event")
-...
-                                                    .decodeFromJsonElement<M3NotifyChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema3>(
 ...
                                                         "Home: element m3Notify: events.change",
 ...
@@ -21517,11 +21076,11 @@ Kotlin / compose:
                                     val x51: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x48 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3VolumeChangeEvent()
+                                            var event = Schemas.zeroSchema7()
                                             try {
-                                                validateM3VolumeChangeEvent(x48, "event")
+                                                Validators.check9(x48, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3VolumeChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema7>(
                                                         x48,
                                                     )
                                             } catch (x49: Throwable) {
@@ -21559,7 +21118,7 @@ Kotlin / compose:
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
 ...
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
 ...
                                                         x53,
 ...
@@ -21654,7 +21213,7 @@ Kotlin / compose:
 ...
                                                                     x65,
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
 ##### driver.m3 (m3.Slider (m3Volume) (dsl-screen-kit-android))
 DSL:
 ```
@@ -21676,8 +21235,15 @@ events:
 ```
 Kotlin / compose:
 ```
---- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
-    data class M3VolumeChangeEvent (
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/schemas/Schemas.kt
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+
+    data class Schema7 (
 
         @SerialName(value = "value")
         val `value`: kotlin.Double
@@ -21687,45 +21253,18 @@ Kotlin / compose:
         fun toJson(): String = ktJson.encodeToString(this)
 
         companion object {
-            fun fromJson(text: String): M3VolumeChangeEvent =
+            fun fromJson(text: String): Schema7 =
                 ktJson.decodeFromJsonElement(integralJson(text))
         }
 
     }
 
     /**
-     * The zero value of M3VolumeChangeEvent: every required field at the zero of its
+     * The zero value of Schema7: every required field at the zero of its
      * own type, every optional field absent.
      */
-    internal fun zeroM3VolumeChangeEvent(): M3VolumeChangeEvent = M3VolumeChangeEvent(`value` = 0.0)
-
-    /**
-     * Asserts the JSON wire form of M3VolumeChangeEvent against its declared schema. Raises a
-     * VALIDATION_FAILED DslError carrying the offending path on the first mismatch.
-     */
-    internal fun validateM3VolumeChangeEvent(value: JsonElement, path: String = "#") {
-        Validators.check9(value, path)
-    }
-
-    /**
-     * Reports whether the JSON wire form of M3VolumeChangeEvent satisfies its declared schema.
-     * Asserts exactly what [validateM3VolumeChangeEvent] asserts, by calling it.
-     */
-    internal fun instanceOfM3VolumeChangeEvent(value: JsonElement): Boolean =
-        try {
-            validateM3VolumeChangeEvent(value)
-            true
-        } catch (e: DslThrow) {
-            false
-        }
-
-    /**
-     * 
-     *
-     * @param `value`
-     */
-    @Serializable
-
+    internal fun zeroSchema7(): Schema7 = Schema7(`value` = 0.0)
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
     data class M3SliderChangeEvent (
 
         @SerialName(value = "value")
@@ -21772,11 +21311,11 @@ Kotlin / compose:
 ...
                                 Host(id = "m3Volume") {
 ...
-                                            var event = zeroM3VolumeChangeEvent()
+                                            var event = Schemas.zeroSchema7()
 ...
-                                                validateM3VolumeChangeEvent(x48, "event")
+                                                Validators.check9(x48, "event")
 ...
-                                                    .decodeFromJsonElement<M3VolumeChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema7>(
 ...
                                                         "Home: element m3Volume: events.change",
 ...
@@ -21804,11 +21343,11 @@ Kotlin / compose:
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3AgreeChangeEvent()
+                                            var event = Schemas.zeroSchema3()
                                             try {
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3AgreeChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema3>(
                                                         x53,
                                                     )
                                             } catch (x54: Throwable) {
@@ -21913,7 +21452,7 @@ Kotlin / compose:
 ...
                                                                     x65,
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
+Imports: import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
 ##### driver.m3 (m3.Checkbox (m3Agree) (dsl-screen-kit-android))
 DSL:
 ```
@@ -21935,55 +21474,6 @@ events:
 Kotlin / compose:
 ```
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
-    /**
-     * 
-     *
-     * @param `value`
-     */
-    @Serializable
-
-    data class M3AgreeChangeEvent (
-
-        @SerialName(value = "value")
-        val `value`: kotlin.Boolean
-
-    ) {
-
-        fun toJson(): String = ktJson.encodeToString(this)
-
-        companion object {
-            fun fromJson(text: String): M3AgreeChangeEvent =
-                ktJson.decodeFromJsonElement(integralJson(text))
-        }
-
-    }
-
-    /**
-     * The zero value of M3AgreeChangeEvent: every required field at the zero of its
-     * own type, every optional field absent.
-     */
-    internal fun zeroM3AgreeChangeEvent(): M3AgreeChangeEvent = M3AgreeChangeEvent(`value` = false)
-
-    /**
-     * Asserts the JSON wire form of M3AgreeChangeEvent against its declared schema. Raises a
-     * VALIDATION_FAILED DslError carrying the offending path on the first mismatch.
-     */
-    internal fun validateM3AgreeChangeEvent(value: JsonElement, path: String = "#") {
-        Validators.check8(value, path)
-    }
-
-    /**
-     * Reports whether the JSON wire form of M3AgreeChangeEvent satisfies its declared schema.
-     * Asserts exactly what [validateM3AgreeChangeEvent] asserts, by calling it.
-     */
-    internal fun instanceOfM3AgreeChangeEvent(value: JsonElement): Boolean =
-        try {
-            validateM3AgreeChangeEvent(value)
-            true
-        } catch (e: DslThrow) {
-            false
-        }
-
     /**
      * 
      *
@@ -22019,11 +21509,11 @@ Kotlin / compose:
                                     val x56: (JsonElement) -> Unit =
                                         latestPayloadEvent(scope) { x53 ->
                                             var error: DslErrorView<Any?>? = null
-                                            var event = zeroM3AgreeChangeEvent()
+                                            var event = Schemas.zeroSchema3()
                                             try {
-                                                validateM3AgreeChangeEvent(x53, "event")
+                                                Validators.check8(x53, "event")
                                                 event = ktJson
-                                                    .decodeFromJsonElement<M3AgreeChangeEvent>(
+                                                    .decodeFromJsonElement<Schemas.Schema3>(
                                                         x53,
                                                     )
                                             } catch (x54: Throwable) {
@@ -22137,7 +21627,7 @@ Kotlin / compose:
 ...
                                                                     x65,
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
 ##### driver.m3 (m3.FilterChip (m3Kitchen) (dsl-screen-kit-android))
 DSL:
 ```
@@ -22286,7 +21776,7 @@ Kotlin / compose:
 ...
                                                                     x65,
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
 ##### driver.m3 (m3.LinearProgressIndicator (m3Loading) (dsl-screen-kit-android))
 DSL:
 ```
@@ -22303,7 +21793,6 @@ slots: {}
 Kotlin / compose:
 ```
 --- src/main/kotlin/runtime/Runtime.kt
-import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 ...
@@ -22337,7 +21826,9 @@ fun Runtime.numberDiv(a: Double, b: Double): Double {
     return result
 }
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
-import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
+import com.github.primegraph.core.runtime.Runtime
+...
+import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.numberDiv
 ...
                                     )
                                 }
@@ -22348,8 +21839,8 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*
                                         },
                                         strokeCap = androidx.compose.ui.graphics.StrokeCap.Round,
 ```
-Imports: import java.math.BigDecimal; import java.math.MathContext; import java.math.RoundingMode; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.*; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host
-Runtime helpers: kt, numberDiv
+Imports: import java.math.MathContext; import java.math.RoundingMode; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.Runtime; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.numberDiv; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host
+Runtime helpers: Runtime, kt, numberDiv
 ##### driver.m3 (m3.SingleChoiceSegmentedButtonRow (m3Categories) (dsl-screen-kit-android))
 DSL:
 ```
@@ -22587,7 +22078,7 @@ import androidx.compose.material3.SegmentedButton
 ...
                                                                     x65,
 ```
-Imports: import androidx.compose.material3.SegmentedButton; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+Imports: import androidx.compose.material3.SegmentedButton; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
 ##### driver.m3 (m3.SegmentedButton (m3CategoryAll) (dsl-screen-kit-android))
 DSL:
 ```
@@ -22740,7 +22231,7 @@ Kotlin / compose:
 ...
                                                                     x65,
 ```
-Imports: import androidx.compose.material3.SegmentedButton; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+Imports: import androidx.compose.material3.SegmentedButton; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
 ##### driver.m3 (m3.DatePicker (m3Delivery) (dsl-screen-kit-android))
 DSL:
 ```
@@ -22927,7 +22418,7 @@ Kotlin / compose:
 ...
                                                                     x65,
 ```
-Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
 ##### driver.m3 (m3.NavigationBar (m3Tabs) (dsl-screen-kit-android))
 DSL:
 ```
@@ -23127,8 +22618,12 @@ import androidx.compose.material3.NavigationBarItem
                                                     try {
                                                         navigation.open(NavigationTarget(
                                                             screen = "Settings",
-                                                            input = Settings.Input(),
-                                                            callbacks = Settings.Callbacks(),
+                                                            input =
+                                                                DslScreenKitAndroidScreenKitSettings
+                                                                    .Input(),
+                                                            callbacks =
+                                                                DslScreenKitAndroidScreenKitSettings
+                                                                    .Callbacks(),
                                                             presentation = "push",
                                                             transition = NavigationTransition(
                                                                 kind = "platformDefault",
@@ -23188,7 +22683,7 @@ import androidx.compose.material3.NavigationBarItem
 ...
                                                                     x65,
 ```
-Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.material3.NavigationBarItem; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.material3.NavigationBarItem; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
 ##### driver.m3 (m3.NavigationBarItem (m3TabShop) (dsl-screen-kit-android))
 DSL:
 ```
@@ -28350,7 +27845,7 @@ A template literal is a backtick-delimited expression that constructs a `string`
 TemplateLiteral → string    (always)
 ```
 
-Each `Path` resolves through the standard scope resolver and is implicitly stringified at emit-time using the language's native string-conversion rules for its resolved type (see `string()` in §4.3 — template-interpolation reuses the same conversion paths).
+Each `Path` resolves through the standard scope resolver and is implicitly stringified at emit-time using the language's native string-conversion rules for its resolved type (see `string()` in §4.3 — template-interpolation reuses the same conversion paths). Bytes (`format: binary`, written in place or through a model) interpolate as their base64 text and absent bytes as empty text, exactly as `string()` writes them.
 
 **Composition:** templates may not nest, but two templates can be concatenated via `+`, and templates can appear anywhere an expression of type `string` is expected:
 
@@ -28515,7 +28010,7 @@ wait(ms)            : (int) → void
 
 > **`int(v)`**: `int(3)` noop; `int(3.7)` truncates toward zero; `int("5")` parses; `int(true)` → 1, `int(false)` → 0.
 > **`double(v)`**: `double(3.14)` noop; `double(3)` widens; `double("3.14")` parses; `double(true)` → 1.0, `double(false)` → 0.0.
-> **`string(v)`**: Converts any value to its string representation. Objects and lists produce JSON strings.
+> **`string(v)`**: Converts any value to its string representation. Objects and lists produce JSON strings. An absent value converts to its zero: `""` for text, bytes and every other value, `"0"` for an absent `integer` or `number`, `"false"` for an absent `boolean`. A value typed by a model that names a scalar (a string, number, integer, boolean or enum model) gives the same text as the same inline schema.
 > **`bool(v)`**: JS-style falsy semantics — `0`, `0.0`, `""`, `null`, `false` → false; everything else → true.
 > **`range(start, end)`**: returns a list of integers from `start` (inclusive) to `end` (exclusive). range(0, 5) → [0, 1, 2, 3, 4]. range(3, 3) → []. range(5, 0) → [].
 > **`wait(ms)`**: pauses execution for `ms` milliseconds. Returns `void` — use inside an `assign` entry whose target is a discard variable, or in any expression context where the return value is not consumed.
@@ -28539,13 +28034,51 @@ Two rules bound its use, both enforced:
   really can be absent, declare the slot it comes from as `nullable`.
 - The fallback must be a value of the SAME type as the value. A fallback of another type is
   rejected with `Fallback of default(value, fallback) is not a value of 'V'` — the fallback
-  stands in for the value, so it has to be one.
+  stands in for the value, so it has to be one. The empty text is no `uuid`, `date` or
+  `date-time`, so `default(input.orderId, "")` is refused for such a value.
+
+For a `uuid`, `date` or `date-time` that may be absent, pick the form by what is needed:
+its text is `${string(input.orderId)}` (`""` when absent), its presence is
+`${input.orderId != null}`, and a value of the same type needs a real one as the fallback
+(`default(input.orderId, input.parentId)`, `default(input.at, time.timestamp())`). Never test
+presence with `== ""`: a formatted value is never the empty text.
+
+For a value that declares no type (`any`), the fallback must be there: one that may be null or
+absent itself is refused, so give it a fallback of its own —
+`${default(input.raw, default(input.day, time.timestamp()))}`. `default(input.raw, null)` fits
+only a slot that is nullable.
 
 READING through a nullable value is the same rule. `a.b` where `a` may be null is rejected
 with `Cannot access property 'b' on a nullable value — wrap it in default(value, fallback)
 to provide a non-null fallback.`, and a field that is simply absent from its parent's
 `required` list gives the same message with `on an optional value`. Coalesce first, then
 read: `${default(input.profile, {}).name}`.
+
+An OPERATOR reads its operands too. `+` `-` `*` `/` `%`, unary `-`, `<` `<=` `>` `>=`, `and`, `or`
+and `not` refuse an operand that may be null or absent with `Cannot apply operator '<' on a nullable
+value: input.qty is declared as integer and may be null, …` (`an optional value … may be left out`
+for a field absent from its parent's `required`); the message ends with the `default(...)` to write. Wrap the OPERAND, not the result:
+`${default(input.qty, 0) + 1}`, `${default(input.active, false) and input.ready}` — in
+`${default(input.qty + 1, 0)}` the `+` still reads the absent `qty`. A test against `null`
+beside it changes nothing: `${input.qty != null and input.qty > 0}` is refused, write
+`${default(input.qty, 0) > 0}`. `==`, `!=` and `in` take an absent value as it stands.
+
+A FUNCTION reads its arguments as well: a parameter that declares its type refuses a value that may
+be null or absent with `Cannot pass an optional value to 'text.len': input.nick is declared as string
+but may be left out, …`. Wrap the ARGUMENT: `${text.len(default(input.nick, ""))}`. The conversions
+`int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and
+`type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` may be absent too, the headers a
+security scheme brings among them: `${text.substring(default(request.headers.Authorization, ""), 7, 20)}`.
+
+A WRITE builds on the value it is handed, so `object.set`, `object.merge` and `object.delete` refuse
+a first argument that may be null or absent with `Cannot write through an optional value:
+object.set builds on input.user.address, which is declared as object but may be left out — …`;
+write `object.set(default(input.user.address, {}), "city", "x")`.
+
+A `$ref` to a model that declares `nullable: true` is a nullable value like any other, through an
+alias of it as well. A model that names a scalar IS that scalar: operators and the `text`, `math`,
+`time` and `bytes` functions take it exactly as the same schema written in place, an enumeration
+included (its case is read as its value).
 
 ###### 4.3.2 Assignment failures worth knowing before you write
 
@@ -28554,8 +28087,7 @@ mismatches that actually come up:
 
 - **An enumerated slot takes a declared member, never a free string.**
   `Enum mismatch: a plain string is not assignable to an enumerated slot that admits only
-  [a, b] — assign a declared member, or route the value through the enumeration's own type
-  so its membership is checked`. Assigning a wider enum into a narrower one gives
+  [a, b] — write one of these members, or declare the source with the same enum`. Assigning a wider enum into a narrower one gives
   `Incompatible enum values: [x] not in expected enum`. Never invent a member: read the
   declared list and use one of it.
 - **An untyped value cannot fill a typed slot.** `Type "any" is not assignable to "T" — the
@@ -28572,9 +28104,25 @@ mismatches that actually come up:
 - **A rich format is its own type.** A plain string does not fit a `format: uuid` /
   `date-time` slot: `Incompatible format: "A" vs "B"`, or `"A" is not assignable to
   "format: B" — declare the source as "format: B" or convert it explicitly`. Declare the
-  format where the value is produced. `date` and `date-time` are two such types over one
+  format where the value is produced. A text WRITTEN OUT in the form of the format is that
+  format and fits: `"2026-01-02"` a `date`, `"2026-01-02T03:04:05Z"` a `date-time`,
+  `"6f1c2a8e-4b1d-4c55-9a0e-2d6b1f3e7c90"` a `uuid` — in a field, a list item, a variable, the
+  input of a call and a returned value, and alike where the slot names a model that is such a
+  text (`BirthDay: { type: string, format: date }`) or a list of them. A uuid written in
+  capitals is held in lower case. `date` and `date-time` are two such types over one
   carrier: neither assigns to the other directly — cross with `time.to_date(...)` /
   `time.to_datetime(...)`, which retype the value without touching it.
+- **Bytes and text never mix.** `format: binary` (`bytes`) and `format: file` (`file`) are
+  native values with no text form of their own, so no string fits them and they fit no string
+  slot — plain, `byte`, `uuid` or a date — at any depth: a field, a list item, a map value.
+  The call says what the text is: `bytes.from_base64(text)` / `bytes.to_base64(raw)`, or
+  `bytes.from_string` / `bytes.to_string` for the characters; a file crosses through
+  `file.data(doc)` and `file.new(raw, name, mime_type)`. An empty string is no placeholder
+  for bytes: write `${default(input.raw, bytes.from_base64(""))}`. `format: byte` is base64
+  TEXT, so it assigns to and from a plain string and takes the same calls to become bytes.
+- **A plain `{ type: object }` declares no fields.** It is passed on whole; reading a field of
+  it, `page.items` or `page["items"]`, is refused with `Property 'items' does not exist on type
+  object`. Declare the fields in its schema to read them.
 - **Objects are compared field by field.** A freeform object cannot fill a declared one
   (`Object type without properties is not assignable to object with defined properties`), a
   field the target requires may not be optional in the source (`Field "F" is required in
@@ -28687,7 +28235,10 @@ list.zip(a, b)                       : (list, list) → list
 ```
 
 > `list.slice`: `end` is exclusive.
-> `list.sort`: requires a homogeneous list of `int`, `double`, or `string`.
+> `list.sort`: ascending order of a list that declares its elements as `int`, `double`, `string`
+> (text, `uuid`, enumerated text) or one of `date` / `date-time`, none of them nullable. Any other
+> element is refused: `Function 'list.sort' cannot order a list of T`. A `decimal` is text, so
+> sort by `double(...)` values instead.
 > `list.set`: returns a new list with the element at `index` replaced by `value`.
 
 ###### 4.4.5 `list` — Higher-Order Functions
@@ -28729,6 +28280,8 @@ object.set(m, key, value)  : (object, string, any) → object
 object.from_list(l, keyFn)  : (list, (any) → string) → object
 ```
 
+> On an object literal, `set`, `merge` and `delete` answer the literal with those keys written or
+> dropped, so a new key is declared from then on; a key known only at run time makes it a free-form object.
 > `object.set`: returns a new object with `key` set to `value`. Does not mutate the original. If key exists, it is replaced; if not, it is added.
 > `object.from_list`: creates an object from a list using keyFn to extract the key from each element.
 
@@ -28739,7 +28292,11 @@ json.marshal(value) : (any) → string
 json.unmarshal(s)   : (string) → unknown
 ```
 
-> `json.marshal`: serializes any value to a JSON string.
+> `json.marshal`: serializes any value to a JSON string. A value that holds a `format: file` is
+> rejected, as it is in `string(value)` and in an HTTP body sent as JSON: write
+> `bytes.to_base64(file.data(doc))` instead.
+> A value held as `any` is written by the form of its own type; a `date` held as `any` may be
+> written as the instant of its midnight, so declare the field where the day alone matters.
 > `json.unmarshal`: parses a JSON string. Returns `unknown` — specify type in assign entry for type safety, otherwise runtime error on type mismatch.
 
 ###### 4.4.8 `b64`
@@ -29966,7 +29523,7 @@ source: |-
   type TrackMarkets = Record<number, string[]>;
 
   interface Input {
-    tracks: Record<string, unknown>;
+    tracks: { [key: string]: any; };
   }
 
   interface MarketLookup {
@@ -29975,8 +29532,8 @@ source: |-
   }
 
   interface Output {
-    globalResults: Array<Record<string, unknown>>;
-    markets: Array<Record<string, unknown>>;
+    globalResults: Array<{ [key: string]: any; }>;
+    markets: Array<{ [key: string]: any; }>;
   }
 
   function arrayDiff(a: number[], b: number[]): number[] {
@@ -30903,6 +30460,9 @@ Runtime.textLen(scope.s)
 ```
 Runtime helpers: textLen
 
+#### Rules the validators hold it to
+- Refused with "Cannot pass an optional value to 'text.len': input.nick is declared as string but may be left out, and parameter 'value' needs a value that is always there — wrap it in default(value, fallback) to provide a non-null fallback: default(input.nick, "").": A function reads its arguments, so one that may be absent is coalesced first: `${text.len(default(input.nick, ""))}`. Wrap the argument, not the call. The conversions `int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and `type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` is such a value too, the headers a security scheme brings among them.
+
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
 From shared/dsl/project-showcase/graphs/backend/api-gateway.yaml at DslSyntaxShowcase.steps.5.action.entries.0:
@@ -31640,7 +31200,7 @@ value: ${list.reverse(myList)}
 A system function of the expression language: its call form and its result. What it does: a new list in ascending order; the elements are all `int`, all `double` or all `string`.
 
 #### Facts
-A call the validator accepts: `${list.sort(list)}` (where list: list), of type list.
+A call the validator accepts: `${list.sort(list)}` (where list: list<int>), of type list<int>.
 The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 
 #### Fields
@@ -31656,6 +31216,9 @@ Kotlin:
 ```
 scope.xs.sorted()
 ```
+
+#### Rules the validators hold it to
+- Refused with "Function 'list.sort' cannot order a list of boolean: it orders elements declared as integer, number or string, dates and date-times included, that are always there — map them to one of these types first: list.sort(list.map(input.flags, (x) => ...)).": Give absent elements a value first (`list.map(xs, (x) => default(x, 0))`), or map a list of objects to the one field to order.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -32218,9 +31781,18 @@ ${json.marshal(counts)}
 ```
 Kotlin:
 ```
-Runtime.jsonMarshal(scope.counts)
+Runtime.jsonMarshal {
+    jsonElementOfAny(scope.counts).let { x1 ->
+        x1.jsonObject.entries
+            .sortedWith(compareBy(Runtime.textOrder()) { it.key })
+            .joinToString(",", "{", "}") { (x2, x3) ->
+                JsonPrimitive(x2).toString() + ":" + x3.toString()
+            }
+    }
+}
 ```
-Runtime helpers: jsonMarshal, jsonText, logError, textCompare
+Imports: kotlinx.serialization.json.JsonPrimitive; kotlinx.serialization.json.jsonObject
+Runtime helpers: jsonMarshal, logError, textCompare
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -33307,8 +32879,8 @@ Runtime helpers: logError
 
 - `screen-kit-key-not-allowed`, refused with ""padding" is not allowed": Write only the fields the strict schema declares at each place: platform, driver and stores are version fields, a prop goes under `props`, a layout field under `layout`.
 - `screen-kit-document-object`, refused with "A component must be an object": A screen, component, template or theme settings document is one JSON object whose `kind` is one of the kinds the schema lists.
-- `screen-kit-name-invalid`, refused with "Name "Screens" is a namespace of the emitted package and cannot be used": A screen or component name is non-empty, made of A–Z, a–z, 0–9, `-` and `_`, and is never a reserved word of a target language, `Screens`, `Components`, `CustomComponents`, `Elements`, a runtime symbol (`Host`, `SkSize`, `Color`) or the payload type an element of the graph is entered as; element kinds (`Button`, `Row`) are fine.
-- `screen-kit-name-taken`, refused with "Name "Login" is already used by another screen": A screen or component name is unique in its namespace in any letter case: a new one gets a new name; an existing one is replaced by writing it under its own name.
+- `screen-kit-name-invalid`, refused with "Name "Screens" is a namespace of the emitted package and cannot be used": A screen, component or template name is an identifier: a letter, then letters, digits and `_` (a dash is refused; PascalCase is the style, not a rule), and is never a reserved word of a target language, `Screens`, `Components`, `CustomComponents`, `Elements`, a runtime symbol (`Host`, `SkSize`, `Color`) or the payload type an element of the graph is entered as; element kinds (`Button`, `Row`) are fine.
+- `screen-kit-name-taken`, refused with "Name "Login" is already used by another screen": A screen, component, template or store name is unique in its namespace in any letter case and with any separators: a new one gets a new name; an existing one is replaced by writing it under its own name.
 - `screen-kit-graph-empty`, refused with "No nodes found in the graph. Please add some nodes and try again.": A ScreenKit graph holds at least one screen; the first screen of a new graph is written before anything is validated against the graph.
 - `screen-kit-text-slot`, refused with "Expected a quoted string such as "Hello" or a ${...} expression": A text slot is a JSON string inside the string, `'"Hello"'`, or a `${…}` expression.
 - `screen-kit-scalar-slot`, refused with "Expected true, false or a ${...} expression": A number, integer or flag slot is bare inside the string, `'16'`, `'true'`; a negative number is `'${-1}'`.

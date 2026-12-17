@@ -254,28 +254,77 @@ SDK, and one of those on an android/ios graph is rejected with
 `<callRef> input field "F" is only supported for TypeScript (web) frontends, not <language>`.
 Drop the field on the other two platforms rather than passing it and hoping.
 
-##### Methods that are declared but available NOWHERE
+##### Field transforms and batched writes
 
-Forty-three client methods carry a full signature in the registry and have NO
-emitter in any language — their `supportedLanguages` is empty, so they fail on
-web, Android and iOS alike. They are exactly the families a model reaches for out
-of Firebase-SDK habit, so learn the list rather than discovering it at validation
-time:
+`setDoc` and `updateDoc` take the field transforms of the write in `transforms`, plain data the
+emitted code turns into the SDK sentinels (`FieldValue.*`, `serverTimestamp()`, `increment()`, ...)
+at the call. It maps a field path to one transform:
 
-| Family | Methods with no emitter | Write this instead |
-|--------|-------------------------|--------------------|
-| Firestore field sentinels | `arrayUnion`, `arrayRemove`, `increment`, `serverTimestamp`, `deleteField`, `vector` | Read the document, compute the new value in DSL expressions (`list.append`, `list.filter`, `+ 1`, `time.timestamp()`, `object.delete`) and write it back with `setDoc` / `updateDoc` |
-| Firestore batching | `writeBatch` | Call `runTransaction` with a body block, or issue the writes one by one |
-| Firestore querying | `collectionGroup`, `getAggregateFromServer`, `namedQuery`, `loadBundle` | `getDocs` with `queryConstraints`; count in DSL over the returned docs |
-| Firestore identity helpers | `refEqual`, `queryEqual`, `snapshotEqual`, `aggregateFieldEqual`, `aggregateQuerySnapshotEqual` | Compare the paths or the decoded values with `==` |
-| Firestore serialization | `documentSnapshotFromJSON`, `querySnapshotFromJSON` | `json.unmarshal` into a declared schema |
-| Firestore persistence / network | `enableNetwork`, `disableNetwork`, `waitForPendingWrites`, `clearIndexedDbPersistence`, `enablePersistentCacheIndexAutoCreation`, `disablePersistentCacheIndexAutoCreation`, `deleteAllPersistentCacheIndexes` | Nothing — offline behaviour is not part of the DSL surface |
-| Firestore / RTDB / Storage / Auth handles and setup | `firestore.getFirestore`, `firestore.initializeFirestore`, `firestore.terminate`, `firestore.connectFirestoreEmulator`, `firestore.setLogLevel`, `database.getDatabase`, `database.connectDatabaseEmulator`, `database.goOnline`, `database.goOffline`, `database.enableLogging`, `database.forceWebSockets`, `database.forceLongPolling`, `storage.getStorage`, `storage.connectStorageEmulator`, `auth.initializeAuth` | Nothing — the emitted app initialises every SDK handle from the transport's `config`, so a graph never obtains or configures one itself |
+| Transform | Written as | Allowed on |
+|-----------|------------|------------|
+| server time | `"serverTimestamp"` | every write |
+| remove the field | `"delete"` | `updateDoc`, `setDoc` with `"merge": true` |
+| add to a number | `{ "increment": <number> }` | every write |
+| add items a list lacks | `{ "arrayUnion": [...] }` | every write |
+| remove items from a list | `{ "arrayRemove": [...] }` | every write |
+| store a vector | `{ "vector": [<numbers>] }` | every write |
+| store a geographic point | `{ "geoPoint": { "latitude": <number>, "longitude": <number> } }` | every write |
+| store a document reference | `{ "reference": "<document path>" }`, never an empty path | every write |
 
-Calling any of them is rejected the same way an unsupported-language call is:
-`firebase.<resource>.<method> is not available on <language>`. Two admin-side
-methods are in the same position, `firestore.batchWrite` and
-`functions.deleteTask`.
+The map and each transform are written out in the step; the values inside may be expressions. A
+transformed field is not also written in `data` (on an update, neither is a field above or below
+it), and a set with `mergeFields` lists every transformed field. There are no sentinel calls: a
+value the SDK would hold as a sentinel never enters a DSL value. All eight run on web, Android and
+iOS.
+
+`writeBatch` commits several writes atomically. `operations` is a list written out in the step;
+each entry is `{ "op": "set" | "update" | "delete", "path", "data", "merge", "transforms" }`.
+`data` is required on a set or update and refused on a delete, `merge` is taken by a set only,
+and `transforms` follows the rules above for the write of the same kind and is refused on a
+delete. The kinds are literals: to pick one at run time, put one batch per kind under the cases
+of a `switch` step. It runs on web, Android and iOS; when a new value depends on a read, use
+`runTransaction`.
+
+The emitted app opens every SDK instance from the transport's `config` (the Firestore and its
+settings, its local cache and its lifetime, the auth persistence), so the extension has no calls
+to obtain, point, tune or close one. Firestore's `enableNetwork`, `disableNetwork` and
+`waitForPendingWrites` run on every platform. `setLogLevel` takes `debug`, `error` or `silent`:
+the web SDK takes the level as it is, iOS and Android log at `debug` and stay quiet otherwise.
+
+`getAggregateFromServer` runs on every platform. It takes `collectionPath`, the `filters` of
+`getCountFromServer` and `aggregates`, a list of at least one `{ alias, op, field }`: `op` is
+`count`, `sum` or `average`, `field` is required for `sum` and `average` and refused for `count`,
+and `alias` is the key the answer comes back under. The output is `{ results }`, a map from each
+alias to a number; an average over no document is null, so read it through `default(...)`:
+`default(totals.results["basket"], 0)`.
+
+##### Firestore values in the DSL
+
+No SDK value class enters a declared DSL value. Every read (`getDoc`, `getDocs`, the snapshot
+listeners, `txGetDoc`) hands the document over in plain form at every position its declared type
+gives, the same on web, Android and iOS:
+
+| Stored in Firestore | Read into the DSL as | Written from |
+|---------------------|----------------------|--------------|
+| Timestamp | a `date-time` | a `date-time` value |
+| Timestamp at UTC midnight | a `date` (the day of that instant) | a `date` value |
+| Bytes | a `format: binary` value | a `format: binary` value |
+| GeoPoint | `{ "latitude": <number>, "longitude": <number> }` | `{ "geoPoint": { "latitude": <number>, "longitude": <number> } }` in `transforms` |
+| Reference | the path of its document, `"users/alice"` | `{ "reference": "<document path>" }` in `transforms` |
+| Vector | a list of numbers | `{ "vector": [<numbers>] }` in `transforms` |
+
+Declare a model field by that plain form: an object with the two number properties for a point,
+a string for a reference, a list of numbers for a vector. The conversion follows the declared type,
+position by position, decided when the graph is compiled: a position declared `date-time`, `date`
+or `format: binary` is stored as the Firestore type whatever carries it (a model, a block-local
+shape or a literal map), and a read gives back the plain form at every position declared in it. A
+position declared `{}` (any) is never converted: a read hands over whatever the SDK holds there, so
+bind `AppModelType` for the data whose values you read. An optional field that holds no value is
+left out of the written document. A point, a reference and a vector are written only through
+`transforms`; in `data` an object with `latitude` and `longitude` stays a map and a path stays
+text. A query filter written out in the step takes the form a write of its value's type stores, so
+a filter on a `date`, `date-time` or `binary` field compares against what the write stored; a
+filter list given as a value is passed as it is.
 
 ##### The app config of a call
 
@@ -472,6 +521,8 @@ and transports that take that `kind` accept it:
 | `AuthUserInstance` | `auth.currentUserInstance` | `auth.updateCurrentUser` (`user`) |
 | `PerformanceTraceHandle` | `performance.traceStart` | every other `performance.trace*` call (`trace`) |
 | `FrontendFirebaseClientUploadTask` | `storage.uploadBytesResumable` | transport `storageOnUploadStateChanged` (`task`) |
+| `multiFactorError` | the error of a refused sign-in | `auth.getMultiFactorResolver` (`error`, web) |
+| `multiFactorSession` | `auth.getMultiFactorResolver` (`session`, web) | — |
 | `confirmationResult` | `auth.signInWithPhoneNumber`, `linkWithPhoneNumber`, `reauthenticateWithPhoneNumber` (web) | `auth.confirmPhoneCode` (web) |
 | `FirestoreTransactionContext` | injected as `<ctxName>.tx` by `firestore.runTransaction` | the `firestore.tx*` calls (`tx`) |
 
@@ -506,7 +557,19 @@ and transports that take that `kind` accept it:
   `"action": "set"` and the children object `values` for `"action": "update"`; `remove` and
   `cancel` take neither, and a payload slot the action does not write is rejected.
 - `auth.getIdTokenResult` answers `claims` as an open object holding every claim of the ID token,
-  custom claims included — read one by its key (`tokenResult.claims.role`).
+  custom claims included — read one by its key (`tokenResult.claims.role`). Its three times are
+  `date-time` instants, as are `enrollmentTime` of a second factor and `timeCreated` / `updated` of
+  a file.
+- `auth.signInWithCredential`, `linkWithCredential` and `reauthenticateWithCredential` take
+  `providerId` with `idToken`, `accessToken` or both, and `rawNonce` beside an `idToken` requested
+  with a nonce.
+- Every sign-in answers `additionalUserInfo` on its `UserCredential` (`isNewUser`, `providerId`,
+  `profile`, `username`): no call of its own reads it.
+- `auth.getRedirectResult` answers null when no redirect is pending and `auth.parseActionCodeURL`
+  null for a link that is no action link: read both through `default()` or branch on them.
+- The `priority` of `database.setPriority` / `setWithPriority` is text, a number or null.
+  `analytics.setUserId` takes null to clear the id. A custom key of Crashlytics is text, a number
+  or a boolean, an attribute of a trace is text.
 
 #### Dispatcher methods
 
@@ -515,7 +578,7 @@ Dispatcher methods forward the call to a target identified by a `targetScope`:
 ##### targetScope: eventHandler — target is a transport event
 
 - **`firebase.functions.httpsCallable`** — forwards to a Firebase Functions transport event.
-  - Target field: `name` (required); data field: `data` (required).
+  - Target field: `name` (required); data field: `data` — leave it out for a callable that takes none.
   - input: `${{ "name": "#/EventName", "data": <payload> }}` for current-graph events, or
     `${{ "name": "versionId.yaml#/EventName", "data": <payload> }}` for a dependency event.
   - The target event MUST have transport=firebase-functions and type httpsOnCall or httpsOnRequest.
@@ -538,7 +601,7 @@ Dispatcher methods forward the call to a target identified by a `targetScope`:
   - input: `${{ "body": "#/TxBlock", "ctxName": "ctx", "payload": ${{ "field": input.value, "tx": ctx.tx }} }}`
 
 - **`firebase.database.runTransaction`** — runs an RTDB transaction against a local block.
-  - Signature: `firebase.database.runTransaction(input: { path: string, body: string, ctxName?: string, payload?: any, options?: { applyLocally?: boolean } }) -> { committed: boolean, snapshot: { exists: boolean, key: string, val: <body.output> } }`
+  - Signature: `firebase.database.runTransaction(input: { path: string, body: string, ctxName?: string, payload?: any, applyLocally?: boolean }) -> { committed: boolean, snapshot: { exists: boolean, key?: string, val: <body.output> } }`
   - Target field: `body` (required); additional fields: `path` (required), `ctxName` (optional), `payload` (optional — the data passed into the body block's input, typically `<ctxName>.currentData`).
   - `body` MUST be a local block ref `#/BlockName` — cross-graph refs are not allowed.
   - The body block's `output` is the value type at `path` (SDK contract: new value type matches current value type). `snapshot.val` on the result is automatically typed from `body.output` — do not bind explicit generics.
@@ -640,7 +703,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.8.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.9.action:
 ```yaml
 kind: call
 call: firebase.firestore.addDoc
@@ -754,39 +817,7 @@ An extension method on the frontend, called as `firebase.firestore.setDoc`.
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; data: AppModelType; merge?: boolean; mergeFields?: string[]; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"void"}
-Generic AppModelType: null
-Generic DbModelType: {"kind":"inline","preview":"object"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.9.action:
-```yaml
-kind: call
-call: firebase.firestore.setDoc
-input: '${{ "path": input.documentPath, "data": { "status": "active" }, "merge": true }}'
-```
-
-### extensionMethod frontend:firebase.firestore.updateDoc
-An extension method on the frontend, called as `firebase.firestore.updateDoc`.
-
-#### Facts
-Languages: every language of the target.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ path: string; data: AppModelType; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Input: {"kind":"inline","preview":"{ path: string; data: AppModelType; merge?: boolean; mergeFields?: string[]; transforms?: object; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
 Output: {"kind":"void"}
 Generic AppModelType: null
 Generic DbModelType: {"kind":"inline","preview":"object"}
@@ -805,6 +836,38 @@ No fact of the support tables of this target names it.
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
 From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.10.action:
+```yaml
+kind: call
+call: firebase.firestore.setDoc
+input: '${{ "path": input.documentPath, "data": { "status": "active" }, "merge": true }}'
+```
+
+### extensionMethod frontend:firebase.firestore.updateDoc
+An extension method on the frontend, called as `firebase.firestore.updateDoc`.
+
+#### Facts
+Languages: every language of the target.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ path: string; data: AppModelType; transforms?: object; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"void"}
+Generic AppModelType: null
+Generic DbModelType: {"kind":"inline","preview":"object"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, TypeScript.
+Refused: Platform "null" supports only "undefined", got "TypeScript"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.11.action:
 ```yaml
 kind: call
 call: firebase.firestore.updateDoc
@@ -834,7 +897,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.12.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.18.action:
 ```yaml
 kind: call
 call: firebase.firestore.deleteDoc
@@ -979,6 +1042,40 @@ input: >-
 result: activeCount
 ```
 
+### extensionMethod frontend:firebase.firestore.getAggregateFromServer
+An extension method on the frontend, called as `firebase.firestore.getAggregateFromServer`.
+
+#### Facts
+Languages: every language of the target.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ collectionPath: string; filters?: { field: string; op: string; value: {…} }[]; aggregates: { alias: string; op: string; field?: string }[]; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"inline","preview":"{ results: object }"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, TypeScript.
+Refused: Platform "null" supports only "undefined", got "TypeScript"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.8.action:
+```yaml
+kind: call
+call: firebase.firestore.getAggregateFromServer
+input: >-
+  ${{ "collectionPath": input.collectionPath, "filters": [{ "field": "status", "op": "==", "value":
+  "active" }], "aggregates": [{ "alias": "orders", "op": "count" }, { "alias": "revenue", "op":
+  "sum", "field": "total" }, { "alias": "averageTotal", "op": "average", "field": "total" }] }}
+result: orderStats
+```
+
 ### extensionMethod frontend:firebase.firestore.runTransaction
 An extension method on the frontend, called as `firebase.firestore.runTransaction`.
 
@@ -1010,6 +1107,159 @@ call: firebase.firestore.runTransaction
 input: >-
   ${{ "body": "#/SyncGlobalCollectionsTxBody", "ctxName": "ctx", "payload": { "tx": ctx.tx,
   "projectId": input.projectId } }}
+```
+
+### extensionMethod frontend:firebase.firestore.writeBatch
+An extension method on the frontend, called as `firebase.firestore.writeBatch`.
+
+#### Facts
+Languages: every language of the target.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ operations: { op: string; path: string; data?: {  }; merge?: boolean; transforms?: object }[]; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, TypeScript.
+Refused: Platform "null" supports only "undefined", got "TypeScript"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.12.action:
+```yaml
+kind: call
+call: firebase.firestore.writeBatch
+input: >-
+  ${{ "operations": [{ "op": "set", "path": input.collectionPath + "/" + input.orderId, "data": {
+  "status": "active" }, "merge": true }, { "op": "update", "path": input.documentPath, "data": {
+  "status": "batched" } }, { "op": "delete", "path": "drafts/" + input.orderId }] }}
+```
+
+### extensionMethod frontend:firebase.firestore.enableNetwork
+An extension method on the frontend, called as `firebase.firestore.enableNetwork`.
+
+#### Facts
+Languages: every language of the target.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, TypeScript.
+Refused: Platform "null" supports only "undefined", got "TypeScript"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.16.action:
+```yaml
+kind: call
+call: firebase.firestore.enableNetwork
+input: ${void}
+```
+
+### extensionMethod frontend:firebase.firestore.disableNetwork
+An extension method on the frontend, called as `firebase.firestore.disableNetwork`.
+
+#### Facts
+Languages: every language of the target.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, TypeScript.
+Refused: Platform "null" supports only "undefined", got "TypeScript"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.15.action:
+```yaml
+kind: call
+call: firebase.firestore.disableNetwork
+input: ${void}
+```
+
+### extensionMethod frontend:firebase.firestore.waitForPendingWrites
+An extension method on the frontend, called as `firebase.firestore.waitForPendingWrites`.
+
+#### Facts
+Languages: every language of the target.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, TypeScript.
+Refused: Platform "null" supports only "undefined", got "TypeScript"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.14.action:
+```yaml
+kind: call
+call: firebase.firestore.waitForPendingWrites
+input: ${void}
+```
+
+### extensionMethod frontend:firebase.firestore.setLogLevel
+An extension method on the frontend, called as `firebase.firestore.setLogLevel`.
+
+#### Facts
+Languages: every language of the target.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ logLevel: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, TypeScript.
+Refused: Platform "null" supports only "undefined", got "TypeScript"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientFirestore.steps.13.action:
+```yaml
+kind: call
+call: firebase.firestore.setLogLevel
+input: '${{ "logLevel": "debug" }}'
 ```
 
 ### extensionMethod frontend:firebase.firestore.txGetDoc
@@ -1215,7 +1465,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ email: string; password: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1246,7 +1496,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ email: string; password: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1277,7 +1527,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ email: string; emailLink?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1308,7 +1558,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1338,8 +1588,8 @@ An extension method on the frontend, called as `firebase.auth.signInWithCredenti
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ providerId: string; token: string; secret?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Input: {"kind":"inline","preview":"{ providerId: string; idToken?: string; accessToken?: string; rawNonce?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1358,7 +1608,7 @@ From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseC
 ```yaml
 kind: call
 call: firebase.auth.signInWithCredential
-input: '${{ "providerId": "google.com", "token": input.googleIdToken }}'
+input: '${{ "providerId": "google.com", "idToken": input.googleIdToken }}'
 result: googleUser
 ```
 
@@ -1370,7 +1620,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ token: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1416,7 +1666,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.14.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.13.action:
 ```yaml
 kind: call
 call: firebase.auth.signInWithRedirect
@@ -1431,7 +1681,7 @@ Languages: TypeScript.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ providerId: string; scopes?: string[]; customParameters?: object; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1479,7 +1729,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.16.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.15.action:
 ```yaml
 kind: call
 call: firebase.auth.signInWithPhoneNumber
@@ -1495,7 +1745,7 @@ Languages: TypeScript.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ confirmationResult: { kind: string; value: {…} }; code: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1510,7 +1760,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.17.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.16.action:
 ```yaml
 kind: call
 call: firebase.auth.confirmPhoneCode
@@ -1555,8 +1805,8 @@ An extension method on the frontend, called as `firebase.auth.linkWithCredential
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ providerId: string; token: string; secret?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Input: {"kind":"inline","preview":"{ providerId: string; idToken?: string; accessToken?: string; rawNonce?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1575,7 +1825,7 @@ From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseC
 ```yaml
 kind: call
 call: firebase.auth.linkWithCredential
-input: '${{ "providerId": "google.com", "token": input.googleIdToken }}'
+input: '${{ "providerId": "google.com", "idToken": input.googleIdToken }}'
 result: linkedUser
 ```
 
@@ -1602,7 +1852,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.25.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.24.action:
 ```yaml
 kind: call
 call: firebase.auth.linkWithRedirect
@@ -1617,7 +1867,7 @@ Languages: TypeScript.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ providerId: string; scopes?: string[]; customParameters?: object; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1632,7 +1882,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.24.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.23.action:
 ```yaml
 kind: call
 call: firebase.auth.linkWithPopup
@@ -1663,7 +1913,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.26.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.25.action:
 ```yaml
 kind: call
 call: firebase.auth.linkWithPhoneNumber
@@ -1709,8 +1959,8 @@ An extension method on the frontend, called as `firebase.auth.reauthenticateWith
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ providerId: string; token: string; secret?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Input: {"kind":"inline","preview":"{ providerId: string; idToken?: string; accessToken?: string; rawNonce?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1729,7 +1979,7 @@ From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseC
 ```yaml
 kind: call
 call: firebase.auth.reauthenticateWithCredential
-input: '${{ "providerId": "google.com", "token": input.googleIdToken }}'
+input: '${{ "providerId": "google.com", "idToken": input.googleIdToken }}'
 result: reauthenticated
 ```
 
@@ -1756,7 +2006,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.30.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.29.action:
 ```yaml
 kind: call
 call: firebase.auth.reauthenticateWithRedirect
@@ -1771,7 +2021,7 @@ Languages: TypeScript.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ providerId: string; scopes?: string[]; customParameters?: object; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1786,7 +2036,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.29.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.28.action:
 ```yaml
 kind: call
 call: firebase.auth.reauthenticateWithPopup
@@ -1817,7 +2067,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.31.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.30.action:
 ```yaml
 kind: call
 call: firebase.auth.reauthenticateWithPhoneNumber
@@ -2049,7 +2299,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ oobCode: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ operation?: string; data?: { email?: string; previousEmail?: string; multiFactorInfo?: {  } } }"}
+Output: {"kind":"inline","preview":"{ operation?: string; data?: { email?: string; previousEmail?: string; multiFactorInfo?: { uid: string; displayName?: string; factorId: string; enrollmentTime: string } } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -2369,7 +2619,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.46.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.45.action:
 ```yaml
 kind: call
 call: firebase.auth.revokeAccessToken
@@ -2505,8 +2755,8 @@ An extension method on the frontend, called as `firebase.auth.getMultiFactorReso
 Languages: TypeScript.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ error: {  }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ hints?: { uid: string; displayName?: string; factorId: string; enrollmentTime: string }[]; session?: {  } }"}
+Input: {"kind":"inline","preview":"{ error: { kind: string; value: {…} }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"inline","preview":"{ hints?: { uid: string; displayName?: string; factorId: string; enrollmentTime: string }[]; session?: { kind: string; value: {…} } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -2521,7 +2771,7 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.18.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.17.action:
 ```yaml
 kind: call
 call: firebase.auth.getMultiFactorResolver
@@ -2537,7 +2787,7 @@ Languages: TypeScript.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; displayName?: string; photoURL?: string; emailVerified: boolean; isAnonymous: boolean; phoneNumber?: string; providerId?: string; operationType: string; additionalUserInfo?: { isNewUser: boolean; providerId?: string; profile?: {  }; username?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -2552,43 +2802,12 @@ No fact of the support tables of this target names it.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.15.action:
+From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.14.action:
 ```yaml
 kind: call
 call: firebase.auth.getRedirectResult
 input: ${void}
 result: redirectUser
-```
-
-### extensionMethod frontend:firebase.auth.getAdditionalUserInfo
-An extension method on the frontend, called as `firebase.auth.getAdditionalUserInfo`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ credential: {  }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ isNewUser?: boolean; providerId?: string; profile?: {  }; username?: string }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-firebase-client-web.yaml at FirebaseClientAuth.steps.13.action:
-```yaml
-kind: call
-call: firebase.auth.getAdditionalUserInfo
-input: '${{ "credential": popupUser }}'
-result: additionalInfo
 ```
 
 ### extensionMethod frontend:firebase.auth.validatePassword
@@ -2873,7 +3092,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ path: string; value?: {…}; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ key: string; path: string }"}
+Output: {"kind":"inline","preview":"{ key?: string; path: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -2903,7 +3122,7 @@ An extension method on the frontend, called as `firebase.database.setPriority`.
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; priority: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Input: {"kind":"inline","preview":"{ path: string; priority: string | number; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
 Output: {"kind":"void"}
 
 #### What it compiles into
@@ -2933,7 +3152,7 @@ An extension method on the frontend, called as `firebase.database.setWithPriorit
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; value: {…}; priority: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Input: {"kind":"inline","preview":"{ path: string; value: {…}; priority: string | number; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
 Output: {"kind":"void"}
 
 #### What it compiles into
@@ -2996,7 +3215,7 @@ An extension method on the frontend, called as `firebase.database.runTransaction
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; body: string; ctxName?: string; payload?: {  }; applyLocally?: boolean; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Input: {"kind":"inline","preview":"{ path: string; body: string; ctxName?: string; payload?: {…}; applyLocally?: boolean; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
 Output: {"kind":"inline","preview":"{ committed: boolean; snapshot: { exists?: boolean; key?: string; val?: T } }"}
 Generic T: null
 
@@ -3208,6 +3427,96 @@ input: '${{ "path": roomsRef.path, "childPath": input.roomId }}'
 result: roomRef
 ```
 
+### extensionMethod frontend:firebase.database.goOnline
+An extension method on the frontend, called as `firebase.database.goOnline`.
+
+#### Facts
+Languages: every language of the target.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, TypeScript.
+Refused: Platform "null" supports only "undefined", got "TypeScript"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientDatabase.steps.18.action:
+```yaml
+kind: call
+call: firebase.database.goOnline
+input: ${void}
+```
+
+### extensionMethod frontend:firebase.database.goOffline
+An extension method on the frontend, called as `firebase.database.goOffline`.
+
+#### Facts
+Languages: every language of the target.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, TypeScript.
+Refused: Platform "null" supports only "undefined", got "TypeScript"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-client-android.yaml at FirebaseClientDatabase.steps.17.action:
+```yaml
+kind: call
+call: firebase.database.goOffline
+input: ${void}
+```
+
+### extensionMethod frontend:firebase.database.enableLogging
+An extension method on the frontend, called as `firebase.database.enableLogging`.
+
+#### Facts
+Languages: TypeScript, Swift.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ enabled: boolean; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, TypeScript.
+Refused: Platform "null" supports only "undefined", got "TypeScript"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-client-ios.yaml at FirebaseClientDatabase.steps.19.action:
+```yaml
+kind: call
+call: firebase.database.enableLogging
+input: '${{ "enabled": true }}'
+```
+
 ### extensionMethod frontend:firebase.database.callConnector
 An extension method on the frontend, called as `firebase.database.callConnector`.
 
@@ -3248,8 +3557,8 @@ An extension method on the frontend, called as `firebase.storage.uploadBytes`.
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; data: string; metadata?: {  }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ bucket?: string; fullPath?: string; name?: string; size: integer; contentType?: string; contentEncoding?: string; contentDisposition?: string; contentLanguage?: string; cacheControl?: string; customMetadata?: {  }; generation?: string; metageneration?: string; timeCreated?: string; updated?: string; md5Hash?: string }"}
+Input: {"kind":"inline","preview":"{ path: string; data: string; metadata?: { cacheControl?: string; contentDisposition?: string; contentEncoding?: string; contentLanguage?: string; contentType?: string; customMetadata?: object; md5Hash?: string }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"inline","preview":"{ bucket?: string; fullPath?: string; name?: string; size: integer; contentType?: string; contentEncoding?: string; contentDisposition?: string; contentLanguage?: string; cacheControl?: string; customMetadata?: object; generation?: string; metageneration?: string; timeCreated?: string; updated?: string; md5Hash?: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -3281,7 +3590,7 @@ An extension method on the frontend, called as `firebase.storage.uploadBytesResu
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; data: string; metadata?: {  }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Input: {"kind":"inline","preview":"{ path: string; data: string; metadata?: { cacheControl?: string; contentDisposition?: string; contentEncoding?: string; contentLanguage?: string; contentType?: string; customMetadata?: object; md5Hash?: string }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
 Output: {"kind":"inline","preview":"{ kind: string; value: {…} }"}
 
 #### What it compiles into
@@ -3312,8 +3621,8 @@ An extension method on the frontend, called as `firebase.storage.uploadString`.
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; value: string; format?: string; metadata?: {  }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ bucket?: string; fullPath?: string; name?: string; size: integer; contentType?: string; contentEncoding?: string; contentDisposition?: string; contentLanguage?: string; cacheControl?: string; customMetadata?: {  }; generation?: string; metageneration?: string; timeCreated?: string; updated?: string; md5Hash?: string }"}
+Input: {"kind":"inline","preview":"{ path: string; value: string; format?: string; metadata?: { cacheControl?: string; contentDisposition?: string; contentEncoding?: string; contentLanguage?: string; contentType?: string; customMetadata?: object; md5Hash?: string }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"inline","preview":"{ bucket?: string; fullPath?: string; name?: string; size: integer; contentType?: string; contentEncoding?: string; contentDisposition?: string; contentLanguage?: string; cacheControl?: string; customMetadata?: object; generation?: string; metageneration?: string; timeCreated?: string; updated?: string; md5Hash?: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -3500,7 +3809,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ path: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ bucket?: string; fullPath?: string; name?: string; size: integer; contentType?: string; contentEncoding?: string; contentDisposition?: string; contentLanguage?: string; cacheControl?: string; customMetadata?: {  }; generation?: string; metageneration?: string; timeCreated?: string; updated?: string; md5Hash?: string }"}
+Output: {"kind":"inline","preview":"{ bucket?: string; fullPath?: string; name?: string; size: integer; contentType?: string; contentEncoding?: string; contentDisposition?: string; contentLanguage?: string; cacheControl?: string; customMetadata?: object; generation?: string; metageneration?: string; timeCreated?: string; updated?: string; md5Hash?: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -3530,8 +3839,8 @@ An extension method on the frontend, called as `firebase.storage.updateMetadata`
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; metadata: {  }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ bucket?: string; fullPath?: string; name?: string; size: integer; contentType?: string; contentEncoding?: string; contentDisposition?: string; contentLanguage?: string; cacheControl?: string; customMetadata?: {  }; generation?: string; metageneration?: string; timeCreated?: string; updated?: string; md5Hash?: string }"}
+Input: {"kind":"inline","preview":"{ path: string; metadata: { cacheControl?: string; contentDisposition?: string; contentEncoding?: string; contentLanguage?: string; contentType?: string; customMetadata?: object }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Output: {"kind":"inline","preview":"{ bucket?: string; fullPath?: string; name?: string; size: integer; contentType?: string; contentEncoding?: string; contentDisposition?: string; contentLanguage?: string; cacheControl?: string; customMetadata?: object; generation?: string; metageneration?: string; timeCreated?: string; updated?: string; md5Hash?: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -3744,7 +4053,7 @@ An extension method on the frontend, called as `firebase.functions.httpsCallable
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ name: string; data: {…}; timeout?: integer; region?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Input: {"kind":"inline","preview":"{ name: string; data?: {…}; timeout?: integer; region?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
 Output: {"kind":"inline","preview":"{ data: {…} }"}
 
 #### What it compiles into
@@ -4114,7 +4423,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ key: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ asString: string; asNumber: number; asBoolean: boolean; source: string }"}
+Output: {"kind":"inline","preview":"{ asString: string; asNumber?: number; asBoolean?: boolean; source: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -4238,7 +4547,7 @@ Languages: TypeScript, Kotlin.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ values: {  } }"}
+Output: {"kind":"inline","preview":"{ values: object }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -4268,7 +4577,7 @@ An extension method on the frontend, called as `firebase.remoteConfig.setCustomS
 Languages: TypeScript.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ customSignals: {  }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Input: {"kind":"inline","preview":"{ customSignals: object; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
 Output: {"kind":"void"}
 
 #### What it compiles into
@@ -4844,7 +5153,7 @@ An extension method on the frontend, called as `firebase.performance.traceRecord
 Languages: TypeScript.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ traceName: string; startTime: integer; duration: integer; metrics?: {  }; attributes?: {  }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Input: {"kind":"inline","preview":"{ traceName: string; startTime: number; duration: number; metrics?: object; attributes?: object; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
 Output: {"kind":"void"}
 
 #### What it compiles into
@@ -5059,7 +5368,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ trace: { kind: string; value?: {…} }; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
-Output: {"kind":"inline","preview":"{ attributes: {  } }"}
+Output: {"kind":"inline","preview":"{ attributes: object }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.

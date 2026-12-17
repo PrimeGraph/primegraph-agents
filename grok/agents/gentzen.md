@@ -89,6 +89,17 @@ Every operator takes the types below; written this way, no typing refusal can ha
 - A field of a `(nullable)` value is read through `default(value, fallback)` first:
   `default(input.profile, {"city": ""}).city`; `value == null` and `value != null` take it as
   it is.
+- The fallback has the type of the value. `""` is no uuid and no date: the text of such a
+  `(nullable)` value is `string(value)`, its presence is `value != null`, never `value != ""`.
+- The fallback of an untyped value must not be `(nullable)` itself: nest another `default()`.
+- `+ - * / %`, `< <= > >=`, `and`, `or` and `not` refuse a `(nullable)` operand: wrap the operand,
+  `default(input.qty, 0) + 1`. A `value != null and ...` guard does not replace it.
+- Bytes (`format: binary`) and text never mix: text becomes bytes through
+  `bytes.from_base64(text)` or `bytes.from_string(text)`, bytes become text through
+  `bytes.to_base64(raw)` or `bytes.to_string(raw)`. A `format: byte` field is base64 text, a
+  `string`.
+- `string(...)` of a value that may be absent gives `""`, and `"0"` or `"false"` for an absent
+  number or boolean.
 
 An object value is written as an object literal inside one wrapper with string keys:
 `${{"order": request.body, "rate": 0.2}}`.

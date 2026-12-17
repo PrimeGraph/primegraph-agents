@@ -3,7 +3,7 @@ name: galton
 description: "Galton: the Firebase client SDK in Kotlin: one step that calls it"
 model: claude-sonnet-5-5
 skills:
-  - knowledge-every-method-of-the-firebase-client-sdk-c31b1409
+  - knowledge-every-method-of-the-firebase-client-sdk-6e120bcb
 ---
 
 ## Boundary
@@ -256,28 +256,77 @@ SDK, and one of those on an android/ios graph is rejected with
 `<callRef> input field "F" is only supported for TypeScript (web) frontends, not <language>`.
 Drop the field on the other two platforms rather than passing it and hoping.
 
-##### Methods that are declared but available NOWHERE
+##### Field transforms and batched writes
 
-Forty-three client methods carry a full signature in the registry and have NO
-emitter in any language — their `supportedLanguages` is empty, so they fail on
-web, Android and iOS alike. They are exactly the families a model reaches for out
-of Firebase-SDK habit, so learn the list rather than discovering it at validation
-time:
+`setDoc` and `updateDoc` take the field transforms of the write in `transforms`, plain data the
+emitted code turns into the SDK sentinels (`FieldValue.*`, `serverTimestamp()`, `increment()`, ...)
+at the call. It maps a field path to one transform:
 
-| Family | Methods with no emitter | Write this instead |
-|--------|-------------------------|--------------------|
-| Firestore field sentinels | `arrayUnion`, `arrayRemove`, `increment`, `serverTimestamp`, `deleteField`, `vector` | Read the document, compute the new value in DSL expressions (`list.append`, `list.filter`, `+ 1`, `time.timestamp()`, `object.delete`) and write it back with `setDoc` / `updateDoc` |
-| Firestore batching | `writeBatch` | Call `runTransaction` with a body block, or issue the writes one by one |
-| Firestore querying | `collectionGroup`, `getAggregateFromServer`, `namedQuery`, `loadBundle` | `getDocs` with `queryConstraints`; count in DSL over the returned docs |
-| Firestore identity helpers | `refEqual`, `queryEqual`, `snapshotEqual`, `aggregateFieldEqual`, `aggregateQuerySnapshotEqual` | Compare the paths or the decoded values with `==` |
-| Firestore serialization | `documentSnapshotFromJSON`, `querySnapshotFromJSON` | `json.unmarshal` into a declared schema |
-| Firestore persistence / network | `enableNetwork`, `disableNetwork`, `waitForPendingWrites`, `clearIndexedDbPersistence`, `enablePersistentCacheIndexAutoCreation`, `disablePersistentCacheIndexAutoCreation`, `deleteAllPersistentCacheIndexes` | Nothing — offline behaviour is not part of the DSL surface |
-| Firestore / RTDB / Storage / Auth handles and setup | `firestore.getFirestore`, `firestore.initializeFirestore`, `firestore.terminate`, `firestore.connectFirestoreEmulator`, `firestore.setLogLevel`, `database.getDatabase`, `database.connectDatabaseEmulator`, `database.goOnline`, `database.goOffline`, `database.enableLogging`, `database.forceWebSockets`, `database.forceLongPolling`, `storage.getStorage`, `storage.connectStorageEmulator`, `auth.initializeAuth` | Nothing — the emitted app initialises every SDK handle from the transport's `config`, so a graph never obtains or configures one itself |
+| Transform | Written as | Allowed on |
+|-----------|------------|------------|
+| server time | `"serverTimestamp"` | every write |
+| remove the field | `"delete"` | `updateDoc`, `setDoc` with `"merge": true` |
+| add to a number | `{ "increment": <number> }` | every write |
+| add items a list lacks | `{ "arrayUnion": [...] }` | every write |
+| remove items from a list | `{ "arrayRemove": [...] }` | every write |
+| store a vector | `{ "vector": [<numbers>] }` | every write |
+| store a geographic point | `{ "geoPoint": { "latitude": <number>, "longitude": <number> } }` | every write |
+| store a document reference | `{ "reference": "<document path>" }`, never an empty path | every write |
 
-Calling any of them is rejected the same way an unsupported-language call is:
-`firebase.<resource>.<method> is not available on <language>`. Two admin-side
-methods are in the same position, `firestore.batchWrite` and
-`functions.deleteTask`.
+The map and each transform are written out in the step; the values inside may be expressions. A
+transformed field is not also written in `data` (on an update, neither is a field above or below
+it), and a set with `mergeFields` lists every transformed field. There are no sentinel calls: a
+value the SDK would hold as a sentinel never enters a DSL value. All eight run on web, Android and
+iOS.
+
+`writeBatch` commits several writes atomically. `operations` is a list written out in the step;
+each entry is `{ "op": "set" | "update" | "delete", "path", "data", "merge", "transforms" }`.
+`data` is required on a set or update and refused on a delete, `merge` is taken by a set only,
+and `transforms` follows the rules above for the write of the same kind and is refused on a
+delete. The kinds are literals: to pick one at run time, put one batch per kind under the cases
+of a `switch` step. It runs on web, Android and iOS; when a new value depends on a read, use
+`runTransaction`.
+
+The emitted app opens every SDK instance from the transport's `config` (the Firestore and its
+settings, its local cache and its lifetime, the auth persistence), so the extension has no calls
+to obtain, point, tune or close one. Firestore's `enableNetwork`, `disableNetwork` and
+`waitForPendingWrites` run on every platform. `setLogLevel` takes `debug`, `error` or `silent`:
+the web SDK takes the level as it is, iOS and Android log at `debug` and stay quiet otherwise.
+
+`getAggregateFromServer` runs on every platform. It takes `collectionPath`, the `filters` of
+`getCountFromServer` and `aggregates`, a list of at least one `{ alias, op, field }`: `op` is
+`count`, `sum` or `average`, `field` is required for `sum` and `average` and refused for `count`,
+and `alias` is the key the answer comes back under. The output is `{ results }`, a map from each
+alias to a number; an average over no document is null, so read it through `default(...)`:
+`default(totals.results["basket"], 0)`.
+
+##### Firestore values in the DSL
+
+No SDK value class enters a declared DSL value. Every read (`getDoc`, `getDocs`, the snapshot
+listeners, `txGetDoc`) hands the document over in plain form at every position its declared type
+gives, the same on web, Android and iOS:
+
+| Stored in Firestore | Read into the DSL as | Written from |
+|---------------------|----------------------|--------------|
+| Timestamp | a `date-time` | a `date-time` value |
+| Timestamp at UTC midnight | a `date` (the day of that instant) | a `date` value |
+| Bytes | a `format: binary` value | a `format: binary` value |
+| GeoPoint | `{ "latitude": <number>, "longitude": <number> }` | `{ "geoPoint": { "latitude": <number>, "longitude": <number> } }` in `transforms` |
+| Reference | the path of its document, `"users/alice"` | `{ "reference": "<document path>" }` in `transforms` |
+| Vector | a list of numbers | `{ "vector": [<numbers>] }` in `transforms` |
+
+Declare a model field by that plain form: an object with the two number properties for a point,
+a string for a reference, a list of numbers for a vector. The conversion follows the declared type,
+position by position, decided when the graph is compiled: a position declared `date-time`, `date`
+or `format: binary` is stored as the Firestore type whatever carries it (a model, a block-local
+shape or a literal map), and a read gives back the plain form at every position declared in it. A
+position declared `{}` (any) is never converted: a read hands over whatever the SDK holds there, so
+bind `AppModelType` for the data whose values you read. An optional field that holds no value is
+left out of the written document. A point, a reference and a vector are written only through
+`transforms`; in `data` an object with `latitude` and `longitude` stays a map and a path stays
+text. A query filter written out in the step takes the form a write of its value's type stores, so
+a filter on a `date`, `date-time` or `binary` field compares against what the write stored; a
+filter list given as a value is passed as it is.
 
 ##### The app config of a call
 
@@ -474,6 +523,8 @@ and transports that take that `kind` accept it:
 | `AuthUserInstance` | `auth.currentUserInstance` | `auth.updateCurrentUser` (`user`) |
 | `PerformanceTraceHandle` | `performance.traceStart` | every other `performance.trace*` call (`trace`) |
 | `FrontendFirebaseClientUploadTask` | `storage.uploadBytesResumable` | transport `storageOnUploadStateChanged` (`task`) |
+| `multiFactorError` | the error of a refused sign-in | `auth.getMultiFactorResolver` (`error`, web) |
+| `multiFactorSession` | `auth.getMultiFactorResolver` (`session`, web) | — |
 | `confirmationResult` | `auth.signInWithPhoneNumber`, `linkWithPhoneNumber`, `reauthenticateWithPhoneNumber` (web) | `auth.confirmPhoneCode` (web) |
 | `FirestoreTransactionContext` | injected as `<ctxName>.tx` by `firestore.runTransaction` | the `firestore.tx*` calls (`tx`) |
 
@@ -508,7 +559,19 @@ and transports that take that `kind` accept it:
   `"action": "set"` and the children object `values` for `"action": "update"`; `remove` and
   `cancel` take neither, and a payload slot the action does not write is rejected.
 - `auth.getIdTokenResult` answers `claims` as an open object holding every claim of the ID token,
-  custom claims included — read one by its key (`tokenResult.claims.role`).
+  custom claims included — read one by its key (`tokenResult.claims.role`). Its three times are
+  `date-time` instants, as are `enrollmentTime` of a second factor and `timeCreated` / `updated` of
+  a file.
+- `auth.signInWithCredential`, `linkWithCredential` and `reauthenticateWithCredential` take
+  `providerId` with `idToken`, `accessToken` or both, and `rawNonce` beside an `idToken` requested
+  with a nonce.
+- Every sign-in answers `additionalUserInfo` on its `UserCredential` (`isNewUser`, `providerId`,
+  `profile`, `username`): no call of its own reads it.
+- `auth.getRedirectResult` answers null when no redirect is pending and `auth.parseActionCodeURL`
+  null for a link that is no action link: read both through `default()` or branch on them.
+- The `priority` of `database.setPriority` / `setWithPriority` is text, a number or null.
+  `analytics.setUserId` takes null to clear the id. A custom key of Crashlytics is text, a number
+  or a boolean, an attribute of a trace is text.
 
 #### Dispatcher methods
 
@@ -517,7 +580,7 @@ Dispatcher methods forward the call to a target identified by a `targetScope`:
 ##### targetScope: eventHandler — target is a transport event
 
 - **`firebase.functions.httpsCallable`** — forwards to a Firebase Functions transport event.
-  - Target field: `name` (required); data field: `data` (required).
+  - Target field: `name` (required); data field: `data` — leave it out for a callable that takes none.
   - input: `${{ "name": "#/EventName", "data": <payload> }}` for current-graph events, or
     `${{ "name": "versionId.yaml#/EventName", "data": <payload> }}` for a dependency event.
   - The target event MUST have transport=firebase-functions and type httpsOnCall or httpsOnRequest.
@@ -540,7 +603,7 @@ Dispatcher methods forward the call to a target identified by a `targetScope`:
   - input: `${{ "body": "#/TxBlock", "ctxName": "ctx", "payload": ${{ "field": input.value, "tx": ctx.tx }} }}`
 
 - **`firebase.database.runTransaction`** — runs an RTDB transaction against a local block.
-  - Signature: `firebase.database.runTransaction(input: { path: string, body: string, ctxName?: string, payload?: any, options?: { applyLocally?: boolean } }) -> { committed: boolean, snapshot: { exists: boolean, key: string, val: <body.output> } }`
+  - Signature: `firebase.database.runTransaction(input: { path: string, body: string, ctxName?: string, payload?: any, applyLocally?: boolean }) -> { committed: boolean, snapshot: { exists: boolean, key?: string, val: <body.output> } }`
   - Target field: `body` (required); additional fields: `path` (required), `ctxName` (optional), `payload` (optional — the data passed into the body block's input, typically `<ctxName>.currentData`).
   - `body` MUST be a local block ref `#/BlockName` — cross-graph refs are not allowed.
   - The body block's `output` is the value type at `path` (SDK contract: new value type matches current value type). `snapshot.val` on the result is automatically typed from `body.output` — do not bind explicit generics.
@@ -615,7 +678,7 @@ The dispatcher table below names every dispatcher and its target field keys.
 - For DSL expression syntax used in `input`, see the DSL expression rules (`dsl/expression-rules.md`).
 - The full dispatcher protocol table is in the extension call protocol document.
 
-The section "Every method of the Firebase client SDK in Kotlin" is loaded with this agent, whole, from `knowledge-every-method-of-the-firebase-client-sdk-c31b1409`: its text is already in your context.
+The section "Every method of the Firebase client SDK in Kotlin" is loaded with this agent, whole, from `knowledge-every-method-of-the-firebase-client-sdk-6e120bcb`: its text is already in your context.
 
 ## Working in this harness
 

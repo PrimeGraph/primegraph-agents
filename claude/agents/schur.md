@@ -3,8 +3,8 @@ name: schur
 description: "Schur: the developer of a Convex database connector graph: every operation of it"
 model: claude-sonnet-5-5
 skills:
-  - knowledge-every-operation-kind-of-the-store-e69f9136-p0
-  - knowledge-every-operation-kind-of-the-store-e69f9136-p1
+  - knowledge-every-operation-kind-of-the-store-45b17208-p0
+  - knowledge-every-operation-kind-of-the-store-45b17208-p1
 ---
 
 ## Boundary
@@ -61,7 +61,7 @@ The client's explicit choice always wins over the default: a client who names an
 
 Inside a cloud the parts have to fit each other, and the dispatchers of the client SDK decide how a backend function is declared. These are read from the extension registry of the product:
 - Firebase, a client calling this project's own backend: `firebase.functions.httpsCallable` reaches only `httpsOnCall` events of a `firebase-functions` transport.
-- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
+- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport; `firebase.functions.deleteTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
 - Supabase, a client calling this project's own backend: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport; `supabase.functions.invokeStream` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Supabase, the backend calling its own functions: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Convex, a client calling this project's own backend: `convex.functions.query` reaches only `query` events of a `convex-functions` transport; `convex.functions.mutation` reaches only `mutation` events of a `convex-functions` transport; `convex.functions.action` reaches only `action` events of a `convex-functions` transport.
@@ -157,7 +157,7 @@ A connector graph is compiled into the language its client picks at export; what
 - Store convex features: indexComposite, indexSearch, indexVector, filterOr, filterIn, orderMultiField, bulkWrite, patchArray, operationArtefact, operationAccess; lacking: keyComposite, relationPhysical, relationCascade, parentNesting, queryAcrossOwners, indexUnique, filterContains, filterStartsWith, filterRangeOffOrder, includeEmbedded, ttl.
 - Store convex bounds: at most unbounded disjunctions, at most unbounded values in an "in" filter; SQL dialects: none.
 
-The section "Every operation kind of the store" is loaded with this agent, whole, from `knowledge-every-operation-kind-of-the-store-e69f9136-p0`, `knowledge-every-operation-kind-of-the-store-e69f9136-p1`: its text is already in your context.
+The section "Every operation kind of the store" is loaded with this agent, whole, from `knowledge-every-operation-kind-of-the-store-45b17208-p0`, `knowledge-every-operation-kind-of-the-store-45b17208-p1`: its text is already in your context.
 
 ## How each part of an operation is built on Convex
 
@@ -172,8 +172,9 @@ asked. Every kind carries
 `kind`, `input`, `output` and `access`; every field of the kind is present (an absent filter is
 `where: null`, an absent projection `select: []`, no relation read `include: {}`). The target is
 always `<versionId>.yaml#/Name` of a direct database dependency; a physical table name never
-appears. The node name is PascalCase, unique in the graph, named after what the operation does,
-and comes from `peano` for a new operation.
+appears. The node name is PascalCase, unique in the graph and apart from every other in more than
+letter case or separators, named after what the operation does, and comes from `peano` for a new
+operation.
 
 ### The envelope of an operation
 
@@ -480,11 +481,13 @@ in deployed function names, which is where its rules come from.
   (extend past the ending: `UserCollection`, not `UserModels`).
 - `backendNode`, `frontendNode` (a block, program, transport or transport event): PascalCase,
   only `A-Z a-z 0-9 _ -` (no dot), at most 48 characters, unique in the whole graph together with
-  every step name.
+  every step name. A block, program or transport name is a letter, then letters, digits
+  and `_`, or it is refused with
+  `Name "X" must start with a letter and hold only letters, digits and underscores`.
 - `step`: letter-initial, then letters, digits, `_`, `-`; at most 48 characters; unique in the
   graph.
-- `variable` (an `assign` name, a loop value or index, a `catch` error name): letter-initial,
-  then letters, digits, `_`, `-`.
+- `variable` (an `assign` name, a call `result`, a response variable, a loop value or index, a
+  `catch` error name): letter-initial, then letters, digits, `_`; never a hyphen.
 
 The 48-character cap exists because deployed function names are built from these names and must
 stay under the platform's 63-character limit.
@@ -492,7 +495,7 @@ stay under the platform's 63-character limit.
 Several hundred identifiers are reserved because they are keywords or built-in types of a target
 language or names the compiler emits beside a node: `Error`, `Response`, `Request`, `Result`,
 `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State`, `Transport`,
-`Index`, `Utils`, `Runtime`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
+`Index`, `Utils`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
 Treat the list as unknowable: qualify with the domain instead of shortening (`PaymentError`, not
 `Error`); `return_result` checks it.
 
@@ -529,8 +532,8 @@ declaration is needed (`schema must define at least one meaningful declaration`)
 `format` is a closed list (`"format" must be one of [...]`): `int32`, `int64` on `integer`;
 `float`, `double` on `number`; `byte`, `binary`, `file`, `date`, `date-time`, `email`,
 `password`, `uuid`, `uri`, `hostname`, `ipv4`, `ipv6` on `string`. `uuid`, `date`, `date-time`
-are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `file` a
-file with a name and a MIME type.
+are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `byte` is
+base64 text (a string), `file` a file with a name and a MIME type.
 
 ## enum and default
 
@@ -572,6 +575,11 @@ file with a name and a MIME type.
 - At most one of `allOf`, `anyOf`, `oneOf` on a node (`only one of allOf, anyOf, oneOf can be
   present (found: <keys>)`), each with at least one member (`"allOf" must contain at least 1
   items`). `allOf` chains may not form a cycle (`cyclic allOf chain detected: A → B → A`).
+- In a models graph a member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map or any other unnamed shape is
+  refused (`branch <i> of oneOf is an inline array, which a union cannot declare: declare the
+  array as a named schema and refer to it with $ref`). Declare it as a schema of its own and
+  refer to it with `$ref`. A typed slot of a block keeps such a member.
 - `not` combines with neither `$ref` nor `type`: `not cannot be combined with $ref`, `not should
   not be combined with type at the same level`.
 - `discriminator` only beside `oneOf` or `anyOf` (`discriminator is only allowed with oneOf or
@@ -712,7 +720,7 @@ Schemas the product accepts (refs in the stored form `#/Name`):
 
 - `entity-row-not-object`, refused with "Row schema does not resolve to an object schema": `schema` points at something that is not an object: an unknown `$ref`, or a scalar. A row is always an object: write `type: object` with `properties`, or point `$ref` at a model of a models graph dependency that is one.
 - `entity-key-empty`, refused with "Entity must declare at least one key field": `key` is empty. Name the schema field that identifies a row.
-- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name. Node names are unique in the graph: choose another name.
+- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name, or names apart only by letter case or separators, which emit onto one file. Node names are unique in the graph: choose another name.
 - `entity-store-name-clash`, refused with "Name "order_tags" is stored as "orderTags", which "OrderTags" already claims": Two node names fold to the same store spelling. Rename one of them.
 - `entity-name-too-long`, refused with "Name "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" is too long for store "convex": its Convex table name reaches 65 of 64 characters with the longest version suffix. Shorten the name by 1 characters": The store name carries the published version and a short graph hash after the node name, and the whole must fit the store limit. Shorten the node name by at least the characters the message names.
 - `entity-name-without-letters`, refused with "Name "_-_" has no letter or digit for store "firestore" to spell it with": The store spells a name from its letters and digits only. Give the node a name with letters.

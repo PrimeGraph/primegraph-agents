@@ -229,8 +229,8 @@ on every platform and language; take the first rung that carries the need:
 
 What `any` is carried as, and where it stays the same object:
 
-- The program's signature names the empty schema as Kotlin `Any?`, TypeScript `unknown`, Go `any`
-  and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
+- The program's signature names the empty schema as Kotlin `kotlin.Any?`, TypeScript `any`, Go
+  `any` and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
   as the same object.
 - Swift carries it as `AnyCodable`, a JSON value: a window scene or a client boxed into it arrives
   as its description, so on the Apple platforms a handle never travels as `any`; the part that
@@ -249,15 +249,18 @@ The forms, as the product writes them:
   a callback with its `answer` fields;
 - a part schema: `{"kind":"internal","schema":{"type":"object","required":["activity"],
   "properties":{"activity":{}}}}`;
-- the generated Kotlin: `data class Input(val activity: Any?, ...)`, `data class Callbacks(val
-  presenter: suspend (value: String) -> Any?)`; the Swift: `public let activity: AnyCodable`,
-  `presenter: @Sendable (String) async throws -> AnyCodable`.
+- the generated Kotlin: `data class Input(val activity: kotlin.Any?, ...)`, `data class
+  Callbacks(val presenter: suspend (value: String) -> Any?)`; the Swift: `public var activity:
+  AnyCodable?`, `public let presenter: @Sendable (String) async throws -> AnyCodable`; the
+  TypeScript: `activity: any;`.
 
 **Backend, Redis on a custom backend** (Fastify, Next.js, Go chi, Python FastAPI) and on a
 serverless one (Firebase, Supabase, Convex functions) alike: the program holding the Redis calls
 declares the client package (`redis`, `github.com/redis/go-redis/v9`, `redis` on PyPI) and the
 deployment variable `REDIS_URL` (`secret` when it carries a password); its body opens the client
 from `REDIS_URL`, makes its calls and closes it, one connection per call, the same on every kind.
+On Convex only an action with `runtime: "node"` can call such a program: a query, a mutation and a
+`v8` action open no connection.
 A Go program's file holds only its function, and a body is the body of one function in every
 language, so no client outlives a call; two programs needing Redis each open their own. Callbacks fit a step the caller's DSL makes (a store write, an HTTP call, a publish through an
 extension): a program declaring `publish(channel: string, message: string)` leaves that step to
@@ -9428,6 +9431,10 @@ struct TextField: View {
 
     @State private var caret = SkMaskCaret()
 
+    @State private var shownAgain = 0
+
+    @State private var showing: Task<Void, Never>? = nil
+
     /// What the field keeps of a typed text: the allowed characters, the mask, the length cap.
     private var rules: SkAcceptRules {
         SkAcceptRules(
@@ -9492,6 +9499,24 @@ struct TextField: View {
         }
     }
 
+    /// Shows `kept`, the text the field keeps of the edited text `raw`. SwiftUI may leave the edited
+    /// text on the screen when the two differ, and always does when the kept text is the one before the
+    /// edit: the view is updated with the edit, and once more when no key follows within two frames, as
+    /// an update made between the keys of a burst can drop the next one.
+    func show(_ kept: String, over raw: String) {
+        showing?.cancel()
+        guard kept != raw else {
+            return
+        }
+        shownAgain += 1
+        showing = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 32_000_000)
+            if !Task.isCancelled {
+                shownAgain += 1
+            }
+        }
+    }
+
     /// The input itself: a masked field shown as typed sets its caret with every edit where the
     /// SwiftUI text field takes a selection; a hidden password, tvOS and the systems before it
     /// rewrite the text alone.
@@ -9515,9 +9540,11 @@ struct TextField: View {
     /// Makes the edit SwiftUI made of the shown text into `raw` on the typed characters: the
     /// masked text and the caret after the kept characters the edit put before it change together.
     func editMasked(_ raw: String, mask: String) {
+        defer { caret.reported = false }
         caret.shown = raw
         let before = text
         guard !readOnly, raw != before else {
+            show(before, over: raw)
             return
         }
         let reported = caret.reported
@@ -9542,6 +9569,7 @@ struct TextField: View {
             echoed ? SkMaskEcho(text: raw, offset: edit.start + edit.inserted.count) : nil
         selected = next.cursor..<next.cursor
         write(next.shown)
+        show(next.shown, over: raw)
     }
 
     #if !os(tvOS)
@@ -9550,6 +9578,7 @@ struct TextField: View {
         /// state change, so the next key lands after the written characters the edit brought in.
         @available(iOS 18.0, macOS 15.0, visionOS 2.0, *)
         func maskedInput(_ mask: String) -> some View {
+            caret.reported = false
             let binding = Binding(
                 get: {
                     let shown = text
@@ -9573,9 +9602,10 @@ struct TextField: View {
         }
 
         /// Keeps the selection SwiftUI reports as character positions of the shown text, the one
-        /// before it until the turn of the main queue ends; the caret SwiftUI reports for the text it
-        /// edited before the field wrote the masked one is left out. The reported indices are counted
-        /// in the text the field shows, which SwiftUI reports them in, and kept within the masked text.
+        /// before it until the edit it belongs to, or the next update of the view, ends; the caret
+        /// SwiftUI reports for the text it edited before the field wrote the masked one is left out.
+        /// The reported indices are counted in the text the field shows, which SwiftUI reports them
+        /// in, and kept within the masked text.
         @available(iOS 18.0, macOS 15.0, visionOS 2.0, *)
         func select(_ next: TextSelection?) {
             let echo = caret.echo
@@ -9587,7 +9617,7 @@ struct TextField: View {
                 let lower = skOffset(indices.lowerBound, in: shown)
                 let upper = max(lower, skOffset(indices.upperBound, in: shown))
                 range = min(lower, bound)..<min(upper, bound)
-                let echoed = echo.map { $0.text == shown && $0.offset == lower }
+                let echoed = echo.map { skOffset(indices.lowerBound, in: $0.text) == $0.offset }
                 if indices.isEmpty && echoed == true {
                     return
                 }
@@ -9595,10 +9625,6 @@ struct TextField: View {
             if !caret.reported {
                 caret.before = selected
                 caret.reported = true
-                let held = caret
-                Task { @MainActor in
-                    held.reported = false
-                }
             }
             selected = range
         }
@@ -9609,7 +9635,14 @@ struct TextField: View {
     /// a text field. An invisible field takes no touches, so the dots span the field and hand it the
     /// focus on a tap.
     var swiftInput: some View {
-        let binding = Binding(get: { text }, set: { raw in write(raw) })
+        let binding = Binding(
+            get: { text },
+            set: { raw in
+                let kept = readOnly ? text : skAccepted(raw, rules: rules)
+                write(raw)
+                show(kept, over: raw)
+            }
+        )
         return styledInput {
             if password && !revealed {
                 SwiftUI.SecureField("", text: binding)
@@ -9633,7 +9666,8 @@ struct TextField: View {
 
     /// A SwiftUI input of the field in its text style, with its keyboard, focus and events.
     func styledInput<Field: View>(@ViewBuilder _ field: () -> Field) -> some View {
-        field()
+        _ = shownAgain
+        return field()
             .textFieldStyle(.plain)
             .skInputStyle(textStyle)
             .multilineTextAlignment(skTextAlignmentOf(textAlign))
@@ -11663,16 +11697,18 @@ Swift / swiftui:
                                     ),
                                     contains: true
                                 ) {
-                                    Components.Ribbon(
-                                        input: Components.Ribbon.Input(
+                                    DslScreenKitIosScreenKit::Components.Ribbon(
+                                        input: DslScreenKitIosScreenKit::Components.Ribbon.Input(
                                             label: "Sale",
-                                            size: Components.Ribbon.InputSize(
-                                                base: 24.0,
-                                                tablet: 32.0
-                                            )
+                                            size: DslScreenKitIosScreenKit::Components.Ribbon
+                                                .InputSize(
+                                                    base: 24.0,
+                                                    tablet: 32.0
+                                                )
                                         ),
-                                        callbacks: Components.Ribbon.Callbacks(),
-                                        events: Components.Ribbon.Events()
+                                        callbacks:
+                                            DslScreenKitIosScreenKit::Components.Ribbon.Callbacks(),
+                                        events: DslScreenKitIosScreenKit::Components.Ribbon.Events()
                                     )
                                 }
                                 Host(
@@ -13111,7 +13147,7 @@ A template literal is a backtick-delimited expression that constructs a `string`
 TemplateLiteral → string    (always)
 ```
 
-Each `Path` resolves through the standard scope resolver and is implicitly stringified at emit-time using the language's native string-conversion rules for its resolved type (see `string()` in §4.3 — template-interpolation reuses the same conversion paths).
+Each `Path` resolves through the standard scope resolver and is implicitly stringified at emit-time using the language's native string-conversion rules for its resolved type (see `string()` in §4.3 — template-interpolation reuses the same conversion paths). Bytes (`format: binary`, written in place or through a model) interpolate as their base64 text and absent bytes as empty text, exactly as `string()` writes them.
 
 **Composition:** templates may not nest, but two templates can be concatenated via `+`, and templates can appear anywhere an expression of type `string` is expected:
 
@@ -13276,7 +13312,7 @@ wait(ms)            : (int) → void
 
 > **`int(v)`**: `int(3)` noop; `int(3.7)` truncates toward zero; `int("5")` parses; `int(true)` → 1, `int(false)` → 0.
 > **`double(v)`**: `double(3.14)` noop; `double(3)` widens; `double("3.14")` parses; `double(true)` → 1.0, `double(false)` → 0.0.
-> **`string(v)`**: Converts any value to its string representation. Objects and lists produce JSON strings.
+> **`string(v)`**: Converts any value to its string representation. Objects and lists produce JSON strings. An absent value converts to its zero: `""` for text, bytes and every other value, `"0"` for an absent `integer` or `number`, `"false"` for an absent `boolean`. A value typed by a model that names a scalar (a string, number, integer, boolean or enum model) gives the same text as the same inline schema.
 > **`bool(v)`**: JS-style falsy semantics — `0`, `0.0`, `""`, `null`, `false` → false; everything else → true.
 > **`range(start, end)`**: returns a list of integers from `start` (inclusive) to `end` (exclusive). range(0, 5) → [0, 1, 2, 3, 4]. range(3, 3) → []. range(5, 0) → [].
 > **`wait(ms)`**: pauses execution for `ms` milliseconds. Returns `void` — use inside an `assign` entry whose target is a discard variable, or in any expression context where the return value is not consumed.
@@ -13300,13 +13336,51 @@ Two rules bound its use, both enforced:
   really can be absent, declare the slot it comes from as `nullable`.
 - The fallback must be a value of the SAME type as the value. A fallback of another type is
   rejected with `Fallback of default(value, fallback) is not a value of 'V'` — the fallback
-  stands in for the value, so it has to be one.
+  stands in for the value, so it has to be one. The empty text is no `uuid`, `date` or
+  `date-time`, so `default(input.orderId, "")` is refused for such a value.
+
+For a `uuid`, `date` or `date-time` that may be absent, pick the form by what is needed:
+its text is `${string(input.orderId)}` (`""` when absent), its presence is
+`${input.orderId != null}`, and a value of the same type needs a real one as the fallback
+(`default(input.orderId, input.parentId)`, `default(input.at, time.timestamp())`). Never test
+presence with `== ""`: a formatted value is never the empty text.
+
+For a value that declares no type (`any`), the fallback must be there: one that may be null or
+absent itself is refused, so give it a fallback of its own —
+`${default(input.raw, default(input.day, time.timestamp()))}`. `default(input.raw, null)` fits
+only a slot that is nullable.
 
 READING through a nullable value is the same rule. `a.b` where `a` may be null is rejected
 with `Cannot access property 'b' on a nullable value — wrap it in default(value, fallback)
 to provide a non-null fallback.`, and a field that is simply absent from its parent's
 `required` list gives the same message with `on an optional value`. Coalesce first, then
 read: `${default(input.profile, {}).name}`.
+
+An OPERATOR reads its operands too. `+` `-` `*` `/` `%`, unary `-`, `<` `<=` `>` `>=`, `and`, `or`
+and `not` refuse an operand that may be null or absent with `Cannot apply operator '<' on a nullable
+value: input.qty is declared as integer and may be null, …` (`an optional value … may be left out`
+for a field absent from its parent's `required`); the message ends with the `default(...)` to write. Wrap the OPERAND, not the result:
+`${default(input.qty, 0) + 1}`, `${default(input.active, false) and input.ready}` — in
+`${default(input.qty + 1, 0)}` the `+` still reads the absent `qty`. A test against `null`
+beside it changes nothing: `${input.qty != null and input.qty > 0}` is refused, write
+`${default(input.qty, 0) > 0}`. `==`, `!=` and `in` take an absent value as it stands.
+
+A FUNCTION reads its arguments as well: a parameter that declares its type refuses a value that may
+be null or absent with `Cannot pass an optional value to 'text.len': input.nick is declared as string
+but may be left out, …`. Wrap the ARGUMENT: `${text.len(default(input.nick, ""))}`. The conversions
+`int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and
+`type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` may be absent too, the headers a
+security scheme brings among them: `${text.substring(default(request.headers.Authorization, ""), 7, 20)}`.
+
+A WRITE builds on the value it is handed, so `object.set`, `object.merge` and `object.delete` refuse
+a first argument that may be null or absent with `Cannot write through an optional value:
+object.set builds on input.user.address, which is declared as object but may be left out — …`;
+write `object.set(default(input.user.address, {}), "city", "x")`.
+
+A `$ref` to a model that declares `nullable: true` is a nullable value like any other, through an
+alias of it as well. A model that names a scalar IS that scalar: operators and the `text`, `math`,
+`time` and `bytes` functions take it exactly as the same schema written in place, an enumeration
+included (its case is read as its value).
 
 ###### 4.3.2 Assignment failures worth knowing before you write
 
@@ -13315,8 +13389,7 @@ mismatches that actually come up:
 
 - **An enumerated slot takes a declared member, never a free string.**
   `Enum mismatch: a plain string is not assignable to an enumerated slot that admits only
-  [a, b] — assign a declared member, or route the value through the enumeration's own type
-  so its membership is checked`. Assigning a wider enum into a narrower one gives
+  [a, b] — write one of these members, or declare the source with the same enum`. Assigning a wider enum into a narrower one gives
   `Incompatible enum values: [x] not in expected enum`. Never invent a member: read the
   declared list and use one of it.
 - **An untyped value cannot fill a typed slot.** `Type "any" is not assignable to "T" — the
@@ -13333,9 +13406,25 @@ mismatches that actually come up:
 - **A rich format is its own type.** A plain string does not fit a `format: uuid` /
   `date-time` slot: `Incompatible format: "A" vs "B"`, or `"A" is not assignable to
   "format: B" — declare the source as "format: B" or convert it explicitly`. Declare the
-  format where the value is produced. `date` and `date-time` are two such types over one
+  format where the value is produced. A text WRITTEN OUT in the form of the format is that
+  format and fits: `"2026-01-02"` a `date`, `"2026-01-02T03:04:05Z"` a `date-time`,
+  `"6f1c2a8e-4b1d-4c55-9a0e-2d6b1f3e7c90"` a `uuid` — in a field, a list item, a variable, the
+  input of a call and a returned value, and alike where the slot names a model that is such a
+  text (`BirthDay: { type: string, format: date }`) or a list of them. A uuid written in
+  capitals is held in lower case. `date` and `date-time` are two such types over one
   carrier: neither assigns to the other directly — cross with `time.to_date(...)` /
   `time.to_datetime(...)`, which retype the value without touching it.
+- **Bytes and text never mix.** `format: binary` (`bytes`) and `format: file` (`file`) are
+  native values with no text form of their own, so no string fits them and they fit no string
+  slot — plain, `byte`, `uuid` or a date — at any depth: a field, a list item, a map value.
+  The call says what the text is: `bytes.from_base64(text)` / `bytes.to_base64(raw)`, or
+  `bytes.from_string` / `bytes.to_string` for the characters; a file crosses through
+  `file.data(doc)` and `file.new(raw, name, mime_type)`. An empty string is no placeholder
+  for bytes: write `${default(input.raw, bytes.from_base64(""))}`. `format: byte` is base64
+  TEXT, so it assigns to and from a plain string and takes the same calls to become bytes.
+- **A plain `{ type: object }` declares no fields.** It is passed on whole; reading a field of
+  it, `page.items` or `page["items"]`, is refused with `Property 'items' does not exist on type
+  object`. Declare the fields in its schema to read them.
 - **Objects are compared field by field.** A freeform object cannot fill a declared one
   (`Object type without properties is not assignable to object with defined properties`), a
   field the target requires may not be optional in the source (`Field "F" is required in
@@ -13448,7 +13537,10 @@ list.zip(a, b)                       : (list, list) → list
 ```
 
 > `list.slice`: `end` is exclusive.
-> `list.sort`: requires a homogeneous list of `int`, `double`, or `string`.
+> `list.sort`: ascending order of a list that declares its elements as `int`, `double`, `string`
+> (text, `uuid`, enumerated text) or one of `date` / `date-time`, none of them nullable. Any other
+> element is refused: `Function 'list.sort' cannot order a list of T`. A `decimal` is text, so
+> sort by `double(...)` values instead.
 > `list.set`: returns a new list with the element at `index` replaced by `value`.
 
 ###### 4.4.5 `list` — Higher-Order Functions
@@ -13490,6 +13582,8 @@ object.set(m, key, value)  : (object, string, any) → object
 object.from_list(l, keyFn)  : (list, (any) → string) → object
 ```
 
+> On an object literal, `set`, `merge` and `delete` answer the literal with those keys written or
+> dropped, so a new key is declared from then on; a key known only at run time makes it a free-form object.
 > `object.set`: returns a new object with `key` set to `value`. Does not mutate the original. If key exists, it is replaced; if not, it is added.
 > `object.from_list`: creates an object from a list using keyFn to extract the key from each element.
 
@@ -13500,7 +13594,11 @@ json.marshal(value) : (any) → string
 json.unmarshal(s)   : (string) → unknown
 ```
 
-> `json.marshal`: serializes any value to a JSON string.
+> `json.marshal`: serializes any value to a JSON string. A value that holds a `format: file` is
+> rejected, as it is in `string(value)` and in an HTTP body sent as JSON: write
+> `bytes.to_base64(file.data(doc))` instead.
+> A value held as `any` is written by the form of its own type; a `date` held as `any` may be
+> written as the instant of its midnight, so declare the field where the day alone matters.
 > `json.unmarshal`: parses a JSON string. Returns `unknown` — specify type in assign entry for type safety, otherwise runtime error on type mismatch.
 
 ###### 4.4.8 `b64`
@@ -14727,7 +14825,7 @@ source: |-
   type TrackMarkets = Record<number, string[]>;
 
   interface Input {
-    tracks: Record<string, unknown>;
+    tracks: { [key: string]: any; };
   }
 
   interface MarketLookup {
@@ -14736,8 +14834,8 @@ source: |-
   }
 
   interface Output {
-    globalResults: Array<Record<string, unknown>>;
-    markets: Array<Record<string, unknown>>;
+    globalResults: Array<{ [key: string]: any; }>;
+    markets: Array<{ [key: string]: any; }>;
   }
 
   function arrayDiff(a: number[], b: number[]): number[] {
@@ -15663,6 +15761,9 @@ Swift:
 Int64(scope.s.unicodeScalars.count)
 ```
 
+#### Rules the validators hold it to
+- Refused with "Cannot pass an optional value to 'text.len': input.nick is declared as string but may be left out, and parameter 'value' needs a value that is always there — wrap it in default(value, fallback) to provide a non-null fallback: default(input.nick, "").": A function reads its arguments, so one that may be absent is coalesced first: `${text.len(default(input.nick, ""))}`. Wrap the argument, not the call. The conversions `int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and `type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` is such a value too, the headers a security scheme brings among them.
+
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
 From shared/dsl/project-showcase/graphs/backend/api-gateway.yaml at DslSyntaxShowcase.steps.5.action.entries.0:
@@ -16400,7 +16501,7 @@ value: ${list.reverse(myList)}
 A system function of the expression language: its call form and its result. What it does: a new list in ascending order; the elements are all `int`, all `double` or all `string`.
 
 #### Facts
-A call the validator accepts: `${list.sort(list)}` (where list: list), of type list.
+A call the validator accepts: `${list.sort(list)}` (where list: list<int>), of type list<int>.
 The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 
 #### Fields
@@ -16416,6 +16517,9 @@ Swift:
 ```
 scope.xs.sorted()
 ```
+
+#### Rules the validators hold it to
+- Refused with "Function 'list.sort' cannot order a list of boolean: it orders elements declared as integer, number or string, dates and date-times included, that are always there — map them to one of these types first: list.sort(list.map(input.flags, (x) => ...)).": Give absent elements a value first (`list.map(xs, (x) => default(x, 0))`), or map a list of objects to the one field to order.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -16979,9 +17083,18 @@ ${json.marshal(counts)}
 ```
 Swift:
 ```
-Runtime.jsonMarshal(scope.counts)
+((
+    Runtime.jsonWire(scope.counts) as? [String: Any]
+).map { x1 in
+    "{" + x1.keys.sorted(by: Runtime.textPrecedes).map { x2 in
+        Runtime.jsonStringText(x2) + ":" +
+            ((x1[x2] as? NSNumber).map {
+                String($0.int64Value)
+            } ?? "null")
+    }.joined(separator: ",") + "}"
+} ?? "null")
 ```
-Runtime helpers: jsonMarshal, logError, textCompare
+Runtime helpers: jsonStringText, jsonWire, logError, textCompare
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -18070,8 +18183,8 @@ Runtime helpers: logError
 
 - `screen-kit-key-not-allowed`, refused with ""padding" is not allowed": Write only the fields the strict schema declares at each place: platform, driver and stores are version fields, a prop goes under `props`, a layout field under `layout`.
 - `screen-kit-document-object`, refused with "A component must be an object": A screen, component, template or theme settings document is one JSON object whose `kind` is one of the kinds the schema lists.
-- `screen-kit-name-invalid`, refused with "Name "Screens" is a namespace of the emitted package and cannot be used": A screen or component name is non-empty, made of A–Z, a–z, 0–9, `-` and `_`, and is never a reserved word of a target language, `Screens`, `Components`, `CustomComponents`, `Elements`, a runtime symbol (`Host`, `SkSize`, `Color`) or the payload type an element of the graph is entered as; element kinds (`Button`, `Row`) are fine.
-- `screen-kit-name-taken`, refused with "Name "Login" is already used by another screen": A screen or component name is unique in its namespace in any letter case: a new one gets a new name; an existing one is replaced by writing it under its own name.
+- `screen-kit-name-invalid`, refused with "Name "Screens" is a namespace of the emitted package and cannot be used": A screen, component or template name is an identifier: a letter, then letters, digits and `_` (a dash is refused; PascalCase is the style, not a rule), and is never a reserved word of a target language, `Screens`, `Components`, `CustomComponents`, `Elements`, a runtime symbol (`Host`, `SkSize`, `Color`) or the payload type an element of the graph is entered as; element kinds (`Button`, `Row`) are fine.
+- `screen-kit-name-taken`, refused with "Name "Login" is already used by another screen": A screen, component, template or store name is unique in its namespace in any letter case and with any separators: a new one gets a new name; an existing one is replaced by writing it under its own name.
 - `screen-kit-graph-empty`, refused with "No nodes found in the graph. Please add some nodes and try again.": A ScreenKit graph holds at least one screen; the first screen of a new graph is written before anything is validated against the graph.
 - `screen-kit-text-slot`, refused with "Expected a quoted string such as "Hello" or a ${...} expression": A text slot is a JSON string inside the string, `'"Hello"'`, or a `${…}` expression.
 - `screen-kit-scalar-slot`, refused with "Expected true, false or a ${...} expression": A number, integer or flag slot is bare inside the string, `'16'`, `'true'`; a negative number is `'${-1}'`.

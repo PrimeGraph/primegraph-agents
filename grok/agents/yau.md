@@ -276,22 +276,57 @@ same two facts as "allow password sign-up" and the inverse "enable email link si
 tenant read on Python reports no `anonymousSignInEnabled` and no `testPhoneNumbers`, and no
 config is reported outside TypeScript, so read those with `default(...)`.
 
-##### Methods that are declared but available NOWHERE
+##### Field transforms and batched writes
 
-Two admin methods carry a full signature and have NO emitter in any language:
+`createDocument`, `setDocument` and `updateDocument` take the field transforms of the write in
+`transforms`, plain data the emitted code turns into the SDK values (`FieldValue.*` in
+TypeScript, `firestore.SERVER_TIMESTAMP` / `Increment` / `ArrayUnion` / `ArrayRemove` /
+`DELETE_FIELD` / `Vector` in Python, `firestore.ServerTimestamp` / `Increment` / `ArrayUnion` /
+`ArrayRemove` / `Delete` / `Vector64` in Go) at the call. It maps a field path to one transform:
+`"serverTimestamp"`, `"delete"`, `{ "increment": <number> }`, `{ "arrayUnion": [...] }`,
+`{ "arrayRemove": [...] }`, `{ "vector": [<numbers>] }`,
+`{ "geoPoint": { "latitude": <number>, "longitude": <number> } }` or
+`{ "reference": "<document path>" }` (never an empty path). The map and each transform are written
+out in the step; the values inside may be expressions. A transformed field is not also written
+in `data` (on an update, neither is a field above or below it); `delete` needs `updateDocument`
+or `setDocument` with `"merge": true`, never `createDocument`; a set with `mergeFields` lists
+every transformed field. All eight run on TypeScript, Python and Go.
 
-| Method | Write this instead |
-|--------|--------------------|
-| `firestore.batchWrite` | `firestore.runTransaction` with a body block, or the writes issued one at a time |
-| `functions.deleteTask` | Nothing — a queued Cloud Task cannot be withdrawn from the DSL; make the task itself check whether its work is still wanted |
+`batchWrite` commits a list of operations written out in the step, each
+`{ "op": "set" | "update" | "delete", "path", "data", "merge", "transforms" }`: `data` is
+required on a set or update and refused on a delete, `merge` is taken by a set only, and
+`transforms` follows the rules above and is refused on a delete. The batch is atomic on
+TypeScript, Python and Go: Go writes it inside one transaction of its SDK, whose `WriteBatch` is
+deprecated. A transaction answers no write times, so the call answers nothing on any platform.
+A batch whose writes depend on a read is a `runTransaction`.
 
-Calling either is rejected the same way an unsupported-language call is:
-`firebase.<resource>.<method> is not available on <language>`. The client side has
-far more of these — forty-three, including the whole Firestore sentinel family
-(`arrayUnion`, `increment`, `serverTimestamp`, `deleteField`), `writeBatch`,
-`collectionGroup`, `getAggregateFromServer`, and every `getFirestore` /
-`getDatabase` / `getStorage` / `initializeAuth` handle getter — so do not carry a
-frontend habit across.
+##### Firestore values in the DSL
+
+No SDK value class enters a declared DSL value. Every read (`getDocument`, `getDocuments`, the
+queries, the transaction reads) hands the document over in plain form at every position its
+declared type gives, the same in TypeScript, Python and Go:
+
+| Stored in Firestore | Read into the DSL as | Written from |
+|---------------------|----------------------|--------------|
+| Timestamp | a `date-time` | a `date-time` value |
+| Timestamp at UTC midnight | a `date` (the day of that instant) | a `date` value |
+| Bytes | a `format: binary` value | a `format: binary` value |
+| GeoPoint | `{ "latitude": <number>, "longitude": <number> }` | `{ "geoPoint": { "latitude": <number>, "longitude": <number> } }` in `transforms` |
+| Reference | the path of its document, `"users/alice"` | `{ "reference": "<document path>" }` in `transforms` |
+| Vector | a list of numbers | `{ "vector": [<numbers>] }` in `transforms` |
+
+Declare a model field by that plain form: an object with the two number properties for a point,
+a string for a reference, a list of numbers for a vector. The conversion follows the declared type,
+position by position, decided when the graph is compiled: a position declared `date-time`, `date`
+or `format: binary` is stored as the Firestore type whatever carries it (a model, a block-local
+shape or a literal map), and a read gives back the plain form at every position declared in it. A
+position declared `{}` (any) is never converted: a read hands over whatever the SDK holds there, so
+bind `AppModelType` for the data whose values you read. An optional field that holds no value is
+left out of the written document. A point, a reference and a vector are written only through
+`transforms`; in `data` an object with `latitude` and `longitude` stays a map and a path stays
+text. A query filter written out in the step takes the form a write of its value's type stores, so
+a filter on a `date`, `date-time` or `binary` field compares against what the write stored; a
+filter list given as a value is passed as it is.
 
 #### Common patterns
 
@@ -302,9 +337,12 @@ frontend habit across.
 
 A user record's times (`metadata.creationTime`, `metadata.lastSignInTime`,
 `metadata.lastRefreshTime`, `tokensValidAfterTime`, an enrolled factor's `enrollmentTime`)
-are date-time instants, absent when the event never happened. On Python the record's
-`multiFactor.enrolledFactors` is always empty: firebase-admin-python returns no
-second-factor data.
+are date-time instants, absent when the event never happened. On Python the record has no
+`multiFactor`: firebase-admin-python returns no second-factor data. Every text the account
+does not have (`email`, `displayName`, ...) is absent, never an empty text.
+
+`auth.updateUser` clears `displayName`, `photoURL` or `phoneNumber` when the property is
+null; a property left out stays as it is.
 
 **Firestore document read** — fetch a single document by path:
 ```json
@@ -354,8 +392,14 @@ second-factor data.
   non-empty CloudEvent field "F"`.
 - A Realtime Database node holds any JSON value — an object, an array, a string, a number, a
   boolean or null: `database.set` and `database.push` take `value` as such, and an untyped
-  snapshot answers its `value` as such. `database.update` takes the `updates` object of the
+  snapshot answers its `value` as such. `database.set` of null deletes the node; on Python
+  `database.push` takes no null. `database.update` takes the `updates` object of the
   children it writes.
+- On Go and Python `database.query` needs `orderBy` or `orderByChild` with a limit or a bound,
+  and a bound cannot be null.
+- `storage.getSignedUrl` takes `expires` as a date-time.
+- Each item of the `identifiers` of `auth.getUsers` names a user in one way: `{ uid }`,
+  `{ email }`, `{ phoneNumber }` or `{ providerId, providerUid }`.
 - `auth.verifyIdToken` and `auth.verifySessionCookie` answer the decoded token as the SDK
   delivers it: the registered claims (`uid`, `sub`, `aud`, `iss`, `iat`, `exp`, `auth_time`), the
   profile claims the token carries, the `firebase` sign-in block, and every custom claim set with
@@ -420,7 +464,7 @@ Common to both transaction dispatchers:
   - `body` MUST be a local block ref `#/BlockName` — cross-graph refs are not allowed.
   - The body block's `output` must be NON-VOID — it IS the new value written at `path`, so a
     void body is rejected with `RTDB transaction body must declare a non-void output (the new
-    value type).`
+    value type).` On Python it must not be nullable either: the SDK refuses a None answer.
   - The body block's `output` is the value type at `path` (SDK contract: new value type matches current value type). `snapshot.val` on the result is automatically typed from `body.output` — do not bind explicit generics.
   - When `ctxName` is provided, the validator injects a variable of that name into scope at the call site, holding an object `{ currentData: <body.output> | null }` — `currentData` is null when the node holds no data yet, which every SDK hands the update function on a first write. Use `<ctxName>.currentData` as `payload` to feed the current value into the body; its `input` must then declare `nullable: true`, and the body reads it through `default()` (e.g. `default(input.count, 0) + 1`) — a body input that does not admit null is rejected. The body's `input` can be any shape — `payload` is matched against it (object-literal payloads spread field-by-field; expression payloads must resolve to a value assignable to `body.input`). The chosen name must not collide with any variable already in scope.
   - The body re-runs on conflict; do not call side-effecting extension methods (`httpsCallable`, `messaging.send`, `firestore.setDocument`, etc.) from inside an RTDB body — they will fire multiple times on retry.
@@ -537,7 +581,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ uid?: string; email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; password?: string; disabled?: boolean; multiFactor?: { enrolledFactors: { displayName?: string; factorId: string; phoneNumber: string }[] }; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ uid?: string; email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled?: boolean; metadata?: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData?: { uid?: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId?: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors?: { uid?: string; displayName?: string; factorId?: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; emailVerified: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled: boolean; metadata: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData: { uid: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors: { uid: string; displayName?: string; factorId: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -570,7 +614,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ uid: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ uid?: string; email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled?: boolean; metadata?: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData?: { uid?: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId?: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors?: { uid?: string; displayName?: string; factorId?: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; emailVerified: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled: boolean; metadata: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData: { uid: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors: { uid: string; displayName?: string; factorId: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -601,7 +645,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ email: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ uid?: string; email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled?: boolean; metadata?: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData?: { uid?: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId?: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors?: { uid?: string; displayName?: string; factorId?: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; emailVerified: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled: boolean; metadata: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData: { uid: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors: { uid: string; displayName?: string; factorId: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -632,7 +676,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ phoneNumber: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ uid?: string; email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled?: boolean; metadata?: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData?: { uid?: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId?: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors?: { uid?: string; displayName?: string; factorId?: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; emailVerified: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled: boolean; metadata: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData: { uid: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors: { uid: string; displayName?: string; factorId: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -663,7 +707,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ providerId: string; uid: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ uid?: string; email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled?: boolean; metadata?: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData?: { uid?: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId?: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors?: { uid?: string; displayName?: string; factorId?: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; emailVerified: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled: boolean; metadata: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData: { uid: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors: { uid: string; displayName?: string; factorId: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -693,8 +737,8 @@ An extension method on the backend, called as `firebase.auth.getUsers`.
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ identifiers: { uid?: string; email?: string; phoneNumber?: string; providerId?: string; providerUid?: string }[]; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ users: { uid?: string; email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled?: boolean; metadata?: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData?: { uid?: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId?: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors?: { uid?: string; displayName?: string; factorId?: string; enrollmentTime?: string; phoneNumber?: string }[] } }[]; notFound: { uid?: string; email?: string; phoneNumber?: string; providerId?: string; providerUid?: string }[] }"}
+Input: {"kind":"inline","preview":"{ identifiers: {…}[]; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
+Output: {"kind":"inline","preview":"{ users: { uid: string; email?: string; emailVerified: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled: boolean; metadata: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData: { uid: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors: { uid: string; displayName?: string; factorId: string; enrollmentTime?: string; phoneNumber?: string }[] } }[]; notFound: {…}[] }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -727,7 +771,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ maxResults?: integer; pageToken?: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ users: { uid?: string; email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled?: boolean; metadata?: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData?: { uid?: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId?: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors?: { uid?: string; displayName?: string; factorId?: string; enrollmentTime?: string; phoneNumber?: string }[] } }[]; pageToken?: string }"}
+Output: {"kind":"inline","preview":"{ users: { uid: string; email?: string; emailVerified: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled: boolean; metadata: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData: { uid: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors: { uid: string; displayName?: string; factorId: string; enrollmentTime?: string; phoneNumber?: string }[] } }[]; pageToken?: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -788,7 +832,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ uids: string[]; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ successCount: integer; failureCount: integer; errors: { index?: integer; error?: { message?: string } }[] }"}
+Output: {"kind":"inline","preview":"{ successCount: integer; failureCount: integer; errors: { index: integer; error: { message: string } }[] }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -818,8 +862,8 @@ An extension method on the backend, called as `firebase.auth.updateUser`.
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ uid: string; properties?: { email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; password?: string; disabled?: boolean }; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ uid?: string; email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled?: boolean; metadata?: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData?: { uid?: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId?: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors?: { uid?: string; displayName?: string; factorId?: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
+Input: {"kind":"inline","preview":"{ uid: string; properties?: { email?: string; emailVerified?: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; password?: string; disabled?: boolean; multiFactor?: { enrolledFactors: { uid?: string; displayName?: string; enrollmentTime?: string; factorId: string; phoneNumber: string }[] }; providerToLink?: { uid?: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId?: string }; providersToUnlink?: string[] }; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
+Output: {"kind":"inline","preview":"{ uid: string; email?: string; emailVerified: boolean; displayName?: string; photoURL?: string; phoneNumber?: string; disabled: boolean; metadata: { creationTime?: string; lastSignInTime?: string; lastRefreshTime?: string }; providerData: { uid: string; displayName?: string; email?: string; phoneNumber?: string; photoURL?: string; providerId: string }[]; passwordHash?: string; passwordSalt?: string; customClaims?: {  }; tenantId?: string; tokensValidAfterTime?: string; multiFactor?: { enrolledFactors: { uid: string; displayName?: string; factorId: string; enrollmentTime?: string; phoneNumber?: string }[] } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -941,7 +985,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ idToken: string; checkRevoked?: boolean; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ uid?: string; sub?: string; aud?: string; iss?: string; iat?: integer; exp?: integer; auth_time?: integer; email?: string; email_verified?: boolean; phone_number?: string; picture?: string; firebase?: { identities?: {  }; sign_in_provider?: string; sign_in_second_factor?: string; second_factor_identifier?: string; tenant?: string } }"}
+Output: {"kind":"inline","preview":"{ uid: string; sub: string; aud: string; iss: string; iat: integer; exp: integer; auth_time: integer; email?: string; email_verified?: boolean; phone_number?: string; picture?: string; firebase: { identities: {  }; sign_in_provider: string; sign_in_second_factor?: string; second_factor_identifier?: string; tenant?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1003,7 +1047,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ sessionCookie: string; checkRevoked?: boolean; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ uid?: string; sub?: string; aud?: string; iss?: string; iat?: integer; exp?: integer; auth_time?: integer; email?: string; email_verified?: boolean; phone_number?: string; picture?: string; firebase?: { identities?: {  }; sign_in_provider?: string; sign_in_second_factor?: string; second_factor_identifier?: string; tenant?: string } }"}
+Output: {"kind":"inline","preview":"{ uid: string; sub: string; aud: string; iss: string; iat: integer; exp: integer; auth_time: integer; email?: string; email_verified?: boolean; phone_number?: string; picture?: string; firebase: { identities: {  }; sign_in_provider: string; sign_in_second_factor?: string; second_factor_identifier?: string; tenant?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -1195,7 +1239,7 @@ An extension method on the backend, called as `firebase.firestore.createDocument
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; data: AppModelType; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
+Input: {"kind":"inline","preview":"{ path: string; data: AppModelType; transforms?: object; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
 Output: {"kind":"inline","preview":"{ writeTime: string }"}
 Generic AppModelType: null
 Generic DbModelType: {"kind":"inline","preview":"object"}
@@ -1227,7 +1271,7 @@ An extension method on the backend, called as `firebase.firestore.setDocument`.
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; data: AppModelType; merge?: boolean; mergeFields?: string[]; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
+Input: {"kind":"inline","preview":"{ path: string; data: AppModelType; merge?: boolean; mergeFields?: string[]; transforms?: object; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
 Output: {"kind":"inline","preview":"{ writeTime: string }"}
 Generic AppModelType: null
 Generic DbModelType: {"kind":"inline","preview":"object"}
@@ -1259,7 +1303,7 @@ An extension method on the backend, called as `firebase.firestore.updateDocument
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; data: AppModelType; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
+Input: {"kind":"inline","preview":"{ path: string; data: AppModelType; transforms?: object; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
 Output: {"kind":"inline","preview":"{ writeTime: string }"}
 Generic AppModelType: null
 Generic DbModelType: {"kind":"inline","preview":"object"}
@@ -1412,6 +1456,39 @@ kind: call
 call: firebase.firestore.listCollections
 input: '${{ "parentPath": "orders/" + input.orderId }}'
 result: orderSubcollections
+```
+
+### extensionMethod backend:firebase.firestore.batchWrite
+An extension method on the backend, called as `firebase.firestore.batchWrite`.
+
+#### Facts
+Languages: every language of the target.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ operations: { op: string; path: string; data?: {  }; merge?: boolean; transforms?: object }[]; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: backend, Go.
+Refused: Backend kind "null" supports only [], got "Go"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-firebase-admin-go.yaml at FirebaseAdminFirestore.steps.10.action:
+```yaml
+kind: call
+call: firebase.firestore.batchWrite
+input: >-
+  ${{ "operations": [{ "op": "set", "path": "customers/" + input.customerId, "data": { "lastSku":
+  input.sku }, "merge": true }, { "op": "update", "path": "orders/" + input.orderId, "data": {
+  "status": "batched" } }, { "op": "delete", "path": "drafts/" + input.otherOrderId }] }}
 ```
 
 ### extensionMethod backend:firebase.firestore.runTransaction
@@ -1872,7 +1949,7 @@ An extension method on the backend, called as `firebase.database.set`.
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ path: string; value: {…}; priority?: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
+Input: {"kind":"inline","preview":"{ path: string; value: {…}; priority?: string | number; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
 Output: {"kind":"void"}
 
 #### What it compiles into
@@ -2057,8 +2134,8 @@ An extension method on the backend, called as `firebase.storage.uploadFile`.
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ filePath: string; data: string; contentType?: string; metadata?: {  }; bucket?: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ name: string; size: integer; contentType: string; md5Hash: string }"}
+Input: {"kind":"inline","preview":"{ filePath: string; data: string; contentType?: string; metadata?: object; bucket?: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
+Output: {"kind":"inline","preview":"{ name: string; size: integer; contentType?: string; md5Hash?: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -2216,7 +2293,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ filePath: string; bucket?: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ name: string; size: integer; contentType: string; updated: string; generation: string }"}
+Output: {"kind":"inline","preview":"{ name: string; size: integer; contentType?: string; updated: string; generation: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -2246,7 +2323,7 @@ An extension method on the backend, called as `firebase.storage.setFileMetadata`
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ filePath: string; metadata: {  }; bucket?: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
+Input: {"kind":"inline","preview":"{ filePath: string; metadata: object; bucket?: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
 Output: {"kind":"inline","preview":"{ metadata: {  } }"}
 
 #### What it compiles into
@@ -2440,7 +2517,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ messages: {…}[]; dryRun?: boolean; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ successCount: integer; failureCount: integer; responses: { success?: boolean; messageId?: string }[] }"}
+Output: {"kind":"inline","preview":"{ successCount: integer; failureCount: integer; responses: { success: boolean; messageId?: string }[] }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -2471,7 +2548,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ message: { data?: object; notification?: { title?: string; body?: string; imageUrl?: string }; android?: { collapseKey?: string; priority?: string; ttl?: integer; restrictedPackageName?: string; data?: object; notification?: { title?: string; body?: string; icon?: string; color?: string; sound?: string; tag?: string; imageUrl?: string; clickAction?: string; bodyLocKey?: string; bodyLocArgs?: string[]; titleLocKey?: string; titleLocArgs?: string[]; channelId?: string; ticker?: string; sticky?: boolean; eventTimestamp?: string; localOnly?: boolean; priority?: string; vibrateTimingsMillis?: integer[]; defaultVibrateTimings?: boolean; defaultSound?: boolean; lightSettings?: { color: string; lightOnDurationMillis: integer; lightOffDurationMillis: integer }; defaultLightSettings?: boolean; visibility?: string; notificationCount?: integer; proxy?: string }; fcmOptions?: { analyticsLabel?: string }; directBootOk?: boolean; bandwidthConstrainedOk?: boolean; restrictedSatelliteOk?: boolean }; webpush?: { headers?: object; data?: object; notification?: { title?: string; actions?: { action: string; icon?: string; title: string }[]; badge?: string; body?: string; dir?: string; icon?: string; image?: string; lang?: string; renotify?: boolean; requireInteraction?: boolean; silent?: boolean; tag?: string; timestamp?: integer; vibrate?: {…} }; fcmOptions?: { link?: string } }; apns?: { liveActivityToken?: string; headers?: object; payload?: { aps: { alert?: {…}; badge?: integer; sound?: {…}; contentAvailable?: boolean; mutableContent?: boolean; category?: string; threadId?: string } }; fcmOptions?: { analyticsLabel?: string; imageUrl?: string } }; fcmOptions?: { analyticsLabel?: string }; fids: string[] }; dryRun?: boolean; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ successCount: integer; failureCount: integer; responses: { success?: boolean; messageId?: string }[] }"}
+Output: {"kind":"inline","preview":"{ successCount: integer; failureCount: integer; responses: { success: boolean; messageId?: string }[] }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -2504,7 +2581,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ tokens: string[]; topic: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ successCount: integer; failureCount: integer; errors: { index?: integer; error?: {  } }[] }"}
+Output: {"kind":"inline","preview":"{ successCount: integer; failureCount: integer; errors: { index: integer; error: { reason: string } }[] }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
@@ -2535,7 +2612,7 @@ Languages: every language of the target.
 
 #### Fields
 Input: {"kind":"inline","preview":"{ tokens: string[]; topic: string; config?: { credential?: string; projectId?: string; databaseURL?: string; storageBucket?: string; serviceAccountId?: string; appName?: string } }"}
-Output: {"kind":"inline","preview":"{ successCount: integer; failureCount: integer; errors: { index?: integer; error?: {  } }[] }"}
+Output: {"kind":"inline","preview":"{ successCount: integer; failureCount: integer; errors: { index: integer; error: { reason: string } }[] }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.

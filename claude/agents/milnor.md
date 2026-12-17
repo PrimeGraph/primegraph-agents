@@ -3,10 +3,10 @@ name: milnor
 description: "Milnor: the developer of a ios frontend (Swift) graph: its blocks, transports and programs"
 model: claude-opus-5-5
 skills:
-  - knowledge-expression-rules-41093d9d
-  - knowledge-every-function-of-the-expression-languag-c980cb47
-  - knowledge-every-event-of-the-firebase-client-trans-da86fdce
-  - knowledge-every-event-of-the-supabase-client-trans-9b0a64ac
+  - knowledge-expression-rules-56238785
+  - knowledge-every-function-of-the-expression-languag-5b334d93
+  - knowledge-every-event-of-the-firebase-client-trans-818799ee
+  - knowledge-every-event-of-the-supabase-client-trans-bcf277a2
 ---
 
 ## Boundary
@@ -62,7 +62,7 @@ The client's explicit choice always wins over the default: a client who names an
 
 Inside a cloud the parts have to fit each other, and the dispatchers of the client SDK decide how a backend function is declared. These are read from the extension registry of the product:
 - Firebase, a client calling this project's own backend: `firebase.functions.httpsCallable` reaches only `httpsOnCall` events of a `firebase-functions` transport.
-- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
+- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport; `firebase.functions.deleteTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
 - Supabase, a client calling this project's own backend: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport; `supabase.functions.invokeStream` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Supabase, the backend calling its own functions: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Convex, a client calling this project's own backend: `convex.functions.query` reaches only `query` events of a `convex-functions` transport; `convex.functions.mutation` reaches only `mutation` events of a `convex-functions` transport; `convex.functions.action` reaches only `action` events of a `convex-functions` transport.
@@ -95,7 +95,7 @@ A block is `{"kind": "block", "doc": "...", "input": <TypeRef>, "output": <TypeR
 
 ## Variable scope
 
-- Every identifier a step introduces (a variable, a loop value or index, a `catch` error name, a `result` binding) starts with a letter and continues with letters, digits, `_` or `-` (`^[A-Za-z][A-Za-z0-9_-]*$`), and is not a reserved identifier of the target languages (`Error`, `Result`, `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State` and several hundred more: qualify with the domain instead).
+- Every identifier a step introduces (a variable, a loop value or index, a `catch` error name, a `result` binding, a response variable) starts with a letter and continues with letters, digits or `_`, never a hyphen (`^[A-Za-z][A-Za-z0-9_]*$`), and is not a reserved identifier of the target languages (`Error`, `Result`, `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State` and several hundred more: qualify with the domain instead).
 - `input` is always in scope, typed by the block input. `env` is always in scope and is not a variable: `env.NAME` is a non-optional `string`, `""` when unset.
 - Scope is block-level and strictly sequential: a variable declared by step N is visible to the steps after it. The `result` fields of `call`, `callback` and `http` declare a variable too.
 - A `for` value and index live only in its body, a `catch` error name only in the catch steps.
@@ -415,8 +415,8 @@ server and refused by another. These are the patterns:
 | `uuid` | `^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$` | 8-4-4-4-12 hex in EITHER case; rejects braces, a `urn:uuid:` prefix and unhyphenated forms |
 | `date` | `^\d{4}-\d{2}-\d{2}$` | shape only — a day number no calendar has is caught by the parser, not here |
 | `date-time` | `^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]\|[+-]\d{2}:\d{2})$` | the ZONE IS REQUIRED — a zoneless timestamp names no instant and is rejected; the separator and the zulu marker are accepted in either case; the fractional second is optional and any width |
-| `binary` | `^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==\|[A-Za-z0-9+/]{3}=)?$` | standard base64 WITH padding, length a multiple of four; the empty string matches (it encodes no bytes) |
-| `byte` | same as `binary` | same |
+| `binary` | `^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==\|[A-Za-z0-9+/]{3}=)?$` | standard base64 WITH padding, length a multiple of four; the empty string matches (it encodes no bytes). This is the wire text: in code a `binary` value is bytes |
+| `byte` | same as `binary` | same; in code a `byte` value stays this base64 text, a string |
 | `email` | `^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)*\.[A-Za-z]{2,}$` | a local part, `@`, a dotted host with a final label of two letters or more — shape only, on purpose |
 | `uri` | `^[A-Za-z][A-Za-z0-9+.-]*:\S+$` | ANY absolute URI: a scheme, `:`, a non-empty remainder |
 | `url` | `^https?://\S+$` | the narrower of the two — `http` or `https` only |
@@ -444,7 +444,8 @@ and rejects the empty text. Each format's zero is the format's own placeholder:
 | `email` | `zero@example.invalid` |
 | `uri` | `https://example.invalid` |
 | `url` | `https://example.invalid` |
-| `binary` / `byte` | `""` — the empty base64 text, which already passes the pattern |
+| `byte` | `""` — the empty base64 text, which already passes the pattern |
+| `binary` | no bytes, written on the wire as the empty base64 text `""` |
 
 `.invalid` is the top-level name reserved to never resolve, so neither
 placeholder can reach a mailbox or a host. The instant zero is the epoch and
@@ -517,6 +518,15 @@ graph validation then requires it to match the declared `type`.
 - Exactly **one** of `allOf`, `anyOf`, `oneOf` may appear on a node. Combining
   two of them is rejected.
 - Each of them must contain at least one member.
+- A member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map
+  (`additionalProperties`) or any other schema that is neither a scalar nor an
+  object with properties is refused, because no generated package can name it:
+  `branch <i> of oneOf is an inline array, which a union cannot declare: declare
+  the array as a named schema and refer to it with $ref` (zero-based `<i>`;
+  `an inline map` / `the map`, `an inline schema that is neither a scalar nor an
+  object with properties` / `the branch` for the other two). Declare the member
+  as a schema of its own and refer to it with `$ref`.
 - `allOf` chains may not form a cycle: a schema that reaches itself through
   `allOf` members is rejected for the whole graph.
 - `not` may not be combined with `$ref`, nor with `type` at the same level.
@@ -616,6 +626,9 @@ never include them in any payload.
 - Names are compared after normalisation to PascalCase (every non-alphanumeric
   run becomes a word boundary), so `user-profile` and `UserProfile` normalise to
   the same `UserProfile` and collide as duplicates.
+- Names may also not differ only by letter case or separators: `AbTest` beside `ABTest`,
+  or `UserId` beside `user_ID`, would emit onto one file (`ab_test.py`, or `AbTest.ts` and
+  `ABTest.ts` on a case-insensitive file system) and are rejected at publish.
 - A name may not equal the namespace of an imported package — that package's
   name with the `Models` suffix appended.
 
@@ -632,7 +645,7 @@ rather than shortening: `PaymentError`, not `Error`; `PaymentAttemptState`,
 not `State`. The validator names the offending identifier when it rejects one.
 The names of the files and runtime symbols the compiler emits beside the
 models are reserved too — `Index`, `Utils`, `Validation`, `Serialization`,
-`Validators`, `Runtime`, `Schema`, `Input`, `Output` and the like — compared
+`Validators`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output` and the like — compared
 ignoring case, `-` and `_`.
 
 ##### Reserved endings
@@ -649,10 +662,11 @@ word you need: `UserCollection` rather than `UserModels`.
 #### Identity
 - A block is identified by its globally unique `name` (PascalCase).
 - Allowed characters: A-Z, a-z, 0-9, hyphen (-), underscore (_). Pattern: /^[A-Za-z0-9_-]+$/ — a DOT is **not** accepted inside a name. The `#/`-reference pattern tolerates one for historical reasons, but a name containing a dot is rejected with `Must contain only letters, digits, underscores, hyphens`.
-- Cannot be empty. A leading digit is not rejected for a block, program or transport name, but a STEP name must start with a letter and a Models graph node name must too — keep every name letter-initial so one convention covers all three.
+- Cannot be empty. A block, program or transport name is an identifier: a letter, then letters, digits and `_` (`Checkout`, not `Check-out` or `1Checkout`), rejected otherwise with `Name "X" must start with a letter and hold only letters, digits and underscores`; PascalCase is the convention, not a requirement. A STEP name must start with a letter.
 - At most **48 characters**. The cap exists because deployed function names are built from these names and must stay under the platform's 63-character limit.
 - The name must not collide with any block, program, transport, transport event, or step anywhere in the graph — all of these are stored as independent nodes in the same flat collection.
-- Reserved names are a LARGE set — several hundred identifiers that become type names or keywords in the five target languages and the runtime, plus `frontend`, `backend`, and (backend graphs only) `functions`. Among them: `Error`, `Response`, `Request`, `Result`, `Data`, `Type`, `Any`, `Object`, `String`, `Number`, `Boolean`, `Array`, `Map`, `Set`, `List`, `File`, `Date`, `Function`, `Class`, `Interface`, `Enum`, `Transport`, `Event`, `State`. Treat the list as unknowable and qualify with the domain rather than shortening: `UserError`, not `Error`. The validator names the offending identifier when it rejects one. The names of the files and runtime symbols the compiler emits beside a block, program or transport are reserved too — `Index`, `Utils`, `Runtime`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and the like — compared ignoring case, `-` and `_`.
+- Two block, program or transport names may not differ only by letter case or separators (`SendInvoice` beside `send-invoice`): they emit onto one file. An event or a step may still take the name of its block in another case (`sendInvoice` for the block `SendInvoice`).
+- Reserved names are a LARGE set — several hundred identifiers that become type names or keywords in the five target languages and the runtime, plus `frontend`, `backend`, and (backend graphs only) `functions`. Among them: `Error`, `Response`, `Request`, `Result`, `Data`, `Type`, `Any`, `Object`, `String`, `Number`, `Boolean`, `Array`, `Map`, `Set`, `List`, `File`, `Date`, `Function`, `Class`, `Interface`, `Enum`, `Transport`, `Event`, `State`. Treat the list as unknowable and qualify with the domain rather than shortening: `UserError`, not `Error`. The validator names the offending identifier when it rejects one. The names of the files and runtime symbols the compiler emits beside a block, program or transport are reserved too — `Index`, `Utils`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and the like — compared ignoring case, `-` and `_`.
 - A name may not equal the namespace of an imported package — that dependency's package name with `Models`, `Backend` or `Frontend` appended. The reserved *ending* rule itself is enforced on Models graph node names; on a block, program or transport name an ending like `…Backend` passes validation but reads as a package namespace, so avoid it anyway.
 
 #### Shape
@@ -728,7 +742,7 @@ Used in call actions and HTTP target fields:
 - Recursive calls are allowed — a block CAN call itself via "#/BlockName".
 
 #### Variable scope
-- Every identifier you introduce — a variable, a loop variable or index, a `catch` error name, a transaction `ctxName` — must START with a letter and continue with letters, digits, underscores or hyphens (`/^[A-Za-z][A-Za-z0-9_-]*$/`), and may not be one of the reserved identifiers listed under Identity.
+- Every identifier you introduce — a variable, a call `result`, a response variable, a loop variable or index, a `catch` error name, a transaction `ctxName` — must START with a letter and continue with letters, digits or underscores (`/^[A-Za-z][A-Za-z0-9_]*$/`; a hyphen would read as a minus), and may not be one of the reserved identifiers listed under Identity.
 - `input` is always available (from the block's input type).
 - `env` is always available too, and is NOT a variable: you never declare it, and `env.NAME` / `env["NAME"]` always resolve to a non-optional `string`. An unset key reads as `""`, never `null` — so `default(env.NAME, "")` is rejected, and a numeric setting must be converted (`int(env.TIMEOUT_MS)`) before it can be used as a number. A bracket key that is not a string is rejected with `env[] key must be string, got <T>`.
 - Variables are declared by `assign` actions (the entries[].name field).
@@ -962,7 +976,7 @@ Make an external HTTP request from inside a block.
     `{ "type": "oauth2", "tokenUrl": "${env.OAUTH_TOKEN_URL}", "clientId": "${env.OAUTH_CLIENT_ID}", "clientSecret": "${env.OAUTH_CLIENT_SECRET}", "scopes": ["payments:write"] }`.
   - `openIdConnect` — `{ type, openIdConnectUrl }`. The URL may not be blank (`OpenID Connect URL must not be empty`).
 - Optional: `result: string` — variable name bound to the RAW response envelope `{ status: integer, body: string, headers: object }`. `body` is the response text exactly as it arrived — it is NOT decoded and NOT validated. To read a field out of it, either declare `responses` (below) or apply `json.unmarshal` yourself.
-- Optional: `responses: Record<string, { variable: string, type: TypeRef }>` — keyed by status code as a string (`"200"`, `"404"`). Each entry binds its OWN block-scope variable to the body decoded and schema-validated against `type` for that status. This is the only way to obtain a typed body.
+- Optional: `responses: Record<string, { variable: string, type: TypeRef }>` — keyed by status code as a string (`"200"`, `"404"`). Each entry binds its OWN block-scope variable to the body decoded and schema-validated against `type` for that status. This is the only way to obtain a typed body. A response typed as bytes (`{ "type": "string", "format": "binary" }` at the root) is NOT JSON: the variable takes the body itself, which is how a file is downloaded. Bytes inside an object or a list are base64 text and are decoded. With `target` set the body is always JSON, so root bytes are base64 text there too.
 - Optional: `target: string` — `"#/EventName"` or `"<verId>.yaml#/EventName"` to enable request/response contract validation against a transport event. In a BACKEND graph both forms are accepted; in a FRONTEND graph only the external form is — a local `#/EventName` is rejected, because a frontend graph holds no HTTP endpoints of its own. The target must resolve: an unknown event, or a `<verId>` that is not a declared backend dependency, is rejected. When the endpoint is served by a backend graph of the SAME project, the target IS the link: a bare url composed over `env` with no target builds a channel nothing checks — declare the backend dependency and point the target at its event, so the url, method, parameters, body and responses below are all held against the real contract.
   Once `target` is set the whole call is checked against that endpoint's contract:
   - `url` — what it must carry depends on the transport the target belongs to:
@@ -979,7 +993,10 @@ A status that is not listed in `responses` does NOT raise: the emitted code is a
 plain `if / else if` chain over the declared statuses with no `else` arm, so an
 undeclared status leaves every `responses` variable at its default and only the
 `result` envelope carries what happened. Declare every status you care about, and
-branch on `result.status` for the rest.
+branch on `result.status` for the rest. A target endpoint's contract does not stop
+other answers either: the server can still answer a status it does not declare (a
+`500` on an unexpected failure), and a proxy or gateway in front of it can answer
+`502` or `504`. The generated code does not check for such a status.
 
 #### Versions and emit targets
 
@@ -1195,7 +1212,7 @@ action:
 ```
 Swift:
 ```
-scope.found = try await Lookup.callAsFunction(input: input)
+scope.found = try await example::Lookup.callAsFunction(input: input)
 ```
 ##### step.call (a system function as a step)
 DSL:
@@ -1500,6 +1517,7 @@ for (x1, n) in (input).enumerated() {
 #### Rules the validators hold it to
 - Refused with "Parallel for must have at least 1 step": The loop body is empty. Add the step the loop exists to run.
 - Refused with "For-in expression must be list, got string": `for.in` iterates a list. An object is not iterable — take `object.keys(...)` or `object.values(...)` first.
+- Refused with "For-in expression cannot be an optional or nullable list — wrap it in default(value, fallback) to provide a non-null fallback.": The list may be missing and a loop needs one. Say what to loop over when it is missing: `${default(input.lines, [])}`.
 
 ##### for
 The same, word for word, as under "Block rules" above.
@@ -1645,7 +1663,7 @@ try await withThrowingTaskGroup(of: Void.self) { group in
             await x1.acquire()
             defer { Task { await x1.release() } }
             // step: fetch
-            scope.last = try await Lookup.callAsFunction(input: item)
+            scope.last = try await example::Lookup.callAsFunction(input: item)
         }
     }
     for try await _ in group { }
@@ -1776,7 +1794,7 @@ case 200:
         x1.body,
         200,
         as: Output.self,
-        validate: Response200Validate
+        validate: Validators.check1
     )
 default:
     break
@@ -1819,7 +1837,7 @@ case 201:
         x1.body,
         201,
         as: Output.self,
-        validate: Response201Validate
+        validate: Validators.check1
     )
 default:
     break
@@ -1969,10 +1987,10 @@ Swift:
 ```
 do {
     // step: attempt
-    scope.result = try await Lookup.callAsFunction(input: input)
+    scope.result = try await example::Lookup.callAsFunction(input: input)
 } catch {
     let x1 = dslArrivedJson(error)
-    guard (try? CatchErrorValidate(x1, "$")) != nil else {
+    guard (try? Validators.check1(x1, "$")) != nil else {
         throw error
     }
     // step: fallback
@@ -2004,7 +2022,7 @@ Swift:
 for attempt in 1...3 {
     do {
         // step: attempt
-        scope.result = try await Lookup.callAsFunction(input: input)
+        scope.result = try await example::Lookup.callAsFunction(input: input)
         break
     } catch {
         let isLast = attempt == 3
@@ -2053,13 +2071,13 @@ Swift:
 for attempt in 1...2 {
     do {
         // step: attempt
-        scope.result = try await Lookup.callAsFunction(input: input)
+        scope.result = try await example::Lookup.callAsFunction(input: input)
         break
     } catch {
         let isLast = attempt == 2
         if isLast || !(["NETWORK_ERROR"].contains((error as? AnyDslError)?.code ?? "")) {
             let x1 = dslArrivedJson(error)
-            guard (try? CatchErrorValidate(x1, "$")) != nil else {
+            guard (try? Validators.check1(x1, "$")) != nil else {
                 throw error
             }
             // step: fallback
@@ -2105,9 +2123,9 @@ catch:
 
 # Expressions
 
-The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-41093d9d`: its text is already in your context.
+The section "Expression rules" is loaded with this agent, whole, from `knowledge-expression-rules-56238785`: its text is already in your context.
 
-The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-c980cb47`: its text is already in your context.
+The section "Every function of the expression language" is loaded with this agent, whole, from `knowledge-every-function-of-the-expression-languag-5b334d93`: its text is already in your context.
 
 ## The firebase-client transport
 
@@ -2423,8 +2441,8 @@ Available scope in `handler.input`:
 |----------|------|-------------|
 | `event.snapshot.size` | number | Number of documents in the snapshot |
 | `event.snapshot.empty` | boolean | True if the query returned no documents |
-| `event.snapshot.docs` | object[] | Array of document snapshots |
-| `event.snapshot.docChanges` | object[] | Per-doc change descriptors (`type`, `oldIndex`, `newIndex`) |
+| `event.snapshot.docs` | object[] | The documents, each `{ id, data }`; `data` is typed by `documentType` and nullable, so read its members through `default()` |
+| `event.snapshot.docChanges` | object[] | Per-document changes `{ type, doc, oldIndex, newIndex }`: `type` is `"added"` / `"modified"` / `"removed"`, `doc` is the same `{ id, data }`, and an index is `-1` where the document has no such position |
 | `event.snapshot.metadata` | object | `{ hasPendingWrites, fromCache }` |
 
 ##### 3.5 firestoreOnSnapshotsInSync
@@ -2450,7 +2468,8 @@ Optional: `valueType`, `queryConstraints`, `options`.
   the ordering, and the range fields below then apply to whatever it ordered by.
   - `orderByChild` takes the NAME of a child key to sort on — `"\"score\""`.
   - `orderByKey` and `orderByValue` take no name, so they are written as the
-    boolean expression `"true"`: `orderByKey` sorts children by their own key,
+    literal `"true"` (`"false"` is the same as leaving the field out; any other
+    expression is rejected): `orderByKey` sorts children by their own key,
     `orderByValue` by their scalar value (only meaningful when the children are
     scalars, such as a `{ userId: score }` leaderboard map).
   - `startAt` / `endAt` bound the ordered range inclusively, and `equalTo` pins it
@@ -2516,7 +2535,8 @@ does not surface a previous child for removals).
 Subscribes to FCM messages received while the app is in the foreground. Scope variable: `event`.
 
 Required spec fields: `type`, `handler`.
-Optional: `messageDataType` — schema typing `event.message.data`. Wrapped as OpenAPI 3.0.4
+Optional: `messageDataType` — schema typing `event.message.data`. FCM delivers every value as
+text, so it is an object whose members are all strings. Wrapped as OpenAPI 3.0.4
 Request Body: `{ content: { "application/json": { schema: { kind, schema } } } }`. The inner
 `schema` is a `LogicTypeRef` (`kind: "internal" | "external" | "void"`).
 See **Type Field Wrapper** above.
@@ -2525,12 +2545,15 @@ Available scope in `handler.input`:
 
 | Variable | Type | Description |
 |----------|------|-------------|
-| `event.message.notification` | object | `{ title, body, image, icon }` |
-| `event.message.data` | messageDataType | Custom key/value payload |
-| `event.message.fcmOptions` | object | `{ link, analyticsLabel }` |
+| `event.message.notification` | object, nullable | `{ title, body, image, icon }`; absent on a data-only message |
+| `event.message.data` | messageDataType, nullable | Custom key/value payload, every value text; absent on a notification-only message |
+| `event.message.fcmOptions` | object, nullable | `{ link, analyticsLabel }` |
 | `event.message.from` | string | Sender id |
 | `event.message.collapseKey` | string | Collapse key |
 | `event.message.messageId` | string | Message id |
+
+Read the members of a nullable one through `default()`, e.g.
+`default(event.message.notification.title, "")`.
 
 ##### 3.10 messagingOnBackgroundMessage
 
@@ -2569,7 +2592,8 @@ Optional: `task`, `customMetadataType`.
   returned by `firebase.storage.uploadBytesResumable`. The SDK offers no getter for
   a running task, so thread it into the transport through its `input` and reference
   it here (`"${input.uploadTask}"`). Passing the event snapshot shape is rejected.
-- **`customMetadataType`**: schema typing `event.snapshot.metadata.customMetadata`. Wrapped
+- **`customMetadataType`**: schema typing `event.snapshot.metadata.customMetadata`. Cloud Storage
+  keeps every value as text, so it is an object whose members are all strings. Wrapped
   as OpenAPI 3.0.4 Request Body: `{ content: { "application/json": { schema: { kind, schema } } } }`.
   The inner `schema` is a `LogicTypeRef` (`kind: "internal" | "external" | "void"`).
   See **Type Field Wrapper** above.
@@ -2581,7 +2605,7 @@ Available scope in `handler.input`:
 | `event.snapshot.bytesTransferred` | number | Bytes uploaded so far |
 | `event.snapshot.totalBytes` | number | Total upload size in bytes |
 | `event.snapshot.state` | string | `"running"` / `"paused"` / `"success"` / `"canceled"` / `"error"` |
-| `event.snapshot.metadata` | object | Storage metadata; only `customMetadata` (typed by `customMetadataType`) is exposed |
+| `event.snapshot.metadata` | object, nullable | Storage metadata, absent until the upload completes; only `customMetadata` (typed by `customMetadataType`) is exposed — read it through `default()` |
 | `event.snapshot.ref` | string | Reference path of the object being uploaded |
 
 ##### 3.12 remoteConfigOnConfigUpdate
@@ -2670,7 +2694,9 @@ Rules:
   "p" not found in path pattern`.
 - An RTDB listener may carry only ONE ordering constraint. `orderByChild`, `orderByKey` and
   `orderByValue` are mutually exclusive — two of them together are rejected with
-  `Only one orderBy (orderByChild, orderByKey, or orderByValue) is allowed`.
+  `Only one orderBy (orderByChild, orderByKey, or orderByValue) is allowed`. The two flags are
+  literals: anything but `true` or `false` is rejected with
+  `orderByKey must be a literal true or false`.
 
 ---
 
@@ -2680,7 +2706,7 @@ Rules:
 - One type's full spec: that type's catalog entry
 - For DSL syntax used in `handler.input`, see the DSL expression rules (`dsl/expression-rules.md`).
 
-The section "Every event of the firebase-client transport" is loaded with this agent, whole, from `knowledge-every-event-of-the-firebase-client-trans-da86fdce`: its text is already in your context.
+The section "Every event of the firebase-client transport" is loaded with this agent, whole, from `knowledge-every-event-of-the-firebase-client-trans-818799ee`: its text is already in your context.
 
 ## Every config setting of the firebase-client transport
 
@@ -3066,16 +3092,30 @@ Swift:
             receiveValue: { value in
                 Task {
                     do {
-                        let event: OnMessagesResult = try convex.decode(value)
-                        _ = try await DslSyntaxShowcase.callAsFunction(
-                            input: DslSyntaxShowcase.Input(
-                                userId: "",
-                                items: [],
-                                payload: "",
-                                secret: "",
-                                threshold: event.total
+                        let x5 = { (x0: ConvexJson) -> ConvexJson in
+                            func x1(_ x2: ConvexJson) -> ConvexJson {
+                                guard case .object(var x3) = x2 else {
+                                    return x2
+                                }
+                                if let x4 = x3["total"] {
+                                    x3["total"] = ConvexJson.readInteger(x4)
+                                }
+                                return ConvexJson(x3)
+                            }
+                            return x1(x0)
+                        }(value)
+                        try Validators.check1(convex.plain(x5), "$")
+                        let event: OnMessagesResult = try convex.decode(x5)
+                        _ = try await DslTransportConvexClientFrontend::DslSyntaxShowcase
+                            .callAsFunction(
+                                input: DslTransportConvexClientFrontend::DslSyntaxShowcase.Input(
+                                    userId: "",
+                                    items: [DslTransportConvexClientFrontend::DslSyntaxShowcase.Schemas.Schema1](),
+                                    payload: "",
+                                    secret: "",
+                                    threshold: event.total
+                                )
                             )
-                        )
                     } catch {
                         Runtime.reportRejectedEvent("OnMessages", error)
                     }
@@ -3085,8 +3125,49 @@ Swift:
         let OnMessages: () -> Void = { listener_OnMessages.cancel() }
 ...
                 "OnMessages": OnMessages,
+...
+    }
+
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["total"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/total",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["total"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["total"] {
+                try check2(x3, path + "/total")
+            }
+        }
+
+        static func check2(_ value: Any?, _ path: String) throws {
+            try Runtime.refuseNonFinite(value, path)
+            guard Runtime.isJsonInteger(value) else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "integer",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+        }
 ```
-Runtime helpers: reportRejectedEvent
+Runtime helpers: isJsonInteger, jsonTypeName, refuseNonFinite, reportRejectedEvent, validationError
 
 #### Rules the validators hold it to
 - Refused with "Path transport "http" does not match parent transport kind "firebase-functions"": Every event envelope `{ name, transport, spec }` repeats the transport kind in `transport`, and it must equal the `kind` of the transport that holds it.
@@ -3102,6 +3183,7 @@ Runtime helpers: reportRejectedEvent
 - Refused with "handler wires 'ok: request.send' but block does not declare callback 'ok'": The event wires a streaming callback the block never declares. Wire only the callbacks the handler block declares.
 - Refused with "request.send callbacks are not supported on httpsOnCall — callable functions return a single value": A callable answers once. Return the value from the block instead of streaming it.
 - Refused with "Option "region" must not be empty": A blank option or config value. Remove the key or give it a value.
+- Refused with "Option "cpu" of event "TestEvent" of transport "T" must be a number or "gcf_gen1", but is "gcf_gen2". Write a number such as 1, or "gcf_gen1".": An option is written into the deployment as a literal, so it is a value of the shape the message names, never a variable or a call: one of the listed members for `memory`, `ingressSettings` and `vpcConnectorEgressSettings`, a number or `"gcf_gen1"` for `cpu`. The last sentence of the message shows how to write it.
 - Refused with "timeoutSeconds must be between 0 and 540 for background functions: got 900": The SDK caps `timeoutSeconds` per family: 7 for the blocking `identityBefore*` events, 3600 for HTTPS and callable, 1800 for scheduler and tasks, 540 for every other trigger. Lower the event's own option.
 - Refused with "Document parameter {orderId} must be defined in parameters": A Firestore `document` or Realtime Database `ref` template and its `parameters` agree exactly, like an HTTP path: every `{param}` has an entry and every entry its placeholder.
 - Refused with "Topic is required": The trigger needs the field that names what it listens to: the Pub/Sub `topic`, the `schedule` (a cron expression or an `every …` interval), the CloudEvent type, the collection or the ref, as the event type declares it.
@@ -3176,15 +3258,16 @@ Swift:
                 Task {
                     do {
                         let event = convex.errorView(failure)
-                        _ = try await DslSyntaxShowcase.callAsFunction(
-                            input: DslSyntaxShowcase.Input(
-                                userId: "",
-                                items: [],
-                                payload: event.message,
-                                secret: "",
-                                threshold: 0
+                        _ = try await DslTransportConvexClientFrontend::DslSyntaxShowcase
+                            .callAsFunction(
+                                input: DslTransportConvexClientFrontend::DslSyntaxShowcase.Input(
+                                    userId: "",
+                                    items: [DslTransportConvexClientFrontend::DslSyntaxShowcase.Schemas.Schema1](),
+                                    payload: event.message,
+                                    secret: "",
+                                    threshold: 0
+                                )
                             )
-                        )
                     } catch {
                         Runtime.reportRejectedEvent("OnMessagesFailed", error)
                     }
@@ -3254,15 +3337,16 @@ Swift:
                 }
                 Task {
                     do {
-                        _ = try await DslSyntaxShowcase.callAsFunction(
-                            input: DslSyntaxShowcase.Input(
-                                userId: "",
-                                items: [],
-                                payload: event.state,
-                                secret: "",
-                                threshold: (event.connectionRetries ?? 0)
+                        _ = try await DslTransportConvexClientFrontend::DslSyntaxShowcase
+                            .callAsFunction(
+                                input: DslTransportConvexClientFrontend::DslSyntaxShowcase.Input(
+                                    userId: "",
+                                    items: [DslTransportConvexClientFrontend::DslSyntaxShowcase.Schemas.Schema1](),
+                                    payload: event.state,
+                                    secret: "",
+                                    threshold: (event.connectionRetries ?? 0)
+                                )
                             )
-                        )
                     } catch {
                         Runtime.reportRejectedEvent("OnConnectionStateChange", error)
                     }
@@ -3321,15 +3405,16 @@ Swift:
             .authState.sink { state in
                 Task {
                     do {
-                        _ = try await DslSyntaxShowcase.callAsFunction(
-                            input: DslSyntaxShowcase.Input(
-                                userId: "",
-                                items: [],
-                                payload: "",
-                                secret: "",
-                                threshold: 0
+                        _ = try await DslTransportConvexClientFrontend::DslSyntaxShowcase
+                            .callAsFunction(
+                                input: DslTransportConvexClientFrontend::DslSyntaxShowcase.Input(
+                                    userId: "",
+                                    items: [DslTransportConvexClientFrontend::DslSyntaxShowcase.Schemas.Schema1](),
+                                    payload: "",
+                                    secret: "",
+                                    threshold: 0
+                                )
                             )
-                        )
                     } catch {
                         Runtime.reportRejectedEvent("OnAuthStateChange", error)
                     }
@@ -3436,7 +3521,7 @@ The emitter-derived tables hold no slice group for transport config: the generat
 #### Example (technical capability)
 The same, word for word, as under "transportConfig convex-client/convex.deploymentUrl" above.
 
-The section "Every event of the supabase-client transport" is loaded with this agent, whole, from `knowledge-every-event-of-the-supabase-client-trans-9b0a64ac`: its text is already in your context.
+The section "Every event of the supabase-client transport" is loaded with this agent, whole, from `knowledge-every-event-of-the-supabase-client-trans-bcf277a2`: its text is already in your context.
 
 ## Every config setting of the supabase-client transport
 
@@ -3769,28 +3854,15 @@ inside the source — like a small isolated file with internal interface declara
 The agent does not need to import or wire the function externally — the runtime
 resolves it by node name.
 
-##### Output type must match the declared output schema (TypeScript)
+##### The signature is the signature of a block
 
-The rule below is stated in TypeScript terms; the same structural obligation
-applies to the Kotlin `Output` data class and the Swift `Output` struct, which
-have no cast escape hatch and must mirror the schema exactly.
-
-A program's return value is assigned — uncast — into the caller's scope
-variable, whose type the compiler derives from the program's declared
-`output` schema. The hand-written `interface Output` MUST therefore mirror
-that schema structurally; never widen a structured field to
-`Record<string, unknown>` or `unknown`:
-- a structured array `{ items: [...] }` → `Array<{ ...fields }>`, not `Array<Record<string, unknown>>`;
-- a field that `$ref`s a model → the model type imported from its models
-  package (`import type * as <Pkg>Models from '<Pkg>Models'`, then
-  `field: <Pkg>Models.<Type>`), not `unknown`.
-
-Build the value in a local of a looser, convenient type and cast to `Output`
-at every `return` (`return value as unknown as Output;`). `Input` is cast by
-the caller, so its fields MAY stay loose (`unknown` /
-`Record<string, unknown>`) — only `Output` is checked strictly at publish.
-That looseness covers objects and models alone: a scalar keeps its exact carrier
-in `Input` too, so an instant is a `Date` there and never a `string`.
+A program declares exactly the types a block of the same `input`, `output` and
+`callbacks` declares: one generator writes both, and a caller calls a program the
+way it calls a block. The check compares the declarations of the source with the
+text of that generator, the input as strictly as the output. Never widen, narrow or
+respell a type: a field declared `integer`, a date, a file, a nested object or a
+`$ref` to a model has one spelling in each language, the one the skeleton renders.
+When the body needs another type, convert inside the body.
 
 ##### TypeScript (web platform)
 
@@ -3800,10 +3872,33 @@ returning a `Promise`. A `export default function` is rejected, as is a
 synchronous return type.
 
 ```ts
-interface Input { /* mirror of input.schema */ }
-interface Output { /* mirror of output.schema */ }
+import type * as AuthModels from 'AuthModels';
+
+interface Input {
+  key: string;
+  n?: number;
+  tags?: Array<string>;
+  placedAt: Date;
+  note: string | null;
+  avatar?: File;
+  lines: Array<{ sku: string; qty?: number }>;
+}
+
+interface Output {
+  total: number;
+  state: 'open' | 'closed';
+  'x-id': string;
+  first?: { sku: string; qty?: number };
+  items?: Array<string>;
+}
+
+namespace Schemas {
+  export type OnDoneInput = AuthModels.User;
+}
+
 interface Callbacks {
-  someCallback: (input: { id: string; qty?: number }) => Promise<void>;
+  onDone: (input: Schemas.OnDoneInput) => Promise<void>;
+  onTick: () => Promise<void>;
 }
 
 export async function SomeProgram(input: Input, callbacks: Callbacks): Promise<Output> {
@@ -3811,23 +3906,30 @@ export async function SomeProgram(input: Input, callbacks: Callbacks): Promise<O
 }
 ```
 
-Each `Callbacks` member is a property holding an async function, not a method:
-its parameter type is the callback's declared `input`, field by field and never
-`Record<string, unknown>`, because the caller passes its own callback uncast; its result is
-always wrapped in `Promise<...>` (`Promise<void>` for a void callback output).
-
 A `format` decides the carrier: `date-time` and `date` are `Date`, `file` is the
-global `File`, `binary` is `Uint8Array`, any other string is `string`, and a value
-with no type is `unknown`. Optional fields carry `?`, a nullable field adds
-`| null`, and a key that is no identifier is quoted (`'x-id': string`). An enum is
-`string` in `Input` and the union of its members in `Output` and in a callback. A
-carrier that declares no fields is an alias
-(`type Output = Record<string, number>;`), and so is a nullable object
-(`type Output = { ... } | null;`).
+global `File`, `binary` is `Uint8Array`, any other string is `string`. Optional schema fields carry `?`, a nullable field adds `| null`, and a key that is no
+identifier is quoted. A nested object is an inline type literal
+(`{ sku: string; qty?: number }`), an object that declares no fields is
+`{ [key: string]: any }`, a map of integers `{ [key: string]: number; }`, a value with
+no type `any`. An enum field is the union of its members; an enum that is the whole
+input, output or payload is `string`. A carrier that is no object is an alias:
+`type Output = Array<string>;`.
 
-For void output the carrier is a type alias, and a program with no declared
-callbacks drops the second parameter:
+Each `Callbacks` member is a property holding an async function, not a method. Its
+payload and its answer are types of their own, `<Name>Input` and `<Name>Output`,
+exported members of the one `namespace Schemas` declared above `Callbacks` and named as
+`Schemas.<Name>Input`; never at the top of the module, where a sibling unit of that name
+would collide with them. A callback that takes nothing has no parameter and declares no
+type, one that answers nothing is `Promise<void>`, and a program whose callbacks declare
+no type has no `Schemas`. The `export`s inside `Schemas` are no exports of the module. A `$ref` to a models package is imported as a
+namespace (`import type * as <Pkg>Models from '<Pkg>Models'`) and referenced as
+`<Pkg>Models.<Type>`.
+
+A void input is `type Input = void;` and a void output `type Output = void;`. A program
+with no declared callbacks drops the second parameter:
 ```ts
+type Input = void;
+
 type Output = void;
 
 export async function SomeProgram(input: Input): Promise<Output> {
@@ -3855,37 +3957,65 @@ where `<ModelsPkg>` is the models package that owns the type — not this graph'
 (e.g. `com.github.primegraph.myappfrontend.AuthModels.models.User`).
 
 ```kotlin
-package com.github.primegraph.myappfrontend.MyAppFrontend.frontend
+package com.github.primegraph.myapp.MyApp.frontend
+
+import com.github.primegraph.core.runtime.Runtime
+import kotlinx.serialization.Contextual
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
 
 object SomeProgram {
     object Schemas {
-        data class Schema1(
-            val sku: String,
-            val qty: Long? = null,
+        @Serializable
+        data class Schema1 (
+            @SerialName(value = "sku")
+            val sku: kotlin.String,
+            @SerialName(value = "qty")
+            val qty: kotlin.Long? = null
         )
     }
 
-    data class Input(
-        val key: String,
-        val note: String?,
-        val n: Long? = null,
-        val lines: List<Schemas.Schema1>? = null,
+    @Serializable
+    data class Input (
+        @SerialName(value = "key")
+        val key: kotlin.String,
+        @SerialName(value = "n")
+        val n: kotlin.Long? = null,
+        @SerialName(value = "tags")
+        val tags: kotlin.collections.List<kotlin.String>? = null,
+        @Contextual @SerialName(value = "placedAt")
+        val placedAt: java.time.OffsetDateTime,
+        @SerialName(value = "note")
+        val note: kotlin.String?,
+        @SerialName(value = "avatar")
+        val avatar: Runtime.File? = null,
+        @SerialName(value = "lines")
+        val lines: kotlin.collections.List<Schemas.Schema1>
+    )
+
+    @Serializable
+    data class Output (
+        @SerialName(value = "total")
+        val total: kotlin.Long,
+        @SerialName(value = "state")
         val state: State,
+        @SerialName(value = "x-id")
+        val xId: kotlin.String,
+        @SerialName(value = "first")
+        val first: Schemas.Schema1? = null,
+        @SerialName(value = "items")
+        val items: kotlin.collections.List<kotlin.String>? = null
     ) {
-        enum class State(val value: String) {
-            OPEN("open"),
-            CLOSED("closed"),
+        @Serializable
+        enum class State(val value: kotlin.String) {
+            @SerialName(value = "open") OPEN("open"),
+            @SerialName(value = "closed") CLOSED("closed");
         }
     }
 
-    data class Output(
-        val total: Long,
-        val items: List<String>? = null,
-    )
-
     data class Callbacks(
-        val onLine: suspend (value: Schemas.Schema1) -> Unit,
-        val onDone: suspend (value: com.github.primegraph.myappfrontend.AuthModels.models.User) -> Unit,
+        val onDone: suspend (value: com.github.primegraph.myapp.AuthModels.models.User) -> Unit,
+        val onTick: suspend () -> Unit,
     )
 
     suspend operator fun invoke(input: Input, callbacks: Callbacks): Output {
@@ -3902,8 +4032,8 @@ An optional field is nullable with a default (`val n: Long? = null`); a required
 `nullable: true` field is nullable without one (`val note: String?`); any other
 required field is not nullable. The carriers are the ones a compiled call passes:
 `integer` is `Long`, `number` is `Double`, a `uuid` is `java.util.UUID`, a
-`date-time` or `date` is `java.time.OffsetDateTime`, `format: binary` or `byte` is
-`ByteArray`, `format: file` is `Runtime.File`, a `uniqueItems` list is `Set<...>`, an
+`date-time` or `date` is `java.time.OffsetDateTime`, `format: binary` is `ByteArray`
+(`byte` is base64 text, a `String`), `format: file` is `Runtime.File`, a `uniqueItems` list is `Set<...>`, an
 unconstrained value is `Any?` and an open object is `Map<String, Any?>`.
 
 Nested objects and enumerations are declared types, see "Nested objects" below. An
@@ -3911,11 +4041,16 @@ enum field is an `enum class` nested in the class that declares the field, named
 after the field (`State`), each entry holding its text in `value`: read
 `input.state.value`, return `Output.State.OPEN`.
 
-An input or output with no fields, a void one included, is `object Input` /
-`object Output`, and the body returns `Output`. One that is an open object
-declares no class: the signature itself takes or returns `Map<String, Any?>`. When
-the program declares no callbacks, omit the `Callbacks` class and the parameter:
-`suspend operator fun invoke(input: Input): Output`.
+A void input is `object Input`. A void output declares nothing: the entry point returns
+`Unit`. An input or output that is an open object declares no class either: the signature
+itself takes or returns the map. One that is a list is a value class with the list in
+`value`. When the program declares no callbacks, omit the `Callbacks` class and the
+parameter: `suspend operator fun invoke(input: Input): Output`.
+
+Each class is `@Serializable` and each property names its schema key in `@SerialName`, as
+in a block. The type names are written in full where the skeleton writes them in full
+(`kotlin.String`, `kotlin.collections.List<...>`, `java.time.OffsetDateTime`): the check
+compares the text.
 
 A property is named the way every Kotlin block names it: the schema key in
 camelCase (`json_array` → `val jsonArray`), a keyword backtick-escaped. A call
@@ -3931,52 +4066,155 @@ nested `Input` / `Output` / `Callbacks` structs. The entry point is
 ```swift
 import Foundation
 import AuthModels
+import PrimeGraphCore
 
 public enum SomeProgram {
     public enum Schemas {
-        public struct Schema1: Sendable {
-            public let sku: String
-            public let qty: Int64?
+        public struct Schema1: Codable, Hashable, Sendable {
+
+            public var sku: String
+            public var qty: Int64?
+
             public init(sku: String, qty: Int64? = nil) {
                 self.sku = sku
                 self.qty = qty
             }
+
+            public enum CodingKeys: String, CodingKey, CaseIterable {
+                case sku
+                case qty
+            }
         }
     }
 
-    public struct Input: Sendable {
-        public let key: String
-        public let note: String?
-        public let n: Int64?
-        public let lines: [Schemas.Schema1]?
-        public let state: String
-        public init(key: String, note: String?, n: Int64? = nil, lines: [Schemas.Schema1]? = nil, state: String) {
+    public struct Input: Codable, Hashable, Sendable {
+
+        // One reading of a moment, wherever the declared shape puts it: a moment
+        // arrives in its own type from a store that keeps instants natively, and as
+        // RFC 3339 text from a producer that wrote the same instant as text.
+        // Neither is a mismatch; anything else raises.
+        private struct InstantWire: Codable, Hashable {
+            let value: Date
+
+            init(_ value: Date) {
+                self.value = value
+            }
+
+            init(from decoder: Decoder) throws {
+                let container = try decoder.singleValueContainer()
+                if let instant = try? container.decode(Date.self) {
+                    self.value = instant
+                    return
+                }
+                let text = try container.decode(String.self)
+                guard let instant = Runtime.parseInstant(text) else {
+                    throw DecodingError.dataCorruptedError(
+                        in: container,
+                        debugDescription: "expected format date-time"
+                    )
+                }
+                self.value = instant
+            }
+
+            func encode(to encoder: Encoder) throws {
+                var container = encoder.singleValueContainer()
+                try container.encode(value)
+            }
+        }
+
+        public var key: String
+        public var n: Int64?
+        public var tags: [String]?
+        public var placedAt: Date
+        public var note: String?
+        public var avatar: Runtime.File?
+        public var lines: [Schemas.Schema1]
+
+        public init(key: String, n: Int64? = nil, tags: [String]? = nil, placedAt: Date, note: String?, avatar: Runtime.File? = nil, lines: [Schemas.Schema1]) {
             self.key = key
-            self.note = note
             self.n = n
+            self.tags = tags
+            self.placedAt = placedAt
+            self.note = note
+            self.avatar = avatar
             self.lines = lines
-            self.state = state
+        }
+
+        public enum CodingKeys: String, CodingKey, CaseIterable {
+            case key
+            case n
+            case tags
+            case placedAt
+            case note
+            case avatar
+            case lines
+        }
+
+        // Encodable protocol methods
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(key, forKey: .key)
+            try container.encodeIfPresent(n, forKey: .n)
+            try container.encodeIfPresent(tags, forKey: .tags)
+            try container.encode(InstantWire(placedAt), forKey: .placedAt)
+            try container.encode(note, forKey: .note)
+            try container.encodeIfPresent(avatar, forKey: .avatar)
+            try container.encode(lines, forKey: .lines)
+        }
+
+        // Decodable protocol methods
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            key = try container.decode(String.self, forKey: .key)
+            n = try container.decodeIfPresent(Int64.self, forKey: .n)
+            tags = try container.decodeIfPresent([String].self, forKey: .tags)
+            placedAt = try container.decode(InstantWire.self, forKey: .placedAt).value
+            note = try container.decodeIfPresent(String.self, forKey: .note)
+            avatar = try container.decodeIfPresent(Runtime.File.self, forKey: .avatar)
+            lines = try container.decode([Schemas.Schema1].self, forKey: .lines)
         }
     }
 
-    public struct Output: Sendable {
-        public let total: Int64
-        public let items: [String]?
-        public init(total: Int64, items: [String]? = nil) {
+    public struct Output: Codable, Hashable, Sendable {
+
+        public var total: Int64
+        public var state: String
+        public var xId: String
+        public var first: Schemas.Schema1?
+        public var items: [String]?
+
+        public init(total: Int64, state: String, xId: String, first: Schemas.Schema1? = nil, items: [String]? = nil) {
             self.total = total
+            self.state = state
+            self.xId = xId
+            self.first = first
             self.items = items
+        }
+
+        public enum CodingKeys: String, CodingKey, CaseIterable {
+            case total
+            case state
+            case xId = "x-id"
+            case first
+            case items
         }
     }
 
     public struct Callbacks: Sendable {
-        public let onLine: @Sendable (Schemas.Schema1) async throws -> Void
         public let onDone: @Sendable (AuthModels.User) async throws -> Void
-        public init(onLine: @escaping @Sendable (Schemas.Schema1) async throws -> Void, onDone: @escaping @Sendable (AuthModels.User) async throws -> Void) {
-            self.onLine = onLine
+        public let onTick: @Sendable () async throws -> Void
+        public init(
+            onDone: @escaping @Sendable (AuthModels.User) async throws -> Void,
+            onTick: @escaping @Sendable () async throws -> Void
+        ) {
             self.onDone = onDone
+            self.onTick = onTick
         }
     }
 
+    @discardableResult
     public static func callAsFunction(input: Input, callbacks: Callbacks) async throws -> Output {
         // ...
     }
@@ -3990,22 +4228,26 @@ level`. Everything the program needs is nested inside the wrapper.
 `import Foundation` is always present; add one `import <Pkg>Models` per models
 package a `$ref` reaches, and reference its types as `<Pkg>Models.<Type>`. The
 carriers are the ones a compiled call passes: `integer` is `Int64`, a `uuid` is
-`UUID`, a `date-time` or `date` is `Date`, `format: binary` is `Data`, `format: file`
+`UUID`, a `date-time` or `date` is `Date`, `format: binary` is `Data` (`byte` is base64 text, a
+`String`), `format: file`
 is `Runtime.File` (`name`, `mimeType`, `data`) and an unconstrained value is
 `AnyCodable` (`AnyCodable?` in a field, an open object `[String: AnyCodable]`). An
 enum is its text, `String`, on both sides. `Runtime.File` and `AnyCodable`
 come from the shared core, so a carrier naming one adds `import PrimeGraphCore`. A
 field named after a Swift keyword is declared backtick-escaped
-(`` public let `default`: String ``), and the initializer parameter the same way.
+(`` public var `default`: String ``), and the initializer parameter the same way.
 
-Every carrier struct declares its `public init`, one labelled parameter per field in
-declaration order, an optional field defaulting to `nil` (a required nullable one has
-no default), a callback parameter
-`@escaping`: the memberwise initializer Swift synthesises is internal, and a
-package calling the program from another module builds `Input` and `Callbacks`
-itself. Void carriers are empty structs with an empty initializer
-(`public struct Input: Sendable { public init() {} }`). When the program
-declares no callbacks, omit the `Callbacks` struct and the parameter:
+Every carrier struct is `Codable, Hashable, Sendable`, its fields are `public var`, and it
+declares its `public init`, one labelled parameter per field in declaration order: an
+optional field defaults to `nil`, a required nullable one has no default. `CodingKeys`
+name the schema keys. Where the wire form of a field needs it (a date, a `uuid`, a required
+nullable or untyped field) the struct also carries the `encode(to:)` and `init(from:)` a
+block carries; the skeleton renders them and they stay as rendered. A callback parameter is
+`@escaping`.
+
+A void carrier is an empty struct with an empty initializer, and the entry point is
+`@discardableResult` whatever it returns. When the program declares no callbacks, omit the
+`Callbacks` struct and the parameter:
 `public static func callAsFunction(input: Input) async throws -> Output`.
 
 ##### Nested objects (Kotlin and Swift)
@@ -4064,9 +4306,9 @@ Two details of the rendered shape trip authors up, in every frontend language:
   Swift; a `uuid` is a `string`, `java.util.UUID` and `UUID`. Retyping a field away from
   the rendered carrier breaks it against the declaration.
 - **Callback payloads are typed.** A callback member takes and returns what the callback
-  declares: an inline object type in TypeScript, a type of the `Schemas` container in
-  Kotlin and Swift, a list or a map of them, a models type for a `$ref`. Only an open
-  object stays a map (`Record<string, unknown>`, `Map<String, Any?>`,
+  declares: a type of the `Schemas` container in TypeScript
+  (`Schemas.<Name>Input`), Kotlin and Swift, a list or a map of them, a models type for a `$ref`. Only an open
+  object stays a map (`{ [key: string]: any }`, `Map<String, Any?>`,
   `[String: AnyCodable]`). An enum passed as the whole payload is `String` in Kotlin and
   Swift.
 
@@ -4231,12 +4473,14 @@ message names rather than rewriting the whole block.
 | Message says | Fix |
 | --- | --- |
 | `Duplicate name "X" (also used by "Y")` | Names are unique across the WHOLE graph, steps included — not just within a block. Rename one of the two. |
+| `Name "X" must start with a letter and hold only letters, digits and underscores` | A block, program or transport name starts with a digit or `_`, or holds a dash; it becomes a function name in every target language, so write a letter, then letters, digits and `_` (`SendInvoice`, not `Send-invoice`). |
+| `Name "X" differs from "Y" only by letter case or separators` | Block, program and transport names emit as files of one package; rename one so the two differ in more than letter case, `-` or `_`. |
 | `Duplicate node name "X" in action plan` | The write you sent introduces a name the graph already holds, or that another node in the same write also claims. Rename, or edit the existing node instead of adding a second one. |
 | `Duplicate step name "X"` | Two steps of the same block share a name. Step names are how `next` addresses them, so they have to be distinct. |
 | `Step name must not be empty` | Every step needs a `name`. It is the jump target and the error path, not decoration. |
 | `Must contain only letters, digits, underscores, hyphens` | A block, program or transport name carries something else — most often a DOT. Dots are not accepted in a logic node name, and there is no namespacing convention to reach for: group by a prefix in the name itself (`BillingCharge`, not `billing.charge`). |
-| `Must start with a letter and contain only letters, digits, underscores, hyphens` | A step or variable name starts with a digit, or contains a dot or a space. Order is carried by the step list and by `next`, never by the name, so a leading number buys nothing — write `Step1` if you want the number visible. |
-| `Name must not be empty` / `Name must start with a letter and contain only letters, digits, underscores, hyphens` | The same rule for an identifier you introduce inside a block — a variable, a loop variable, a `catch` error name, a transaction `ctxName`. |
+| `Must start with a letter and contain only letters, digits, underscores, hyphens` | A step name starts with a digit, or contains a dot or a space. Order is carried by the step list and by `next`, never by the name, so a leading number buys nothing — write `Step1` if you want the number visible. |
+| `Name must not be empty` / `Name must start with a letter and contain only letters, digits, underscores` | The rule for an identifier you introduce inside a block — a variable, a call `result`, a response variable, a loop variable or index, a `catch` error name, a transaction `ctxName`. Unlike a step name it takes no hyphen, which an expression reads as a minus: `orderTotal`, not `order-total`. |
 | `Name "X" is reserved and cannot be used` / `"X" is a reserved name and cannot be used` | The identifier collides with the reserved set — language keywords, runtime names, and `frontend` / `backend`. Qualify it: `orderStatus` instead of `status`, `reportDate` instead of `date`, `UserService` instead of `service`. |
 | `Name "X" exceeds the 48-character limit (N chars).` | Shorten it. The cap covers every node, step, transport-event and model name. |
 | `Name "X" is already used by another node` | The rename you attempted lands on a name the graph already holds. |
@@ -4297,17 +4541,22 @@ message names rather than rewriting the whole block.
 | `Cannot index into type T` | `[...]` works on lists, objects and `env`. Read a field with `.` instead, or take the value out of its wrapper first. |
 | The FORK: `Cannot access property 'P' on a nullable value — wrap it in default(value, fallback)` and `default(value, fallback) has nothing to drop` are the two sides of ONE rule | Adding `default()` because of the first message and stripping it because of the second is a loop, and neither message is what decides. The VALUE decides, and it decides once: `default()` is REQUIRED on a value the schema lets be absent — what a lookup handed back (`${default(snap.data, {}).role}`), a field its parent does not list under `required`, a slot declared `nullable` — and REJECTED on a value that is already guaranteed, which is what a required field of `input`, of a request body, or of a declared step result is. So read the value the path names, check whether its own schema admits null, and write the one form that matches: wrapped for nullable, bare for required. Never alternate between the two hoping one passes. |
 | `default(value, fallback) has nothing to drop: the value is 'V', which is required and not nullable, so it can never be null — read the value directly, or declare the slot it comes from as nullable if it really can be absent` | `default()` exists only to remove nullability. Wrapping a value that is already guaranteed hides nothing. Read it directly — or, if it genuinely can be absent, fix the schema that declares it. |
-| `Fallback of default(value, fallback) is not a value of 'V': R — the fallback stands in for the value, so it has to be one` | The fallback must be assignable to the value's own type. `default(user.age, "none")` cannot stand in for an integer. |
+| `Fallback of default(value, fallback) is not a value of 'V': R — the fallback stands in for the value, so it has to be one` | The fallback must be assignable to the value's own type. `default(user.age, "none")` cannot stand in for an integer, and `""` cannot stand in for a `uuid`, `date` or `date-time`: write `string(value)` for its text, which is `""` when the value is absent, or compare it with `null`. `it may be null itself`: the fallback of an untyped value needs a fallback of its own, `default(value, default(fallback, ...))`. |
 | `Cannot access property 'P' on a nullable value — wrap it in default(value, fallback)` / `Cannot access property 'P' on an optional value` | You read a field off something that may be null, or off a field its parent does not list as `required`. Coalesce first: `${default(input.profile, {}).name}`, or make the field required in the schema. |
+| `Cannot apply operator 'O' on a nullable value: V is declared as T and may be null …` / `Cannot apply operator 'O' on an optional value: V is declared as T but may be left out …` | An arithmetic, ordering or logical operator reads its operands, so one that may be absent is coalesced first: `${default(input.qty, 0) + 1}`, `${not default(input.done, false)}`. Wrap the operand, never the whole expression, and do not guard it with `x != null and …` — the guard does not make the operand readable. `==`, `!=` and `in` take an absent value as it stands. |
+| `Cannot pass a nullable value to 'F': V is declared as T and may be null …` / `Cannot pass an optional value to 'F': V is declared as T but may be left out …` | A function reads its arguments, so one that may be absent is coalesced first: `${text.len(default(input.nick, ""))}`. Wrap the argument, not the call. The conversions `int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and `type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` is such a value too, the headers a security scheme brings among them. |
+| `Cannot write through a nullable value: C builds on V, which is declared as T and may be null …` / `Cannot write through an optional value: …` | `object.set`, `object.merge` and `object.delete` build a new value out of their first argument, so it has to be there: `${object.set(default(input.user.address, {}), "city", "x")}`. |
+| `Function 'list.sort' cannot order a list of T` | `list.sort` orders `int`, `double`, `string`, `date` and `date-time` elements that are always there. Drop the absent ones or give them a value first (`list.map(xs, (x) => default(x, 0))`); sort a list of objects by the one field you need with `list.map`. |
 | `Cannot assign a nullable value to a non-null target — wrap it in default(value, fallback)` / `Cannot assign a nullable value to non-null field 'F'` | The same rule at an assignment. The target does not admit null, so the null has to be removed before it gets there. When the message names the object rather than the field, assign the fields one at a time: the error then points at the single nullable one. |
 | `null is not assignable to a required field that is not nullable at 'F'` / `null is not assignable to a map value that is not nullable at 'M.K'` / `null is not assignable to a slot that is not nullable` / `null is not assignable to an item that is not nullable at '[i]'` | A written `null` goes only where the slot admits null: a field or item declared `nullable` (or naming a model that is), a field its object does not list under `required`, a map whose values are `nullable`, a variable seen for the first time. A required field takes a value — write one, or leave the key out where the field is optional instead of writing `null`. Where null is a real value of the slot, declare it `nullable` in the schema. |
 | `Nullability mismatch: cannot assign an optional or nullable value to … — use default(value, fallback)` | The structural form of the same rule, reported when a whole object is assigned and one of its fields is the nullable one. |
 | `Missing required field 'F' (of T) (allowed: …)` | An object literal omits a field the target schema marks required. The message lists what the schema accepts. |
 | `Unknown field 'F'` | The literal carries a key the target schema does not declare. The surface is strict — there is nowhere to hang extra data. Add the property to the model, or drop the key. |
 | `Key 'K' (of T) expects E, got G` / `Field 'F' expects E, got G` | One field of an object literal has the wrong type. |
-| `Enum mismatch: a plain string is not assignable to an enumerated slot that admits only […] — assign a declared member` / `Incompatible enum values: […] not in expected enum` | An enumerated slot only accepts its own declared members. A free string, or a wider enum, does not fit. Write one of the listed members verbatim — the compiler never invents one. |
+| `Enum mismatch: a plain string is not assignable to an enumerated slot that admits only […] — write one of these members` / `Incompatible enum values: […] not in expected enum` | An enumerated slot only accepts its own declared members. A free string, or a wider enum, does not fit. Write one of the listed members verbatim — the compiler never invents one. |
 | `Type "any" is not assignable to "T" — the source declares nothing about what it holds; declare its element type or build the value with declared elements` | The value came from something opaque — an untyped decode, an untyped list. Declare the element type, or build the value out of typed parts. |
 | `Incompatible format: "A" vs "B"` / `"A" is not assignable to "format: B" — declare the source as "format: B" or convert it explicitly` | A formatted slot (`uuid`, `date`, `date-time`) is a distinct carrier, not plain text. Declare the source with the same `format`, or convert it explicitly. |
+| `text is not assignable to bytes ("format: binary") — convert it with …` (also bytes into text, and either against a file, `"format: file"`) | `format: binary` and `format: file` are native values, never text: the empty string is no placeholder for them either. Cross with the call that says what the text is — `bytes.from_base64(text)` / `bytes.to_base64(raw)`, `bytes.from_string` / `bytes.to_string` for the characters, `file.data(doc)` / `file.new(raw, name, mime_type)` for a file. An empty byte value is `bytes.from_base64("")`. A field that travels as base64 text declares `format: byte`. |
 | `The element list.append writes does not fit a list of T: got U (…)` (also `list.prepend`, `list.set`) / `The list list.concat adds does not fit a list of T: got U (…)` | A write into a list that declares its element type is held to that type like any assignment; the reason in parentheses names the rule. A nullable value into non-null items: write `default(x, …)` with a fallback of the element type — `list.append(path, default(input.parent, ""))`. A format mismatch (`a plain string is not assignable to "format: uuid"`): do not convert a uuid to text — `string(id)` makes it plain text, so write the uuid itself (`{ "onboardingId": variant.onboardingId }`). A non-member into a list of an enumeration: write a declared member. For `list.concat`, the added list's element type is what has to fit. |
 | `The element 'in' looks up does not fit a list of T: got U (…)` (also `list.contains`) | A membership check compares the element with every item, so it is held to the rule `==` applies: the same type, or a uuid against text. A number against a list of strings, an integer against a list of doubles, a timestamp against plain text are refused. Look up a value of the item type — convert explicitly (`string(n)`, `double(n)`) or search a list whose items are that type. A list with no declared item type takes any element. |
 | `Incompatible format: "date-time" vs "date"` (or the reverse) — a stored instant meeting the other instant slot | `date` and `date-time` never assign to each other directly. Cross explicitly: `time.to_date(value)` for a day slot, `time.to_datetime(value)` for a moment slot — pure retypes, the value is untouched. |
@@ -4410,7 +4659,7 @@ external package on the version — not a Node built-in, not a browser polyfill,
 | Message says | Fix |
 | --- | --- |
 | `Unsupported extension prefix 'P'` | The only extension namespace a frontend graph has is `firebase.`. |
-| `Unknown firebase extension method 'M'` | No client method by that name. The call string is `firebase.<resource>.<method>`. Several familiar SDK helpers — field sentinels like `arrayUnion` and `increment`, batch and aggregation helpers, the persistence and emulator family, the `getFirestore` / `getDatabase` style factories — are deliberately absent: the graph gets its handles from the transport config, and a write is expressed as data, not as a sentinel. |
+| `Unknown firebase extension method 'M'` | No client method by that name. The call string is `firebase.<resource>.<method>`. Several familiar SDK helpers — field sentinels like `arrayUnion` and `increment`, the instance getters, emulator connects and local-cache tuning of the SDKs — are deliberately absent: the graph gets its handles from the transport config, and a field transform is data in the `transforms` slot of the write (`{ "count": { "increment": 1 } }`), not a sentinel call. |
 | `firebase.<resource>.<method> is not available on <language>` | The method exists but has no emitter for this platform's language. A large part of the client surface is web-only. Either do that work on a web frontend, or reach the same result through a method that exists on all three. |
 | `firebase.M requires input (fields: …)` | The method declares required input and the step passed `"${void}"`. Build the object the message lists. |
 | `<callRef> input field "F" is only supported for TypeScript (web) frontends, not <language>` | The field exists on the web SDK only. Drop it on android/ios rather than passing a placeholder. |

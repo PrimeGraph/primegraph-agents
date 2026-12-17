@@ -288,8 +288,8 @@ on every platform and language; take the first rung that carries the need:
 
 What `any` is carried as, and where it stays the same object:
 
-- The program's signature names the empty schema as Kotlin `Any?`, TypeScript `unknown`, Go `any`
-  and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
+- The program's signature names the empty schema as Kotlin `kotlin.Any?`, TypeScript `any`, Go
+  `any` and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
   as the same object.
 - Swift carries it as `AnyCodable`, a JSON value: a window scene or a client boxed into it arrives
   as its description, so on the Apple platforms a handle never travels as `any`; the part that
@@ -308,15 +308,18 @@ The forms, as the product writes them:
   a callback with its `answer` fields;
 - a part schema: `{"kind":"internal","schema":{"type":"object","required":["activity"],
   "properties":{"activity":{}}}}`;
-- the generated Kotlin: `data class Input(val activity: Any?, ...)`, `data class Callbacks(val
-  presenter: suspend (value: String) -> Any?)`; the Swift: `public let activity: AnyCodable`,
-  `presenter: @Sendable (String) async throws -> AnyCodable`.
+- the generated Kotlin: `data class Input(val activity: kotlin.Any?, ...)`, `data class
+  Callbacks(val presenter: suspend (value: String) -> Any?)`; the Swift: `public var activity:
+  AnyCodable?`, `public let presenter: @Sendable (String) async throws -> AnyCodable`; the
+  TypeScript: `activity: any;`.
 
 **Backend, Redis on a custom backend** (Fastify, Next.js, Go chi, Python FastAPI) and on a
 serverless one (Firebase, Supabase, Convex functions) alike: the program holding the Redis calls
 declares the client package (`redis`, `github.com/redis/go-redis/v9`, `redis` on PyPI) and the
 deployment variable `REDIS_URL` (`secret` when it carries a password); its body opens the client
 from `REDIS_URL`, makes its calls and closes it, one connection per call, the same on every kind.
+On Convex only an action with `runtime: "node"` can call such a program: a query, a mutation and a
+`v8` action open no connection.
 A Go program's file holds only its function, and a body is the body of one function in every
 language, so no client outlives a call; two programs needing Redis each open their own. Callbacks fit a step the caller's DSL makes (a store write, an HTTP call, a publish through an
 extension): a program declaring `publish(channel: string, message: string)` leaves that step to
@@ -1006,7 +1009,7 @@ struct HomeStartedEntry: ViewModifier {
     }
 
     private func run() async throws {
-        let state = Screens.Home.State(
+        let state = DslScreenKitIosScreenKit::Screens.Home.State(
             userId: "",
             query: "",
             items: [],
@@ -1016,15 +1019,19 @@ struct HomeStartedEntry: ViewModifier {
             showDialog: false,
             showSnack: false,
             showSheet: false,
-            draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+            draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                total: 0,
+                counts: [1, 2],
+                rating: nil
+            )
         )
         var error: DslErrorView<Any?>? = nil
-        var result = DslScreenKitIosLogicFrontend.LoadHome.OutputZero()
+        var result = DslScreenKitIosLogicFrontend::LoadHome.OutputZero()
         do {
-            let x1 = DslScreenKitIosLogicFrontend.LoadHome.Input(userId: state.userId)
-            result = try await DslScreenKitIosLogicFrontend.LoadHome.callAsFunction(
+            let x1 = DslScreenKitIosLogicFrontend::LoadHome.Input(userId: state.userId)
+            result = try await DslScreenKitIosLogicFrontend::LoadHome.callAsFunction(
                 input: x1,
-                callbacks: DslScreenKitIosLogicFrontend.LoadHome.Callbacks(
+                callbacks: DslScreenKitIosLogicFrontend::LoadHome.Callbacks(
                     setItems: { _ in },
                     setCart: {
                         @MainActor value in cartStore.set(try Runtime.reshaped(value, as: CartStore.Value.self))
@@ -1039,8 +1046,8 @@ struct HomeStartedEntry: ViewModifier {
         if result.isGuest {
             navigation.open(NavigationTarget(
                 screen: "Login",
-                input: Screens.Login.Input(),
-                callbacks: Screens.Login.Callbacks(),
+                input: DslScreenKitIosScreenKit::Screens.Login.Input(),
+                callbacks: DslScreenKitIosScreenKit::Screens.Login.Callbacks(),
                 presentation: "replace",
                 transition: NavigationTransition(kind: "fade", duration: 300, curve: "easeInAndOut")
             ), from: .root)
@@ -1054,8 +1061,8 @@ struct HomeStartedEntry: ViewModifier {
 ...
                 x5.value = newValue
 ...
-            let x3 = DslScreenKitIosLogicFrontend.Search.Input(query: state.query)
-            _ = try await DslScreenKitIosLogicFrontend.Search.callAsFunction(input: x3)
+            let x3 = DslScreenKitIosLogicFrontend::Search.Input(query: state.query)
+            _ = try await DslScreenKitIosLogicFrontend::Search.callAsFunction(input: x3)
         } catch let x4 {
 ...
                 error = Runtime.catchError(x4, "Home: entry Appear", "logic")
@@ -1075,8 +1082,8 @@ struct HomeStartedEntry: ViewModifier {
 ...
             x9.value
 ...
-            let x7 = DslScreenKitIosLogicFrontend.Search.Input(query: state.query)
-            _ = try await DslScreenKitIosLogicFrontend.Search.callAsFunction(input: x7)
+            let x7 = DslScreenKitIosLogicFrontend::Search.Input(query: state.query)
+            _ = try await DslScreenKitIosLogicFrontend::Search.callAsFunction(input: x7)
         } catch let x8 {
 ...
                 error = Runtime.catchError(x8, "Home: entry Resumed", "logic")
@@ -1218,7 +1225,7 @@ struct HomeAppearEntry: ViewModifier {
 
     private func run() async throws {
         let x5 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -1228,10 +1235,14 @@ struct HomeAppearEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             get {
                 x5.value
             }
@@ -1241,8 +1252,8 @@ struct HomeAppearEntry: ViewModifier {
         }
         var error: DslErrorView<Any?>? = nil
         do {
-            let x3 = DslScreenKitIosLogicFrontend.Search.Input(query: state.query)
-            _ = try await DslScreenKitIosLogicFrontend.Search.callAsFunction(input: x3)
+            let x3 = DslScreenKitIosLogicFrontend::Search.Input(query: state.query)
+            _ = try await DslScreenKitIosLogicFrontend::Search.callAsFunction(input: x3)
         } catch let x4 {
             if error == nil {
                 error = Runtime.catchError(x4, "Home: entry Appear", "logic")
@@ -1268,8 +1279,8 @@ struct HomeAppearEntry: ViewModifier {
 ...
             x9.value
 ...
-            let x7 = DslScreenKitIosLogicFrontend.Search.Input(query: state.query)
-            _ = try await DslScreenKitIosLogicFrontend.Search.callAsFunction(input: x7)
+            let x7 = DslScreenKitIosLogicFrontend::Search.Input(query: state.query)
+            _ = try await DslScreenKitIosLogicFrontend::Search.callAsFunction(input: x7)
         } catch let x8 {
 ...
                 error = Runtime.catchError(x8, "Home: entry Resumed", "logic")
@@ -1410,7 +1421,7 @@ struct HomeDisappearEntry: ViewModifier {
 
     private func run() async throws {
         let x6 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -1420,10 +1431,14 @@ struct HomeDisappearEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             get {
                 x6.value
             }
@@ -1444,8 +1459,8 @@ struct HomeDisappearEntry: ViewModifier {
 ...
             x9.value
 ...
-            let x7 = DslScreenKitIosLogicFrontend.Search.Input(query: state.query)
-            _ = try await DslScreenKitIosLogicFrontend.Search.callAsFunction(input: x7)
+            let x7 = DslScreenKitIosLogicFrontend::Search.Input(query: state.query)
+            _ = try await DslScreenKitIosLogicFrontend::Search.callAsFunction(input: x7)
         } catch let x8 {
 ...
                 error = Runtime.catchError(x8, "Home: entry Resumed", "logic")
@@ -1564,7 +1579,7 @@ struct HomeResumedEntry: ViewModifier {
 
     private func run() async throws {
         let x9 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -1574,16 +1589,20 @@ struct HomeResumedEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             x9.value
         }
         var error: DslErrorView<Any?>? = nil
         do {
-            let x7 = DslScreenKitIosLogicFrontend.Search.Input(query: state.query)
-            _ = try await DslScreenKitIosLogicFrontend.Search.callAsFunction(input: x7)
+            let x7 = DslScreenKitIosLogicFrontend::Search.Input(query: state.query)
+            _ = try await DslScreenKitIosLogicFrontend::Search.callAsFunction(input: x7)
         } catch let x8 {
             if error == nil {
                 error = Runtime.catchError(x8, "Home: entry Resumed", "logic")
@@ -1705,7 +1724,7 @@ struct HomePausedEntry: ViewModifier {
 
     private func run() async throws {
         let x12 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -1715,10 +1734,14 @@ struct HomePausedEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             get {
                 x12.value
             }
@@ -1928,8 +1951,8 @@ public func HomeOrderLinkEventZero() -> HomeOrderLinkEvent {
     private func runHomeOrderLinkEntry(_ event: HomeOrderLinkEvent) async throws {
         navigation.open(NavigationTarget(
             screen: "Receipt",
-            input: Screens.Receipt.Input(orderId: event.params.id),
-            callbacks: Screens.Receipt.Callbacks(),
+            input: DslScreenKitIosScreenKit::Screens.Receipt.Input(orderId: event.params.id),
+            callbacks: DslScreenKitIosScreenKit::Screens.Receipt.Callbacks(),
             presentation: "push",
             transition: NavigationTransition(
                 kind: "slideLeft",
@@ -1985,7 +2008,7 @@ struct HomeResizedEntry: ViewModifier {
 
     private func run(_ event: HomeResizedEvent) async throws {
         let x15 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -1995,10 +2018,14 @@ struct HomeResizedEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             get {
                 x15.value
             }
@@ -2099,7 +2126,7 @@ struct HomeThemeChangedEntry: ViewModifier {
 
     private func run(_ event: HomeThemeChangedEvent) async throws {
         let x19 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -2109,10 +2136,14 @@ struct HomeThemeChangedEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             get {
                 x19.value
             }
@@ -2222,8 +2253,8 @@ struct HomeShakenEntry: ViewModifier {
     private func run() async throws {
         navigation.open(NavigationTarget(
             screen: "Filters",
-            input: Screens.Filters.Input(),
-            callbacks: Screens.Filters.Callbacks(),
+            input: DslScreenKitIosScreenKit::Screens.Filters.Input(),
+            callbacks: DslScreenKitIosScreenKit::Screens.Filters.Callbacks(),
             presentation: "modal",
             transition: NavigationTransition(
                 kind: "platformDefault",
@@ -2293,8 +2324,8 @@ struct HomePermissionAnsweredEntry: ViewModifier {
         if (event.status == "denied") {
             navigation.open(NavigationTarget(
                 screen: "Settings",
-                input: Screens.Settings.Input(),
-                callbacks: Screens.Settings.Callbacks(),
+                input: DslScreenKitIosScreenKit::Screens.Settings.Input(),
+                callbacks: DslScreenKitIosScreenKit::Screens.Settings.Callbacks(),
                 presentation: "push",
                 transition: NavigationTransition(
                     kind: "platformDefault",
@@ -2379,7 +2410,7 @@ struct HomeOnBreakpointChangeEntry: ViewModifier {
 
     private func run() async throws {
         let x27 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -2389,19 +2420,23 @@ struct HomeOnBreakpointChangeEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             x27.value
         }
         var error: DslErrorView<Any?>? = nil
-        var result = DslScreenKitIosLogicFrontend.LoadHome.OutputZero()
+        var result = DslScreenKitIosLogicFrontend::LoadHome.OutputZero()
         do {
-            let x25 = DslScreenKitIosLogicFrontend.LoadHome.Input(userId: state.userId)
-            result = try await DslScreenKitIosLogicFrontend.LoadHome.callAsFunction(
+            let x25 = DslScreenKitIosLogicFrontend::LoadHome.Input(userId: state.userId)
+            result = try await DslScreenKitIosLogicFrontend::LoadHome.callAsFunction(
                 input: x25,
-                callbacks: DslScreenKitIosLogicFrontend.LoadHome.Callbacks(
+                callbacks: DslScreenKitIosLogicFrontend::LoadHome.Callbacks(
                     setItems: { _ in },
                     setCart: {
                         @MainActor value in cartStore.set(try Runtime.reshaped(value, as: CartStore.Value.self))
@@ -2416,8 +2451,8 @@ struct HomeOnBreakpointChangeEntry: ViewModifier {
         if result.isGuest {
             navigation.open(NavigationTarget(
                 screen: "Login",
-                input: Screens.Login.Input(),
-                callbacks: Screens.Login.Callbacks(),
+                input: DslScreenKitIosScreenKit::Screens.Login.Input(),
+                callbacks: DslScreenKitIosScreenKit::Screens.Login.Callbacks(),
                 presentation: "replace",
                 transition: NavigationTransition(kind: "fade", duration: 300, curve: "easeInAndOut")
             ), from: navigationOwner)
@@ -2529,7 +2564,7 @@ struct HomeOnOrientationChangeEntry: ViewModifier {
 
     private func run() async throws {
         let x27 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -2539,19 +2574,23 @@ struct HomeOnOrientationChangeEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             x27.value
         }
         var error: DslErrorView<Any?>? = nil
-        var result = DslScreenKitIosLogicFrontend.LoadHome.OutputZero()
+        var result = DslScreenKitIosLogicFrontend::LoadHome.OutputZero()
         do {
-            let x25 = DslScreenKitIosLogicFrontend.LoadHome.Input(userId: state.userId)
-            result = try await DslScreenKitIosLogicFrontend.LoadHome.callAsFunction(
+            let x25 = DslScreenKitIosLogicFrontend::LoadHome.Input(userId: state.userId)
+            result = try await DslScreenKitIosLogicFrontend::LoadHome.callAsFunction(
                 input: x25,
-                callbacks: DslScreenKitIosLogicFrontend.LoadHome.Callbacks(
+                callbacks: DslScreenKitIosLogicFrontend::LoadHome.Callbacks(
                     setItems: { _ in },
                     setCart: {
                         @MainActor value in cartStore.set(try Runtime.reshaped(value, as: CartStore.Value.self))
@@ -2566,8 +2605,8 @@ struct HomeOnOrientationChangeEntry: ViewModifier {
         if result.isGuest {
             navigation.open(NavigationTarget(
                 screen: "Login",
-                input: Screens.Login.Input(),
-                callbacks: Screens.Login.Callbacks(),
+                input: DslScreenKitIosScreenKit::Screens.Login.Input(),
+                callbacks: DslScreenKitIosScreenKit::Screens.Login.Callbacks(),
                 presentation: "replace",
                 transition: NavigationTransition(kind: "fade", duration: 300, curve: "easeInAndOut")
             ), from: navigationOwner)
@@ -2648,7 +2687,7 @@ struct HomeOnLocaleChangeEntry: ViewModifier {
 
     private func run() async throws {
         let x27 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -2658,19 +2697,23 @@ struct HomeOnLocaleChangeEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             x27.value
         }
         var error: DslErrorView<Any?>? = nil
-        var result = DslScreenKitIosLogicFrontend.LoadHome.OutputZero()
+        var result = DslScreenKitIosLogicFrontend::LoadHome.OutputZero()
         do {
-            let x25 = DslScreenKitIosLogicFrontend.LoadHome.Input(userId: state.userId)
-            result = try await DslScreenKitIosLogicFrontend.LoadHome.callAsFunction(
+            let x25 = DslScreenKitIosLogicFrontend::LoadHome.Input(userId: state.userId)
+            result = try await DslScreenKitIosLogicFrontend::LoadHome.callAsFunction(
                 input: x25,
-                callbacks: DslScreenKitIosLogicFrontend.LoadHome.Callbacks(
+                callbacks: DslScreenKitIosLogicFrontend::LoadHome.Callbacks(
                     setItems: { _ in },
                     setCart: {
                         @MainActor value in cartStore.set(try Runtime.reshaped(value, as: CartStore.Value.self))
@@ -2685,8 +2728,8 @@ struct HomeOnLocaleChangeEntry: ViewModifier {
         if result.isGuest {
             navigation.open(NavigationTarget(
                 screen: "Login",
-                input: Screens.Login.Input(),
-                callbacks: Screens.Login.Callbacks(),
+                input: DslScreenKitIosScreenKit::Screens.Login.Input(),
+                callbacks: DslScreenKitIosScreenKit::Screens.Login.Callbacks(),
                 presentation: "replace",
                 transition: NavigationTransition(kind: "fade", duration: 300, curve: "easeInAndOut")
             ), from: navigationOwner)
@@ -2776,7 +2819,7 @@ struct HomeOnFontScaleChangeEntry: ViewModifier {
 
     private func run() async throws {
         let x27 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -2786,19 +2829,23 @@ struct HomeOnFontScaleChangeEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             x27.value
         }
         var error: DslErrorView<Any?>? = nil
-        var result = DslScreenKitIosLogicFrontend.LoadHome.OutputZero()
+        var result = DslScreenKitIosLogicFrontend::LoadHome.OutputZero()
         do {
-            let x25 = DslScreenKitIosLogicFrontend.LoadHome.Input(userId: state.userId)
-            result = try await DslScreenKitIosLogicFrontend.LoadHome.callAsFunction(
+            let x25 = DslScreenKitIosLogicFrontend::LoadHome.Input(userId: state.userId)
+            result = try await DslScreenKitIosLogicFrontend::LoadHome.callAsFunction(
                 input: x25,
-                callbacks: DslScreenKitIosLogicFrontend.LoadHome.Callbacks(
+                callbacks: DslScreenKitIosLogicFrontend::LoadHome.Callbacks(
                     setItems: { _ in },
                     setCart: {
                         @MainActor value in cartStore.set(try Runtime.reshaped(value, as: CartStore.Value.self))
@@ -2813,8 +2860,8 @@ struct HomeOnFontScaleChangeEntry: ViewModifier {
         if result.isGuest {
             navigation.open(NavigationTarget(
                 screen: "Login",
-                input: Screens.Login.Input(),
-                callbacks: Screens.Login.Callbacks(),
+                input: DslScreenKitIosScreenKit::Screens.Login.Input(),
+                callbacks: DslScreenKitIosScreenKit::Screens.Login.Callbacks(),
                 presentation: "replace",
                 transition: NavigationTransition(kind: "fade", duration: 300, curve: "easeInAndOut")
             ), from: navigationOwner)
@@ -2913,7 +2960,7 @@ struct HomeOnOnlineEntry: ViewModifier {
 
     private func run() async throws {
         let x27 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -2923,19 +2970,23 @@ struct HomeOnOnlineEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             x27.value
         }
         var error: DslErrorView<Any?>? = nil
-        var result = DslScreenKitIosLogicFrontend.LoadHome.OutputZero()
+        var result = DslScreenKitIosLogicFrontend::LoadHome.OutputZero()
         do {
-            let x25 = DslScreenKitIosLogicFrontend.LoadHome.Input(userId: state.userId)
-            result = try await DslScreenKitIosLogicFrontend.LoadHome.callAsFunction(
+            let x25 = DslScreenKitIosLogicFrontend::LoadHome.Input(userId: state.userId)
+            result = try await DslScreenKitIosLogicFrontend::LoadHome.callAsFunction(
                 input: x25,
-                callbacks: DslScreenKitIosLogicFrontend.LoadHome.Callbacks(
+                callbacks: DslScreenKitIosLogicFrontend::LoadHome.Callbacks(
                     setItems: { _ in },
                     setCart: {
                         @MainActor value in cartStore.set(try Runtime.reshaped(value, as: CartStore.Value.self))
@@ -2950,8 +3001,8 @@ struct HomeOnOnlineEntry: ViewModifier {
         if result.isGuest {
             navigation.open(NavigationTarget(
                 screen: "Login",
-                input: Screens.Login.Input(),
-                callbacks: Screens.Login.Callbacks(),
+                input: DslScreenKitIosScreenKit::Screens.Login.Input(),
+                callbacks: DslScreenKitIosScreenKit::Screens.Login.Callbacks(),
                 presentation: "replace",
                 transition: NavigationTransition(kind: "fade", duration: 300, curve: "easeInAndOut")
             ), from: navigationOwner)
@@ -3051,7 +3102,7 @@ struct HomeOnOfflineEntry: ViewModifier {
 
     private func run() async throws {
         let x27 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -3061,19 +3112,23 @@ struct HomeOnOfflineEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             x27.value
         }
         var error: DslErrorView<Any?>? = nil
-        var result = DslScreenKitIosLogicFrontend.LoadHome.OutputZero()
+        var result = DslScreenKitIosLogicFrontend::LoadHome.OutputZero()
         do {
-            let x25 = DslScreenKitIosLogicFrontend.LoadHome.Input(userId: state.userId)
-            result = try await DslScreenKitIosLogicFrontend.LoadHome.callAsFunction(
+            let x25 = DslScreenKitIosLogicFrontend::LoadHome.Input(userId: state.userId)
+            result = try await DslScreenKitIosLogicFrontend::LoadHome.callAsFunction(
                 input: x25,
-                callbacks: DslScreenKitIosLogicFrontend.LoadHome.Callbacks(
+                callbacks: DslScreenKitIosLogicFrontend::LoadHome.Callbacks(
                     setItems: { _ in },
                     setCart: {
                         @MainActor value in cartStore.set(try Runtime.reshaped(value, as: CartStore.Value.self))
@@ -3088,8 +3143,8 @@ struct HomeOnOfflineEntry: ViewModifier {
         if result.isGuest {
             navigation.open(NavigationTarget(
                 screen: "Login",
-                input: Screens.Login.Input(),
-                callbacks: Screens.Login.Callbacks(),
+                input: DslScreenKitIosScreenKit::Screens.Login.Input(),
+                callbacks: DslScreenKitIosScreenKit::Screens.Login.Callbacks(),
                 presentation: "replace",
                 transition: NavigationTransition(kind: "fade", duration: 300, curve: "easeInAndOut")
             ), from: navigationOwner)
@@ -3186,7 +3241,7 @@ struct HomeOnKeyboardShowEntry: ViewModifier {
 
     private func run() async throws {
         let x27 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -3196,19 +3251,23 @@ struct HomeOnKeyboardShowEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             x27.value
         }
         var error: DslErrorView<Any?>? = nil
-        var result = DslScreenKitIosLogicFrontend.LoadHome.OutputZero()
+        var result = DslScreenKitIosLogicFrontend::LoadHome.OutputZero()
         do {
-            let x25 = DslScreenKitIosLogicFrontend.LoadHome.Input(userId: state.userId)
-            result = try await DslScreenKitIosLogicFrontend.LoadHome.callAsFunction(
+            let x25 = DslScreenKitIosLogicFrontend::LoadHome.Input(userId: state.userId)
+            result = try await DslScreenKitIosLogicFrontend::LoadHome.callAsFunction(
                 input: x25,
-                callbacks: DslScreenKitIosLogicFrontend.LoadHome.Callbacks(
+                callbacks: DslScreenKitIosLogicFrontend::LoadHome.Callbacks(
                     setItems: { _ in },
                     setCart: {
                         @MainActor value in cartStore.set(try Runtime.reshaped(value, as: CartStore.Value.self))
@@ -3223,8 +3282,8 @@ struct HomeOnKeyboardShowEntry: ViewModifier {
         if result.isGuest {
             navigation.open(NavigationTarget(
                 screen: "Login",
-                input: Screens.Login.Input(),
-                callbacks: Screens.Login.Callbacks(),
+                input: DslScreenKitIosScreenKit::Screens.Login.Input(),
+                callbacks: DslScreenKitIosScreenKit::Screens.Login.Callbacks(),
                 presentation: "replace",
                 transition: NavigationTransition(kind: "fade", duration: 300, curve: "easeInAndOut")
             ), from: navigationOwner)
@@ -3316,7 +3375,7 @@ struct HomeOnKeyboardHideEntry: ViewModifier {
 
     private func run() async throws {
         let x27 = ScreenStates.Home.entryState(
-            Screens.Home.State(
+            DslScreenKitIosScreenKit::Screens.Home.State(
                 userId: "",
                 query: "",
                 items: [],
@@ -3326,19 +3385,23 @@ struct HomeOnKeyboardHideEntry: ViewModifier {
                 showDialog: false,
                 showSnack: false,
                 showSheet: false,
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil)
+                draft: DslScreenKitIosScreenKit::Screens.Home.StateDraft(
+                    total: 0,
+                    counts: [1, 2],
+                    rating: nil
+                )
             )
         )
-        var state: Screens.Home.State {
+        var state: DslScreenKitIosScreenKit::Screens.Home.State {
             x27.value
         }
         var error: DslErrorView<Any?>? = nil
-        var result = DslScreenKitIosLogicFrontend.LoadHome.OutputZero()
+        var result = DslScreenKitIosLogicFrontend::LoadHome.OutputZero()
         do {
-            let x25 = DslScreenKitIosLogicFrontend.LoadHome.Input(userId: state.userId)
-            result = try await DslScreenKitIosLogicFrontend.LoadHome.callAsFunction(
+            let x25 = DslScreenKitIosLogicFrontend::LoadHome.Input(userId: state.userId)
+            result = try await DslScreenKitIosLogicFrontend::LoadHome.callAsFunction(
                 input: x25,
-                callbacks: DslScreenKitIosLogicFrontend.LoadHome.Callbacks(
+                callbacks: DslScreenKitIosLogicFrontend::LoadHome.Callbacks(
                     setItems: { _ in },
                     setCart: {
                         @MainActor value in cartStore.set(try Runtime.reshaped(value, as: CartStore.Value.self))
@@ -3353,8 +3416,8 @@ struct HomeOnKeyboardHideEntry: ViewModifier {
         if result.isGuest {
             navigation.open(NavigationTarget(
                 screen: "Login",
-                input: Screens.Login.Input(),
-                callbacks: Screens.Login.Callbacks(),
+                input: DslScreenKitIosScreenKit::Screens.Login.Input(),
+                callbacks: DslScreenKitIosScreenKit::Screens.Login.Callbacks(),
                 presentation: "replace",
                 transition: NavigationTransition(kind: "fade", duration: 300, curve: "easeInAndOut")
             ), from: navigationOwner)
@@ -3479,15 +3542,15 @@ struct TransportSubscriptions: ViewModifier {
         content
             .task {
                 do {
-                    let x3 = try await DslScreenKitIosLogicFrontend.AuthListener.callAsFunction(
-                        input: DslScreenKitIosLogicFrontend.AuthListener.Input(),
-                        callbacks: DslScreenKitIosLogicFrontend.AuthListener.Callbacks(
+                    let x3 = try await DslScreenKitIosLogicFrontend::AuthListener.callAsFunction(
+                        input: DslScreenKitIosLogicFrontend::AuthListener.Input(),
+                        callbacks: DslScreenKitIosLogicFrontend::AuthListener.Callbacks(
                             onUserChanged: { @MainActor event in
                                 _ = await Runtime.handlerTask(
-                                    "DslScreenKitIosLogicFrontend.AuthListener.onUserChanged"
+                                    "DslScreenKitIosLogicFrontend::AuthListener.onUserChanged"
                                 ) {
                                     let x1 = ScreenStates.Home.entryState(
-                                        Screens.Home.State(
+                                        DslScreenKitIosScreenKit::Screens.Home.State(
                                             userId: "",
                                             query: "",
                                             items: [],
@@ -3497,14 +3560,15 @@ struct TransportSubscriptions: ViewModifier {
                                             showDialog: false,
                                             showSnack: false,
                                             showSheet: false,
-                                            draft: Screens.Home.StateDraft(
-                                                total: 0,
-                                                counts: [1, 2],
-                                                rating: nil
-                                            )
+                                            draft: DslScreenKitIosScreenKit::Screens.Home
+                                                .StateDraft(
+                                                    total: 0,
+                                                    counts: [1, 2],
+                                                    rating: nil
+                                                )
                                         )
                                     )
-                                    var state: Screens.Home.State {
+                                    var state: DslScreenKitIosScreenKit::Screens.Home.State {
                                         get {
                                             x1.value
                                         }
@@ -3516,8 +3580,9 @@ struct TransportSubscriptions: ViewModifier {
                                     if (event.userId == "") {
                                         navigation.open(NavigationTarget(
                                             screen: "Login",
-                                            input: Screens.Login.Input(),
-                                            callbacks: Screens.Login.Callbacks(),
+                                            input: DslScreenKitIosScreenKit::Screens.Login.Input(),
+                                            callbacks:
+                                                DslScreenKitIosScreenKit::Screens.Login.Callbacks(),
                                             presentation: "replace",
                                             transition: NavigationTransition(
                                                 kind: "platformDefault",
@@ -3534,7 +3599,7 @@ struct TransportSubscriptions: ViewModifier {
                 } catch {
                     Runtime.catchError(
                         error,
-                        "transport DslScreenKitIosLogicFrontend.AuthListener",
+                        "transport DslScreenKitIosLogicFrontend::AuthListener",
                         "start"
                     )
                 }
@@ -3586,144 +3651,55 @@ entry:
 Swift / swiftui:
 ```
 --- Sources/Runtime/Runtime.swift
-    private struct JsonMarshalBox: Encodable {
-        let value: Encodable
-        func encode(to encoder: Encoder) throws {
-            try value.encode(to: encoder)
+    public static func jsonFreeText(_ value: Any?) -> String {
+        guard let x1 = try? JSONSerialization.data(
+                  withJSONObject: [Runtime.jsonTreeValue(value)],
+                  options: [.sortedKeys, .withoutEscapingSlashes]
+              ),
+              let x2 = String(data: x1, encoding: .utf8),
+              x2.count >= 2 else {
+            return "null"
         }
+        return String(x2.dropFirst().dropLast())
     }
 
-    private static func jsonEncodedWire(_ value: Encodable) -> Any? {
-        guard let x1 = try? Runtime.jsonEncoder().encode(["value": JsonMarshalBox(value: value)]),
-              let x2 = try? JSONSerialization.jsonObject(with: x1),
-              let x3 = (x2 as? [String: Any])?["value"] else {
+
+    public static func jsonTreeValue(_ value: Any?) -> Any {
+        guard let x1 = value, !(x1 is NSNull) else {
+            return NSNull()
+        }
+        if JSONSerialization.isValidJSONObject([x1]) {
+            return x1
+        }
+        if let x2 = x1 as? any Encodable {
+            return Runtime.jsonWire(x2) ?? NSNull()
+        }
+        return Runtime.jsonWire(AnyCodable(x1)) ?? NSNull()
+    }
+
+
+    public static func jsonWire<T: Encodable>(_ value: T) -> Any? {
+        let x1 = Runtime.jsonEncoder()
+        x1.nonConformingFloatEncodingStrategy = .convertToString(
+            positiveInfinity: "Infinity",
+            negativeInfinity: "-Infinity",
+            nan: "NaN"
+        )
+        guard let x2 = try? x1.encode(value),
+              let x3 = try? JSONSerialization.jsonObject(
+                  with: x2,
+                  options: [.fragmentsAllowed]
+              ) else {
+            Runtime.logError("[dsl] the value could not be written as JSON")
             return nil
         }
         return x3
-    }
-
-    public static func jsonWireValue(_ value: Any?) -> Any {
-        guard let x1 = value else {
-            return NSNull()
-        }
-        if let x2 = x1 as? [Any] {
-            return x2.map { jsonWireValue($0) }
-        }
-        if let x3 = x1 as? [String: Any] {
-            return x3.mapValues { jsonWireValue($0) }
-        }
-        if let x4 = x1 as? UUID {
-            return x4.uuidString.lowercased()
-        }
-        if let x5 = x1 as? NSNumber, !x5.doubleValue.isFinite {
-            return NSNull()
-        }
-        if x1 is String || x1 is NSNumber {
-            return x1
-        }
-        if let x6 = x1 as? DslJsonObjectConvertible {
-            return jsonWireValue(x6.jsonObject)
-        }
-        if let x7 = x1 as? Encodable, let x8 = jsonEncodedWire(x7) {
-            return x8
-        }
-        return String(describing: x1)
-    }
-
-    private static func jsonLeafText(_ value: Any) -> String? {
-        if let x0 = value as? NSNumber, ["d", "f"].contains(String(cString: x0.objCType)) {
-            return jsonNumberText(x0.doubleValue)
-        }
-        let x1: [Any] = [value]
-        guard JSONSerialization.isValidJSONObject(x1),
-              let x2 = try? JSONSerialization.data(
-                  withJSONObject: x1,
-                  options: [.withoutEscapingSlashes]
-              ),
-              let x3 = String(data: x2, encoding: .utf8),
-              x3.count >= 2 else {
-            return nil
-        }
-        return String(x3.dropFirst().dropLast())
-    }
-
-    private static func jsonPlacePoint(_ digits: String, _ point: Int) -> String {
-        let x1 = digits.count
-        if x1 <= point && point <= 21 {
-            return digits + String(repeating: "0", count: point - x1)
-        }
-        if 0 < point && point <= 21 {
-            return String(digits.prefix(point)) + "." + String(digits.dropFirst(point))
-        }
-        if -6 < point && point <= 0 {
-            return "0." + String(repeating: "0", count: -point) + digits
-        }
-        let x2 = point - 1
-        let x3 = x1 > 1 ? String(digits.prefix(1)) + "." + String(digits.dropFirst()) : digits
-        return x3 + "e" + (x2 >= 0 ? "+" : "-") + String(abs(x2))
-    }
-
-    public static func jsonNumberText(_ value: Double) -> String {
-        if value == 0 {
-            return "0"
-        }
-        let x1 = value.magnitude.description.split(
-            separator: "e",
-            maxSplits: 1,
-            omittingEmptySubsequences: false
-        )
-        let x2 = x1.count > 1 ? Int(x1[1]) ?? 0 : 0
-        let x3 = x1[0].split(separator: ".", maxSplits: 1, omittingEmptySubsequences: false)
-        let x4 = String(x3[0])
-        let x5 = x4 + (x3.count > 1 ? String(x3[1]) : "")
-        let x6 = String(x5.drop(while: { $0 == "0" }))
-        let x7 = x4.count + x2 - (x5.count - x6.count)
-        let x8 = String(String(x6.reversed()).drop(while: { $0 == "0" }).reversed())
-        return (value < 0 ? "-" : "") + jsonPlacePoint(x8, x7)
-    }
-
-    private static func jsonText(_ value: Any) -> String? {
-        if let x1 = value as? [String: Any] {
-            var x2: [String] = []
-            for x3 in x1.keys.sorted(by: Runtime.textPrecedes) {
-                guard let x4 = jsonLeafText(x3), let x5 = jsonText(x1[x3] ?? NSNull()) else {
-                    return nil
-                }
-                x2.append(x4 + ":" + x5)
-            }
-            return "{" + x2.joined(separator: ",") + "}"
-        }
-        if let x6 = value as? [Any] {
-            var x7: [String] = []
-            for x8 in x6 {
-                guard let x9 = jsonText(x8) else {
-                    return nil
-                }
-                x7.append(x9)
-            }
-            return "[" + x7.joined(separator: ",") + "]"
-        }
-        return jsonLeafText(value)
-    }
-
-    public static func jsonMarshal(_ value: Any?) -> String {
-        guard let x1 = jsonText(jsonWireValue(value)) else {
-            Runtime.logError("[dsl] json.marshal could not encode the value")
-            return "null"
-        }
-        return x1
     }
 
 
     public static func logError(_ message: Any) {
         FileHandle.standardError.write(Data("\(message)\n".utf8))
     }
-...
-    }
-
-
-    public static func textPrecedes(_ a: String, _ b: String) -> Bool {
-        return a.unicodeScalars.lexicographicallyPrecedes(b.unicodeScalars)
 --- Sources/ScreenKit/DslScreenKitIosPlainScreenKit/App/ErrorSubscriptions.swift
 import DslScreenKitIosLogicFrontend
 import Foundation
@@ -3734,282 +3710,124 @@ import SwiftUI
 /// Hands every error the package catches to the entries subscribed to the unhandled errors,
 /// in declaration order, each as a task of its own, while the app is shown.
 struct ErrorSubscriptions: ViewModifier {
-    public struct UnhandledErrorEvent: Codable, Hashable, Sendable {
-
-        // One reading of a moment, wherever the declared shape puts it: a moment
-        // arrives in its own type from a store that keeps instants natively, and as
-        // RFC 3339 text from a producer that wrote the same instant as text.
-        // Neither is a mismatch; anything else raises.
-        private struct InstantWire: Codable, Hashable {
-            let value: Date
-
-            init(_ value: Date) {
-                self.value = value
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
             }
-
-            init(from decoder: Decoder) throws {
-                let container = try decoder.singleValueContainer()
-                if let instant = try? container.decode(Date.self) {
-                    self.value = instant
-                    return
-                }
-                let text = try container.decode(String.self)
-                guard let instant = Runtime.parseInstant(text) else {
-                    throw DecodingError.dataCorruptedError(
-                        in: container,
-                        debugDescription: "expected format date-time"
-                    )
-                }
-                self.value = instant
+            if x1["code"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/code",
+                    expected: "required property",
+                    actual: "missing"
+                )
             }
-
-            func encode(to encoder: Encoder) throws {
-                var container = encoder.singleValueContainer()
-                try container.encode(value)
+            if x1["payload"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/payload",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["place"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/place",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["step"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/step",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            if x1["time"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/time",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            let x3: Set<String> = [
+                "code",
+                "payload",
+                "place",
+                "step",
+                "time",
+            ]
+            for (x2, _) in x1 where !x3.contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x4 = x1["code"] {
+                try check2(x4, path + "/code")
+            }
+            if let x5 = x1["place"] {
+                try check3(x5, path + "/place")
+            }
+            if let x6 = x1["step"] {
+                try check4(x6, path + "/step")
+            }
+            if let x7 = x1["time"] {
+                try check5(x7, path + "/time")
             }
         }
 
-        public var code: String
-        public var payload: AnyCodable?
-        public var place: String
-        public var step: String
-        public var time: Date
-
-        public init(code: String, payload: AnyCodable?, place: String, step: String, time: Date) {
-            self.code = code
-            self.payload = payload
-            self.place = place
-            self.step = step
-            self.time = time
+        static func check2(_ value: Any?, _ path: String) throws {
+            guard (value as? String) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
 
-        public enum CodingKeys: String, CodingKey, CaseIterable {
-            case code
-            case payload
-            case place
-            case step
-            case time
+        static func check3(_ value: Any?, _ path: String) throws {
+            guard (value as? String) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
 
-        // Encodable protocol methods
-
-        public func encode(to encoder: Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(code, forKey: .code)
-            try container.encode(payload, forKey: .payload)
-            try container.encode(place, forKey: .place)
-            try container.encode(step, forKey: .step)
-            try container.encode(InstantWire(time), forKey: .time)
+        static func check4(_ value: Any?, _ path: String) throws {
+            guard (value as? String) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
 
-        // Decodable protocol methods
-
-        public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            code = try container.decode(String.self, forKey: .code)
-            payload = try container.decodeIfPresent(AnyCodable.self, forKey: .payload)
-            place = try container.decode(String.self, forKey: .place)
-            step = try container.decode(String.self, forKey: .step)
-            time = try container.decode(InstantWire.self, forKey: .time).value
+        static func check5(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? String else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "string",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            guard Runtime.matchesFormat(x1, "date-time") else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "format date-time",
+                    actual: Runtime.jsonCanonical(value)
+                )
+            }
         }
-    }
-
-    /// The zero value of UnhandledErrorEvent: every required field at the zero of its own type,
-    /// every optional field absent.
-    public static func UnhandledErrorEventZero() -> UnhandledErrorEvent {
-        return UnhandledErrorEvent(
-            code: "",
-            payload: nil,
-            place: "",
-            step: "",
-            time: Date(timeIntervalSince1970: 0)
-        )
-    }
-
-    private static func EventPayload1Validate(_ value: Any?, _ path: String) throws {
-
-        guard let x1 = value as? [String: Any] else {
-
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
-
-        }
-
-        if x1["code"] == nil {
-
-            throw Runtime.validationError(
-                path: path + "/code",
-                expected: "required property",
-                actual: "missing"
-            )
-
-        }
-
-        if x1["payload"] == nil {
-
-            throw Runtime.validationError(
-                path: path + "/payload",
-                expected: "required property",
-                actual: "missing"
-            )
-
-        }
-
-        if x1["place"] == nil {
-
-            throw Runtime.validationError(
-                path: path + "/place",
-                expected: "required property",
-                actual: "missing"
-            )
-
-        }
-
-        if x1["step"] == nil {
-
-            throw Runtime.validationError(
-                path: path + "/step",
-                expected: "required property",
-                actual: "missing"
-            )
-
-        }
-
-        if x1["time"] == nil {
-
-            throw Runtime.validationError(
-                path: path + "/time",
-                expected: "required property",
-                actual: "missing"
-            )
-
-        }
-
-        let x3: Set<String> = [
-
-            "code",
-
-            "payload",
-
-            "place",
-
-            "step",
-
-            "time",
-
-        ]
-
-        for (x2, _) in x1 where !x3.contains(x2) {
-
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-
-        }
-
-        if let x4 = x1["code"] {
-
-            try EventPayload1Validate1(x4, path + "/code")
-
-        }
-
-        if let x5 = x1["place"] {
-
-            try EventPayload1Validate2(x5, path + "/place")
-
-        }
-
-        if let x6 = x1["step"] {
-
-            try EventPayload1Validate3(x6, path + "/step")
-
-        }
-
-        if let x7 = x1["time"] {
-
-            try EventPayload1Validate4(x7, path + "/time")
-
-        }
-
-    }
-
-
-
-    private static func EventPayload1Validate1(_ value: Any?, _ path: String) throws {
-
-        guard (value as? String) != nil else {
-
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
-
-        }
-
-    }
-
-
-
-    private static func EventPayload1Validate2(_ value: Any?, _ path: String) throws {
-
-        guard (value as? String) != nil else {
-
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
-
-        }
-
-    }
-
-
-
-    private static func EventPayload1Validate3(_ value: Any?, _ path: String) throws {
-
-        guard (value as? String) != nil else {
-
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
-
-        }
-
-    }
-
-
-
-    private static func EventPayload1Validate4(_ value: Any?, _ path: String) throws {
-
-        guard let x1 = value as? String else {
-
-            throw Runtime.validationError(
-                path: path,
-                expected: "string",
-                actual: Runtime.jsonTypeName(value)
-            )
-
-        }
-
-        guard Runtime.matchesFormat(x1, "date-time") else {
-
-            throw Runtime.validationError(
-                path: path,
-                expected: "format date-time",
-                actual: Runtime.jsonCanonical(value)
-            )
-
-        }
-
     }
 
     @Environment(Navigation.self) private var navigation
@@ -4019,7 +3837,7 @@ struct ErrorSubscriptions: ViewModifier {
         content
             .onAppear {
                 x6 = Runtime.onCaughtError { x7 in
-                    let x8 = ErrorSubscriptions.UnhandledErrorEvent(
+                    let x8 = Schemas.Schema7(
                         code: x7.error.code,
                         payload: x7.error.payload,
                         place: x7.place,
@@ -4030,8 +3848,8 @@ struct ErrorSubscriptions: ViewModifier {
                     Runtime.handlerTask("Oops: entry Failed") {
                         navigation.open(NavigationTarget(
                             screen: "Oops",
-                            input: Screens.Oops.Input(),
-                            callbacks: Screens.Oops.Callbacks(),
+                            input: DslScreenKitIosPlainScreenKit::Screens.Oops.Input(),
+                            callbacks: DslScreenKitIosPlainScreenKit::Screens.Oops.Callbacks(),
                             presentation: "push",
                             transition: NavigationTransition(
                                 kind: "platformDefault",
@@ -4043,9 +3861,9 @@ struct ErrorSubscriptions: ViewModifier {
                     Runtime.handlerTask("Oops: entry Failed") {
                         let x3 = x9
                         let x5 = ScreenStates.Oops.entryState(
-                            Screens.Oops.State(code: "", details: "")
+                            DslScreenKitIosPlainScreenKit::Screens.Oops.State(code: "", details: "")
                         )
-                        var state: Screens.Oops.State {
+                        var state: DslScreenKitIosPlainScreenKit::Screens.Oops.State {
                             get {
                                 x5.value
                             }
@@ -4054,37 +3872,37 @@ struct ErrorSubscriptions: ViewModifier {
                             }
                         }
                         var error: DslErrorView<Any?>? = nil
-                        var event = ErrorSubscriptions.UnhandledErrorEventZero()
+                        var event = Schemas.Schema7Zero()
                         do {
-                            try ErrorSubscriptions.EventPayload1Validate(
+                            try ErrorSubscriptions.Validators.check1(
                                 JSONSerialization.jsonObject(
                                     with: x3,
                                     options: [.fragmentsAllowed]
                                 ),
                                 "event"
                             )
-                            event = try Runtime.jsonDecoder()
-                                .decode(ErrorSubscriptions.UnhandledErrorEvent.self, from: x3)
+                            event = try Runtime.jsonDecoder().decode(Schemas.Schema7.self, from: x3)
                         } catch let x4 {
                             if error == nil {
                                 error = Runtime.catchUndelivered(x4, "Oops: entry Failed", "seam")
                             }
                         }
                         do {
-                            let x1 = DslScreenKitIosLogicFrontend.ReportFailure.Input(
+                            let x1 = DslScreenKitIosLogicFrontend::ReportFailure.Input(
                                 code: event.code,
                                 place: event.place
                             )
-                            _ = try await DslScreenKitIosLogicFrontend.ReportFailure.callAsFunction(
-                                input: x1
-                            )
+                            _ = try await DslScreenKitIosLogicFrontend::ReportFailure
+                                .callAsFunction(
+                                    input: x1
+                                )
                         } catch let x2 {
                             if error == nil {
                                 error = Runtime.catchUndelivered(x2, "Oops: entry Failed", "logic")
                             }
                         }
                         state.code = event.code
-                        state.details = Runtime.jsonMarshal(event.payload)
+                        state.details = Runtime.jsonFreeText(event.payload)
                     }
                 }
             }
@@ -4182,13 +4000,108 @@ struct HoldState<Value>: ViewModifier {
 /// what the entry writes is what the screen draws.
 @MainActor
 enum ScreenStates {
-    static let Oops = HeldStates<Screens.Oops.State>()
+    static let Oops = HeldStates<DslScreenKitIosPlainScreenKit::Screens.Oops.State>()
 }
+--- Sources/ScreenKit/DslScreenKitIosPlainScreenKit/Schemas.swift
+import Foundation
+...
+        )
+    }
+
+    public struct Schema7: Codable, Hashable, Sendable {
+
+        // One reading of a moment, wherever the declared shape puts it: a moment
+        // arrives in its own type from a store that keeps instants natively, and as
+        // RFC 3339 text from a producer that wrote the same instant as text.
+        // Neither is a mismatch; anything else raises.
+        private struct InstantWire: Codable, Hashable {
+            let value: Date
+
+            init(_ value: Date) {
+                self.value = value
+            }
+
+            init(from decoder: Decoder) throws {
+                let container = try decoder.singleValueContainer()
+                if let instant = try? container.decode(Date.self) {
+                    self.value = instant
+                    return
+                }
+                let text = try container.decode(String.self)
+                guard let instant = Runtime.parseInstant(text) else {
+                    throw DecodingError.dataCorruptedError(
+                        in: container,
+                        debugDescription: "expected format date-time"
+                    )
+                }
+                self.value = instant
+            }
+
+            func encode(to encoder: Encoder) throws {
+                var container = encoder.singleValueContainer()
+                try container.encode(value)
+            }
+        }
+
+        public var code: String
+        public var payload: AnyCodable?
+        public var place: String
+        public var step: String
+        public var time: Date
+
+        public init(code: String, payload: AnyCodable?, place: String, step: String, time: Date) {
+            self.code = code
+            self.payload = payload
+            self.place = place
+            self.step = step
+            self.time = time
+        }
+
+        public enum CodingKeys: String, CodingKey, CaseIterable {
+            case code
+            case payload
+            case place
+            case step
+            case time
+        }
+
+        // Encodable protocol methods
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(code, forKey: .code)
+            try container.encode(payload, forKey: .payload)
+            try container.encode(place, forKey: .place)
+            try container.encode(step, forKey: .step)
+            try container.encode(InstantWire(time), forKey: .time)
+        }
+
+        // Decodable protocol methods
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            code = try container.decode(String.self, forKey: .code)
+            payload = try container.decodeIfPresent(AnyCodable.self, forKey: .payload)
+            place = try container.decode(String.self, forKey: .place)
+            step = try container.decode(String.self, forKey: .step)
+            time = try container.decode(InstantWire.self, forKey: .time).value
+        }
+    }
+
+    /// The zero value of Schema7: every required field at the zero of its own type, every
+    /// optional field absent.
+    public static func Schema7Zero() -> Schema7 {
+        return Schema7(
+            code: "",
+            payload: nil,
+            place: "",
+            step: "",
+            time: Date(timeIntervalSince1970: 0)
 --- Sources/ScreenKit/DslScreenKitIosPlainScreenKit/Screens/Screens.Oops.swift
             .modifier(HoldState(held: ScreenStates.Oops, state: $state))
 ```
 Imports: import DslScreenKitIosLogicFrontend; import Foundation; import PrimeGraphCore; import Runtime; import SwiftUI
-Runtime helpers: catchUndelivered, handlerTask, jsonCanonical, jsonDecoder, jsonEncoder, jsonMarshal, jsonTypeName, logError, matchesFormat, onCaughtError, parseInstant, swift, textPrecedes, validationError
+Runtime helpers: catchUndelivered, handlerTask, jsonCanonical, jsonDecoder, jsonEncoder, jsonFreeText, jsonTreeValue, jsonTypeName, jsonWire, logError, matchesFormat, onCaughtError, parseInstant, swift, validationError
 
 #### Example (technical capability)
 The same, word for word, as under "screen entry.web" above.
@@ -5187,10 +5100,11 @@ Swift / swiftui:
                                                 ) { event in
                                                     navigation.open(NavigationTarget(
                                                         screen: "Product",
-                                                        input: Screens.Product.Input(
-                                                            productId: event.productId
-                                                        ),
-                                                        callbacks: Screens.Product.Callbacks(),
+                                                        input: DslScreenKitIosScreenKit::Screens
+                                                            .Product.Input(
+                                                                productId: event.productId
+                                                            ),
+                                                        callbacks: DslScreenKitIosScreenKit::Screens.Product.Callbacks(),
                                                         presentation: "push",
                                                         transition: NavigationTransition(
                                                             kind: "slideLeft",
@@ -5340,54 +5254,66 @@ events:
 ```
 Swift / swiftui:
 ```
+--- Sources/ScreenKit/DslScreenKitIosScreenKit/Schemas.swift
+        public var value: String
+...
+        public init(value: String) {
+            self.value = value
+...
+            case value
+...
+            try container.encode(value, forKey: .value)
+...
+            value: ""
+...
+        public var result: String
+...
+        public init(result: String) {
+            self.result = result
+...
+            case result
+...
+            try container.encode(result, forKey: .result)
+...
+            result: "action"
 --- Sources/ScreenKit/DslScreenKitIosScreenKit/Screens/Screens.Home.swift
-        private static func EventPayload2Validate(_ value: Any?, _ path: String) throws {
-
-            guard let x1 = value as? [String: Any] else {
-
-                throw Runtime.validationError(
-                    path: path,
-                    expected: "object",
-                    actual: Runtime.jsonTypeName(value)
-                )
-
+                guard let x1 = value as? [String: Any] else {
+                    throw Runtime.validationError(
+                        path: path,
+                        expected: "object",
+                        actual: Runtime.jsonTypeName(value)
+                    )
+                }
+                if x1["value"] == nil {
+                    throw Runtime.validationError(
+                        path: path + "/value",
+                        expected: "required property",
+                        actual: "missing"
+                    )
+                }
+                for (x2, _) in x1 where !["value"].contains(x2) {
+                    throw Runtime.validationError(
+                        path: path + "/" + x2,
+                        expected: "no additional properties",
+                        actual: "unexpected property"
+                    )
+                }
+                if let x3 = x1["value"] {
+                    try check1(x3, path + "/value")
+                }
             }
 
-            if x1["value"] == nil {
-
-                throw Runtime.validationError(
-                    path: path + "/value",
-                    expected: "required property",
-                    actual: "missing"
-                )
-
-            }
-
-            for (x2, _) in x1 where !["value"].contains(x2) {
-
-                throw Runtime.validationError(
-                    path: path + "/" + x2,
-                    expected: "no additional properties",
-                    actual: "unexpected property"
-                )
-
-            }
-
-            if let x3 = x1["value"] {
-
-                try BoundValue1Validate(x3, path + "/value")
-
-            }
-
-        }
+            static func check3(_ value: Any?, _ path: String) throws {
 ...
-        private static func EventPayload5Validate(_ value: Any?, _ path: String) throws {
+            static func check4(_ value: Any?, _ path: String) throws {
 ...
-        private static func EventPayload6Validate(_ value: Any?, _ path: String) throws {
+            static func check5(_ value: Any?, _ path: String) throws {
 ...
-                try EventPayload6Validate1(x3, path + "/result")
+            static func check6(_ value: Any?, _ path: String) throws {
 ...
-        private static func EventPayload6Validate1(_ value: Any?, _ path: String) throws {
+                    try check7(x3, path + "/result")
+...
+            static func check7(_ value: Any?, _ path: String) throws {
 ...
                                 },
                                 onSubmit: latestHandlers.payloadHandler(
@@ -5396,13 +5322,14 @@ Swift / swiftui:
                                 ) { x5 in
                                     var error: DslErrorView<Any?>? = nil
                                     do {
-                                        try Screens.Home.EventPayload2Validate(
-                                            JSONSerialization.jsonObject(
-                                                with: x5,
-                                                options: [.fragmentsAllowed]
-                                            ),
-                                            "event"
-                                        )
+                                        try DslScreenKitIosScreenKit::Screens.Home.Validators
+                                            .check2(
+                                                JSONSerialization.jsonObject(
+                                                    with: x5,
+                                                    options: [.fragmentsAllowed]
+                                                ),
+                                                "event"
+                                            )
                                     } catch let x6 {
                                         if error == nil {
                                             error = Runtime.catchError(
@@ -5413,10 +5340,10 @@ Swift / swiftui:
                                         }
                                     }
                                     do {
-                                        let x3 = DslScreenKitIosLogicFrontend.Search.Input(
+                                        let x3 = DslScreenKitIosLogicFrontend::Search.Input(
                                             query: state.query
                                         )
-                                        _ = try await DslScreenKitIosLogicFrontend.Search
+                                        _ = try await DslScreenKitIosLogicFrontend::Search
                                             .callAsFunction(
                                                 input: x3
                                             )
@@ -5432,7 +5359,8 @@ Swift / swiftui:
 ...
                                 onValueChange: { x7 in
 ...
-                                        try Screens.Home.BoundValue1Validate(x7, "bind")
+                                                x7,
+...
                                         state.category = x7
                                     } catch let x8 {
 ...
@@ -5440,7 +5368,9 @@ Swift / swiftui:
 ...
                                 onValueChange: { x9 in
 ...
-                                        try Screens.Home.BoundValue2Validate(x9, "bind")
+                                            .check3(
+                                                x9,
+...
                                         state.notify = x9
                                     } catch let x10 {
 ...
@@ -5448,7 +5378,9 @@ Swift / swiftui:
 ...
                                 onValueChange: { x11 in
 ...
-                                        try Screens.Home.BoundValue3Validate(x11, "bind")
+                                            .check4(
+                                                x11,
+...
                                         state.volume = x11
                                     } catch let x12 {
 ...
@@ -5461,7 +5393,7 @@ Swift / swiftui:
 ...
                                 ) { x14, product in
 ...
-                                                let x16 = DslScreenKitIosLogicFrontend.LoadHome
+                                                let x16 = DslScreenKitIosLogicFrontend::LoadHome
 ...
                                                     input: x16,
 ...
@@ -5471,7 +5403,7 @@ Swift / swiftui:
 ...
                                                 let x18 = try Runtime.reshaped(
 ...
-                                                        input: x18
+                                                            input: x18
 ...
                                             } catch let x19 {
 ...
@@ -5479,9 +5411,9 @@ Swift / swiftui:
 ...
                                     ) { x20 in
 ...
-                                            try Screens.Home.EventPayload5Validate(
+                                                .check5(
 ...
-                                                    with: x20,
+                                                        with: x20,
 ...
                                         } catch let x21 {
 ...
@@ -5489,13 +5421,21 @@ Swift / swiftui:
 ...
                                     ) { x22 in
 ...
-                                            try Screens.Home.EventPayload6Validate(
+                                                .check6(
 ...
-                                                    with: x22,
+                                                        with: x22,
 ...
                                         } catch let x23 {
 ...
                                                     x23,
+--- Sources/ScreenKit/DslScreenKitIosScreenKit/Screens/Screens.SignUp.swift
+                                    var event = Schemas.Schema5Zero()
+...
+                                            .decode(Schemas.Schema5.self, from: x5)
+...
+                                    var event = Schemas.Schema5Zero()
+...
+                                            .decode(Schemas.Schema5.self, from: x11)
 ```
 Runtime helpers: catchError, jsonTypeName, reshaped, validationError
 
@@ -5738,28 +5678,28 @@ state:
 Swift / swiftui:
 ```
 --- Sources/ScreenKit/DslScreenKitIosScreenKit/App/Entries.swift
-            draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil),
+            ),
             userId2: nil
 ...
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil),
+                ),
                 userId2: nil
 ...
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil),
+                ),
                 userId2: nil
 ...
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil),
+                ),
                 userId2: nil
 ...
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil),
+                ),
                 userId2: nil
 ...
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil),
+                ),
                 userId2: nil
 ...
-                draft: Screens.Home.StateDraft(total: 0, counts: [1, 2], rating: nil),
+                ),
                 userId2: nil
 --- Sources/ScreenKit/DslScreenKitIosScreenKit/App/Transports.swift
-                                            ),
+                                                ),
                                             userId2: nil
 --- Sources/ScreenKit/DslScreenKitIosScreenKit/Screens/Screens.Home.swift
             public var userId2: String?
@@ -14299,6 +14239,10 @@ struct TextField: View {
 
     @State private var caret = SkMaskCaret()
 
+    @State private var shownAgain = 0
+
+    @State private var showing: Task<Void, Never>? = nil
+
     /// What the field keeps of a typed text: the allowed characters, the mask, the length cap.
     private var rules: SkAcceptRules {
         SkAcceptRules(
@@ -14363,6 +14307,24 @@ struct TextField: View {
         }
     }
 
+    /// Shows `kept`, the text the field keeps of the edited text `raw`. SwiftUI may leave the edited
+    /// text on the screen when the two differ, and always does when the kept text is the one before the
+    /// edit: the view is updated with the edit, and once more when no key follows within two frames, as
+    /// an update made between the keys of a burst can drop the next one.
+    func show(_ kept: String, over raw: String) {
+        showing?.cancel()
+        guard kept != raw else {
+            return
+        }
+        shownAgain += 1
+        showing = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 32_000_000)
+            if !Task.isCancelled {
+                shownAgain += 1
+            }
+        }
+    }
+
     /// The input itself: a masked field shown as typed sets its caret with every edit where the
     /// SwiftUI text field takes a selection; a hidden password, tvOS and the systems before it
     /// rewrite the text alone.
@@ -14386,9 +14348,11 @@ struct TextField: View {
     /// Makes the edit SwiftUI made of the shown text into `raw` on the typed characters: the
     /// masked text and the caret after the kept characters the edit put before it change together.
     func editMasked(_ raw: String, mask: String) {
+        defer { caret.reported = false }
         caret.shown = raw
         let before = text
         guard !readOnly, raw != before else {
+            show(before, over: raw)
             return
         }
         let reported = caret.reported
@@ -14413,6 +14377,7 @@ struct TextField: View {
             echoed ? SkMaskEcho(text: raw, offset: edit.start + edit.inserted.count) : nil
         selected = next.cursor..<next.cursor
         write(next.shown)
+        show(next.shown, over: raw)
     }
 
     #if !os(tvOS)
@@ -14421,6 +14386,7 @@ struct TextField: View {
         /// state change, so the next key lands after the written characters the edit brought in.
         @available(iOS 18.0, macOS 15.0, visionOS 2.0, *)
         func maskedInput(_ mask: String) -> some View {
+            caret.reported = false
             let binding = Binding(
                 get: {
                     let shown = text
@@ -14444,9 +14410,10 @@ struct TextField: View {
         }
 
         /// Keeps the selection SwiftUI reports as character positions of the shown text, the one
-        /// before it until the turn of the main queue ends; the caret SwiftUI reports for the text it
-        /// edited before the field wrote the masked one is left out. The reported indices are counted
-        /// in the text the field shows, which SwiftUI reports them in, and kept within the masked text.
+        /// before it until the edit it belongs to, or the next update of the view, ends; the caret
+        /// SwiftUI reports for the text it edited before the field wrote the masked one is left out.
+        /// The reported indices are counted in the text the field shows, which SwiftUI reports them
+        /// in, and kept within the masked text.
         @available(iOS 18.0, macOS 15.0, visionOS 2.0, *)
         func select(_ next: TextSelection?) {
             let echo = caret.echo
@@ -14458,7 +14425,7 @@ struct TextField: View {
                 let lower = skOffset(indices.lowerBound, in: shown)
                 let upper = max(lower, skOffset(indices.upperBound, in: shown))
                 range = min(lower, bound)..<min(upper, bound)
-                let echoed = echo.map { $0.text == shown && $0.offset == lower }
+                let echoed = echo.map { skOffset(indices.lowerBound, in: $0.text) == $0.offset }
                 if indices.isEmpty && echoed == true {
                     return
                 }
@@ -14466,10 +14433,6 @@ struct TextField: View {
             if !caret.reported {
                 caret.before = selected
                 caret.reported = true
-                let held = caret
-                Task { @MainActor in
-                    held.reported = false
-                }
             }
             selected = range
         }
@@ -14480,7 +14443,14 @@ struct TextField: View {
     /// a text field. An invisible field takes no touches, so the dots span the field and hand it the
     /// focus on a tap.
     var swiftInput: some View {
-        let binding = Binding(get: { text }, set: { raw in write(raw) })
+        let binding = Binding(
+            get: { text },
+            set: { raw in
+                let kept = readOnly ? text : skAccepted(raw, rules: rules)
+                write(raw)
+                show(kept, over: raw)
+            }
+        )
         return styledInput {
             if password && !revealed {
                 SwiftUI.SecureField("", text: binding)
@@ -14504,7 +14474,8 @@ struct TextField: View {
 
     /// A SwiftUI input of the field in its text style, with its keyboard, focus and events.
     func styledInput<Field: View>(@ViewBuilder _ field: () -> Field) -> some View {
-        field()
+        _ = shownAgain
+        return field()
             .textFieldStyle(.plain)
             .skInputStyle(textStyle)
             .multilineTextAlignment(skTextAlignmentOf(textAlign))
@@ -16534,16 +16505,18 @@ Swift / swiftui:
                                     ),
                                     contains: true
                                 ) {
-                                    Components.Ribbon(
-                                        input: Components.Ribbon.Input(
+                                    DslScreenKitIosScreenKit::Components.Ribbon(
+                                        input: DslScreenKitIosScreenKit::Components.Ribbon.Input(
                                             label: "Sale",
-                                            size: Components.Ribbon.InputSize(
-                                                base: 24.0,
-                                                tablet: 32.0
-                                            )
+                                            size: DslScreenKitIosScreenKit::Components.Ribbon
+                                                .InputSize(
+                                                    base: 24.0,
+                                                    tablet: 32.0
+                                                )
                                         ),
-                                        callbacks: Components.Ribbon.Callbacks(),
-                                        events: Components.Ribbon.Events()
+                                        callbacks:
+                                            DslScreenKitIosScreenKit::Components.Ribbon.Callbacks(),
+                                        events: DslScreenKitIosScreenKit::Components.Ribbon.Events()
                                     )
                                 }
                                 Host(
@@ -17982,7 +17955,7 @@ A template literal is a backtick-delimited expression that constructs a `string`
 TemplateLiteral → string    (always)
 ```
 
-Each `Path` resolves through the standard scope resolver and is implicitly stringified at emit-time using the language's native string-conversion rules for its resolved type (see `string()` in §4.3 — template-interpolation reuses the same conversion paths).
+Each `Path` resolves through the standard scope resolver and is implicitly stringified at emit-time using the language's native string-conversion rules for its resolved type (see `string()` in §4.3 — template-interpolation reuses the same conversion paths). Bytes (`format: binary`, written in place or through a model) interpolate as their base64 text and absent bytes as empty text, exactly as `string()` writes them.
 
 **Composition:** templates may not nest, but two templates can be concatenated via `+`, and templates can appear anywhere an expression of type `string` is expected:
 
@@ -18147,7 +18120,7 @@ wait(ms)            : (int) → void
 
 > **`int(v)`**: `int(3)` noop; `int(3.7)` truncates toward zero; `int("5")` parses; `int(true)` → 1, `int(false)` → 0.
 > **`double(v)`**: `double(3.14)` noop; `double(3)` widens; `double("3.14")` parses; `double(true)` → 1.0, `double(false)` → 0.0.
-> **`string(v)`**: Converts any value to its string representation. Objects and lists produce JSON strings.
+> **`string(v)`**: Converts any value to its string representation. Objects and lists produce JSON strings. An absent value converts to its zero: `""` for text, bytes and every other value, `"0"` for an absent `integer` or `number`, `"false"` for an absent `boolean`. A value typed by a model that names a scalar (a string, number, integer, boolean or enum model) gives the same text as the same inline schema.
 > **`bool(v)`**: JS-style falsy semantics — `0`, `0.0`, `""`, `null`, `false` → false; everything else → true.
 > **`range(start, end)`**: returns a list of integers from `start` (inclusive) to `end` (exclusive). range(0, 5) → [0, 1, 2, 3, 4]. range(3, 3) → []. range(5, 0) → [].
 > **`wait(ms)`**: pauses execution for `ms` milliseconds. Returns `void` — use inside an `assign` entry whose target is a discard variable, or in any expression context where the return value is not consumed.
@@ -18171,13 +18144,51 @@ Two rules bound its use, both enforced:
   really can be absent, declare the slot it comes from as `nullable`.
 - The fallback must be a value of the SAME type as the value. A fallback of another type is
   rejected with `Fallback of default(value, fallback) is not a value of 'V'` — the fallback
-  stands in for the value, so it has to be one.
+  stands in for the value, so it has to be one. The empty text is no `uuid`, `date` or
+  `date-time`, so `default(input.orderId, "")` is refused for such a value.
+
+For a `uuid`, `date` or `date-time` that may be absent, pick the form by what is needed:
+its text is `${string(input.orderId)}` (`""` when absent), its presence is
+`${input.orderId != null}`, and a value of the same type needs a real one as the fallback
+(`default(input.orderId, input.parentId)`, `default(input.at, time.timestamp())`). Never test
+presence with `== ""`: a formatted value is never the empty text.
+
+For a value that declares no type (`any`), the fallback must be there: one that may be null or
+absent itself is refused, so give it a fallback of its own —
+`${default(input.raw, default(input.day, time.timestamp()))}`. `default(input.raw, null)` fits
+only a slot that is nullable.
 
 READING through a nullable value is the same rule. `a.b` where `a` may be null is rejected
 with `Cannot access property 'b' on a nullable value — wrap it in default(value, fallback)
 to provide a non-null fallback.`, and a field that is simply absent from its parent's
 `required` list gives the same message with `on an optional value`. Coalesce first, then
 read: `${default(input.profile, {}).name}`.
+
+An OPERATOR reads its operands too. `+` `-` `*` `/` `%`, unary `-`, `<` `<=` `>` `>=`, `and`, `or`
+and `not` refuse an operand that may be null or absent with `Cannot apply operator '<' on a nullable
+value: input.qty is declared as integer and may be null, …` (`an optional value … may be left out`
+for a field absent from its parent's `required`); the message ends with the `default(...)` to write. Wrap the OPERAND, not the result:
+`${default(input.qty, 0) + 1}`, `${default(input.active, false) and input.ready}` — in
+`${default(input.qty + 1, 0)}` the `+` still reads the absent `qty`. A test against `null`
+beside it changes nothing: `${input.qty != null and input.qty > 0}` is refused, write
+`${default(input.qty, 0) > 0}`. `==`, `!=` and `in` take an absent value as it stands.
+
+A FUNCTION reads its arguments as well: a parameter that declares its type refuses a value that may
+be null or absent with `Cannot pass an optional value to 'text.len': input.nick is declared as string
+but may be left out, …`. Wrap the ARGUMENT: `${text.len(default(input.nick, ""))}`. The conversions
+`int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and
+`type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` may be absent too, the headers a
+security scheme brings among them: `${text.substring(default(request.headers.Authorization, ""), 7, 20)}`.
+
+A WRITE builds on the value it is handed, so `object.set`, `object.merge` and `object.delete` refuse
+a first argument that may be null or absent with `Cannot write through an optional value:
+object.set builds on input.user.address, which is declared as object but may be left out — …`;
+write `object.set(default(input.user.address, {}), "city", "x")`.
+
+A `$ref` to a model that declares `nullable: true` is a nullable value like any other, through an
+alias of it as well. A model that names a scalar IS that scalar: operators and the `text`, `math`,
+`time` and `bytes` functions take it exactly as the same schema written in place, an enumeration
+included (its case is read as its value).
 
 ###### 4.3.2 Assignment failures worth knowing before you write
 
@@ -18186,8 +18197,7 @@ mismatches that actually come up:
 
 - **An enumerated slot takes a declared member, never a free string.**
   `Enum mismatch: a plain string is not assignable to an enumerated slot that admits only
-  [a, b] — assign a declared member, or route the value through the enumeration's own type
-  so its membership is checked`. Assigning a wider enum into a narrower one gives
+  [a, b] — write one of these members, or declare the source with the same enum`. Assigning a wider enum into a narrower one gives
   `Incompatible enum values: [x] not in expected enum`. Never invent a member: read the
   declared list and use one of it.
 - **An untyped value cannot fill a typed slot.** `Type "any" is not assignable to "T" — the
@@ -18204,9 +18214,25 @@ mismatches that actually come up:
 - **A rich format is its own type.** A plain string does not fit a `format: uuid` /
   `date-time` slot: `Incompatible format: "A" vs "B"`, or `"A" is not assignable to
   "format: B" — declare the source as "format: B" or convert it explicitly`. Declare the
-  format where the value is produced. `date` and `date-time` are two such types over one
+  format where the value is produced. A text WRITTEN OUT in the form of the format is that
+  format and fits: `"2026-01-02"` a `date`, `"2026-01-02T03:04:05Z"` a `date-time`,
+  `"6f1c2a8e-4b1d-4c55-9a0e-2d6b1f3e7c90"` a `uuid` — in a field, a list item, a variable, the
+  input of a call and a returned value, and alike where the slot names a model that is such a
+  text (`BirthDay: { type: string, format: date }`) or a list of them. A uuid written in
+  capitals is held in lower case. `date` and `date-time` are two such types over one
   carrier: neither assigns to the other directly — cross with `time.to_date(...)` /
   `time.to_datetime(...)`, which retype the value without touching it.
+- **Bytes and text never mix.** `format: binary` (`bytes`) and `format: file` (`file`) are
+  native values with no text form of their own, so no string fits them and they fit no string
+  slot — plain, `byte`, `uuid` or a date — at any depth: a field, a list item, a map value.
+  The call says what the text is: `bytes.from_base64(text)` / `bytes.to_base64(raw)`, or
+  `bytes.from_string` / `bytes.to_string` for the characters; a file crosses through
+  `file.data(doc)` and `file.new(raw, name, mime_type)`. An empty string is no placeholder
+  for bytes: write `${default(input.raw, bytes.from_base64(""))}`. `format: byte` is base64
+  TEXT, so it assigns to and from a plain string and takes the same calls to become bytes.
+- **A plain `{ type: object }` declares no fields.** It is passed on whole; reading a field of
+  it, `page.items` or `page["items"]`, is refused with `Property 'items' does not exist on type
+  object`. Declare the fields in its schema to read them.
 - **Objects are compared field by field.** A freeform object cannot fill a declared one
   (`Object type without properties is not assignable to object with defined properties`), a
   field the target requires may not be optional in the source (`Field "F" is required in
@@ -18319,7 +18345,10 @@ list.zip(a, b)                       : (list, list) → list
 ```
 
 > `list.slice`: `end` is exclusive.
-> `list.sort`: requires a homogeneous list of `int`, `double`, or `string`.
+> `list.sort`: ascending order of a list that declares its elements as `int`, `double`, `string`
+> (text, `uuid`, enumerated text) or one of `date` / `date-time`, none of them nullable. Any other
+> element is refused: `Function 'list.sort' cannot order a list of T`. A `decimal` is text, so
+> sort by `double(...)` values instead.
 > `list.set`: returns a new list with the element at `index` replaced by `value`.
 
 ###### 4.4.5 `list` — Higher-Order Functions
@@ -18361,6 +18390,8 @@ object.set(m, key, value)  : (object, string, any) → object
 object.from_list(l, keyFn)  : (list, (any) → string) → object
 ```
 
+> On an object literal, `set`, `merge` and `delete` answer the literal with those keys written or
+> dropped, so a new key is declared from then on; a key known only at run time makes it a free-form object.
 > `object.set`: returns a new object with `key` set to `value`. Does not mutate the original. If key exists, it is replaced; if not, it is added.
 > `object.from_list`: creates an object from a list using keyFn to extract the key from each element.
 
@@ -18371,7 +18402,11 @@ json.marshal(value) : (any) → string
 json.unmarshal(s)   : (string) → unknown
 ```
 
-> `json.marshal`: serializes any value to a JSON string.
+> `json.marshal`: serializes any value to a JSON string. A value that holds a `format: file` is
+> rejected, as it is in `string(value)` and in an HTTP body sent as JSON: write
+> `bytes.to_base64(file.data(doc))` instead.
+> A value held as `any` is written by the form of its own type; a `date` held as `any` may be
+> written as the instant of its midnight, so declare the field where the day alone matters.
 > `json.unmarshal`: parses a JSON string. Returns `unknown` — specify type in assign entry for type safety, otherwise runtime error on type mismatch.
 
 ###### 4.4.8 `b64`
@@ -19598,7 +19633,7 @@ source: |-
   type TrackMarkets = Record<number, string[]>;
 
   interface Input {
-    tracks: Record<string, unknown>;
+    tracks: { [key: string]: any; };
   }
 
   interface MarketLookup {
@@ -19607,8 +19642,8 @@ source: |-
   }
 
   interface Output {
-    globalResults: Array<Record<string, unknown>>;
-    markets: Array<Record<string, unknown>>;
+    globalResults: Array<{ [key: string]: any; }>;
+    markets: Array<{ [key: string]: any; }>;
   }
 
   function arrayDiff(a: number[], b: number[]): number[] {
@@ -20534,6 +20569,9 @@ Swift:
 Int64(scope.s.unicodeScalars.count)
 ```
 
+#### Rules the validators hold it to
+- Refused with "Cannot pass an optional value to 'text.len': input.nick is declared as string but may be left out, and parameter 'value' needs a value that is always there — wrap it in default(value, fallback) to provide a non-null fallback: default(input.nick, "").": A function reads its arguments, so one that may be absent is coalesced first: `${text.len(default(input.nick, ""))}`. Wrap the argument, not the call. The conversions `int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and `type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` is such a value too, the headers a security scheme brings among them.
+
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
 From shared/dsl/project-showcase/graphs/backend/api-gateway.yaml at DslSyntaxShowcase.steps.5.action.entries.0:
@@ -21271,7 +21309,7 @@ value: ${list.reverse(myList)}
 A system function of the expression language: its call form and its result. What it does: a new list in ascending order; the elements are all `int`, all `double` or all `string`.
 
 #### Facts
-A call the validator accepts: `${list.sort(list)}` (where list: list), of type list.
+A call the validator accepts: `${list.sort(list)}` (where list: list<int>), of type list<int>.
 The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 
 #### Fields
@@ -21287,6 +21325,9 @@ Swift:
 ```
 scope.xs.sorted()
 ```
+
+#### Rules the validators hold it to
+- Refused with "Function 'list.sort' cannot order a list of boolean: it orders elements declared as integer, number or string, dates and date-times included, that are always there — map them to one of these types first: list.sort(list.map(input.flags, (x) => ...)).": Give absent elements a value first (`list.map(xs, (x) => default(x, 0))`), or map a list of objects to the one field to order.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -21850,9 +21891,18 @@ ${json.marshal(counts)}
 ```
 Swift:
 ```
-Runtime.jsonMarshal(scope.counts)
+((
+    Runtime.jsonWire(scope.counts) as? [String: Any]
+).map { x1 in
+    "{" + x1.keys.sorted(by: Runtime.textPrecedes).map { x2 in
+        Runtime.jsonStringText(x2) + ":" +
+            ((x1[x2] as? NSNumber).map {
+                String($0.int64Value)
+            } ?? "null")
+    }.joined(separator: ",") + "}"
+} ?? "null")
 ```
-Runtime helpers: jsonMarshal, logError, textCompare
+Runtime helpers: jsonStringText, jsonWire, logError, textCompare
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -22941,8 +22991,8 @@ Runtime helpers: logError
 
 - `screen-kit-key-not-allowed`, refused with ""padding" is not allowed": Write only the fields the strict schema declares at each place: platform, driver and stores are version fields, a prop goes under `props`, a layout field under `layout`.
 - `screen-kit-document-object`, refused with "A component must be an object": A screen, component, template or theme settings document is one JSON object whose `kind` is one of the kinds the schema lists.
-- `screen-kit-name-invalid`, refused with "Name "Screens" is a namespace of the emitted package and cannot be used": A screen or component name is non-empty, made of A–Z, a–z, 0–9, `-` and `_`, and is never a reserved word of a target language, `Screens`, `Components`, `CustomComponents`, `Elements`, a runtime symbol (`Host`, `SkSize`, `Color`) or the payload type an element of the graph is entered as; element kinds (`Button`, `Row`) are fine.
-- `screen-kit-name-taken`, refused with "Name "Login" is already used by another screen": A screen or component name is unique in its namespace in any letter case: a new one gets a new name; an existing one is replaced by writing it under its own name.
+- `screen-kit-name-invalid`, refused with "Name "Screens" is a namespace of the emitted package and cannot be used": A screen, component or template name is an identifier: a letter, then letters, digits and `_` (a dash is refused; PascalCase is the style, not a rule), and is never a reserved word of a target language, `Screens`, `Components`, `CustomComponents`, `Elements`, a runtime symbol (`Host`, `SkSize`, `Color`) or the payload type an element of the graph is entered as; element kinds (`Button`, `Row`) are fine.
+- `screen-kit-name-taken`, refused with "Name "Login" is already used by another screen": A screen, component, template or store name is unique in its namespace in any letter case and with any separators: a new one gets a new name; an existing one is replaced by writing it under its own name.
 - `screen-kit-graph-empty`, refused with "No nodes found in the graph. Please add some nodes and try again.": A ScreenKit graph holds at least one screen; the first screen of a new graph is written before anything is validated against the graph.
 - `screen-kit-text-slot`, refused with "Expected a quoted string such as "Hello" or a ${...} expression": A text slot is a JSON string inside the string, `'"Hello"'`, or a `${…}` expression.
 - `screen-kit-scalar-slot`, refused with "Expected true, false or a ${...} expression": A number, integer or flag slot is bare inside the string, `'16'`, `'true'`; a negative number is `'${-1}'`.

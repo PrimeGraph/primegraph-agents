@@ -288,8 +288,8 @@ on every platform and language; take the first rung that carries the need:
 
 What `any` is carried as, and where it stays the same object:
 
-- The program's signature names the empty schema as Kotlin `Any?`, TypeScript `unknown`, Go `any`
-  and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
+- The program's signature names the empty schema as Kotlin `kotlin.Any?`, TypeScript `any`, Go
+  `any` and Python `Any`: each holds a reference, so a value handed in-process from code to code arrives
   as the same object.
 - Swift carries it as `AnyCodable`, a JSON value: a window scene or a client boxed into it arrives
   as its description, so on the Apple platforms a handle never travels as `any`; the part that
@@ -308,15 +308,18 @@ The forms, as the product writes them:
   a callback with its `answer` fields;
 - a part schema: `{"kind":"internal","schema":{"type":"object","required":["activity"],
   "properties":{"activity":{}}}}`;
-- the generated Kotlin: `data class Input(val activity: Any?, ...)`, `data class Callbacks(val
-  presenter: suspend (value: String) -> Any?)`; the Swift: `public let activity: AnyCodable`,
-  `presenter: @Sendable (String) async throws -> AnyCodable`.
+- the generated Kotlin: `data class Input(val activity: kotlin.Any?, ...)`, `data class
+  Callbacks(val presenter: suspend (value: String) -> Any?)`; the Swift: `public var activity:
+  AnyCodable?`, `public let presenter: @Sendable (String) async throws -> AnyCodable`; the
+  TypeScript: `activity: any;`.
 
 **Backend, Redis on a custom backend** (Fastify, Next.js, Go chi, Python FastAPI) and on a
 serverless one (Firebase, Supabase, Convex functions) alike: the program holding the Redis calls
 declares the client package (`redis`, `github.com/redis/go-redis/v9`, `redis` on PyPI) and the
 deployment variable `REDIS_URL` (`secret` when it carries a password); its body opens the client
 from `REDIS_URL`, makes its calls and closes it, one connection per call, the same on every kind.
+On Convex only an action with `runtime: "node"` can call such a program: a query, a mutation and a
+`v8` action open no connection.
 A Go program's file holds only its function, and a body is the body of one function in every
 language, so no client outlives a call; two programs needing Redis each open their own. Callbacks fit a step the caller's DSL makes (a store write, an HTTP call, a publish through an
 extension): a program declaring `publish(channel: string, message: string)` leaves that step to
@@ -935,7 +938,7 @@ function useHomeAppearEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -1036,7 +1039,7 @@ function useHomeOnRouteCloseEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -1126,7 +1129,7 @@ function useHomeOnDisappearEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -1223,7 +1226,7 @@ function useHomeOnResumeEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -1324,7 +1327,7 @@ function useHomeOnPauseEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -1425,7 +1428,7 @@ function useHomeOnResizeEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -1529,7 +1532,7 @@ function useHomeOnBreakpointChangeEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -1635,7 +1638,7 @@ function useHomeOnOrientationChangeEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -1734,7 +1737,7 @@ function useHomeOnThemeChangeEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -1834,7 +1837,7 @@ function useHomeOnLocaleChangeEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -1933,7 +1936,7 @@ function useHomeOnOnlineEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -2032,7 +2035,7 @@ function useHomeOnOfflineEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -2296,7 +2299,7 @@ function HomeOnWebNotFoundRoute(): JSX.Element {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -2471,7 +2474,7 @@ function useHomeUserChangedEntry() {
   type State = {
     userId: string;
     query: string;
-    items: DslScreenKitWebModelsModels.Product[];
+    items: Array<DslScreenKitWebModelsModels.Product>;
     category: string;
     notify: boolean;
     volume: number;
@@ -2605,43 +2608,20 @@ export function bytesToBase64(b: Uint8Array): string {
   return btoa(binary);
 }
 ...
-function jsonMarshalText(value: any): string | undefined {
-  const v: any =
-    value !== null && typeof value === "object" && typeof value.toJSON === "function"
-      ? value.toJSON()
-      : value;
-  if (v instanceof Uint8Array) {
-    return JSON.stringify(bytesToBase64(v));
+export function jsonKeyOrder(_key: string, value: any): any {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return value;
   }
-  if (Array.isArray(v)) {
-    return "[" + v.map((item: any): string => jsonMarshalText(item) ?? "null").join(",") + "]";
+  if (value instanceof Uint8Array) {
+    return bytesToBase64(value);
   }
-  if (v !== null && typeof v === "object") {
-    const fields: string[] = [];
-    for (const key of Object.keys(v).sort(textCompare)) {
-      const text = jsonMarshalText(v[key]);
-      if (text !== undefined) {
-        fields.push(JSON.stringify(key) + ":" + text);
-      }
-    }
-    return "{" + fields.join(",") + "}";
-  }
-  return JSON.stringify(v);
-}
-
-export function jsonMarshal(value: any): string {
-  try {
-    return jsonMarshalText(value) ?? "null";
-  } catch (e) {
-    logError("[dsl] json.marshal could not encode the value: " + String(e));
-    return "null";
-  }
-}
-
-
-export function logError(msg: unknown): undefined {
-  console.error(msg);
-  return undefined;
+  return new Proxy(value, {
+    ownKeys(target: object): Array<string | symbol> {
+      const keys = Reflect.ownKeys(target);
+      const texts = keys.filter((k): k is string => typeof k === 'string').sort(textCompare);
+      return [...texts, ...keys.filter((k) => typeof k === 'symbol')];
+    },
+  });
 }
 ...
 export function textCompare(a: string, b: string): number {
@@ -2658,8 +2638,7 @@ export function textCompare(a: string, b: string): number {
 ...
   bytesToBase64,
 ...
-  jsonMarshal,
-  logError,
+  jsonKeyOrder,
   textCompare,
 --- src/screen-kit/DslScreenKitWebPlainScreenKit/app/App.tsx
 import { ErrorSubscriptions } from './errors.tsx';
@@ -2676,116 +2655,118 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import * as DslScreenKitWebPlainScreenKit from '../app/screens.tsx';
 import * as DslScreenKitWebLogicFrontend from '../../../frontend/DslScreenKitWebLogicFrontend/index.ts';
 
-/**
- * @export
- * @interface UnhandledErrorEvent
- */
-interface UnhandledErrorEvent {
+namespace Schemas {
   /**
-   * The code of the error
-   * @type {string}
-   * @memberof UnhandledErrorEvent
+   * @export
+   * @interface Schema1
    */
-  code: string;
-  /**
-   * The payload the error was raised with, of no declared type
-   * @type {any}
-   * @memberof UnhandledErrorEvent
-   */
-  payload: any;
-  /**
-   * The handler or the element the error arose in
-   * @type {string}
-   * @memberof UnhandledErrorEvent
-   */
-  place: string;
-  /**
-   * The step of the handler it arose at: logic, assign <path>, route <n>, ...
-   * @type {string}
-   * @memberof UnhandledErrorEvent
-   */
-  step: string;
-  /**
-   * When the package caught it
-   * @type {Date}
-   * @memberof UnhandledErrorEvent
-   */
-  time: Date;
-}
-
-function UnhandledErrorEventFromJSON(json: any): UnhandledErrorEvent {
-  return UnhandledErrorEventFromJSONTyped(json, false);
-}
-
-function UnhandledErrorEventFromJSONTyped(json: any, ignoreDiscriminator: boolean): UnhandledErrorEvent {
-  if (json == null) {
-    return json;
-  }
-  return {
-    'code': json['code'],
-    'payload': json['payload'],
-    'place': json['place'],
-    'step': json['step'],
-    'time': (new Date(json['time'])),
-  };
-}
-
-function UnhandledErrorEventToJSON(value?: UnhandledErrorEvent | null): any {
-  return UnhandledErrorEventToJSONTyped(value, false);
-}
-
-function UnhandledErrorEventToJSONTyped(value?: UnhandledErrorEvent | null, ignoreDiscriminator: boolean = false): any {
-  if (value == null) {
-    return value;
+  export interface Schema1 {
+    /**
+     * The code of the error
+     * @type {string}
+     * @memberof Schema1
+     */
+    code: string;
+    /**
+     * The payload the error was raised with, of no declared type
+     * @type {any}
+     * @memberof Schema1
+     */
+    payload: any;
+    /**
+     * The handler or the element the error arose in
+     * @type {string}
+     * @memberof Schema1
+     */
+    place: string;
+    /**
+     * The step of the handler it arose at: logic, assign <path>, route <n>, ...
+     * @type {string}
+     * @memberof Schema1
+     */
+    step: string;
+    /**
+     * When the package caught it
+     * @type {Date}
+     * @memberof Schema1
+     */
+    time: Date;
   }
 
-  return {
-    'code': value['code'],
-    'payload': value['payload'],
-    'place': value['place'],
-    'step': value['step'],
-    'time': ((value['time']).toISOString()),
-  };
-}
+  export function Schema1FromJSON(json: any): Schema1 {
+    return Schema1FromJSONTyped(json, false);
+  }
 
-const schemaOfUnhandledErrorEvent: import('zod').ZodType = z.lazy(() =>
-  z.object({
-    code: z.string(),
-    payload: z.unknown().refine((v) => v !== undefined, 'Required'),
-    place: z.string(),
-    step: z.string(),
-    time: z.string().datetime({ offset: true }),
-  }).strict(),
-);
+  export function Schema1FromJSONTyped(json: any, ignoreDiscriminator: boolean): Schema1 {
+    if (json == null) {
+      return json;
+    }
+    return {
+      'code': json['code'],
+      'payload': json['payload'],
+      'place': json['place'],
+      'step': json['step'],
+      'time': (new Date(json['time'])),
+    };
+  }
 
-/**
- * Validate a JSON payload against the UnhandledErrorEvent schema and convert it.
- * Throws a ZodError describing the first mismatch.
- */
-function UnhandledErrorEventValidate(json: any): UnhandledErrorEvent {
-  schemaOfUnhandledErrorEvent.parse(json);
-  return UnhandledErrorEventFromJSON(json);
-}
+  export function Schema1ToJSON(value?: Schema1 | null): any {
+    return Schema1ToJSONTyped(value, false);
+  }
 
-/**
- * Check whether a value satisfies the UnhandledErrorEvent schema.
- */
-function instanceOfUnhandledErrorEvent(value: any): value is UnhandledErrorEvent {
-  return schemaOfUnhandledErrorEvent.safeParse(value).success;
-}
+  export function Schema1ToJSONTyped(value?: Schema1 | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+      return value;
+    }
 
-/**
- * The zero value of UnhandledErrorEvent: every required field at the zero of its
- * own type, every optional field absent.
- */
-function zeroOfUnhandledErrorEvent(): UnhandledErrorEvent {
-  return {
-    code: "",
-    payload: null,
-    place: "",
-    step: "",
-    time: new Date(0),
-  };
+    return {
+      'code': value['code'],
+      'payload': value['payload'],
+      'place': value['place'],
+      'step': value['step'],
+      'time': ((value['time']).toISOString()),
+    };
+  }
+
+  export const schemaOfSchema1: import('zod').ZodType = z.lazy(() =>
+    z.object({
+      code: z.string(),
+      payload: z.unknown().refine((v) => v !== undefined, 'Required'),
+      place: z.string(),
+      step: z.string(),
+      time: z.string().datetime({ offset: true }),
+    }).strict(),
+  );
+
+  /**
+   * Validate a JSON payload against the Schema1 schema and convert it.
+   * Throws a ZodError describing the first mismatch.
+   */
+  export function Schema1Validate(json: any): Schema1 {
+    schemaOfSchema1.parse(json);
+    return Schema1FromJSON(json);
+  }
+
+  /**
+   * Check whether a value satisfies the Schema1 schema.
+   */
+  export function instanceOfSchema1(value: any): value is Schema1 {
+    return schemaOfSchema1.safeParse(value).success;
+  }
+
+  /**
+   * The zero value of Schema1: every required field at the zero of its
+   * own type, every optional field absent.
+   */
+  export function zeroOfSchema1(): Schema1 {
+    return {
+      code: "",
+      payload: null,
+      place: "",
+      step: "",
+      time: new Date(0),
+    };
+  }
 }
 
 function useOopsFailedOpening() {
@@ -2825,9 +2806,9 @@ function useOopsFailedEntry() {
       x1?.set((prev) => (typeof next === 'function' ? next(prev) : next));
     };
     let error: DslErrorView<any> | null = null;
-    let event = zeroOfUnhandledErrorEvent();
+    let event = Schemas.zeroOfSchema1();
     try {
-      event = UnhandledErrorEventFromJSON(runtime.validateSchema(schemaOfUnhandledErrorEvent, x5, 'event'));
+      event = Schemas.Schema1FromJSON(runtime.validateSchema(Schemas.schemaOfSchema1, x5, 'event'));
     } catch (x6) {
       if (error === null) {
         error = catchUndelivered(x6, "Oops: entry Failed", "seam");
@@ -2852,7 +2833,7 @@ function useOopsFailedEntry() {
       }
     }
     try {
-      setState((prev) => ({ ...prev, details: runtime.jsonMarshal(event.payload) }));
+      setState((prev) => ({ ...prev, details: (JSON.stringify(event.payload, runtime.jsonKeyOrder) ?? "null") }));
     } catch (x4) {
       if (error === null) {
         error = catchUndelivered(x4, "Oops: entry Failed", "assign details");
@@ -2874,7 +2855,7 @@ export function ErrorSubscriptions(): null {
     latest.current = { x1, x2 };
   });
   useEffect(() => onCaughtError((x3) => {
-    const x4 = UnhandledErrorEventToJSON({
+    const x4 = Schemas.Schema1ToJSON({
       code: x3.error.code,
       payload: x3.error.payload ?? null,
       place: x3.place,
@@ -2895,7 +2876,7 @@ import * as DslScreenKitWebPlainScreenKit from '../app/screens.tsx';
   const [state, setState] = useHeldState<State>(DslScreenKitWebPlainScreenKit.Oops, {
 ```
 Imports: import { ErrorSubscriptions } from './errors.tsx';; import { catchUndelivered, enqueueEvent, onCaughtError } from '../../../runtime/screen-kit.ts';; import type { DslErrorView } from '@primegraph/core';; import { useNavigation } from '../app/navigation.tsx';; import { runtime } from '../../../runtime/index.ts';; import { z } from 'zod';; import { heldState } from './states.tsx';; import { useEffect, useLayoutEffect, useRef } from 'react';; import * as DslScreenKitWebPlainScreenKit from '../app/screens.tsx';; import * as DslScreenKitWebLogicFrontend from '../../../frontend/DslScreenKitWebLogicFrontend/index.ts';; import { useHeldState } from '../app/states.tsx';
-Runtime helpers: jsonMarshal, validateSchema
+Runtime helpers: jsonKeyOrder, validateSchema
 
 #### Example (technical capability)
 The same, word for word, as under "screen entry.web" above.
@@ -3571,75 +3552,37 @@ import type { DslErrorView } from '@primegraph/core';
 ...
 import * as DslScreenKitWebScreenKit from '../app/screens.tsx';
 ...
- * @interface SearchSubmitEvent
- */
-interface SearchSubmitEvent {
-  /**
-   * @type {string}
-   * @memberof SearchSubmitEvent
-   */
-  value: string;
-}
-
-function SearchSubmitEventFromJSON(json: any): SearchSubmitEvent {
-  return SearchSubmitEventFromJSONTyped(json, false);
-}
-
-function SearchSubmitEventFromJSONTyped(json: any, ignoreDiscriminator: boolean): SearchSubmitEvent {
-  if (json == null) {
-    return json;
-  }
-  return {
-    'value': json['value'],
-  };
-}
-
-function SearchSubmitEventToJSON(value?: SearchSubmitEvent | null): any {
-  return SearchSubmitEventToJSONTyped(value, false);
-}
-
-function SearchSubmitEventToJSONTyped(value?: SearchSubmitEvent | null, ignoreDiscriminator: boolean = false): any {
-  if (value == null) {
-    return value;
-  }
-
-  return {
-    'value': value['value'],
-  };
-}
-
-const schemaOfSearchSubmitEvent: import('zod').ZodType = z.lazy(() =>
-  z.object({ value: z.string() }).strict(),
-);
-
-/**
- * Validate a JSON payload against the SearchSubmitEvent schema and convert it.
- * Throws a ZodError describing the first mismatch.
- */
-function SearchSubmitEventValidate(json: any): SearchSubmitEvent {
-  schemaOfSearchSubmitEvent.parse(json);
-  return SearchSubmitEventFromJSON(json);
-}
-
-/**
- * Check whether a value satisfies the SearchSubmitEvent schema.
- */
-function instanceOfSearchSubmitEvent(value: any): value is SearchSubmitEvent {
-  return schemaOfSearchSubmitEvent.safeParse(value).success;
-}
-
-/**
- * The zero value of SearchSubmitEvent: every required field at the zero of its
- * own type, every optional field absent.
- */
-function zeroOfSearchSubmitEvent(): SearchSubmitEvent {
-  return {
-    value: "",
-  };
-}
-
-/**
- * @export
+     * @type {string}
+...
+    value: string;
+...
+      'value': json['value'],
+...
+      'value': value['value'],
+...
+    z.object({ value: z.string() }).strict(),
+...
+      value: "",
+...
+     * @type {any}
+...
+    result: any;
+...
+    z.object({ result: z.unknown().refine((v) => v !== undefined, 'Required') }).strict(),
+...
+      result: null,
+...
+     * @type {'action' | 'timeout' | 'dismissed'}
+...
+    result: 'action' | 'timeout' | 'dismissed';
+...
+      'result': json['result'],
+...
+      'result': value['result'],
+...
+    z.object({ result: z.enum(["action", "timeout", "dismissed"]) }).strict(),
+...
+      result: "action",
 ...
                 events={
                   {
@@ -3654,7 +3597,7 @@ function zeroOfSearchSubmitEvent(): SearchSubmitEvent {
                         };
                         let error: DslErrorView<any> | null = null;
                         try {
-                          runtime.validateSchema(schemaOfSearchSubmitEvent, x3, 'event');
+                          runtime.validateSchema(Schemas.schemaOfSchema1, x3, 'event');
                         } catch (x4) {
                           if (error === null) {
                             error = catchError(x4, "Home: element search: events.submit", "seam");
@@ -3674,6 +3617,14 @@ function zeroOfSearchSubmitEvent(): SearchSubmitEvent {
                     ),
                   }
                 }
+...
+                          runtime.validateSchema(Schemas.schemaOfSchema2, x2, 'event');
+...
+                          runtime.validateSchema(Schemas.schemaOfSchema3, x2, 'event');
+...
+                        let event = Schemas.zeroOfSchema1();
+...
+                          event = Schemas.Schema1FromJSON(runtime.validateSchema(Schemas.schemaOfSchema1, x2, 'event'));
 ```
 Imports: import { default as x1 } from '../../../assets/Logo-6856ef8d.png?url';; import { default as x3 } from '../../../assets/Hero-16affadf.lottie?url';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { catchError, latestHandler } from '../../../runtime/screen-kit.ts';; import type { DslErrorView } from '@primegraph/core';; import { default as x4 } from '../../../assets/Guide-6c308e65.pdf?url';; import * as DslScreenKitWebLogicFrontend from '../../../frontend/DslScreenKitWebLogicFrontend/index.ts';; import * as DslScreenKitWebScreenKit from '../app/screens.tsx';
 Runtime helpers: validateSchema
@@ -4228,7 +4179,7 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                 value={state.query}
                 onValueChange={(x1) => {
                   try {
-                    const x2 = runtime.validateSchema(z.string(), x1, 'bind');
+                    const x2 = runtime.validateSchema(Validators.check1, x1, 'bind');
                     setState((previous) => ({ ...previous, query: x2 }));
                   } catch (x3) {
                     catchError(x3, "Home: element search", "bind query");
@@ -4247,7 +4198,7 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                         };
                         let error: DslErrorView<any> | null = null;
                         try {
-                          runtime.validateSchema(schemaOfSearchSubmitEvent, x3, 'event');
+                          runtime.validateSchema(Schemas.schemaOfSchema1, x3, 'event');
                         } catch (x4) {
                           if (error === null) {
                             error = catchError(x4, "Home: element search: events.submit", "seam");
@@ -4402,7 +4353,7 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                 value={state.category}
                 onValueChange={(x1) => {
                   try {
-                    const x2 = runtime.validateSchema(z.string(), x1, 'bind');
+                    const x2 = runtime.validateSchema(Validators.check1, x1, 'bind');
                     setState((previous) => ({ ...previous, category: x2 }));
                   } catch (x3) {
                     catchError(x3, "Home: element category", "bind category");
@@ -4450,7 +4401,7 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                 value={state.notify}
                 onValueChange={(x1) => {
                   try {
-                    const x2 = runtime.validateSchema(z.boolean(), x1, 'bind');
+                    const x2 = runtime.validateSchema(Validators.check2, x1, 'bind');
                     setState((previous) => ({ ...previous, notify: x2 }));
                   } catch (x3) {
                     catchError(x3, "Home: element notify", "bind notify");
@@ -4500,7 +4451,7 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                 value={state.volume}
                 onValueChange={(x1) => {
                   try {
-                    const x2 = runtime.validateSchema(z.number(), x1, 'bind');
+                    const x2 = runtime.validateSchema(Validators.check3, x1, 'bind');
                     setState((previous) => ({ ...previous, volume: x2 }));
                   } catch (x3) {
                     catchError(x3, "Home: element volume", "bind volume");
@@ -6152,7 +6103,7 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                           liveState.set((prev) => (typeof next === 'function' ? next(prev) : next));
                         };
 ...
-                          runtime.validateSchema(schemaOfInfoDialogDismissEvent, x2, 'event');
+                          runtime.validateSchema(Schemas.schemaOfSchema2, x2, 'event');
                         } catch (x3) {
                           if (error === null) {
                             error = catchError(x3, "Home: element infoDialog: events.dismiss", "seam");
@@ -6231,7 +6182,7 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                       "Home: element savedSnack: events.dismiss",
                       async (x2: unknown) => {
 ...
-                          runtime.validateSchema(schemaOfSavedSnackDismissEvent, x2, 'event');
+                          runtime.validateSchema(Schemas.schemaOfSchema3, x2, 'event');
                         } catch (x3) {
                           if (error === null) {
                             error = catchError(x3, "Home: element savedSnack: events.dismiss", "seam");
@@ -6284,8 +6235,8 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                     label="Search with MUI"
                     variant="outlined"
                     value={state.query}
-                    onChange={((x5) => async (x6: { target: { value: MuiTextFieldChangeEvent['value'] } }) => {
-                      await x5(MuiTextFieldChangeEventToJSON({ value: x6.target.value }));
+                    onChange={((x5) => async (x6: { target: { value: Schemas.MuiTextFieldChangeEvent['value'] } }) => {
+                      await x5(Schemas.MuiTextFieldChangeEventToJSON({ value: x6.target.value }));
                     })(latestHandler(
                       latestHandlers,
                       "Home: element muiSearch: events.change",
@@ -6296,11 +6247,9 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                           liveState.set((prev) => (typeof next === 'function' ? next(prev) : next));
                         };
                         let error: DslErrorView<any> | null = null;
-                        let event = zeroOfMuiSearchChangeEvent();
+                        let event = Schemas.zeroOfSchema1();
                         try {
-                          event = MuiSearchChangeEventFromJSON(
-                            runtime.validateSchema(schemaOfMuiSearchChangeEvent, x2, 'event'),
-                          );
+                          event = Schemas.Schema1FromJSON(runtime.validateSchema(Schemas.schemaOfSchema1, x2, 'event'));
                         } catch (x3) {
                           if (error === null) {
                             error = catchError(x3, "Home: element muiSearch: events.change", "seam");
@@ -6334,8 +6283,8 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                     options={["all", "kitchen", "garden"]}
                     value={state.category}
                     renderInput={(x7) => <MuiTextField {...x7} />}
-                    onChange={((x8) => async (x9: unknown, x10: MuiAutocompleteChangeEvent['value'], x11: MuiAutocompleteChangeEvent['reason']) => {
-                      await x8(MuiAutocompleteChangeEventToJSON({ value: x10, reason: x11 }));
+                    onChange={((x8) => async (x9: unknown, x10: Schemas.MuiAutocompleteChangeEvent['value'], x11: Schemas.MuiAutocompleteChangeEvent['reason']) => {
+                      await x8(Schemas.MuiAutocompleteChangeEventToJSON({ value: x10, reason: x11 }));
                     })(latestHandler(
                       latestHandlers,
                       "Home: element muiCategory: events.change",
@@ -6346,11 +6295,9 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                           liveState.set((prev) => (typeof next === 'function' ? next(prev) : next));
                         };
                         let error: DslErrorView<any> | null = null;
-                        let event = zeroOfMuiCategoryChangeEvent();
+                        let event = Schemas.zeroOfSchema4();
                         try {
-                          event = MuiCategoryChangeEventFromJSON(
-                            runtime.validateSchema(schemaOfMuiCategoryChangeEvent, x2, 'event'),
-                          );
+                          event = Schemas.Schema4FromJSON(runtime.validateSchema(Schemas.schemaOfSchema4, x2, 'event'));
                         } catch (x3) {
                           if (error === null) {
                             error = catchError(x3, "Home: element muiCategory: events.change", "seam");
@@ -6541,7 +6488,7 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
         </Host>
       </AnimationsProvider>
 ```
-Imports: import { AnimationsProvider, useAnimations } from '../elements/animations.ts';; import { Column } from '../elements/Column.tsx';; import { Row } from '../elements/Row.tsx';; import { Image as ImageElement } from '../elements/Image.tsx';; import { default as x1 } from '../../../assets/Logo-6856ef8d.png?url';; import { Host } from '../elements/Host.tsx';; import { Text as TextElement } from '../elements/Text.tsx';; import { bandValue, pick } from '../elements/responsive.ts';; import { Icon } from '../elements/Icon.tsx';; import { Stack } from '../elements/Stack.tsx';; import { LottieAnimation } from '../elements/LottieAnimation.tsx';; import { default as x3 } from '../../../assets/Hero-16affadf.lottie?url';; import { TextField } from '../elements/TextField.tsx';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { catchError, latestHandler } from '../../../runtime/screen-kit.ts';; import type { DslErrorView } from '@primegraph/core';; import { DropDown } from '../elements/DropDown.tsx';; import { Switch } from '../elements/Switch.tsx';; import { Slider } from '../elements/Slider.tsx';; import { ListView } from '../elements/ListView.tsx';; import { ProductCardSizeCompact } from '../components/ProductCardSizeCompact.tsx';; import { Button } from '../elements/Button.tsx';; import { TabBar } from '../elements/TabBar.tsx';; import { Chart, chartLabel, chartValue } from '../elements/Chart.tsx';; import { Calendar } from '../elements/Calendar.tsx';; import { Barcode } from '../elements/Barcode.tsx';; import { Markdown } from '../elements/Markdown.tsx';; import { Card } from '../elements/Card.tsx';; import { PdfViewer } from '../elements/PdfViewer.tsx';; import { default as x4 } from '../../../assets/Guide-6c308e65.pdf?url';; import { Map as MapElement } from '../elements/Map.tsx';; import { DrawingPad } from '../elements/DrawingPad.tsx';; import { ConditionalBuilder } from '../elements/ConditionalBuilder.tsx';; import { ToneChip } from '../components/ToneChip.tsx';; import { RatingBadge } from '../customComponents/RatingBadge.tsx';; import { Dialog } from '../elements/Dialog.tsx';; import { SnackBar } from '../elements/SnackBar.tsx';; import { Autocomplete as MuiAutocomplete, Button as MuiButton, Card as MuiCard, CardHeader as MuiCardHeader, Divider as MuiDivider, Stack as MuiStack, TextField as MuiTextField } from '@mui/material';; import * as DslScreenKitWebLogicFrontend from '../../../frontend/DslScreenKitWebLogicFrontend/index.ts';; import * as DslScreenKitWebScreenKit from '../app/screens.tsx';
+Imports: import { AnimationsProvider, useAnimations } from '../elements/animations.ts';; import { Column } from '../elements/Column.tsx';; import { Row } from '../elements/Row.tsx';; import { Image as ImageElement } from '../elements/Image.tsx';; import { default as x1 } from '../../../assets/Logo-6856ef8d.png?url';; import { Host } from '../elements/Host.tsx';; import { Text as TextElement } from '../elements/Text.tsx';; import { bandValue, pick } from '../elements/responsive.ts';; import { Icon } from '../elements/Icon.tsx';; import { Stack } from '../elements/Stack.tsx';; import { LottieAnimation } from '../elements/LottieAnimation.tsx';; import { default as x3 } from '../../../assets/Hero-16affadf.lottie?url';; import { TextField } from '../elements/TextField.tsx';; import { runtime } from '../../../runtime/index.ts';; import { catchError, latestHandler } from '../../../runtime/screen-kit.ts';; import type { DslErrorView } from '@primegraph/core';; import { DropDown } from '../elements/DropDown.tsx';; import { Switch } from '../elements/Switch.tsx';; import { Slider } from '../elements/Slider.tsx';; import { ListView } from '../elements/ListView.tsx';; import { ProductCardSizeCompact } from '../components/ProductCardSizeCompact.tsx';; import { Button } from '../elements/Button.tsx';; import { TabBar } from '../elements/TabBar.tsx';; import { Chart, chartLabel, chartValue } from '../elements/Chart.tsx';; import { Calendar } from '../elements/Calendar.tsx';; import { Barcode } from '../elements/Barcode.tsx';; import { Markdown } from '../elements/Markdown.tsx';; import { Card } from '../elements/Card.tsx';; import { PdfViewer } from '../elements/PdfViewer.tsx';; import { default as x4 } from '../../../assets/Guide-6c308e65.pdf?url';; import { Map as MapElement } from '../elements/Map.tsx';; import { DrawingPad } from '../elements/DrawingPad.tsx';; import { ConditionalBuilder } from '../elements/ConditionalBuilder.tsx';; import { ToneChip } from '../components/ToneChip.tsx';; import { RatingBadge } from '../customComponents/RatingBadge.tsx';; import { Dialog } from '../elements/Dialog.tsx';; import { SnackBar } from '../elements/SnackBar.tsx';; import { Autocomplete as MuiAutocomplete, Button as MuiButton, Card as MuiCard, CardHeader as MuiCardHeader, Divider as MuiDivider, Stack as MuiStack, TextField as MuiTextField } from '@mui/material';; import * as DslScreenKitWebLogicFrontend from '../../../frontend/DslScreenKitWebLogicFrontend/index.ts';; import * as DslScreenKitWebScreenKit from '../app/screens.tsx';
 Runtime helpers: validateSchema
 
 #### Example (technical capability)
@@ -15565,257 +15512,188 @@ import {
   TextField as MuiTextField,
 } from '@mui/material';
 ...
-/**
- * @export
- * @interface MuiSearchChangeEvent
- */
-interface MuiSearchChangeEvent {
   /**
-   * @type {string}
-   * @memberof MuiSearchChangeEvent
+   * @export
+   * @interface MuiTextFieldChangeEvent
    */
-  value: string;
-}
-
-function MuiSearchChangeEventFromJSON(json: any): MuiSearchChangeEvent {
-  return MuiSearchChangeEventFromJSONTyped(json, false);
-}
-
-function MuiSearchChangeEventFromJSONTyped(json: any, ignoreDiscriminator: boolean): MuiSearchChangeEvent {
-  if (json == null) {
-    return json;
-  }
-  return {
-    'value': json['value'],
-  };
-}
-
-function MuiSearchChangeEventToJSON(value?: MuiSearchChangeEvent | null): any {
-  return MuiSearchChangeEventToJSONTyped(value, false);
-}
-
-function MuiSearchChangeEventToJSONTyped(
-  value?: MuiSearchChangeEvent | null,
-  ignoreDiscriminator: boolean = false,
-): any {
-  if (value == null) {
-    return value;
+  export interface MuiTextFieldChangeEvent {
+    /**
+     * @type {string}
+     * @memberof MuiTextFieldChangeEvent
+     */
+    value: string;
   }
 
-  return {
-    'value': value['value'],
-  };
-}
+  export function MuiTextFieldChangeEventFromJSON(json: any): MuiTextFieldChangeEvent {
+    return MuiTextFieldChangeEventFromJSONTyped(json, false);
+  }
 
-const schemaOfMuiSearchChangeEvent: import('zod').ZodType = z.lazy(() =>
-  z.object({ value: z.string() }).strict(),
-);
+  export function MuiTextFieldChangeEventFromJSONTyped(
+    json: any,
+    ignoreDiscriminator: boolean,
+  ): MuiTextFieldChangeEvent {
+    if (json == null) {
+      return json;
+    }
+    return {
+      'value': json['value'],
+    };
+  }
 
-/**
- * Validate a JSON payload against the MuiSearchChangeEvent schema and convert it.
- * Throws a ZodError describing the first mismatch.
- */
-function MuiSearchChangeEventValidate(json: any): MuiSearchChangeEvent {
-  schemaOfMuiSearchChangeEvent.parse(json);
-  return MuiSearchChangeEventFromJSON(json);
-}
+  export function MuiTextFieldChangeEventToJSON(value?: MuiTextFieldChangeEvent | null): any {
+    return MuiTextFieldChangeEventToJSONTyped(value, false);
+  }
 
-/**
- * Check whether a value satisfies the MuiSearchChangeEvent schema.
- */
-function instanceOfMuiSearchChangeEvent(value: any): value is MuiSearchChangeEvent {
-  return schemaOfMuiSearchChangeEvent.safeParse(value).success;
-}
+  export function MuiTextFieldChangeEventToJSONTyped(
+    value?: MuiTextFieldChangeEvent | null,
+    ignoreDiscriminator: boolean = false,
+  ): any {
+    if (value == null) {
+      return value;
+    }
 
-/**
- * The zero value of MuiSearchChangeEvent: every required field at the zero of its
- * own type, every optional field absent.
- */
-function zeroOfMuiSearchChangeEvent(): MuiSearchChangeEvent {
-  return {
-    value: "",
-  };
-}
+    return {
+      'value': value['value'],
+    };
+  }
 
-/**
- * @export
- * @interface MuiTextFieldChangeEvent
- */
-interface MuiTextFieldChangeEvent {
   /**
-   * @type {string}
-   * @memberof MuiTextFieldChangeEvent
+   * @export
+   * @interface Schema4
    */
-  value: string;
-}
-
-function MuiTextFieldChangeEventFromJSON(json: any): MuiTextFieldChangeEvent {
-  return MuiTextFieldChangeEventFromJSONTyped(json, false);
-}
-
-function MuiTextFieldChangeEventFromJSONTyped(json: any, ignoreDiscriminator: boolean): MuiTextFieldChangeEvent {
-  if (json == null) {
-    return json;
-  }
-  return {
-    'value': json['value'],
-  };
-}
-
-function MuiTextFieldChangeEventToJSON(value?: MuiTextFieldChangeEvent | null): any {
-  return MuiTextFieldChangeEventToJSONTyped(value, false);
-}
-
-function MuiTextFieldChangeEventToJSONTyped(
-  value?: MuiTextFieldChangeEvent | null,
-  ignoreDiscriminator: boolean = false,
-): any {
-  if (value == null) {
-    return value;
+  export interface Schema4 {
+    /**
+     * @type {string}
+     * @memberof Schema4
+     */
+    value: string | null;
+    /**
+     * @type {'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur'}
+     * @memberof Schema4
+     */
+    reason: 'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur';
   }
 
-  return {
-    'value': value['value'],
-  };
-}
+  export function Schema4FromJSON(json: any): Schema4 {
+    return Schema4FromJSONTyped(json, false);
+  }
 
-/**
- * @export
- * @interface MuiCategoryChangeEvent
- */
-interface MuiCategoryChangeEvent {
+  export function Schema4FromJSONTyped(json: any, ignoreDiscriminator: boolean): Schema4 {
+    if (json == null) {
+      return json;
+    }
+    return {
+      'value': json['value'],
+      'reason': json['reason'],
+    };
+  }
+
+  export function Schema4ToJSON(value?: Schema4 | null): any {
+    return Schema4ToJSONTyped(value, false);
+  }
+
+  export function Schema4ToJSONTyped(value?: Schema4 | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+      return value;
+    }
+
+    return {
+      'value': value['value'],
+      'reason': value['reason'],
+    };
+  }
+
+  export const schemaOfSchema4: import('zod').ZodType = z.lazy(() =>
+    z.object({
+      value: z.string().nullable(),
+      reason: z.enum([
+        "createOption",
+        "selectOption",
+        "removeOption",
+        "clear",
+        "blur",
+      ]),
+    }).strict(),
+  );
+
   /**
-   * @type {string}
-   * @memberof MuiCategoryChangeEvent
+   * Validate a JSON payload against the Schema4 schema and convert it.
+   * Throws a ZodError describing the first mismatch.
    */
-  value: string | null;
+  export function Schema4Validate(json: any): Schema4 {
+    schemaOfSchema4.parse(json);
+    return Schema4FromJSON(json);
+  }
+
   /**
-   * @type {'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur'}
-   * @memberof MuiCategoryChangeEvent
+   * Check whether a value satisfies the Schema4 schema.
    */
-  reason: 'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur';
-}
-
-function MuiCategoryChangeEventFromJSON(json: any): MuiCategoryChangeEvent {
-  return MuiCategoryChangeEventFromJSONTyped(json, false);
-}
-
-function MuiCategoryChangeEventFromJSONTyped(json: any, ignoreDiscriminator: boolean): MuiCategoryChangeEvent {
-  if (json == null) {
-    return json;
-  }
-  return {
-    'value': json['value'],
-    'reason': json['reason'],
-  };
-}
-
-function MuiCategoryChangeEventToJSON(value?: MuiCategoryChangeEvent | null): any {
-  return MuiCategoryChangeEventToJSONTyped(value, false);
-}
-
-function MuiCategoryChangeEventToJSONTyped(
-  value?: MuiCategoryChangeEvent | null,
-  ignoreDiscriminator: boolean = false,
-): any {
-  if (value == null) {
-    return value;
+  export function instanceOfSchema4(value: any): value is Schema4 {
+    return schemaOfSchema4.safeParse(value).success;
   }
 
-  return {
-    'value': value['value'],
-    'reason': value['reason'],
-  };
-}
-
-const schemaOfMuiCategoryChangeEvent: import('zod').ZodType = z.lazy(() =>
-  z.object({
-    value: z.string().nullable(),
-    reason: z.enum([
-      "createOption",
-      "selectOption",
-      "removeOption",
-      "clear",
-      "blur",
-    ]),
-  }).strict(),
-);
-
-/**
- * Validate a JSON payload against the MuiCategoryChangeEvent schema and convert it.
- * Throws a ZodError describing the first mismatch.
- */
-function MuiCategoryChangeEventValidate(json: any): MuiCategoryChangeEvent {
-  schemaOfMuiCategoryChangeEvent.parse(json);
-  return MuiCategoryChangeEventFromJSON(json);
-}
-
-/**
- * Check whether a value satisfies the MuiCategoryChangeEvent schema.
- */
-function instanceOfMuiCategoryChangeEvent(value: any): value is MuiCategoryChangeEvent {
-  return schemaOfMuiCategoryChangeEvent.safeParse(value).success;
-}
-
-/**
- * The zero value of MuiCategoryChangeEvent: every required field at the zero of its
- * own type, every optional field absent.
- */
-function zeroOfMuiCategoryChangeEvent(): MuiCategoryChangeEvent {
-  return {
-    value: null,
-    reason: "createOption",
-  };
-}
-
-/**
- * @export
- * @interface MuiAutocompleteChangeEvent
- */
-interface MuiAutocompleteChangeEvent {
   /**
-   * @type {string}
-   * @memberof MuiAutocompleteChangeEvent
+   * The zero value of Schema4: every required field at the zero of its
+   * own type, every optional field absent.
    */
-  value: string | null;
+  export function zeroOfSchema4(): Schema4 {
+    return {
+      value: null,
+      reason: "createOption",
+    };
+  }
+
   /**
-   * @type {'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur'}
-   * @memberof MuiAutocompleteChangeEvent
+   * @export
+   * @interface MuiAutocompleteChangeEvent
    */
-  reason: 'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur';
-}
-
-function MuiAutocompleteChangeEventFromJSON(json: any): MuiAutocompleteChangeEvent {
-  return MuiAutocompleteChangeEventFromJSONTyped(json, false);
-}
-
-function MuiAutocompleteChangeEventFromJSONTyped(json: any, ignoreDiscriminator: boolean): MuiAutocompleteChangeEvent {
-  if (json == null) {
-    return json;
-  }
-  return {
-    'value': json['value'],
-    'reason': json['reason'],
-  };
-}
-
-function MuiAutocompleteChangeEventToJSON(value?: MuiAutocompleteChangeEvent | null): any {
-  return MuiAutocompleteChangeEventToJSONTyped(value, false);
-}
-
-function MuiAutocompleteChangeEventToJSONTyped(
-  value?: MuiAutocompleteChangeEvent | null,
-  ignoreDiscriminator: boolean = false,
-): any {
-  if (value == null) {
-    return value;
+  export interface MuiAutocompleteChangeEvent {
+    /**
+     * @type {string}
+     * @memberof MuiAutocompleteChangeEvent
+     */
+    value: string | null;
+    /**
+     * @type {'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur'}
+     * @memberof MuiAutocompleteChangeEvent
+     */
+    reason: 'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur';
   }
 
-  return {
-    'value': value['value'],
-    'reason': value['reason'],
-  };
-}
+  export function MuiAutocompleteChangeEventFromJSON(json: any): MuiAutocompleteChangeEvent {
+    return MuiAutocompleteChangeEventFromJSONTyped(json, false);
+  }
+
+  export function MuiAutocompleteChangeEventFromJSONTyped(
+    json: any,
+    ignoreDiscriminator: boolean,
+  ): MuiAutocompleteChangeEvent {
+    if (json == null) {
+      return json;
+    }
+    return {
+      'value': json['value'],
+      'reason': json['reason'],
+    };
+  }
+
+  export function MuiAutocompleteChangeEventToJSON(value?: MuiAutocompleteChangeEvent | null): any {
+    return MuiAutocompleteChangeEventToJSONTyped(value, false);
+  }
+
+  export function MuiAutocompleteChangeEventToJSONTyped(
+    value?: MuiAutocompleteChangeEvent | null,
+    ignoreDiscriminator: boolean = false,
+  ): any {
+    if (value == null) {
+      return value;
+    }
+
+    return {
+      'value': value['value'],
+      'reason': value['reason'],
+    };
+  }
 ...
             </Host>
             <Host
@@ -15869,8 +15747,8 @@ function MuiAutocompleteChangeEventToJSONTyped(
                     label="Search with MUI"
                     variant="outlined"
                     value={state.query}
-                    onChange={((x5) => async (x6: { target: { value: MuiTextFieldChangeEvent['value'] } }) => {
-                      await x5(MuiTextFieldChangeEventToJSON({ value: x6.target.value }));
+                    onChange={((x5) => async (x6: { target: { value: Schemas.MuiTextFieldChangeEvent['value'] } }) => {
+                      await x5(Schemas.MuiTextFieldChangeEventToJSON({ value: x6.target.value }));
                     })(latestHandler(
                       latestHandlers,
                       "Home: element muiSearch: events.change",
@@ -15881,11 +15759,9 @@ function MuiAutocompleteChangeEventToJSONTyped(
                           liveState.set((prev) => (typeof next === 'function' ? next(prev) : next));
                         };
                         let error: DslErrorView<any> | null = null;
-                        let event = zeroOfMuiSearchChangeEvent();
+                        let event = Schemas.zeroOfSchema1();
                         try {
-                          event = MuiSearchChangeEventFromJSON(
-                            runtime.validateSchema(schemaOfMuiSearchChangeEvent, x2, 'event'),
-                          );
+                          event = Schemas.Schema1FromJSON(runtime.validateSchema(Schemas.schemaOfSchema1, x2, 'event'));
                         } catch (x3) {
                           if (error === null) {
                             error = catchError(x3, "Home: element muiSearch: events.change", "seam");
@@ -15919,8 +15795,8 @@ function MuiAutocompleteChangeEventToJSONTyped(
                     options={["all", "kitchen", "garden"]}
                     value={state.category}
                     renderInput={(x7) => <MuiTextField {...x7} />}
-                    onChange={((x8) => async (x9: unknown, x10: MuiAutocompleteChangeEvent['value'], x11: MuiAutocompleteChangeEvent['reason']) => {
-                      await x8(MuiAutocompleteChangeEventToJSON({ value: x10, reason: x11 }));
+                    onChange={((x8) => async (x9: unknown, x10: Schemas.MuiAutocompleteChangeEvent['value'], x11: Schemas.MuiAutocompleteChangeEvent['reason']) => {
+                      await x8(Schemas.MuiAutocompleteChangeEventToJSON({ value: x10, reason: x11 }));
                     })(latestHandler(
                       latestHandlers,
                       "Home: element muiCategory: events.change",
@@ -15931,11 +15807,9 @@ function MuiAutocompleteChangeEventToJSONTyped(
                           liveState.set((prev) => (typeof next === 'function' ? next(prev) : next));
                         };
                         let error: DslErrorView<any> | null = null;
-                        let event = zeroOfMuiCategoryChangeEvent();
+                        let event = Schemas.zeroOfSchema4();
                         try {
-                          event = MuiCategoryChangeEventFromJSON(
-                            runtime.validateSchema(schemaOfMuiCategoryChangeEvent, x2, 'event'),
-                          );
+                          event = Schemas.Schema4FromJSON(runtime.validateSchema(Schemas.schemaOfSchema4, x2, 'event'));
                         } catch (x3) {
                           if (error === null) {
                             error = catchError(x3, "Home: element muiCategory: events.change", "seam");
@@ -16152,120 +16026,51 @@ events:
 TypeScript / react:
 ```
 --- src/screen-kit/DslScreenKitWebScreenKit/screens/Home.tsx
- * @interface MuiSearchChangeEvent
- */
-interface MuiSearchChangeEvent {
-  /**
-   * @type {string}
-   * @memberof MuiSearchChangeEvent
+   * @interface MuiTextFieldChangeEvent
    */
-  value: string;
-}
-
-function MuiSearchChangeEventFromJSON(json: any): MuiSearchChangeEvent {
-  return MuiSearchChangeEventFromJSONTyped(json, false);
-}
-
-function MuiSearchChangeEventFromJSONTyped(json: any, ignoreDiscriminator: boolean): MuiSearchChangeEvent {
-  if (json == null) {
-    return json;
-  }
-  return {
-    'value': json['value'],
-  };
-}
-
-function MuiSearchChangeEventToJSON(value?: MuiSearchChangeEvent | null): any {
-  return MuiSearchChangeEventToJSONTyped(value, false);
-}
-
-function MuiSearchChangeEventToJSONTyped(
-  value?: MuiSearchChangeEvent | null,
-  ignoreDiscriminator: boolean = false,
-): any {
-  if (value == null) {
-    return value;
+  export interface MuiTextFieldChangeEvent {
+    /**
+     * @type {string}
+     * @memberof MuiTextFieldChangeEvent
+     */
+    value: string;
   }
 
-  return {
-    'value': value['value'],
-  };
-}
+  export function MuiTextFieldChangeEventFromJSON(json: any): MuiTextFieldChangeEvent {
+    return MuiTextFieldChangeEventFromJSONTyped(json, false);
+  }
 
-const schemaOfMuiSearchChangeEvent: import('zod').ZodType = z.lazy(() =>
-  z.object({ value: z.string() }).strict(),
-);
+  export function MuiTextFieldChangeEventFromJSONTyped(
+    json: any,
+    ignoreDiscriminator: boolean,
+  ): MuiTextFieldChangeEvent {
+    if (json == null) {
+      return json;
+    }
+    return {
+      'value': json['value'],
+    };
+  }
 
-/**
- * Validate a JSON payload against the MuiSearchChangeEvent schema and convert it.
- * Throws a ZodError describing the first mismatch.
- */
-function MuiSearchChangeEventValidate(json: any): MuiSearchChangeEvent {
-  schemaOfMuiSearchChangeEvent.parse(json);
-  return MuiSearchChangeEventFromJSON(json);
-}
+  export function MuiTextFieldChangeEventToJSON(value?: MuiTextFieldChangeEvent | null): any {
+    return MuiTextFieldChangeEventToJSONTyped(value, false);
+  }
 
-/**
- * Check whether a value satisfies the MuiSearchChangeEvent schema.
- */
-function instanceOfMuiSearchChangeEvent(value: any): value is MuiSearchChangeEvent {
-  return schemaOfMuiSearchChangeEvent.safeParse(value).success;
-}
+  export function MuiTextFieldChangeEventToJSONTyped(
+    value?: MuiTextFieldChangeEvent | null,
+    ignoreDiscriminator: boolean = false,
+  ): any {
+    if (value == null) {
+      return value;
+    }
 
-/**
- * The zero value of MuiSearchChangeEvent: every required field at the zero of its
- * own type, every optional field absent.
- */
-function zeroOfMuiSearchChangeEvent(): MuiSearchChangeEvent {
-  return {
-    value: "",
-  };
-}
+    return {
+      'value': value['value'],
+    };
+  }
 
-/**
- * @export
- * @interface MuiTextFieldChangeEvent
- */
-interface MuiTextFieldChangeEvent {
   /**
-   * @type {string}
-   * @memberof MuiTextFieldChangeEvent
-   */
-  value: string;
-}
-
-function MuiTextFieldChangeEventFromJSON(json: any): MuiTextFieldChangeEvent {
-  return MuiTextFieldChangeEventFromJSONTyped(json, false);
-}
-
-function MuiTextFieldChangeEventFromJSONTyped(json: any, ignoreDiscriminator: boolean): MuiTextFieldChangeEvent {
-  if (json == null) {
-    return json;
-  }
-  return {
-    'value': json['value'],
-  };
-}
-
-function MuiTextFieldChangeEventToJSON(value?: MuiTextFieldChangeEvent | null): any {
-  return MuiTextFieldChangeEventToJSONTyped(value, false);
-}
-
-function MuiTextFieldChangeEventToJSONTyped(
-  value?: MuiTextFieldChangeEvent | null,
-  ignoreDiscriminator: boolean = false,
-): any {
-  if (value == null) {
-    return value;
-  }
-
-  return {
-    'value': value['value'],
-  };
-}
-
-/**
- * @export
+   * @export
 ...
                   id={"muiSearch"}
                   style={
@@ -16283,8 +16088,8 @@ function MuiTextFieldChangeEventToJSONTyped(
                     label="Search with MUI"
                     variant="outlined"
                     value={state.query}
-                    onChange={((x5) => async (x6: { target: { value: MuiTextFieldChangeEvent['value'] } }) => {
-                      await x5(MuiTextFieldChangeEventToJSON({ value: x6.target.value }));
+                    onChange={((x5) => async (x6: { target: { value: Schemas.MuiTextFieldChangeEvent['value'] } }) => {
+                      await x5(Schemas.MuiTextFieldChangeEventToJSON({ value: x6.target.value }));
                     })(latestHandler(
                       latestHandlers,
                       "Home: element muiSearch: events.change",
@@ -16295,11 +16100,9 @@ function MuiTextFieldChangeEventToJSONTyped(
                           liveState.set((prev) => (typeof next === 'function' ? next(prev) : next));
                         };
                         let error: DslErrorView<any> | null = null;
-                        let event = zeroOfMuiSearchChangeEvent();
+                        let event = Schemas.zeroOfSchema1();
                         try {
-                          event = MuiSearchChangeEventFromJSON(
-                            runtime.validateSchema(schemaOfMuiSearchChangeEvent, x2, 'event'),
-                          );
+                          event = Schemas.Schema1FromJSON(runtime.validateSchema(Schemas.schemaOfSchema1, x2, 'event'));
                         } catch (x3) {
                           if (error === null) {
                             error = catchError(x3, "Home: element muiSearch: events.change", "seam");
@@ -16319,10 +16122,10 @@ function MuiTextFieldChangeEventToJSONTyped(
                 <Host
 ...
                     renderInput={(x7) => <MuiTextField {...x7} />}
-                    onChange={((x8) => async (x9: unknown, x10: MuiAutocompleteChangeEvent['value'], x11: MuiAutocompleteChangeEvent['reason']) => {
-                      await x8(MuiAutocompleteChangeEventToJSON({ value: x10, reason: x11 }));
+                    onChange={((x8) => async (x9: unknown, x10: Schemas.MuiAutocompleteChangeEvent['value'], x11: Schemas.MuiAutocompleteChangeEvent['reason']) => {
+                      await x8(Schemas.MuiAutocompleteChangeEventToJSON({ value: x10, reason: x11 }));
 ```
-Imports: import { default as x1 } from '../../../assets/Logo-6856ef8d.png?url';; import { Host } from '../elements/Host.tsx';; import { default as x3 } from '../../../assets/Hero-16affadf.lottie?url';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { catchError, latestHandler } from '../../../runtime/screen-kit.ts';; import type { DslErrorView } from '@primegraph/core';; import { Autocomplete as MuiAutocomplete, Button as MuiButton, Card as MuiCard, CardHeader as MuiCardHeader, Divider as MuiDivider, Stack as MuiStack, TextField as MuiTextField } from '@mui/material';
+Imports: import { default as x1 } from '../../../assets/Logo-6856ef8d.png?url';; import { Host } from '../elements/Host.tsx';; import { default as x3 } from '../../../assets/Hero-16affadf.lottie?url';; import { runtime } from '../../../runtime/index.ts';; import { catchError, latestHandler } from '../../../runtime/screen-kit.ts';; import type { DslErrorView } from '@primegraph/core';; import { Autocomplete as MuiAutocomplete, Button as MuiButton, Card as MuiCard, CardHeader as MuiCardHeader, Divider as MuiDivider, Stack as MuiStack, TextField as MuiTextField } from '@mui/material';
 Runtime helpers: validateSchema
 ##### driver.mui (mui.Autocomplete (muiCategory) (dsl-screen-kit-web))
 DSL:
@@ -16348,143 +16151,143 @@ TypeScript / react:
 --- src/screen-kit/DslScreenKitWebScreenKit/screens/Home.tsx
   Autocomplete as MuiAutocomplete,
 ...
-/**
- * @export
- * @interface MuiCategoryChangeEvent
- */
-interface MuiCategoryChangeEvent {
   /**
-   * @type {string}
-   * @memberof MuiCategoryChangeEvent
+   * @export
+   * @interface Schema4
    */
-  value: string | null;
-  /**
-   * @type {'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur'}
-   * @memberof MuiCategoryChangeEvent
-   */
-  reason: 'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur';
-}
-
-function MuiCategoryChangeEventFromJSON(json: any): MuiCategoryChangeEvent {
-  return MuiCategoryChangeEventFromJSONTyped(json, false);
-}
-
-function MuiCategoryChangeEventFromJSONTyped(json: any, ignoreDiscriminator: boolean): MuiCategoryChangeEvent {
-  if (json == null) {
-    return json;
-  }
-  return {
-    'value': json['value'],
-    'reason': json['reason'],
-  };
-}
-
-function MuiCategoryChangeEventToJSON(value?: MuiCategoryChangeEvent | null): any {
-  return MuiCategoryChangeEventToJSONTyped(value, false);
-}
-
-function MuiCategoryChangeEventToJSONTyped(
-  value?: MuiCategoryChangeEvent | null,
-  ignoreDiscriminator: boolean = false,
-): any {
-  if (value == null) {
-    return value;
+  export interface Schema4 {
+    /**
+     * @type {string}
+     * @memberof Schema4
+     */
+    value: string | null;
+    /**
+     * @type {'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur'}
+     * @memberof Schema4
+     */
+    reason: 'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur';
   }
 
-  return {
-    'value': value['value'],
-    'reason': value['reason'],
-  };
-}
-
-const schemaOfMuiCategoryChangeEvent: import('zod').ZodType = z.lazy(() =>
-  z.object({
-    value: z.string().nullable(),
-    reason: z.enum([
-      "createOption",
-      "selectOption",
-      "removeOption",
-      "clear",
-      "blur",
-    ]),
-  }).strict(),
-);
-
-/**
- * Validate a JSON payload against the MuiCategoryChangeEvent schema and convert it.
- * Throws a ZodError describing the first mismatch.
- */
-function MuiCategoryChangeEventValidate(json: any): MuiCategoryChangeEvent {
-  schemaOfMuiCategoryChangeEvent.parse(json);
-  return MuiCategoryChangeEventFromJSON(json);
-}
-
-/**
- * Check whether a value satisfies the MuiCategoryChangeEvent schema.
- */
-function instanceOfMuiCategoryChangeEvent(value: any): value is MuiCategoryChangeEvent {
-  return schemaOfMuiCategoryChangeEvent.safeParse(value).success;
-}
-
-/**
- * The zero value of MuiCategoryChangeEvent: every required field at the zero of its
- * own type, every optional field absent.
- */
-function zeroOfMuiCategoryChangeEvent(): MuiCategoryChangeEvent {
-  return {
-    value: null,
-    reason: "createOption",
-  };
-}
-
-/**
- * @export
- * @interface MuiAutocompleteChangeEvent
- */
-interface MuiAutocompleteChangeEvent {
-  /**
-   * @type {string}
-   * @memberof MuiAutocompleteChangeEvent
-   */
-  value: string | null;
-  /**
-   * @type {'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur'}
-   * @memberof MuiAutocompleteChangeEvent
-   */
-  reason: 'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur';
-}
-
-function MuiAutocompleteChangeEventFromJSON(json: any): MuiAutocompleteChangeEvent {
-  return MuiAutocompleteChangeEventFromJSONTyped(json, false);
-}
-
-function MuiAutocompleteChangeEventFromJSONTyped(json: any, ignoreDiscriminator: boolean): MuiAutocompleteChangeEvent {
-  if (json == null) {
-    return json;
-  }
-  return {
-    'value': json['value'],
-    'reason': json['reason'],
-  };
-}
-
-function MuiAutocompleteChangeEventToJSON(value?: MuiAutocompleteChangeEvent | null): any {
-  return MuiAutocompleteChangeEventToJSONTyped(value, false);
-}
-
-function MuiAutocompleteChangeEventToJSONTyped(
-  value?: MuiAutocompleteChangeEvent | null,
-  ignoreDiscriminator: boolean = false,
-): any {
-  if (value == null) {
-    return value;
+  export function Schema4FromJSON(json: any): Schema4 {
+    return Schema4FromJSONTyped(json, false);
   }
 
-  return {
-    'value': value['value'],
-    'reason': value['reason'],
-  };
-}
+  export function Schema4FromJSONTyped(json: any, ignoreDiscriminator: boolean): Schema4 {
+    if (json == null) {
+      return json;
+    }
+    return {
+      'value': json['value'],
+      'reason': json['reason'],
+    };
+  }
+
+  export function Schema4ToJSON(value?: Schema4 | null): any {
+    return Schema4ToJSONTyped(value, false);
+  }
+
+  export function Schema4ToJSONTyped(value?: Schema4 | null, ignoreDiscriminator: boolean = false): any {
+    if (value == null) {
+      return value;
+    }
+
+    return {
+      'value': value['value'],
+      'reason': value['reason'],
+    };
+  }
+
+  export const schemaOfSchema4: import('zod').ZodType = z.lazy(() =>
+    z.object({
+      value: z.string().nullable(),
+      reason: z.enum([
+        "createOption",
+        "selectOption",
+        "removeOption",
+        "clear",
+        "blur",
+      ]),
+    }).strict(),
+  );
+
+  /**
+   * Validate a JSON payload against the Schema4 schema and convert it.
+   * Throws a ZodError describing the first mismatch.
+   */
+  export function Schema4Validate(json: any): Schema4 {
+    schemaOfSchema4.parse(json);
+    return Schema4FromJSON(json);
+  }
+
+  /**
+   * Check whether a value satisfies the Schema4 schema.
+   */
+  export function instanceOfSchema4(value: any): value is Schema4 {
+    return schemaOfSchema4.safeParse(value).success;
+  }
+
+  /**
+   * The zero value of Schema4: every required field at the zero of its
+   * own type, every optional field absent.
+   */
+  export function zeroOfSchema4(): Schema4 {
+    return {
+      value: null,
+      reason: "createOption",
+    };
+  }
+
+  /**
+   * @export
+   * @interface MuiAutocompleteChangeEvent
+   */
+  export interface MuiAutocompleteChangeEvent {
+    /**
+     * @type {string}
+     * @memberof MuiAutocompleteChangeEvent
+     */
+    value: string | null;
+    /**
+     * @type {'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur'}
+     * @memberof MuiAutocompleteChangeEvent
+     */
+    reason: 'createOption' | 'selectOption' | 'removeOption' | 'clear' | 'blur';
+  }
+
+  export function MuiAutocompleteChangeEventFromJSON(json: any): MuiAutocompleteChangeEvent {
+    return MuiAutocompleteChangeEventFromJSONTyped(json, false);
+  }
+
+  export function MuiAutocompleteChangeEventFromJSONTyped(
+    json: any,
+    ignoreDiscriminator: boolean,
+  ): MuiAutocompleteChangeEvent {
+    if (json == null) {
+      return json;
+    }
+    return {
+      'value': json['value'],
+      'reason': json['reason'],
+    };
+  }
+
+  export function MuiAutocompleteChangeEventToJSON(value?: MuiAutocompleteChangeEvent | null): any {
+    return MuiAutocompleteChangeEventToJSONTyped(value, false);
+  }
+
+  export function MuiAutocompleteChangeEventToJSONTyped(
+    value?: MuiAutocompleteChangeEvent | null,
+    ignoreDiscriminator: boolean = false,
+  ): any {
+    if (value == null) {
+      return value;
+    }
+
+    return {
+      'value': value['value'],
+      'reason': value['reason'],
+    };
+  }
 ...
                           }
                         }
@@ -16509,8 +16312,8 @@ function MuiAutocompleteChangeEventToJSONTyped(
                     options={["all", "kitchen", "garden"]}
                     value={state.category}
                     renderInput={(x7) => <MuiTextField {...x7} />}
-                    onChange={((x8) => async (x9: unknown, x10: MuiAutocompleteChangeEvent['value'], x11: MuiAutocompleteChangeEvent['reason']) => {
-                      await x8(MuiAutocompleteChangeEventToJSON({ value: x10, reason: x11 }));
+                    onChange={((x8) => async (x9: unknown, x10: Schemas.MuiAutocompleteChangeEvent['value'], x11: Schemas.MuiAutocompleteChangeEvent['reason']) => {
+                      await x8(Schemas.MuiAutocompleteChangeEventToJSON({ value: x10, reason: x11 }));
                     })(latestHandler(
                       latestHandlers,
                       "Home: element muiCategory: events.change",
@@ -16521,11 +16324,9 @@ function MuiAutocompleteChangeEventToJSONTyped(
                           liveState.set((prev) => (typeof next === 'function' ? next(prev) : next));
                         };
                         let error: DslErrorView<any> | null = null;
-                        let event = zeroOfMuiCategoryChangeEvent();
+                        let event = Schemas.zeroOfSchema4();
                         try {
-                          event = MuiCategoryChangeEventFromJSON(
-                            runtime.validateSchema(schemaOfMuiCategoryChangeEvent, x2, 'event'),
-                          );
+                          event = Schemas.Schema4FromJSON(runtime.validateSchema(Schemas.schemaOfSchema4, x2, 'event'));
                         } catch (x3) {
                           if (error === null) {
                             error = catchError(x3, "Home: element muiCategory: events.change", "seam");
@@ -16982,7 +16783,7 @@ interface Slots {
 ...
   slots: Slots;
 ...
-export function ProductCard({ input, callbacks, events, slots, rootHost }: Props): JSX.Element {
+  { input, callbacks, events, slots, rootHost }: Props,
 ...
             {slots.action}
 ```
@@ -22414,7 +22215,7 @@ A template literal is a backtick-delimited expression that constructs a `string`
 TemplateLiteral → string    (always)
 ```
 
-Each `Path` resolves through the standard scope resolver and is implicitly stringified at emit-time using the language's native string-conversion rules for its resolved type (see `string()` in §4.3 — template-interpolation reuses the same conversion paths).
+Each `Path` resolves through the standard scope resolver and is implicitly stringified at emit-time using the language's native string-conversion rules for its resolved type (see `string()` in §4.3 — template-interpolation reuses the same conversion paths). Bytes (`format: binary`, written in place or through a model) interpolate as their base64 text and absent bytes as empty text, exactly as `string()` writes them.
 
 **Composition:** templates may not nest, but two templates can be concatenated via `+`, and templates can appear anywhere an expression of type `string` is expected:
 
@@ -22579,7 +22380,7 @@ wait(ms)            : (int) → void
 
 > **`int(v)`**: `int(3)` noop; `int(3.7)` truncates toward zero; `int("5")` parses; `int(true)` → 1, `int(false)` → 0.
 > **`double(v)`**: `double(3.14)` noop; `double(3)` widens; `double("3.14")` parses; `double(true)` → 1.0, `double(false)` → 0.0.
-> **`string(v)`**: Converts any value to its string representation. Objects and lists produce JSON strings.
+> **`string(v)`**: Converts any value to its string representation. Objects and lists produce JSON strings. An absent value converts to its zero: `""` for text, bytes and every other value, `"0"` for an absent `integer` or `number`, `"false"` for an absent `boolean`. A value typed by a model that names a scalar (a string, number, integer, boolean or enum model) gives the same text as the same inline schema.
 > **`bool(v)`**: JS-style falsy semantics — `0`, `0.0`, `""`, `null`, `false` → false; everything else → true.
 > **`range(start, end)`**: returns a list of integers from `start` (inclusive) to `end` (exclusive). range(0, 5) → [0, 1, 2, 3, 4]. range(3, 3) → []. range(5, 0) → [].
 > **`wait(ms)`**: pauses execution for `ms` milliseconds. Returns `void` — use inside an `assign` entry whose target is a discard variable, or in any expression context where the return value is not consumed.
@@ -22603,13 +22404,51 @@ Two rules bound its use, both enforced:
   really can be absent, declare the slot it comes from as `nullable`.
 - The fallback must be a value of the SAME type as the value. A fallback of another type is
   rejected with `Fallback of default(value, fallback) is not a value of 'V'` — the fallback
-  stands in for the value, so it has to be one.
+  stands in for the value, so it has to be one. The empty text is no `uuid`, `date` or
+  `date-time`, so `default(input.orderId, "")` is refused for such a value.
+
+For a `uuid`, `date` or `date-time` that may be absent, pick the form by what is needed:
+its text is `${string(input.orderId)}` (`""` when absent), its presence is
+`${input.orderId != null}`, and a value of the same type needs a real one as the fallback
+(`default(input.orderId, input.parentId)`, `default(input.at, time.timestamp())`). Never test
+presence with `== ""`: a formatted value is never the empty text.
+
+For a value that declares no type (`any`), the fallback must be there: one that may be null or
+absent itself is refused, so give it a fallback of its own —
+`${default(input.raw, default(input.day, time.timestamp()))}`. `default(input.raw, null)` fits
+only a slot that is nullable.
 
 READING through a nullable value is the same rule. `a.b` where `a` may be null is rejected
 with `Cannot access property 'b' on a nullable value — wrap it in default(value, fallback)
 to provide a non-null fallback.`, and a field that is simply absent from its parent's
 `required` list gives the same message with `on an optional value`. Coalesce first, then
 read: `${default(input.profile, {}).name}`.
+
+An OPERATOR reads its operands too. `+` `-` `*` `/` `%`, unary `-`, `<` `<=` `>` `>=`, `and`, `or`
+and `not` refuse an operand that may be null or absent with `Cannot apply operator '<' on a nullable
+value: input.qty is declared as integer and may be null, …` (`an optional value … may be left out`
+for a field absent from its parent's `required`); the message ends with the `default(...)` to write. Wrap the OPERAND, not the result:
+`${default(input.qty, 0) + 1}`, `${default(input.active, false) and input.ready}` — in
+`${default(input.qty + 1, 0)}` the `+` still reads the absent `qty`. A test against `null`
+beside it changes nothing: `${input.qty != null and input.qty > 0}` is refused, write
+`${default(input.qty, 0) > 0}`. `==`, `!=` and `in` take an absent value as it stands.
+
+A FUNCTION reads its arguments as well: a parameter that declares its type refuses a value that may
+be null or absent with `Cannot pass an optional value to 'text.len': input.nick is declared as string
+but may be left out, …`. Wrap the ARGUMENT: `${text.len(default(input.nick, ""))}`. The conversions
+`int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and
+`type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` may be absent too, the headers a
+security scheme brings among them: `${text.substring(default(request.headers.Authorization, ""), 7, 20)}`.
+
+A WRITE builds on the value it is handed, so `object.set`, `object.merge` and `object.delete` refuse
+a first argument that may be null or absent with `Cannot write through an optional value:
+object.set builds on input.user.address, which is declared as object but may be left out — …`;
+write `object.set(default(input.user.address, {}), "city", "x")`.
+
+A `$ref` to a model that declares `nullable: true` is a nullable value like any other, through an
+alias of it as well. A model that names a scalar IS that scalar: operators and the `text`, `math`,
+`time` and `bytes` functions take it exactly as the same schema written in place, an enumeration
+included (its case is read as its value).
 
 ###### 4.3.2 Assignment failures worth knowing before you write
 
@@ -22618,8 +22457,7 @@ mismatches that actually come up:
 
 - **An enumerated slot takes a declared member, never a free string.**
   `Enum mismatch: a plain string is not assignable to an enumerated slot that admits only
-  [a, b] — assign a declared member, or route the value through the enumeration's own type
-  so its membership is checked`. Assigning a wider enum into a narrower one gives
+  [a, b] — write one of these members, or declare the source with the same enum`. Assigning a wider enum into a narrower one gives
   `Incompatible enum values: [x] not in expected enum`. Never invent a member: read the
   declared list and use one of it.
 - **An untyped value cannot fill a typed slot.** `Type "any" is not assignable to "T" — the
@@ -22636,9 +22474,25 @@ mismatches that actually come up:
 - **A rich format is its own type.** A plain string does not fit a `format: uuid` /
   `date-time` slot: `Incompatible format: "A" vs "B"`, or `"A" is not assignable to
   "format: B" — declare the source as "format: B" or convert it explicitly`. Declare the
-  format where the value is produced. `date` and `date-time` are two such types over one
+  format where the value is produced. A text WRITTEN OUT in the form of the format is that
+  format and fits: `"2026-01-02"` a `date`, `"2026-01-02T03:04:05Z"` a `date-time`,
+  `"6f1c2a8e-4b1d-4c55-9a0e-2d6b1f3e7c90"` a `uuid` — in a field, a list item, a variable, the
+  input of a call and a returned value, and alike where the slot names a model that is such a
+  text (`BirthDay: { type: string, format: date }`) or a list of them. A uuid written in
+  capitals is held in lower case. `date` and `date-time` are two such types over one
   carrier: neither assigns to the other directly — cross with `time.to_date(...)` /
   `time.to_datetime(...)`, which retype the value without touching it.
+- **Bytes and text never mix.** `format: binary` (`bytes`) and `format: file` (`file`) are
+  native values with no text form of their own, so no string fits them and they fit no string
+  slot — plain, `byte`, `uuid` or a date — at any depth: a field, a list item, a map value.
+  The call says what the text is: `bytes.from_base64(text)` / `bytes.to_base64(raw)`, or
+  `bytes.from_string` / `bytes.to_string` for the characters; a file crosses through
+  `file.data(doc)` and `file.new(raw, name, mime_type)`. An empty string is no placeholder
+  for bytes: write `${default(input.raw, bytes.from_base64(""))}`. `format: byte` is base64
+  TEXT, so it assigns to and from a plain string and takes the same calls to become bytes.
+- **A plain `{ type: object }` declares no fields.** It is passed on whole; reading a field of
+  it, `page.items` or `page["items"]`, is refused with `Property 'items' does not exist on type
+  object`. Declare the fields in its schema to read them.
 - **Objects are compared field by field.** A freeform object cannot fill a declared one
   (`Object type without properties is not assignable to object with defined properties`), a
   field the target requires may not be optional in the source (`Field "F" is required in
@@ -22751,7 +22605,10 @@ list.zip(a, b)                       : (list, list) → list
 ```
 
 > `list.slice`: `end` is exclusive.
-> `list.sort`: requires a homogeneous list of `int`, `double`, or `string`.
+> `list.sort`: ascending order of a list that declares its elements as `int`, `double`, `string`
+> (text, `uuid`, enumerated text) or one of `date` / `date-time`, none of them nullable. Any other
+> element is refused: `Function 'list.sort' cannot order a list of T`. A `decimal` is text, so
+> sort by `double(...)` values instead.
 > `list.set`: returns a new list with the element at `index` replaced by `value`.
 
 ###### 4.4.5 `list` — Higher-Order Functions
@@ -22793,6 +22650,8 @@ object.set(m, key, value)  : (object, string, any) → object
 object.from_list(l, keyFn)  : (list, (any) → string) → object
 ```
 
+> On an object literal, `set`, `merge` and `delete` answer the literal with those keys written or
+> dropped, so a new key is declared from then on; a key known only at run time makes it a free-form object.
 > `object.set`: returns a new object with `key` set to `value`. Does not mutate the original. If key exists, it is replaced; if not, it is added.
 > `object.from_list`: creates an object from a list using keyFn to extract the key from each element.
 
@@ -22803,7 +22662,11 @@ json.marshal(value) : (any) → string
 json.unmarshal(s)   : (string) → unknown
 ```
 
-> `json.marshal`: serializes any value to a JSON string.
+> `json.marshal`: serializes any value to a JSON string. A value that holds a `format: file` is
+> rejected, as it is in `string(value)` and in an HTTP body sent as JSON: write
+> `bytes.to_base64(file.data(doc))` instead.
+> A value held as `any` is written by the form of its own type; a `date` held as `any` may be
+> written as the instant of its midnight, so declare the field where the day alone matters.
 > `json.unmarshal`: parses a JSON string. Returns `unknown` — specify type in assign entry for type safety, otherwise runtime error on type mismatch.
 
 ###### 4.4.8 `b64`
@@ -24030,7 +23893,7 @@ source: |-
   type TrackMarkets = Record<number, string[]>;
 
   interface Input {
-    tracks: Record<string, unknown>;
+    tracks: { [key: string]: any; };
   }
 
   interface MarketLookup {
@@ -24039,8 +23902,8 @@ source: |-
   }
 
   interface Output {
-    globalResults: Array<Record<string, unknown>>;
-    markets: Array<Record<string, unknown>>;
+    globalResults: Array<{ [key: string]: any; }>;
+    markets: Array<{ [key: string]: any; }>;
   }
 
   function arrayDiff(a: number[], b: number[]): number[] {
@@ -24966,6 +24829,9 @@ TypeScript:
 [...scope.s].length
 ```
 
+#### Rules the validators hold it to
+- Refused with "Cannot pass an optional value to 'text.len': input.nick is declared as string but may be left out, and parameter 'value' needs a value that is always there — wrap it in default(value, fallback) to provide a non-null fallback: default(input.nick, "").": A function reads its arguments, so one that may be absent is coalesced first: `${text.len(default(input.nick, ""))}`. Wrap the argument, not the call. The conversions `int(v)`, `double(v)`, `string(v)` and `bool(v)` read an absent value as the zero of its type, and `type(v)` and `json.marshal(v)` take it as it stands. A header, query parameter or cookie that is not `required` is such a value too, the headers a security scheme brings among them.
+
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
 From shared/dsl/project-showcase/graphs/backend/api-gateway.yaml at DslSyntaxShowcase.steps.5.action.entries.0:
@@ -25703,7 +25569,7 @@ value: ${list.reverse(myList)}
 A system function of the expression language: its call form and its result. What it does: a new list in ascending order; the elements are all `int`, all `double` or all `string`.
 
 #### Facts
-A call the validator accepts: `${list.sort(list)}` (where list: list), of type list.
+A call the validator accepts: `${list.sort(list)}` (where list: list<int>), of type list<int>.
 The list argument (list) comes from: `list.zip(a: list, b: list) → list`
 
 #### Fields
@@ -25719,6 +25585,9 @@ TypeScript:
 ```
 [...scope.xs].sort((a, b) => a < b ? -1 : a > b ? 1 : 0)
 ```
+
+#### Rules the validators hold it to
+- Refused with "Function 'list.sort' cannot order a list of boolean: it orders elements declared as integer, number or string, dates and date-times included, that are always there — map them to one of these types first: list.sort(list.map(input.flags, (x) => ...)).": Give absent elements a value first (`list.map(xs, (x) => default(x, 0))`), or map a list of objects to the one field to order.
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -26132,7 +26001,7 @@ ${object.values(counts)}
 ```
 TypeScript:
 ```
-(Object.entries(scope.counts).sort(([a], [b]) => runtime.textCompare(a, b)).map(([, v]) => v) as number[])
+(Object.entries(scope.counts).sort(([a], [b]) => runtime.textCompare(a, b)).map(([, v]) => v) as Array<number>)
 ```
 Runtime helpers: textCompare
 
@@ -26190,7 +26059,7 @@ ${object.delete(counts, s)}
 ```
 TypeScript:
 ```
-(Object.fromEntries(Object.entries(scope.counts).filter(([k]) => k !== scope.s)) as Record<string, number>)
+(Object.fromEntries(Object.entries(scope.counts).filter(([k]) => k !== scope.s)) as { [key: string]: number; })
 ```
 
 #### Example (technical capability)
@@ -26280,9 +26149,12 @@ ${json.marshal(counts)}
 ```
 TypeScript:
 ```
-runtime.jsonMarshal(scope.counts)
+((x1: any): string => ("{" + Object.keys(x1)
+  .sort(runtime.textCompare)
+  .map((x2: string) => JSON.stringify(x2) + ":" + JSON.stringify(x1[x2]))
+  .join(",") + "}"))(scope.counts)
 ```
-Runtime helpers: bytesToBase64, jsonMarshal, logError, textCompare
+Runtime helpers: textCompare
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -27372,8 +27244,8 @@ Runtime helpers: logError
 
 - `screen-kit-key-not-allowed`, refused with ""padding" is not allowed": Write only the fields the strict schema declares at each place: platform, driver and stores are version fields, a prop goes under `props`, a layout field under `layout`.
 - `screen-kit-document-object`, refused with "A component must be an object": A screen, component, template or theme settings document is one JSON object whose `kind` is one of the kinds the schema lists.
-- `screen-kit-name-invalid`, refused with "Name "Screens" is a namespace of the emitted package and cannot be used": A screen or component name is non-empty, made of A–Z, a–z, 0–9, `-` and `_`, and is never a reserved word of a target language, `Screens`, `Components`, `CustomComponents`, `Elements`, a runtime symbol (`Host`, `SkSize`, `Color`) or the payload type an element of the graph is entered as; element kinds (`Button`, `Row`) are fine.
-- `screen-kit-name-taken`, refused with "Name "Login" is already used by another screen": A screen or component name is unique in its namespace in any letter case: a new one gets a new name; an existing one is replaced by writing it under its own name.
+- `screen-kit-name-invalid`, refused with "Name "Screens" is a namespace of the emitted package and cannot be used": A screen, component or template name is an identifier: a letter, then letters, digits and `_` (a dash is refused; PascalCase is the style, not a rule), and is never a reserved word of a target language, `Screens`, `Components`, `CustomComponents`, `Elements`, a runtime symbol (`Host`, `SkSize`, `Color`) or the payload type an element of the graph is entered as; element kinds (`Button`, `Row`) are fine.
+- `screen-kit-name-taken`, refused with "Name "Login" is already used by another screen": A screen, component, template or store name is unique in its namespace in any letter case and with any separators: a new one gets a new name; an existing one is replaced by writing it under its own name.
 - `screen-kit-graph-empty`, refused with "No nodes found in the graph. Please add some nodes and try again.": A ScreenKit graph holds at least one screen; the first screen of a new graph is written before anything is validated against the graph.
 - `screen-kit-text-slot`, refused with "Expected a quoted string such as "Hello" or a ${...} expression": A text slot is a JSON string inside the string, `'"Hello"'`, or a `${…}` expression.
 - `screen-kit-scalar-slot`, refused with "Expected true, false or a ${...} expression": A number, integer or flag slot is bare inside the string, `'16'`, `'true'`; a negative number is `'${-1}'`.

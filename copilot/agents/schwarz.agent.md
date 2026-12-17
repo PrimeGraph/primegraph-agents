@@ -58,7 +58,7 @@ The client's explicit choice always wins over the default: a client who names an
 
 Inside a cloud the parts have to fit each other, and the dispatchers of the client SDK decide how a backend function is declared. These are read from the extension registry of the product:
 - Firebase, a client calling this project's own backend: `firebase.functions.httpsCallable` reaches only `httpsOnCall` events of a `firebase-functions` transport.
-- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
+- Firebase, the backend calling its own functions: `firebase.functions.enqueueTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport; `firebase.functions.deleteTask` reaches only `tasksOnTaskDispatched` events of a `firebase-functions` transport.
 - Supabase, a client calling this project's own backend: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport; `supabase.functions.invokeStream` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Supabase, the backend calling its own functions: `supabase.functions.invoke` reaches only `httpsOnRequest` events of a `supabase-edge-functions` transport.
 - Convex, a client calling this project's own backend: `convex.functions.query` reaches only `query` events of a `convex-functions` transport; `convex.functions.mutation` reaches only `mutation` events of a `convex-functions` transport; `convex.functions.action` reaches only `action` events of a `convex-functions` transport.
@@ -251,6 +251,7 @@ TypeScript:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/GetOrder.ts
 import {
+  DocumentReference,
   Timestamp,
   collection,
   doc,
@@ -262,6 +263,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -383,51 +385,105 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
+);
+
+const readRow2 = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.displayName;
+      if (x4 != null) {
+        x3.displayName = firestoreReadReference(x4);
+      }
+      const x5 = x3.createdAt;
+      if (x5 != null) {
+        x3.createdAt = firestoreReadInstant(x5);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
+);
+
+const readRow3 = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.sku;
+      if (x4 != null) {
+        x3.sku = firestoreReadReference(x4);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-export async function GetOrder(db: Firestore, auth: Auth, input: Input): Promise<Output | null> {
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output | null> {
   const x1 = await getDoc(doc(collection(db, 'ordersV1x0x0XGDBEIyG'), String(input.orderId.toLowerCase())));
-  const x2 = x1.data();
+  const x2 = readRow(x1.data());
 
   if (x2 === undefined) {
     return null;
   }
 
   const x20 = await getDoc(doc(collection(db, 'customersV1x0x0XGDBEIyG'), String(x2.customerId)));
-  const x21 = x20.data() ?? null;
+  const x21 = readRow2(x20.data()) ?? null;
   const x22 =
     x21 === null ? null : {
       displayName: x21.displayName,
@@ -440,19 +496,22 @@ export async function GetOrder(db: Firestore, auth: Auth, input: Input): Promise
       orderBy('sku', 'asc'),
     ),
   );
-  const x24 = x23.docs.map((x9) => x9.data());
+  const x24 = x23.docs.map((x9) => readRow3(x9.data()));
 
-  return OutputValidate(wireOf({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     ...x2,
     customer: x22,
     lines: x24,
-  }));
+  }, '$'));
 }
+
+export { unit as GetOrder };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './GetOrder.ts';
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/GetOrder.ts
-import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { DocumentReference, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -574,51 +633,105 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
+);
+
+const readRow2 = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.displayName;
+      if (x4 != null) {
+        x3.displayName = firestoreReadReference(x4);
+      }
+      const x5 = x3.createdAt;
+      if (x5 != null) {
+        x3.createdAt = firestoreReadInstant(x5);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
+);
+
+const readRow3 = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.sku;
+      if (x4 != null) {
+        x3.sku = firestoreReadReference(x4);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-export async function GetOrder(db: Firestore, input: Input): Promise<Output | null> {
+async function unit(db: Firestore, input: Input): Promise<Output | null> {
   const x1 = await db.collection('ordersV1x0x0XGDBEIyG').doc(String(input.orderId.toLowerCase())).get();
-  const x2 = x1.data();
+  const x2 = readRow(x1.data());
 
   if (x2 === undefined) {
     return null;
   }
 
   const x20 = await db.collection('customersV1x0x0XGDBEIyG').doc(String(x2.customerId)).get();
-  const x21 = x20.data() ?? null;
+  const x21 = readRow2(x20.data()) ?? null;
   const x22 =
     x21 === null ? null : {
       displayName: x21.displayName,
@@ -628,24 +741,31 @@ export async function GetOrder(db: Firestore, input: Input): Promise<Output | nu
   const x23 = await x1.ref.collection('orderLinesV1x0x0XGDBEIyG')
     .orderBy('sku', 'asc')
     .get();
-  const x24 = x23.docs.map((x9) => x9.data());
+  const x24 = x23.docs.map((x9) => readRow3(x9.data()));
 
-  return OutputValidate(wireOf({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     ...x2,
     customer: x22,
     lines: x24,
-  }));
+  }, '$'));
 }
+
+export { unit as GetOrder };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/index.ts
 export * from './GetOrder.ts';
 ```
-Imports: import { Timestamp, collection, doc, getDoc, getDocs, orderBy, query, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+Imports: import { DocumentReference, Timestamp, collection, doc, getDoc, getDocs, orderBy, query, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { DocumentReference, Timestamp, type Firestore } from 'firebase-admin/firestore';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/GetOrder.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -751,38 +871,112 @@ object GetOrder {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
+    private fun readRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["status"]
+                if (x4 != null) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                val x5 = (x3["events"] as? List<*>)?.toMutableList()
+                if (x5 != null) {
+                    for (x6 in x5.indices) {
+                        val x7 = x5[x6]
+                        if (x7 != null) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                val x8 = x3["secretNote"]
+                if (x8 != null) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                val x9 = x3["placedBy"]
+                if (x9 != null) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                val x10 = x3["expiresAt"]
+                if (x10 != null) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                val x11 = x3["createdAt"]
+                if (x11 != null) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
 
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
+    private fun readRow2(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["displayName"]
+                if (x4 != null) {
+                    x3["displayName"] = firestoreReadReference(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = firestoreReadInstant(x5)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    private fun readRow3(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["sku"]
+                if (x4 != null) {
+                    x3["sku"] = firestoreReadReference(x4)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
+
+    fun firestoreReadData(value: Any?): Map<String, Any?>? =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
+
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
+
+    fun firestoreReadInstant(value: Any): Any =
+        if (value is com.google.firebase.Timestamp) {
+            java.time.Instant.ofEpochSecond(value.seconds, value.nanoseconds.toLong())
+                .atOffset(java.time.ZoneOffset.UTC)
         } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
+            value
         }
+
+    fun firestoreReadReference(value: Any): Any =
+        if (value is com.google.firebase.firestore.DocumentReference) value.path else value
 
     private fun outputOf(value: Any?): Map<String, Any?>? =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["expiresAt"]
+                if (x4 != null) {
+                    x3["expiresAt"] = wireDateTime(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = wireDateTime(x5)
+                }
+                val x6 = (x3["customer"] as? Map<*, *>)?.toMutableMap()
+                if (x6 != null) {
+                    val x7 = x6["createdAt"]
+                    if (x7 != null) {
+                        x6["createdAt"] = wireDateTime(x7)
+                    }
+                    x3["customer"] = x6
+                }
+                return x3
+            }
+        }.x1(value)))
 
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
@@ -819,14 +1013,14 @@ object GetOrder {
             return outputOf(null)
         }
 
-        val x2 = x1.data.orEmpty()
+        val x2 = readRow(x1.data.orEmpty())
 
         val x20 =
             db.collection("customersV1x0x0XGDBEIyG")
                 .document(x2["customerId"].toString())
                 .get()
                 .await()
-        val x21 = if (x20.exists()) x20.data.orEmpty() else null
+        val x21 = if (x20.exists()) readRow2(x20.data.orEmpty()) else null
         val x22 =
             if (x21 == null) null else mapOf(
                 "displayName" to x21["displayName"],
@@ -837,7 +1031,7 @@ object GetOrder {
             .orderBy("sku", Query.Direction.ASCENDING)
             .get()
             .await()
-        val x24 = x23.documents.map { x9 -> x9.data.orEmpty() }
+        val x24 = x23.documents.map { x9 -> readRow3(x9.data.orEmpty()) }
 
         return outputOf(x2 + mapOf(
             "customer" to x22,
@@ -846,7 +1040,8 @@ object GetOrder {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/GetOrder.swift
@@ -887,13 +1082,15 @@ public enum GetOrder {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -909,45 +1106,81 @@ public enum GetOrder {
         return String(describing: value ?? "")
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
-        }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
+    private static func readRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        return value ?? NSNull()
+                if let x4 = x3["status"], !(x4 is NSNull) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                if var x5 = x3["events"] as? [Any] {
+                    for x6 in x5.indices {
+                        let x7 = x5[x6]
+                        if !(x7 is NSNull) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                if let x8 = x3["secretNote"], !(x8 is NSNull) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                if let x9 = x3["placedBy"], !(x9 is NSNull) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                if let x10 = x3["expiresAt"], !(x10 is NSNull) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                if let x11 = x3["createdAt"], !(x11 is NSNull) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
     }
 
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func readRow2(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["displayName"], !(x4 is NSNull) {
+                    x3["displayName"] = firestoreReadReference(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = firestoreReadInstant(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
+    }
+
+    private static func readRow3(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["sku"], !(x4 is NSNull) {
+                    x3["sku"] = firestoreReadReference(x4)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
+    }
+
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
     }
 
     private static func outputOf(_ value: Any?) throws -> Output? {
@@ -955,9 +1188,29 @@ public enum GetOrder {
             return nil
         }
 
-        let x0 = wireOf(value, [:])
+        let x0 = { (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["expiresAt"], !(x4 is NSNull) {
+                    x3["expiresAt"] = Self.wireDateTime(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = Self.wireDateTime(x5)
+                }
+                if var x6 = x3["customer"] as? [String: Any] {
+                    if let x7 = x6["createdAt"], !(x7 is NSNull) {
+                        x6["createdAt"] = Self.wireDateTime(x7)
+                    }
+                    x3["customer"] = x6
+                }
+                return x3
+            }
+            return x1(x0)
+        }(value ?? NSNull())
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -980,13 +1233,13 @@ public enum GetOrder {
             return try outputOf(nil)
         }
 
-        let x2 = x1.data() ?? [:]
+        let x2 = Self.readRow(x1.data() ?? [:])
 
         let x20 =
             try await db.collection("customersV1x0x0XGDBEIyG")
                 .document(keyOf(x2["customerId"]))
                 .getDocument()
-        let x21 = x20.exists ? x20.data() : nil
+        let x21 = x20.exists ? x20.data().map { Self.readRow2($0) } : nil
         var x22: Any = NSNull()
 
         if let x8 = x21 {
@@ -999,7 +1252,7 @@ public enum GetOrder {
         let x23 = try await x1.reference.collection("orderLinesV1x0x0XGDBEIyG")
             .order(by: "sku", descending: false)
             .getDocuments()
-        let x24 = x23.documents.map { x9 in x9.data() }
+        let x24 = x23.documents.map { x9 in Self.readRow3(x9.data()) }
 
         var x5 = x2
         x5["customer"] = x22
@@ -1021,9 +1274,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"maps"
+	"slices"
 	"strings"
 )
 
@@ -1048,7 +1303,36 @@ func GetOrder(
 		return
 	}
 
-	x2 := x1.Data()
+	x2 := func(x0 any) any {
+		var x1 func(any) any
+		x1 = func(x2 any) any {
+			x3, ok := x2.(map[string]any)
+			if !ok {
+				return x2
+			}
+			x3 = maps.Clone(x3)
+			if x4 := x3["status"]; x4 != nil {
+				x3["status"] = runtime.FirestoreReadReference(x4)
+			}
+			if x5, ok := x3["events"].([]any); ok {
+				x5 = slices.Clone(x5)
+				for x6 := range x5 {
+					if x7 := x5[x6]; x7 != nil {
+						x5[x6] = runtime.FirestoreReadReference(x7)
+					}
+				}
+				x3["events"] = x5
+			}
+			if x8 := x3["secretNote"]; x8 != nil {
+				x3["secretNote"] = runtime.FirestoreReadReference(x8)
+			}
+			if x9 := x3["placedBy"]; x9 != nil {
+				x3["placedBy"] = runtime.FirestoreReadReference(x9)
+			}
+			return x3
+		}
+		return x1(x0)
+	}(x1.Data()).(map[string]any)
 
 	var x20 *firestore.DocumentSnapshot
 	x20, err = db.Collection("customersV1x0x0XGDBEIyG").Doc(fmt.Sprint(x2["customerId"])).Get(ctx)
@@ -1060,7 +1344,21 @@ func GetOrder(
 	var x21 map[string]any
 
 	if x20.Exists() {
-		x21 = x20.Data()
+		x21 = func(x0 any) any {
+			var x1 func(any) any
+			x1 = func(x2 any) any {
+				x3, ok := x2.(map[string]any)
+				if !ok {
+					return x2
+				}
+				x3 = maps.Clone(x3)
+				if x4 := x3["displayName"]; x4 != nil {
+					x3["displayName"] = runtime.FirestoreReadReference(x4)
+				}
+				return x3
+			}
+			return x1(x0)
+		}(x20.Data()).(map[string]any)
 	}
 
 	var x22 map[string]any
@@ -1084,15 +1382,29 @@ func GetOrder(
 	x24 := make([]any, 0, len(x23))
 
 	for _, x9 := range x23 {
-		x24 = append(x24, x9.Data())
+		x24 = append(x24, func(x0 any) any {
+			var x1 func(any) any
+			x1 = func(x2 any) any {
+				x3, ok := x2.(map[string]any)
+				if !ok {
+					return x2
+				}
+				x3 = maps.Clone(x3)
+				if x4 := x3["sku"]; x4 != nil {
+					x3["sku"] = runtime.FirestoreReadReference(x4)
+				}
+				return x3
+			}
+			return x1(x0)
+		}(x9.Data()).(map[string]any))
 	}
 
 	x7 := maps.Clone(x2)
 	x7["customer"] = x22
 	x7["lines"] = x24
 
-	err = ValidateValue(x7, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x7, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -1114,40 +1426,85 @@ func GetOrder(
 	return
 }
 ```
-Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "fmt"; import "google.golang.org/grpc/codes"; import "google.golang.org/grpc/status"; import "maps"; import "strings"
+Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"; import "google.golang.org/grpc/codes"; import "google.golang.org/grpc/status"; import "maps"; import "slices"; import "strings"
+Runtime helpers: FirestoreReadReference, Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/__init__.py
-from .get_order import GetOrder
+from .units.get_order import GetOrder
 ...
     'GetOrder',
---- src/connector/DslDatabaseConnectorFirestoreConnector/server/get_order.py
+--- src/connector/DslDatabaseConnectorFirestoreConnector/server/units/get_order.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter
 
 from firebase_admin import firestore
+from primegraph_dsldatabaseconnectorfirestoreconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['GetOrder']
 
 
+def _firestore_read1(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    x3 = x2.get("displayName")
+    if x3 is not None:
+        x2["displayName"] = runtime.firestore_read_reference(x3)
+    return x2
+
+
+def _firestore_read2(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    x3 = x2.get("sku")
+    if x3 is not None:
+        x2["sku"] = runtime.firestore_read_reference(x3)
+    return x2
+
+
+def _firestore_read3(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    x3 = x2.get("status")
+    if x3 is not None:
+        x2["status"] = runtime.firestore_read_reference(x3)
+    x4 = x2.get("events")
+    if isinstance(x4, list):
+        x4 = list(x4)
+        for x5 in range(len(x4)):
+            x6 = x4[x5]
+            if x6 is not None:
+                x4[x5] = runtime.firestore_read_reference(x6)
+        x2["events"] = x4
+    x7 = x2.get("secretNote")
+    if x7 is not None:
+        x2["secretNote"] = runtime.firestore_read_reference(x7)
+    x8 = x2.get("placedBy")
+    if x8 is not None:
+        x2["placedBy"] = runtime.firestore_read_reference(x8)
+    return x2
+
+
 class Input(BaseModel):
     """
     Input
     """
-    order_id: StrictStr = Field(
+    order_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="orderId",
         serialization_alias="orderId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     __properties: ClassVar[List[str]] = ["orderId"]
 
@@ -1159,12 +1516,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("order_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -1172,7 +1523,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -1181,25 +1532,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -1270,16 +1605,16 @@ def _zero_output() -> Output:
     return {}
 
 
-async def GetOrder(db: firestore.Client, input: Input) -> Output | None:
+async def GetOrder(db: firestore.Client, input: Input) -> Optional[Output]:
     x1 = db.collection("ordersV1x0x0XGDBEIyG").document(str(input.order_id)).get()
 
     if not x1.exists:
         return None
 
-    x2 = x1.to_dict()
+    x2 = _firestore_read3(x1.to_dict())
 
     x20 = db.collection("customersV1x0x0XGDBEIyG").document(str(x2["customerId"])).get()
-    x21 = x20.to_dict() if x20.exists else None
+    x21 = _firestore_read1(x20.to_dict()) if x20.exists else None
     x22 = None if x21 is None else {
         "displayName": x21["displayName"],
         "email": x21["email"],
@@ -1289,15 +1624,16 @@ async def GetOrder(db: firestore.Client, input: Input) -> Output | None:
     x23q = x23q.order_by("sku", direction="ASCENDING")
 
     x23 = list(x23q.stream())
-    x24 = [x9.to_dict() for x9 in x23]
+    x24 = [_firestore_read2(x9.to_dict()) for x9 in x23]
 
-    return _validate_output({
+    return _validate_output(runtime.validate_schema(Dict[str, Any], {
         **x2,
         "customer": x22,
         "lines": x24,
-    })
+    }))
 ```
-Imports: from .get_order import GetOrder; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from firebase_admin import firestore; from typing_extensions import Self; import pprint
+Imports: from .units.get_order import GetOrder; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter; from firebase_admin import firestore; from primegraph_dsldatabaseconnectorfirestoreconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: firestore_read_reference, validate_schema
 
 #### Rules the validators hold it to
 - Refused with "output is not compatible with the natural result of "get"": The declared result matches the kind's natural shape: a row for `insert`, `upsert` and a keyed `update`; `{ items, nextCursor }` for `select`; a list of rows for `search`; `{ count }` for a write by filter; the row for `get` and a keyed `delete`, whose absence is in the signature, not in the declared type. Narrowing with `select` narrows the output with it.
@@ -1451,6 +1787,7 @@ TypeScript:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/ListCustomerOrders.ts
 import {
+  DocumentReference,
   Timestamp,
   collection,
   getDocs,
@@ -1464,6 +1801,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1602,42 +1940,58 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-export async function ListCustomerOrders(db: Firestore, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output> {
   const x1c: QueryConstraint[] = [
     where('customerId', '==', input.customerId.toLowerCase()),
     where('status', '==', 'new'),
@@ -1655,9 +2009,9 @@ export async function ListCustomerOrders(db: Firestore, auth: Auth, input: Input
 
   const x4 = x1.docs[x1.docs.length - 1] ?? null;
 
-  return OutputValidate(wireOf({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x1.docs.map((x9) => {
-      const x3 = x9.data();
+      const x3 = readRow(x9.data());
 
       return {
         id: x3.id,
@@ -1673,13 +2027,16 @@ export async function ListCustomerOrders(db: Firestore, auth: Auth, input: Input
         ((x4.get('createdAt').toDate()).toISOString()),
         x4.get('id'),
       ]),
-  }));
+  }, '$'));
 }
+
+export { unit as ListCustomerOrders };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './ListCustomerOrders.ts';
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/ListCustomerOrders.ts
-import { Filter, Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { DocumentReference, Filter, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -1818,42 +2175,58 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-export async function ListCustomerOrders(db: Firestore, input: Input): Promise<Output> {
+async function unit(db: Firestore, input: Input): Promise<Output> {
   let x1c = db.collection('ordersV1x0x0XGDBEIyG')
     .where(Filter.where('customerId', '==', input.customerId.toLowerCase()))
     .where(Filter.where('status', '==', 'new'))
@@ -1871,9 +2244,9 @@ export async function ListCustomerOrders(db: Firestore, input: Input): Promise<O
 
   const x4 = x1.docs[x1.docs.length - 1] ?? null;
 
-  return OutputValidate(wireOf({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x1.docs.map((x9) => {
-      const x3 = x9.data();
+      const x3 = readRow(x9.data());
 
       return {
         id: x3.id,
@@ -1889,18 +2262,25 @@ export async function ListCustomerOrders(db: Firestore, input: Input): Promise<O
         ((x4.get('createdAt').toDate()).toISOString()),
         x4.get('id'),
       ]),
-  }));
+  }, '$'));
 }
+
+export { unit as ListCustomerOrders };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/index.ts
 export * from './ListCustomerOrders.ts';
 ```
-Imports: import { Timestamp, collection, getDocs, limit, orderBy, query, startAfter, where, type Firestore, type QueryConstraint } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { Filter, Timestamp, type Firestore } from 'firebase-admin/firestore';
+Imports: import { DocumentReference, Timestamp, collection, getDocs, limit, orderBy, query, startAfter, where, type Firestore, type QueryConstraint } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { DocumentReference, Filter, Timestamp, type Firestore } from 'firebase-admin/firestore';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/ListCustomerOrders.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -2016,35 +2396,60 @@ object ListCustomerOrders {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
+    private fun readRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["status"]
+                if (x4 != null) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                val x5 = (x3["events"] as? List<*>)?.toMutableList()
+                if (x5 != null) {
+                    for (x6 in x5.indices) {
+                        val x7 = x5[x6]
+                        if (x7 != null) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                val x8 = x3["secretNote"]
+                if (x8 != null) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                val x9 = x3["placedBy"]
+                if (x9 != null) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                val x10 = x3["expiresAt"]
+                if (x10 != null) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                val x11 = x3["createdAt"]
+                if (x11 != null) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
 
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
+    fun firestoreReadData(value: Any?): Map<String, Any?>? =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
+
+    fun firestoreReadInstant(value: Any): Any =
+        if (value is com.google.firebase.Timestamp) {
+            java.time.Instant.ofEpochSecond(value.seconds, value.nanoseconds.toLong())
+                .atOffset(java.time.ZoneOffset.UTC)
         } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
+            value
         }
+
+    fun firestoreReadReference(value: Any): Any =
+        if (value is com.google.firebase.firestore.DocumentReference) value.path else value
 
     private fun cursorValues(text: String): List<Any> =
         ktJson.parseToJsonElement(text).jsonArray.map { x1 ->
@@ -2075,7 +2480,26 @@ object ListCustomerOrders {
     }
 
     private fun outputOf(value: Any?): Map<String, Any?> =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = (x3["items"] as? List<*>)?.toMutableList()
+                if (x4 != null) {
+                    for (x5 in x4.indices) {
+                        val x6 = (x4[x5] as? Map<*, *>)?.toMutableMap()
+                        if (x6 != null) {
+                            val x7 = x6["createdAt"]
+                            if (x7 != null) {
+                                x6["createdAt"] = wireDateTime(x7)
+                            }
+                            x4[x5] = x6
+                        }
+                    }
+                    x3["items"] = x4
+                }
+                return x3
+            }
+        }.x1(value)))
 
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
@@ -2120,7 +2544,7 @@ object ListCustomerOrders {
 
         return outputOf(mapOf(
             "items" to x1.documents.map { x9 ->
-                val x3 = x9.data.orEmpty()
+                val x3 = readRow(x9.data.orEmpty())
 
                 mapOf(
                     "id" to x3["id"],
@@ -2136,7 +2560,8 @@ object ListCustomerOrders {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.jsonPrimitive; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.jsonPrimitive; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/ListCustomerOrders.swift
@@ -2186,55 +2611,60 @@ public enum ListCustomerOrders {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
-        }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
+    private static func readRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        return value ?? NSNull()
+                if let x4 = x3["status"], !(x4 is NSNull) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                if var x5 = x3["events"] as? [Any] {
+                    for x6 in x5.indices {
+                        let x7 = x5[x6]
+                        if !(x7 is NSNull) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                if let x8 = x3["secretNote"], !(x8 is NSNull) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                if let x9 = x3["placedBy"], !(x9 is NSNull) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                if let x10 = x3["expiresAt"], !(x10 is NSNull) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                if let x11 = x3["createdAt"], !(x11 is NSNull) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
     }
 
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
     }
 
     private static func cursorValues(_ text: String) -> [Any] {
@@ -2270,9 +2700,28 @@ public enum ListCustomerOrders {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        let x0 = wireOf(value, [:])
+        let x0 = { (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if var x4 = x3["items"] as? [Any] {
+                    for x5 in x4.indices {
+                        if var x6 = x4[x5] as? [String: Any] {
+                            if let x7 = x6["createdAt"], !(x7 is NSNull) {
+                                x6["createdAt"] = Self.wireDateTime(x7)
+                            }
+                            x4[x5] = x6
+                        }
+                    }
+                    x3["items"] = x4
+                }
+                return x3
+            }
+            return x1(x0)
+        }(value ?? NSNull())
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -2315,7 +2764,7 @@ public enum ListCustomerOrders {
 
         return try outputOf([
             "items": x1.documents.map { x9 -> [String: Any] in
-                let x3 = x9.data()
+                let x3 = Self.readRow(x9.data())
 
                 return [
                     "id": x3["id"] ?? NSNull(),
@@ -2341,6 +2790,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"
+	"maps"
+	"slices"
 	"strings"
 	"time"
 )
@@ -2370,7 +2822,7 @@ func ListCustomerOrders(
 			return
 		}
 
-		x1c[0] = ParseDateTime(fmt.Sprint(x1c[0]))
+		x1c[0] = runtime.ParseDateTime(fmt.Sprint(x1c[0]))
 
 		x1q = x1q.StartAfter(x1c...)
 	}
@@ -2384,7 +2836,36 @@ func ListCustomerOrders(
 	x2 := make([]any, 0, len(x1))
 
 	for _, x9 := range x1 {
-		x3 := x9.Data()
+		x3 := func(x0 any) any {
+			var x1 func(any) any
+			x1 = func(x2 any) any {
+				x3, ok := x2.(map[string]any)
+				if !ok {
+					return x2
+				}
+				x3 = maps.Clone(x3)
+				if x4 := x3["status"]; x4 != nil {
+					x3["status"] = runtime.FirestoreReadReference(x4)
+				}
+				if x5, ok := x3["events"].([]any); ok {
+					x5 = slices.Clone(x5)
+					for x6 := range x5 {
+						if x7 := x5[x6]; x7 != nil {
+							x5[x6] = runtime.FirestoreReadReference(x7)
+						}
+					}
+					x3["events"] = x5
+				}
+				if x8 := x3["secretNote"]; x8 != nil {
+					x3["secretNote"] = runtime.FirestoreReadReference(x8)
+				}
+				if x9 := x3["placedBy"]; x9 != nil {
+					x3["placedBy"] = runtime.FirestoreReadReference(x9)
+				}
+				return x3
+			}
+			return x1(x0)
+		}(x9.Data()).(map[string]any)
 
 		x2 = append(x2, map[string]any{
 			"id":        x3["id"],
@@ -2402,7 +2883,7 @@ func ListCustomerOrders(
 		x50, _ := x5["createdAt"].(time.Time)
 
 		var x6 []byte
-		x6, err = json.Marshal([]any{FormatDateTime(x50), x5["id"]})
+		x6, err = json.Marshal([]any{runtime.FormatDateTime(x50), x5["id"]})
 		if err != nil {
 			return
 		}
@@ -2415,8 +2896,8 @@ func ListCustomerOrders(
 		"nextCursor": x4,
 	}
 
-	err = ValidateValue(x8, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x8, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -2437,7 +2918,7 @@ func ListCustomerOrders(
 
 	return
 }
---- connector/DslDatabaseConnectorFirestoreConnector/server/utils.go
+--- runtime/runtime.go
 func FormatDateTime(t time.Time) string {
 	return t.UTC().Format("2006-01-02T15:04:05.000Z")
 }
@@ -2445,20 +2926,24 @@ func FormatDateTime(t time.Time) string {
 }
 
 func ParseDateTime(s string) time.Time {
-	t, err := time.Parse(time.RFC3339, s)
+	if t, err := time.Parse(time.RFC3339, s); err == nil {
+		return t
+	}
+	t, err := time.Parse(time.DateOnly, s)
 	if err != nil {
 		return time.Time{}
 	}
 	return t
 ```
-Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "fmt"; import "strings"; import "time"
+Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"; import "maps"; import "slices"; import "strings"; import "time"
+Runtime helpers: FirestoreReadReference, FormatDateTime, ParseDateTime, Schema, SchemaSet, ValidateValue, go
 Python:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/__init__.py
-from .list_customer_orders import ListCustomerOrders
+from .units.list_customer_orders import ListCustomerOrders
 ...
     'ListCustomerOrders',
---- src/connector/DslDatabaseConnectorFirestoreConnector/server/list_customer_orders.py
+--- src/connector/DslDatabaseConnectorFirestoreConnector/server/units/list_customer_orders.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
@@ -2466,36 +2951,62 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
     BeforeValidator,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
     StrictInt,
     StrictStr,
+    StringConstraints,
     TypeAdapter,
-    field_validator,
+    model_serializer,
 )
 
 from firebase_admin import firestore
-from primegraph_core import whole_int
+from primegraph_core import instant_text, whole_int
+from primegraph_dsldatabaseconnectorfirestoreconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['ListCustomerOrders']
 
 
+def _firestore_read1(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    x3 = x2.get("status")
+    if x3 is not None:
+        x2["status"] = runtime.firestore_read_reference(x3)
+    x4 = x2.get("events")
+    if isinstance(x4, list):
+        x4 = list(x4)
+        for x5 in range(len(x4)):
+            x6 = x4[x5]
+            if x6 is not None:
+                x4[x5] = runtime.firestore_read_reference(x6)
+        x2["events"] = x4
+    x7 = x2.get("secretNote")
+    if x7 is not None:
+        x2["secretNote"] = runtime.firestore_read_reference(x7)
+    x8 = x2.get("placedBy")
+    if x8 is not None:
+        x2["placedBy"] = runtime.firestore_read_reference(x8)
+    return x2
+
+
 class Input(BaseModel):
     """
     Input
     """
-    customer_id: StrictStr = Field(
+    customer_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="customerId",
         serialization_alias="customerId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     page_size: Annotated[StrictInt, BeforeValidator(whole_int)] = Field(
         ...,
@@ -2513,12 +3024,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("customer_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -2526,7 +3031,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -2535,27 +3040,19 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        if self.cursor is None and "cursor" in self.model_fields_set:
-            _dict['cursor'] = None
-
+    @model_serializer(mode="wrap")
+    def _serialize_wire(
+        self,
+        handler: SerializerFunctionWrapHandler,
+    ) -> Dict[str, Any]:
+        """The fields the model states: an absent one left out, a set null kept."""
+        _dict: Dict[str, Any] = handler(self)
+        if self.cursor is None and "cursor" not in self.model_fields_set:
+            _dict.pop("cursor", None)
         return _dict
 
     @classmethod
@@ -2649,7 +3146,7 @@ async def ListCustomerOrders(db: firestore.Client, input: Input) -> Output:
     x2 = []
 
     for x9 in x1:
-        x3 = x9.to_dict()
+        x3 = _firestore_read1(x9.to_dict())
 
         x2.append({
             "id": x3["id"],
@@ -2660,15 +3157,16 @@ async def ListCustomerOrders(db: firestore.Client, input: Input) -> Output:
 
     x4 = x1[-1] if x1 else None
 
-    return _validate_output({
+    return _validate_output(runtime.validate_schema(Dict[str, Any], {
         "items": x2,
         "nextCursor": None if x4 is None else json.dumps([
-            x4.get("createdAt").isoformat(),
+            instant_text(x4.get("createdAt")),
             x4.get("id"),
         ]),
-    })
+    }))
 ```
-Imports: from .list_customer_orders import ListCustomerOrders; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from firebase_admin import firestore; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: from .units.list_customer_orders import ListCustomerOrders; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from firebase_admin import firestore; from primegraph_core import instant_text, whole_int; from primegraph_dsldatabaseconnectorfirestoreconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: firestore_read_reference, validate_schema
 ##### operation.firestore.select (ListMyOrders (dsl-database-connector-firestore))
 DSL:
 ```
@@ -2712,6 +3210,7 @@ TypeScript:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/ListMyOrders.ts
 import {
+  DocumentReference,
   Timestamp,
   collection,
   getDocs,
@@ -2725,6 +3224,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -2851,42 +3351,58 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-export async function ListMyOrders(db: Firestore, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output> {
   const x10 = auth.currentUser;
 
   if (x10 === null) {
@@ -2909,9 +3425,9 @@ export async function ListMyOrders(db: Firestore, auth: Auth, input: Input): Pro
 
   const x4 = x1.docs[x1.docs.length - 1] ?? null;
 
-  return OutputValidate(wireOf({
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
     items: x1.docs.map((x9) => {
-      const x3 = x9.data();
+      const x3 = readRow(x9.data());
 
       return {
         id: x3.id,
@@ -2927,18 +3443,25 @@ export async function ListMyOrders(db: Firestore, auth: Auth, input: Input): Pro
         ((x4.get('createdAt').toDate()).toISOString()),
         x4.get('id'),
       ]),
-  }));
+  }, '$'));
 }
+
+export { unit as ListMyOrders };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './ListMyOrders.ts';
 ```
-Imports: import { Timestamp, collection, getDocs, limit, orderBy, query, startAfter, where, type Firestore, type QueryConstraint } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';
+Imports: import { DocumentReference, Timestamp, collection, getDocs, limit, orderBy, query, startAfter, where, type Firestore, type QueryConstraint } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/ListMyOrders.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -3049,35 +3572,60 @@ object ListMyOrders {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
+    private fun readRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["status"]
+                if (x4 != null) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                val x5 = (x3["events"] as? List<*>)?.toMutableList()
+                if (x5 != null) {
+                    for (x6 in x5.indices) {
+                        val x7 = x5[x6]
+                        if (x7 != null) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                val x8 = x3["secretNote"]
+                if (x8 != null) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                val x9 = x3["placedBy"]
+                if (x9 != null) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                val x10 = x3["expiresAt"]
+                if (x10 != null) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                val x11 = x3["createdAt"]
+                if (x11 != null) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
 
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
+    fun firestoreReadData(value: Any?): Map<String, Any?>? =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
+
+    fun firestoreReadInstant(value: Any): Any =
+        if (value is com.google.firebase.Timestamp) {
+            java.time.Instant.ofEpochSecond(value.seconds, value.nanoseconds.toLong())
+                .atOffset(java.time.ZoneOffset.UTC)
         } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
+            value
         }
+
+    fun firestoreReadReference(value: Any): Any =
+        if (value is com.google.firebase.firestore.DocumentReference) value.path else value
 
     private fun cursorValues(text: String): List<Any> =
         ktJson.parseToJsonElement(text).jsonArray.map { x1 ->
@@ -3108,7 +3656,26 @@ object ListMyOrders {
     }
 
     private fun outputOf(value: Any?): Map<String, Any?> =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = (x3["items"] as? List<*>)?.toMutableList()
+                if (x4 != null) {
+                    for (x5 in x4.indices) {
+                        val x6 = (x4[x5] as? Map<*, *>)?.toMutableMap()
+                        if (x6 != null) {
+                            val x7 = x6["createdAt"]
+                            if (x7 != null) {
+                                x6["createdAt"] = wireDateTime(x7)
+                            }
+                            x4[x5] = x6
+                        }
+                    }
+                    x3["items"] = x4
+                }
+                return x3
+            }
+        }.x1(value)))
 
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
@@ -3158,7 +3725,7 @@ object ListMyOrders {
 
         return outputOf(mapOf(
             "items" to x1.documents.map { x9 ->
-                val x3 = x9.data.orEmpty()
+                val x3 = readRow(x9.data.orEmpty())
 
                 mapOf(
                     "id" to x3["id"],
@@ -3174,7 +3741,8 @@ object ListMyOrders {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.jsonPrimitive; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.jsonPrimitive; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/ListMyOrders.swift
@@ -3219,55 +3787,60 @@ public enum ListMyOrders {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
-        }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
+    private static func readRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        return value ?? NSNull()
+                if let x4 = x3["status"], !(x4 is NSNull) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                if var x5 = x3["events"] as? [Any] {
+                    for x6 in x5.indices {
+                        let x7 = x5[x6]
+                        if !(x7 is NSNull) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                if let x8 = x3["secretNote"], !(x8 is NSNull) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                if let x9 = x3["placedBy"], !(x9 is NSNull) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                if let x10 = x3["expiresAt"], !(x10 is NSNull) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                if let x11 = x3["createdAt"], !(x11 is NSNull) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
     }
 
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
     }
 
     private static func cursorValues(_ text: String) -> [Any] {
@@ -3303,9 +3876,28 @@ public enum ListMyOrders {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        let x0 = wireOf(value, [:])
+        let x0 = { (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if var x4 = x3["items"] as? [Any] {
+                    for x5 in x4.indices {
+                        if var x6 = x4[x5] as? [String: Any] {
+                            if let x7 = x6["createdAt"], !(x7 is NSNull) {
+                                x6["createdAt"] = Self.wireDateTime(x7)
+                            }
+                            x4[x5] = x6
+                        }
+                    }
+                    x3["items"] = x4
+                }
+                return x3
+            }
+            return x1(x0)
+        }(value ?? NSNull())
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -3351,7 +3943,7 @@ public enum ListMyOrders {
 
         return try outputOf([
             "items": x1.documents.map { x9 -> [String: Any] in
-                let x3 = x9.data()
+                let x3 = Self.readRow(x9.data())
 
                 return [
                     "id": x3["id"] ?? NSNull(),
@@ -3411,7 +4003,7 @@ TypeScript:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/ListLinesBySku.ts
 import {
-  Timestamp,
+  DocumentReference,
   collectionGroup,
   getDocs,
   limit,
@@ -3424,6 +4016,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -3562,42 +4155,28 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.sku;
+      if (x4 != null) {
+        x3.sku = firestoreReadReference(x4);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function ListLinesBySku(db: Firestore, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output> {
   const x1c: QueryConstraint[] = [
     where('sku', '==', input.sku),
     orderBy('quantity', 'desc'),
@@ -3614,8 +4193,8 @@ export async function ListLinesBySku(db: Firestore, auth: Auth, input: Input): P
 
   const x4 = x1.docs[x1.docs.length - 1] ?? null;
 
-  return OutputValidate(wireOf({
-    items: x1.docs.map((x9) => x9.data()),
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
+    items: x1.docs.map((x9) => readRow(x9.data())),
     nextCursor:
       x4 === null
       ? null
@@ -3623,13 +4202,16 @@ export async function ListLinesBySku(db: Firestore, auth: Auth, input: Input): P
         x4.get('quantity'),
         x4.get('id'),
       ]),
-  }));
+  }, '$'));
 }
+
+export { unit as ListLinesBySku };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './ListLinesBySku.ts';
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/ListLinesBySku.ts
-import { Filter, Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { DocumentReference, Filter, type Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -3768,42 +4350,28 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.sku;
+      if (x4 != null) {
+        x3.sku = firestoreReadReference(x4);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function ListLinesBySku(db: Firestore, input: Input): Promise<Output> {
+async function unit(db: Firestore, input: Input): Promise<Output> {
   let x1c = db.collectionGroup('orderLinesV1x0x0XGDBEIyG')
     .where(Filter.where('sku', '==', input.sku))
     .orderBy('quantity', 'desc')
@@ -3820,8 +4388,8 @@ export async function ListLinesBySku(db: Firestore, input: Input): Promise<Outpu
 
   const x4 = x1.docs[x1.docs.length - 1] ?? null;
 
-  return OutputValidate(wireOf({
-    items: x1.docs.map((x9) => x9.data()),
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, {
+    items: x1.docs.map((x9) => readRow(x9.data())),
     nextCursor:
       x4 === null
       ? null
@@ -3829,18 +4397,25 @@ export async function ListLinesBySku(db: Firestore, input: Input): Promise<Outpu
         x4.get('quantity'),
         x4.get('id'),
       ]),
-  }));
+  }, '$'));
 }
+
+export { unit as ListLinesBySku };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/index.ts
 export * from './ListLinesBySku.ts';
 ```
-Imports: import { Timestamp, collectionGroup, getDocs, limit, orderBy, query, startAfter, where, type Firestore, type QueryConstraint } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { Filter, Timestamp, type Firestore } from 'firebase-admin/firestore';
+Imports: import { DocumentReference, collectionGroup, getDocs, limit, orderBy, query, startAfter, where, type Firestore, type QueryConstraint } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { DocumentReference, Filter, type Firestore } from 'firebase-admin/firestore';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/ListLinesBySku.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -3955,35 +4530,23 @@ object ListLinesBySku {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
+    private fun readRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["sku"]
+                if (x4 != null) {
+                    x3["sku"] = firestoreReadReference(x4)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
 
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
+    fun firestoreReadData(value: Any?): Map<String, Any?>? =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
-        } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
-        }
+    fun firestoreReadReference(value: Any): Any =
+        if (value is com.google.firebase.firestore.DocumentReference) value.path else value
 
     private fun cursorValues(text: String): List<Any> =
         ktJson.parseToJsonElement(text).jsonArray.map { x1 ->
@@ -3999,7 +4562,7 @@ object ListLinesBySku {
         JsonArray(values.map { x1 -> jsonElementOfAny(x1) }).toString()
 
     private fun outputOf(value: Any?): Map<String, Any?> =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(value))
 
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
@@ -4042,7 +4605,7 @@ object ListLinesBySku {
         val x4 = x1.documents.lastOrNull()
 
         return outputOf(mapOf(
-            "items" to x1.documents.map { x9 -> x9.data.orEmpty() },
+            "items" to x1.documents.map { x9 -> readRow(x9.data.orEmpty()) },
             "nextCursor" to if (x4 == null) null else cursorText(listOf(
                 x4.get("quantity"), x4.get("id"),
             )),
@@ -4050,7 +4613,8 @@ object ListLinesBySku {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.jsonPrimitive; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.Query; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonArray; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.jsonPrimitive; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/ListLinesBySku.swift
@@ -4100,55 +4664,31 @@ public enum ListLinesBySku {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
-        }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
+    private static func readRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        return value ?? NSNull()
-    }
-
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
-        }
-
-        return Runtime.formatTime(value, "ISO")
+                if let x4 = x3["sku"], !(x4 is NSNull) {
+                    x3["sku"] = firestoreReadReference(x4)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
     }
 
     private static func cursorValues(_ text: String) -> [Any] {
@@ -4166,9 +4706,9 @@ public enum ListLinesBySku {
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        let x0 = wireOf(value, [:])
+        let x0 = value ?? NSNull()
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -4209,14 +4749,14 @@ public enum ListLinesBySku {
         }
 
         return try outputOf([
-            "items": x1.documents.map { x9 in x9.data() },
+            "items": x1.documents.map { x9 in Self.readRow(x9.data()) },
             "nextCursor": x6,
         ])
     }
 }
 ```
 Imports: import FirebaseAuth; import FirebaseFirestore; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: formatTime, jsonDecoder, jsonTypeName, validationError
+Runtime helpers: jsonDecoder, jsonTypeName, validationError
 Go:
 ```
 --- connector/DslDatabaseConnectorFirestoreConnector/server/listlinesbysku.go
@@ -4226,6 +4766,8 @@ import (
 	"cloud.google.com/go/firestore"
 	"context"
 	"encoding/json"
+	"github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"
+	"maps"
 )
 
 func ListLinesBySku(
@@ -4264,7 +4806,21 @@ func ListLinesBySku(
 	x2 := make([]any, 0, len(x1))
 
 	for _, x9 := range x1 {
-		x2 = append(x2, x9.Data())
+		x2 = append(x2, func(x0 any) any {
+			var x1 func(any) any
+			x1 = func(x2 any) any {
+				x3, ok := x2.(map[string]any)
+				if !ok {
+					return x2
+				}
+				x3 = maps.Clone(x3)
+				if x4 := x3["sku"]; x4 != nil {
+					x3["sku"] = runtime.FirestoreReadReference(x4)
+				}
+				return x3
+			}
+			return x1(x0)
+		}(x9.Data()).(map[string]any))
 	}
 
 	var x4 any
@@ -4286,8 +4842,8 @@ func ListLinesBySku(
 		"nextCursor": x4,
 	}
 
-	err = ValidateValue(x8, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x8, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -4309,38 +4865,52 @@ func ListLinesBySku(
 	return
 }
 ```
-Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"
+Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"; import "maps"
+Runtime helpers: FirestoreReadReference, Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/__init__.py
-from .list_lines_by_sku import ListLinesBySku
+from .units.list_lines_by_sku import ListLinesBySku
 ...
     'ListLinesBySku',
---- src/connector/DslDatabaseConnectorFirestoreConnector/server/list_lines_by_sku.py
+--- src/connector/DslDatabaseConnectorFirestoreConnector/server/units/list_lines_by_sku.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
     BeforeValidator,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
     StrictInt,
     StrictStr,
     TypeAdapter,
+    model_serializer,
 )
 
 from firebase_admin import firestore
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorfirestoreconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['ListLinesBySku']
+
+
+def _firestore_read1(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    x3 = x2.get("sku")
+    if x3 is not None:
+        x2["sku"] = runtime.firestore_read_reference(x3)
+    return x2
 
 
 class Input(BaseModel):
@@ -4371,7 +4941,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -4380,27 +4950,19 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        if self.cursor is None and "cursor" in self.model_fields_set:
-            _dict['cursor'] = None
-
+    @model_serializer(mode="wrap")
+    def _serialize_wire(
+        self,
+        handler: SerializerFunctionWrapHandler,
+    ) -> Dict[str, Any]:
+        """The fields the model states: an absent one left out, a set null kept."""
+        _dict: Dict[str, Any] = handler(self)
+        if self.cursor is None and "cursor" not in self.model_fields_set:
+            _dict.pop("cursor", None)
         return _dict
 
     @classmethod
@@ -4490,19 +5052,20 @@ async def ListLinesBySku(db: firestore.Client, input: Input) -> Output:
 
     x1 = list(x1q.stream())
 
-    x2 = [x9.to_dict() for x9 in x1]
+    x2 = [_firestore_read1(x9.to_dict()) for x9 in x1]
 
     x4 = x1[-1] if x1 else None
 
-    return _validate_output({
+    return _validate_output(runtime.validate_schema(Dict[str, Any], {
         "items": x2,
         "nextCursor": None if x4 is None else json.dumps([
             x4.get("quantity"),
             x4.get("id"),
         ]),
-    })
+    }))
 ```
-Imports: from .list_lines_by_sku import ListLinesBySku; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from firebase_admin import firestore; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: from .units.list_lines_by_sku import ListLinesBySku; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from firebase_admin import firestore; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorfirestoreconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: firestore_read_reference, validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -4626,7 +5189,6 @@ TypeScript:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/CreateOrder.ts
 import {
-  Timestamp,
   collection,
   doc,
   writeBatch,
@@ -4634,6 +5196,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4773,42 +5336,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
-  }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
-}
-
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function CreateOrder(db: Firestore, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output> {
   const x1 = {
     id: crypto.randomUUID(),
     customerId: input.customerId.toLowerCase(),
@@ -4823,7 +5351,33 @@ export async function CreateOrder(db: Firestore, auth: Auth, input: Input): Prom
 
   const x2 = writeBatch(db);
 
-  x2.set(x0, x1);
+  x2.set(x0, (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        if (x3.version === undefined) {
+          delete x3.version;
+        }
+        if (x3.events === undefined) {
+          delete x3.events;
+        }
+        if (x3.secretNote === undefined) {
+          delete x3.secretNote;
+        }
+        if (x3.placedBy === undefined) {
+          delete x3.placedBy;
+        }
+        if (x3.expiresAt === undefined) {
+          delete x3.expiresAt;
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(x1));
 
   for (const x30 of input.lines) {
     x2.set(doc(collection(x0, 'orderLinesV1x0x0XGDBEIyG'), String(x30.id)), {
@@ -4834,13 +5388,16 @@ export async function CreateOrder(db: Firestore, auth: Auth, input: Input): Prom
 
   await x2.commit();
 
-  return OutputValidate(wireOf(x1));
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as CreateOrder };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './CreateOrder.ts';
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/CreateOrder.ts
-import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import type { Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -4980,42 +5537,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
-  }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
-}
-
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function CreateOrder(db: Firestore, input: Input): Promise<Output> {
+async function unit(db: Firestore, input: Input): Promise<Output> {
   const x1 = {
     id: crypto.randomUUID(),
     customerId: input.customerId.toLowerCase(),
@@ -5030,7 +5552,33 @@ export async function CreateOrder(db: Firestore, input: Input): Promise<Output> 
 
   const x2 = db.batch();
 
-  x2.set(x0, x1);
+  x2.set(x0, (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        if (x3.version === undefined) {
+          delete x3.version;
+        }
+        if (x3.events === undefined) {
+          delete x3.events;
+        }
+        if (x3.secretNote === undefined) {
+          delete x3.secretNote;
+        }
+        if (x3.placedBy === undefined) {
+          delete x3.placedBy;
+        }
+        if (x3.expiresAt === undefined) {
+          delete x3.expiresAt;
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(x1));
 
   for (const x30 of input.lines) {
     x2.set(x0.collection('orderLinesV1x0x0XGDBEIyG').doc(String(x30.id)), {
@@ -5041,23 +5589,29 @@ export async function CreateOrder(db: Firestore, input: Input): Promise<Output> 
 
   await x2.commit();
 
-  return OutputValidate(wireOf(x1));
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as CreateOrder };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/index.ts
 export * from './CreateOrder.ts';
 ```
-Imports: import { Timestamp, collection, doc, writeBatch, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+Imports: import { collection, doc, writeBatch, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Firestore } from 'firebase-admin/firestore';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/CreateOrder.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import java.math.BigDecimal
-import java.time.LocalDate
+import com.google.firebase.firestore.GeoPoint
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
@@ -5074,6 +5628,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 
@@ -5176,73 +5731,167 @@ object CreateOrder {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
-
-    private fun instantOf(text: String, format: String): java.time.OffsetDateTime =
-        if (format == "date") {
-            java.time.LocalDate.parse(text.substringBefore('T'))
-                .atStartOfDay(java.time.ZoneOffset.UTC)
-                .toOffsetDateTime()
-        } else {
-            java.time.OffsetDateTime.parse(text)
-        }
-
-    private fun valueOf(value: Any?, formats: Map<List<String>, String>, path: List<String>): Any? {
-        val x1 = formatAt(formats, path)
-
-        return when (value) {
-            is UUID -> value.toString()
-            is OffsetDateTime ->
-                com.google.firebase.Timestamp(java.util.Date.from(value.toInstant()))
-            is String -> if (x1 == null) value else valueOf(instantOf(value, x1), formats, path)
-            is LocalDate -> value.toString()
-            is BigDecimal -> value.toString()
-            is List<*> -> value.map { x2 -> valueOf(x2, formats, path + "[]") }
-            is Map<*, *> -> value.entries.associate { (x2, x3) ->
-                x2.toString() to valueOf(x3, formats, path + x2.toString())
+    private fun storedRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreWriteData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["id"]
+                if (x4 != null) {
+                    x3["id"] = firestoreWriteUuid(x4)
+                }
+                val x5 = x3["customerId"]
+                if (x5 != null) {
+                    x3["customerId"] = firestoreWriteUuid(x5)
+                }
+                if (x3["version"] == null) {
+                    x3.remove("version")
+                }
+                if (x3["events"] == null) {
+                    x3.remove("events")
+                }
+                val x6 = x3["expiresAt"]
+                if (x6 != null) {
+                    x3["expiresAt"] = firestoreWriteInstant(x6)
+                }
+                val x7 = x3["createdAt"]
+                if (x7 != null) {
+                    x3["createdAt"] = firestoreWriteInstant(x7)
+                }
+                return x3
             }
-            is Boolean, is Number -> value
-            else -> value?.let { x4 -> jsonElementOfSerializable(x4) }
-                ?.let { x5 -> valueOf(plainOf(x5), formats, path) }
-                ?: value
-        }
+        }.x1(writtenRow(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["expiresAt"]
+                if (x4 != null) {
+                    x3["expiresAt"] = instantOfMoment(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = instantOfMoment(x5)
+                }
+                return x3
+            }
+        }.x1(x0))))
+
+    private fun storedChildRow0(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreWriteData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["id"]
+                if (x4 != null) {
+                    x3["id"] = firestoreWriteUuid(x4)
+                }
+                val x5 = x3["orderId"]
+                if (x5 != null) {
+                    x3["orderId"] = firestoreWriteUuid(x5)
+                }
+                return x3
+            }
+        }.x1(writtenRow(x0)))
+
+    private fun writtenRow(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 } ?: emptyMap()
+
+    private fun readRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["status"]
+                if (x4 != null) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                val x5 = (x3["events"] as? List<*>)?.toMutableList()
+                if (x5 != null) {
+                    for (x6 in x5.indices) {
+                        val x7 = x5[x6]
+                        if (x7 != null) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                val x8 = x3["secretNote"]
+                if (x8 != null) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                val x9 = x3["placedBy"]
+                if (x9 != null) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                val x10 = x3["expiresAt"]
+                if (x10 != null) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                val x11 = x3["createdAt"]
+                if (x11 != null) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
+
+    fun firestoreReadData(value: Any?): Map<String, Any?>? =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
+
+    private fun instantOfMoment(value: Any): Any =
+        if (value is String) java.time.OffsetDateTime.parse(value) else value
+
+    fun firestoreWriteData(value: Any?): kotlin.collections.Map<kotlin.String, Any?> =
+        (value as? kotlin.collections.Map<*, *>)
+            ?.entries
+            ?.associate { (k, v) -> k.toString() to v }
+            ?: kotlin.collections.emptyMap()
+
+    fun firestoreGeoPoint(value: Any?): GeoPoint {
+        val fields = jsonElementOfAny(value) as? JsonObject
+        fun coordinate(key: kotlin.String): kotlin.Double =
+            (fields?.get(key) as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+                ?: throw DslThrow(DslError("VALIDATION_FAILED", "geoPoint latitude and longitude"))
+        return GeoPoint(coordinate("latitude"), coordinate("longitude"))
     }
 
-    private fun valuesOf(
-        row: Map<String, Any?>,
-        formats: Map<List<String>, String>,
-    ): Map<String, Any?> = row.mapValues { (x1, x2) -> valueOf(x2, formats, listOf(x1)) }
 
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    fun firestoreReadInstant(value: Any): Any =
+        if (value is com.google.firebase.Timestamp) {
+            java.time.Instant.ofEpochSecond(value.seconds, value.nanoseconds.toLong())
+                .atOffset(java.time.ZoneOffset.UTC)
         } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
+            value
         }
+
+    fun firestoreReadReference(value: Any): Any =
+        if (value is com.google.firebase.firestore.DocumentReference) value.path else value
+
+    fun firestoreWriteInstant(value: Any?): Any? =
+        if (value is java.time.OffsetDateTime) {
+            value.toInstant().truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
+                .let { com.google.firebase.Timestamp(it.epochSecond, it.nano) }
+        } else {
+            value
+        }
+
+    fun firestoreWriteUuid(value: Any?): Any? =
+        if (value is java.util.UUID) value.toString() else value
 
     private fun outputOf(value: Any?): Map<String, Any?> =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["expiresAt"]
+                if (x4 != null) {
+                    x3["expiresAt"] = wireDateTime(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = wireDateTime(x5)
+                }
+                return x3
+            }
+        }.x1(value)))
 
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
@@ -5269,7 +5918,7 @@ object CreateOrder {
         auth: FirebaseAuth,
         input: Input,
     ): Map<String, Any?> {
-        val x1: Map<String, Any?> = valuesOf(mapOf(
+        val x1: Map<String, Any?> = storedRow(mapOf(
             "id" to UUID.randomUUID().toString(),
             "customerId" to input.customerId,
             "status" to "new",
@@ -5284,7 +5933,7 @@ object CreateOrder {
                             "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                         ),
                     ),
-        ), mapOf(listOf("expiresAt") to "date-time", listOf("createdAt") to "date-time"))
+        ))
 
         val x0 = db.collection("ordersV1x0x0XGDBEIyG").document(x1["id"].toString())
 
@@ -5295,19 +5944,20 @@ object CreateOrder {
         for (x30 in input.lines) {
             x2.set(
                 x0.collection("orderLinesV1x0x0XGDBEIyG").document(x30["id"].toString()),
-                valuesOf(x30 + mapOf(
+                storedChildRow0(x30 + mapOf(
                     "orderId" to x1["id"],
-                ), emptyMap()),
+                )),
             )
         }
 
         x2.commit().await()
 
-        return outputOf(x1)
+        return outputOf(readRow(x1))
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import java.math.BigDecimal; import java.time.LocalDate; import java.time.OffsetDateTime; import java.time.ZoneOffset; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.GeoPoint; import java.time.OffsetDateTime; import java.time.ZoneOffset; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/CreateOrder.swift
@@ -5358,13 +6008,15 @@ public enum CreateOrder {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -5380,116 +6032,134 @@ public enum CreateOrder {
         return String(describing: value ?? "")
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func instantOf(_ text: String, _ format: String) -> Date {
-        if format == "date" {
-            return Date(
-                timeIntervalSince1970: Double(
-                    (try? Runtime.parseTime(text, "ISO_DATE")) ?? 0
-                ) / 1000.0
-            )
-        }
-
-        return (Date(
-            timeIntervalSince1970: Double((try? Runtime.parseTime(text, "ISO")) ?? 0) / 1000.0
-        ))
-    }
-
-    private static func valueOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String]
-    ) -> Any {
-        if let x1 = value as? UUID {
-            return x1.uuidString.lowercased()
-        }
-
-        if let x2 = value as? Date {
-            return Timestamp(date: x2)
-        }
-
-        if let x3 = value as? String, let x4 = formatAt(formats, path) {
-            return Timestamp(date: instantOf(x3, x4))
-        }
-
-        if let x5 = value as? [Any] {
-            return x5.map { x6 in valueOf(x6, formats, path + ["[]"]) }
-        }
-
-        if let x7 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x7.map { x8 in
-                    (x8.key, valueOf(x8.value, formats, path + [x8.key]))
+    private static func storedRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreWriteData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        if value is String || value is NSNumber || value is NSNull {
-            return value ?? NSNull()
-        }
-
-        if let x9 = value as? Encodable,
-            let x10 = try? Runtime.jsonEncoder().encode(x9),
-            let x11 = try? JSONSerialization.jsonObject(with: x10, options: [.fragmentsAllowed]) {
-            return valueOf(x11, formats, path)
-        }
-
-        return value ?? NSNull()
-    }
-
-    private static func valuesOf(
-        _ row: [String: Any],
-        _ formats: [[String]: String]
-    ) -> [String: Any] {
-        return Dictionary(
-            uniqueKeysWithValues: row.map { x1 in (x1.key, valueOf(x1.value, formats, [x1.key])) }
-        )
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
-        }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
+                if let x4 = x3["id"], !(x4 is NSNull) {
+                    x3["id"] = firestoreWriteUuid(x4)
                 }
-            )
-        }
-
-        return value ?? NSNull()
+                if let x5 = x3["customerId"], !(x5 is NSNull) {
+                    x3["customerId"] = firestoreWriteUuid(x5)
+                }
+                if x3["version"] is NSNull {
+                    x3.removeValue(forKey: "version")
+                }
+                if x3["events"] is NSNull {
+                    x3.removeValue(forKey: "events")
+                }
+                return x3
+            }
+            return x1(x0)
+        }(firestoreData(({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["expiresAt"], !(x4 is NSNull) {
+                    x3["expiresAt"] = Self.instantOfMoment(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = Self.instantOfMoment(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0)) as? [String: Any] ?? x0)))
     }
 
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func storedChildRow0(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreWriteData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["id"], !(x4 is NSNull) {
+                    x3["id"] = firestoreWriteUuid(x4)
+                }
+                if let x5 = x3["orderId"], !(x5 is NSNull) {
+                    x3["orderId"] = firestoreWriteUuid(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(firestoreData(x0)))
+    }
+
+    private static func readRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["status"], !(x4 is NSNull) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                if var x5 = x3["events"] as? [Any] {
+                    for x6 in x5.indices {
+                        let x7 = x5[x6]
+                        if !(x7 is NSNull) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                if let x8 = x3["secretNote"], !(x8 is NSNull) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                if let x9 = x3["placedBy"], !(x9 is NSNull) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                if let x10 = x3["expiresAt"], !(x10 is NSNull) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                if let x11 = x3["createdAt"], !(x11 is NSNull) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
+    }
+
+    private static func instantOfMoment(_ value: Any) -> Any {
+        if let x1 = value as? String {
+            return (Date(
+                timeIntervalSince1970: Double((try? Runtime.parseTime(x1, "ISO")) ?? 0) / 1000.0
+            ))
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
+    }
+
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
+        }
+
+        return value
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        let x0 = wireOf(value, [:])
+        let x0 = { (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["expiresAt"], !(x4 is NSNull) {
+                    x3["expiresAt"] = Self.wireDateTime(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = Self.wireDateTime(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(value ?? NSNull())
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -5504,15 +6174,17 @@ public enum CreateOrder {
         auth: Auth,
         input: Input
     ) async throws -> Output {
-        let x1: [String: Any] = valuesOf([
-            "id": UUID().uuidString.lowercased(),
-            "customerId": input.customerId,
-            "status": "new",
-            "total": input.total,
-            "version": 0,
-            "events": [],
-            "createdAt": Runtime.formatTime(Date(), "ISO"),
-        ], [["expiresAt"]: "date-time", ["createdAt"]: "date-time"])
+        let x1: [String: Any] = storedRow(
+            ([
+                "id": UUID().uuidString.lowercased(),
+                "customerId": input.customerId,
+                "status": "new",
+                "total": input.total,
+                "version": 0,
+                "events": [],
+                "createdAt": Runtime.formatTime(Date(), "ISO"),
+            ] as [String: Any?]).compactMapValues { $0 }
+        )
 
         let x0 = db.collection("ordersV1x0x0XGDBEIyG").document(keyOf(x1["id"]))
 
@@ -5524,19 +6196,19 @@ public enum CreateOrder {
             var x8: [String: Any] = x30
             x8["orderId"] = x1["id"] ?? NSNull()
             x2.setData(
-                valuesOf(x8, [:]),
+                storedChildRow0(x8),
                 forDocument: x0.collection("orderLinesV1x0x0XGDBEIyG").document(keyOf(x30["id"]))
             )
         }
 
         try await x2.commit()
 
-        return try outputOf(x1)
+        return try outputOf(Self.readRow(x1))
     }
 }
 ```
 Imports: import FirebaseAuth; import FirebaseFirestore; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: formatTime, jsonDecoder, jsonEncoder, jsonTypeName, parseTime, validationError
+Runtime helpers: formatTime, jsonDecoder, jsonTypeName, parseTime, validationError
 Go:
 ```
 --- connector/DslDatabaseConnectorFirestoreConnector/server/createorder.go
@@ -5547,6 +6219,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"
 	"maps"
 	"strings"
 )
@@ -5564,19 +6237,38 @@ func CreateOrder(
 	err error,
 ) {
 	x1 := map[string]any{
-		"id":         TextUuid(),
+		"id":         runtime.TextUuid(),
 		"customerId": strings.ToLower(input.CustomerId),
 		"status":     "new",
 		"total":      input.Total,
 		"version":    0,
 		"events":     []any{},
-		"createdAt":  TimeNow(),
+		"createdAt":  runtime.TimeNow(),
 	}
 
 	x0 := db.Collection("ordersV1x0x0XGDBEIyG").Doc(fmt.Sprint(x1["id"]))
 
 	err = db.RunTransaction(ctx, func(ctx context.Context, x2 *firestore.Transaction) error {
-		x3 := x2.Set(x0, x1)
+		x3 := x2.Set(x0, func(x0 any) any {
+			var x1 func(any) any
+			x1 = func(x2 any) any {
+				var x3 map[string]any
+				switch x3v := x2.(type) {
+				case map[string]any:
+					x3 = maps.Clone(x3v)
+				default:
+					return x2
+				}
+				if x3["version"] == nil {
+					delete(x3, "version")
+				}
+				if x3["events"] == nil {
+					delete(x3, "events")
+				}
+				return x3
+			}
+			return x1(x0)
+		}(x1))
 
 		if x3 != nil {
 			return x3
@@ -5599,8 +6291,8 @@ func CreateOrder(
 		return
 	}
 
-	err = ValidateValue(x1, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x1, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -5621,7 +6313,7 @@ func CreateOrder(
 
 	return
 }
---- connector/DslDatabaseConnectorFirestoreConnector/server/utils.go
+--- runtime/runtime.go
 	cryptorand "crypto/rand"
 ...
 }
@@ -5635,14 +6327,15 @@ func TextUuid() string {
 	b[8] = (b[8] & 0x3f) | 0x80
 	return fmt.Sprintf("%x-%x-%x-%x-%x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:])
 ```
-Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "fmt"; import "maps"; import "strings"; import cryptorand "crypto/rand"
+Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"; import "maps"; import "strings"; import cryptorand "crypto/rand"
+Runtime helpers: Schema, SchemaSet, TextUuid, TimeNow, ValidateValue, go
 Python:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/__init__.py
-from .create_order import CreateOrder
+from .units.create_order import CreateOrder
 ...
     'CreateOrder',
---- src/connector/DslDatabaseConnectorFirestoreConnector/server/create_order.py
+--- src/connector/DslDatabaseConnectorFirestoreConnector/server/units/create_order.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
@@ -5651,7 +6344,7 @@ from datetime import datetime, timezone
 import json
 import uuid
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -5659,26 +6352,38 @@ from pydantic import (
     Field,
     StrictFloat,
     StrictStr,
+    StringConstraints,
     TypeAdapter,
-    field_validator,
 )
 
 from firebase_admin import firestore
+from primegraph_core import instant_text
+from primegraph_dsldatabaseconnectorfirestoreconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['CreateOrder']
 
 
+def _firestore_write1(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    if x2.get("version") is None:
+        x2.pop("version", None)
+    if x2.get("events") is None:
+        x2.pop("events", None)
+    return x2
+
+
 class Input(BaseModel):
     """
     Input
     """
-    customer_id: StrictStr = Field(
+    customer_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="customerId",
         serialization_alias="customerId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     total: StrictFloat
     lines: List[Dict[str, Any]]
@@ -5692,12 +6397,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("customer_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -5705,7 +6404,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -5714,25 +6413,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -5815,8 +6498,9 @@ async def CreateOrder(db: firestore.Client, input: Input) -> Output:
         "total": input.total,
         "version": 0,
         "events": [],
-        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "createdAt": instant_text(datetime.now(timezone.utc)),
     }
+    x1 = _firestore_write1(x1)
 
     x0 = db.collection("ordersV1x0x0XGDBEIyG").document(str(x1["id"]))
 
@@ -5832,9 +6516,10 @@ async def CreateOrder(db: firestore.Client, input: Input) -> Output:
 
     x2.commit()
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: from .create_order import CreateOrder; from __future__ import annotations; from datetime import datetime, timezone; import json; import uuid; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from firebase_admin import firestore; from typing_extensions import Self; import pprint
+Imports: from .units.create_order import CreateOrder; from __future__ import annotations; from datetime import datetime, timezone; import json; import uuid; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from firebase_admin import firestore; from primegraph_core import instant_text; from primegraph_dsldatabaseconnectorfirestoreconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 ##### operation.firestore.insert (CreateMyOrder (dsl-database-connector-firestore))
 DSL:
 ```
@@ -5866,7 +6551,6 @@ TypeScript:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/CreateMyOrder.ts
 import {
-  Timestamp,
   collection,
   doc,
   setDoc,
@@ -5874,6 +6558,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -6004,42 +6689,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
-  }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
-}
-
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function CreateMyOrder(db: Firestore, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output> {
   const x10 = auth.currentUser;
 
   if (x10 === null) {
@@ -6057,25 +6707,57 @@ export async function CreateMyOrder(db: Firestore, auth: Auth, input: Input): Pr
     createdAt: new Date(new Date().toISOString()),
   };
 
-  await setDoc(doc(collection(db, 'ordersV1x0x0XGDBEIyG'), String(x1.id)), x1);
+  await setDoc(doc(collection(db, 'ordersV1x0x0XGDBEIyG'), String(x1.id)), (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        if (x3.version === undefined) {
+          delete x3.version;
+        }
+        if (x3.events === undefined) {
+          delete x3.events;
+        }
+        if (x3.secretNote === undefined) {
+          delete x3.secretNote;
+        }
+        if (x3.placedBy === undefined) {
+          delete x3.placedBy;
+        }
+        if (x3.expiresAt === undefined) {
+          delete x3.expiresAt;
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(x1));
 
-  return OutputValidate(wireOf(x1));
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as CreateMyOrder };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './CreateMyOrder.ts';
 ```
-Imports: import { Timestamp, collection, doc, setDoc, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';
+Imports: import { collection, doc, setDoc, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/CreateMyOrder.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import java.math.BigDecimal
-import java.time.LocalDate
+import com.google.firebase.firestore.GeoPoint
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
@@ -6092,6 +6774,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 
@@ -6184,73 +6867,151 @@ object CreateMyOrder {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
-
-    private fun instantOf(text: String, format: String): java.time.OffsetDateTime =
-        if (format == "date") {
-            java.time.LocalDate.parse(text.substringBefore('T'))
-                .atStartOfDay(java.time.ZoneOffset.UTC)
-                .toOffsetDateTime()
-        } else {
-            java.time.OffsetDateTime.parse(text)
-        }
-
-    private fun valueOf(value: Any?, formats: Map<List<String>, String>, path: List<String>): Any? {
-        val x1 = formatAt(formats, path)
-
-        return when (value) {
-            is UUID -> value.toString()
-            is OffsetDateTime ->
-                com.google.firebase.Timestamp(java.util.Date.from(value.toInstant()))
-            is String -> if (x1 == null) value else valueOf(instantOf(value, x1), formats, path)
-            is LocalDate -> value.toString()
-            is BigDecimal -> value.toString()
-            is List<*> -> value.map { x2 -> valueOf(x2, formats, path + "[]") }
-            is Map<*, *> -> value.entries.associate { (x2, x3) ->
-                x2.toString() to valueOf(x3, formats, path + x2.toString())
+    private fun storedRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreWriteData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["id"]
+                if (x4 != null) {
+                    x3["id"] = firestoreWriteUuid(x4)
+                }
+                val x5 = x3["customerId"]
+                if (x5 != null) {
+                    x3["customerId"] = firestoreWriteUuid(x5)
+                }
+                if (x3["version"] == null) {
+                    x3.remove("version")
+                }
+                if (x3["events"] == null) {
+                    x3.remove("events")
+                }
+                val x6 = x3["expiresAt"]
+                if (x6 != null) {
+                    x3["expiresAt"] = firestoreWriteInstant(x6)
+                }
+                val x7 = x3["createdAt"]
+                if (x7 != null) {
+                    x3["createdAt"] = firestoreWriteInstant(x7)
+                }
+                return x3
             }
-            is Boolean, is Number -> value
-            else -> value?.let { x4 -> jsonElementOfSerializable(x4) }
-                ?.let { x5 -> valueOf(plainOf(x5), formats, path) }
-                ?: value
-        }
+        }.x1(writtenRow(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["expiresAt"]
+                if (x4 != null) {
+                    x3["expiresAt"] = instantOfMoment(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = instantOfMoment(x5)
+                }
+                return x3
+            }
+        }.x1(x0))))
+
+    private fun writtenRow(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 } ?: emptyMap()
+
+    private fun readRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["status"]
+                if (x4 != null) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                val x5 = (x3["events"] as? List<*>)?.toMutableList()
+                if (x5 != null) {
+                    for (x6 in x5.indices) {
+                        val x7 = x5[x6]
+                        if (x7 != null) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                val x8 = x3["secretNote"]
+                if (x8 != null) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                val x9 = x3["placedBy"]
+                if (x9 != null) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                val x10 = x3["expiresAt"]
+                if (x10 != null) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                val x11 = x3["createdAt"]
+                if (x11 != null) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
+
+    fun firestoreReadData(value: Any?): Map<String, Any?>? =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
+
+    private fun instantOfMoment(value: Any): Any =
+        if (value is String) java.time.OffsetDateTime.parse(value) else value
+
+    fun firestoreWriteData(value: Any?): kotlin.collections.Map<kotlin.String, Any?> =
+        (value as? kotlin.collections.Map<*, *>)
+            ?.entries
+            ?.associate { (k, v) -> k.toString() to v }
+            ?: kotlin.collections.emptyMap()
+
+    fun firestoreGeoPoint(value: Any?): GeoPoint {
+        val fields = jsonElementOfAny(value) as? JsonObject
+        fun coordinate(key: kotlin.String): kotlin.Double =
+            (fields?.get(key) as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+                ?: throw DslThrow(DslError("VALIDATION_FAILED", "geoPoint latitude and longitude"))
+        return GeoPoint(coordinate("latitude"), coordinate("longitude"))
     }
 
-    private fun valuesOf(
-        row: Map<String, Any?>,
-        formats: Map<List<String>, String>,
-    ): Map<String, Any?> = row.mapValues { (x1, x2) -> valueOf(x2, formats, listOf(x1)) }
 
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    fun firestoreReadInstant(value: Any): Any =
+        if (value is com.google.firebase.Timestamp) {
+            java.time.Instant.ofEpochSecond(value.seconds, value.nanoseconds.toLong())
+                .atOffset(java.time.ZoneOffset.UTC)
         } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
+            value
         }
+
+    fun firestoreReadReference(value: Any): Any =
+        if (value is com.google.firebase.firestore.DocumentReference) value.path else value
+
+    fun firestoreWriteInstant(value: Any?): Any? =
+        if (value is java.time.OffsetDateTime) {
+            value.toInstant().truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
+                .let { com.google.firebase.Timestamp(it.epochSecond, it.nano) }
+        } else {
+            value
+        }
+
+    fun firestoreWriteUuid(value: Any?): Any? =
+        if (value is java.util.UUID) value.toString() else value
 
     private fun outputOf(value: Any?): Map<String, Any?> =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["expiresAt"]
+                if (x4 != null) {
+                    x3["expiresAt"] = wireDateTime(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = wireDateTime(x5)
+                }
+                return x3
+            }
+        }.x1(value)))
 
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
@@ -6283,7 +7044,7 @@ object CreateMyOrder {
             throw DslThrow(DslError("NO_SIGNED_IN_USER", "no signed-in user"))
         }
 
-        val x1: Map<String, Any?> = valuesOf(mapOf(
+        val x1: Map<String, Any?> = storedRow(mapOf(
             "id" to UUID.randomUUID().toString(),
             "customerId" to input.customerId,
             "status" to "new",
@@ -6299,15 +7060,16 @@ object CreateMyOrder {
                             "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                         ),
                     ),
-        ), mapOf(listOf("expiresAt") to "date-time", listOf("createdAt") to "date-time"))
+        ))
 
         db.collection("ordersV1x0x0XGDBEIyG").document(x1["id"].toString()).set(x1).await()
 
-        return outputOf(x1)
+        return outputOf(readRow(x1))
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import java.math.BigDecimal; import java.time.LocalDate; import java.time.OffsetDateTime; import java.time.ZoneOffset; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.GeoPoint; import java.time.OffsetDateTime; import java.time.ZoneOffset; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/CreateMyOrder.swift
@@ -6353,13 +7115,15 @@ public enum CreateMyOrder {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -6375,116 +7139,116 @@ public enum CreateMyOrder {
         return String(describing: value ?? "")
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func instantOf(_ text: String, _ format: String) -> Date {
-        if format == "date" {
-            return Date(
-                timeIntervalSince1970: Double(
-                    (try? Runtime.parseTime(text, "ISO_DATE")) ?? 0
-                ) / 1000.0
-            )
-        }
-
-        return (Date(
-            timeIntervalSince1970: Double((try? Runtime.parseTime(text, "ISO")) ?? 0) / 1000.0
-        ))
-    }
-
-    private static func valueOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String]
-    ) -> Any {
-        if let x1 = value as? UUID {
-            return x1.uuidString.lowercased()
-        }
-
-        if let x2 = value as? Date {
-            return Timestamp(date: x2)
-        }
-
-        if let x3 = value as? String, let x4 = formatAt(formats, path) {
-            return Timestamp(date: instantOf(x3, x4))
-        }
-
-        if let x5 = value as? [Any] {
-            return x5.map { x6 in valueOf(x6, formats, path + ["[]"]) }
-        }
-
-        if let x7 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x7.map { x8 in
-                    (x8.key, valueOf(x8.value, formats, path + [x8.key]))
+    private static func storedRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreWriteData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        if value is String || value is NSNumber || value is NSNull {
-            return value ?? NSNull()
-        }
-
-        if let x9 = value as? Encodable,
-            let x10 = try? Runtime.jsonEncoder().encode(x9),
-            let x11 = try? JSONSerialization.jsonObject(with: x10, options: [.fragmentsAllowed]) {
-            return valueOf(x11, formats, path)
-        }
-
-        return value ?? NSNull()
-    }
-
-    private static func valuesOf(
-        _ row: [String: Any],
-        _ formats: [[String]: String]
-    ) -> [String: Any] {
-        return Dictionary(
-            uniqueKeysWithValues: row.map { x1 in (x1.key, valueOf(x1.value, formats, [x1.key])) }
-        )
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
-        }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
+                if let x4 = x3["id"], !(x4 is NSNull) {
+                    x3["id"] = firestoreWriteUuid(x4)
                 }
-            )
-        }
-
-        return value ?? NSNull()
+                if let x5 = x3["customerId"], !(x5 is NSNull) {
+                    x3["customerId"] = firestoreWriteUuid(x5)
+                }
+                if x3["version"] is NSNull {
+                    x3.removeValue(forKey: "version")
+                }
+                if x3["events"] is NSNull {
+                    x3.removeValue(forKey: "events")
+                }
+                return x3
+            }
+            return x1(x0)
+        }(firestoreData(({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["expiresAt"], !(x4 is NSNull) {
+                    x3["expiresAt"] = Self.instantOfMoment(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = Self.instantOfMoment(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0)) as? [String: Any] ?? x0)))
     }
 
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func readRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["status"], !(x4 is NSNull) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                if var x5 = x3["events"] as? [Any] {
+                    for x6 in x5.indices {
+                        let x7 = x5[x6]
+                        if !(x7 is NSNull) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                if let x8 = x3["secretNote"], !(x8 is NSNull) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                if let x9 = x3["placedBy"], !(x9 is NSNull) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                if let x10 = x3["expiresAt"], !(x10 is NSNull) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                if let x11 = x3["createdAt"], !(x11 is NSNull) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
+    }
+
+    private static func instantOfMoment(_ value: Any) -> Any {
+        if let x1 = value as? String {
+            return (Date(
+                timeIntervalSince1970: Double((try? Runtime.parseTime(x1, "ISO")) ?? 0) / 1000.0
+            ))
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
+    }
+
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
+        }
+
+        return value
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        let x0 = wireOf(value, [:])
+        let x0 = { (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["expiresAt"], !(x4 is NSNull) {
+                    x3["expiresAt"] = Self.wireDateTime(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = Self.wireDateTime(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(value ?? NSNull())
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -6503,25 +7267,27 @@ public enum CreateMyOrder {
             throw DslError(code: "NO_SIGNED_IN_USER", payload: "no signed-in user")
         }
 
-        let x1: [String: Any] = valuesOf([
-            "id": UUID().uuidString.lowercased(),
-            "customerId": input.customerId,
-            "status": "new",
-            "total": input.total,
-            "version": 0,
-            "events": [],
-            "placedBy": x10.uid,
-            "createdAt": Runtime.formatTime(Date(), "ISO"),
-        ], [["expiresAt"]: "date-time", ["createdAt"]: "date-time"])
+        let x1: [String: Any] = storedRow(
+            ([
+                "id": UUID().uuidString.lowercased(),
+                "customerId": input.customerId,
+                "status": "new",
+                "total": input.total,
+                "version": 0,
+                "events": [],
+                "placedBy": x10.uid,
+                "createdAt": Runtime.formatTime(Date(), "ISO"),
+            ] as [String: Any?]).compactMapValues { $0 }
+        )
 
         try await db.collection("ordersV1x0x0XGDBEIyG").document(keyOf(x1["id"])).setData(x1)
 
-        return try outputOf(x1)
+        return try outputOf(Self.readRow(x1))
     }
 }
 ```
 Imports: import FirebaseAuth; import FirebaseFirestore; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: formatTime, jsonDecoder, jsonEncoder, jsonTypeName, parseTime, validationError
+Runtime helpers: formatTime, jsonDecoder, jsonTypeName, parseTime, validationError
 Not emitted in Go: The operation reads the caller identity (auth), so it exists in the client flavour of a connector package only; a server package acts for no signed-in user and leaves it out.
 Not emitted in Python: The operation reads the caller identity (auth), so it exists in the client flavour of a connector package only; a server package acts for no signed-in user and leaves it out.
 
@@ -6635,7 +7401,6 @@ TypeScript:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/UpsertCustomer.ts
 import {
-  Timestamp,
   collection,
   doc,
   setDoc,
@@ -6643,6 +7408,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -6782,42 +7548,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
-  }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
-}
-
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function UpsertCustomer(db: Firestore, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output> {
   const x1 = {
     id: input.id.toLowerCase(),
     email: input.email,
@@ -6827,13 +7558,16 @@ export async function UpsertCustomer(db: Firestore, auth: Auth, input: Input): P
 
   await setDoc(doc(collection(db, 'customersV1x0x0XGDBEIyG'), String(input.id.toLowerCase())), x1);
 
-  return OutputValidate(wireOf(x1));
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as UpsertCustomer };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './UpsertCustomer.ts';
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/UpsertCustomer.ts
-import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import type { Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -6973,42 +7707,7 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
-  }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
-}
-
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
-}
-
-export async function UpsertCustomer(db: Firestore, input: Input): Promise<Output> {
+async function unit(db: Firestore, input: Input): Promise<Output> {
   const x1 = {
     id: input.id.toLowerCase(),
     email: input.email,
@@ -7018,26 +7717,31 @@ export async function UpsertCustomer(db: Firestore, input: Input): Promise<Outpu
 
   await db.collection('customersV1x0x0XGDBEIyG').doc(String(input.id.toLowerCase())).set(x1);
 
-  return OutputValidate(wireOf(x1));
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x1, '$'));
 }
+
+export { unit as UpsertCustomer };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/index.ts
 export * from './UpsertCustomer.ts';
 ```
-Imports: import { Timestamp, collection, doc, setDoc, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+Imports: import { collection, doc, setDoc, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import type { Firestore } from 'firebase-admin/firestore';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/UpsertCustomer.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import java.math.BigDecimal
-import java.time.LocalDate
+import com.google.firebase.firestore.GeoPoint
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
-import java.util.UUID
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
@@ -7051,6 +7755,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 
@@ -7151,73 +7856,107 @@ object UpsertCustomer {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
-
-    private fun instantOf(text: String, format: String): java.time.OffsetDateTime =
-        if (format == "date") {
-            java.time.LocalDate.parse(text.substringBefore('T'))
-                .atStartOfDay(java.time.ZoneOffset.UTC)
-                .toOffsetDateTime()
-        } else {
-            java.time.OffsetDateTime.parse(text)
-        }
-
-    private fun valueOf(value: Any?, formats: Map<List<String>, String>, path: List<String>): Any? {
-        val x1 = formatAt(formats, path)
-
-        return when (value) {
-            is UUID -> value.toString()
-            is OffsetDateTime ->
-                com.google.firebase.Timestamp(java.util.Date.from(value.toInstant()))
-            is String -> if (x1 == null) value else valueOf(instantOf(value, x1), formats, path)
-            is LocalDate -> value.toString()
-            is BigDecimal -> value.toString()
-            is List<*> -> value.map { x2 -> valueOf(x2, formats, path + "[]") }
-            is Map<*, *> -> value.entries.associate { (x2, x3) ->
-                x2.toString() to valueOf(x3, formats, path + x2.toString())
+    private fun storedRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreWriteData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["id"]
+                if (x4 != null) {
+                    x3["id"] = firestoreWriteUuid(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = firestoreWriteInstant(x5)
+                }
+                return x3
             }
-            is Boolean, is Number -> value
-            else -> value?.let { x4 -> jsonElementOfSerializable(x4) }
-                ?.let { x5 -> valueOf(plainOf(x5), formats, path) }
-                ?: value
-        }
+        }.x1(writtenRow(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["createdAt"]
+                if (x4 != null) {
+                    x3["createdAt"] = instantOfMoment(x4)
+                }
+                return x3
+            }
+        }.x1(x0))))
+
+    private fun writtenRow(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 } ?: emptyMap()
+
+    private fun readRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["displayName"]
+                if (x4 != null) {
+                    x3["displayName"] = firestoreReadReference(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = firestoreReadInstant(x5)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
+
+    fun firestoreReadData(value: Any?): Map<String, Any?>? =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
+
+    private fun instantOfMoment(value: Any): Any =
+        if (value is String) java.time.OffsetDateTime.parse(value) else value
+
+    fun firestoreWriteData(value: Any?): kotlin.collections.Map<kotlin.String, Any?> =
+        (value as? kotlin.collections.Map<*, *>)
+            ?.entries
+            ?.associate { (k, v) -> k.toString() to v }
+            ?: kotlin.collections.emptyMap()
+
+    fun firestoreGeoPoint(value: Any?): GeoPoint {
+        val fields = jsonElementOfAny(value) as? JsonObject
+        fun coordinate(key: kotlin.String): kotlin.Double =
+            (fields?.get(key) as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+                ?: throw DslThrow(DslError("VALIDATION_FAILED", "geoPoint latitude and longitude"))
+        return GeoPoint(coordinate("latitude"), coordinate("longitude"))
     }
 
-    private fun valuesOf(
-        row: Map<String, Any?>,
-        formats: Map<List<String>, String>,
-    ): Map<String, Any?> = row.mapValues { (x1, x2) -> valueOf(x2, formats, listOf(x1)) }
 
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    fun firestoreReadInstant(value: Any): Any =
+        if (value is com.google.firebase.Timestamp) {
+            java.time.Instant.ofEpochSecond(value.seconds, value.nanoseconds.toLong())
+                .atOffset(java.time.ZoneOffset.UTC)
         } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
+            value
         }
+
+    fun firestoreReadReference(value: Any): Any =
+        if (value is com.google.firebase.firestore.DocumentReference) value.path else value
+
+    fun firestoreWriteInstant(value: Any?): Any? =
+        if (value is java.time.OffsetDateTime) {
+            value.toInstant().truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
+                .let { com.google.firebase.Timestamp(it.epochSecond, it.nano) }
+        } else {
+            value
+        }
+
+    fun firestoreWriteUuid(value: Any?): Any? =
+        if (value is java.util.UUID) value.toString() else value
 
     private fun outputOf(value: Any?): Map<String, Any?> =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["createdAt"]
+                if (x4 != null) {
+                    x3["createdAt"] = wireDateTime(x4)
+                }
+                return x3
+            }
+        }.x1(value)))
 
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
@@ -7244,7 +7983,7 @@ object UpsertCustomer {
         auth: FirebaseAuth,
         input: Input,
     ): Map<String, Any?> {
-        val x1: Map<String, Any?> = valuesOf(mapOf(
+        val x1: Map<String, Any?> = storedRow(mapOf(
             "id" to input.id,
             "email" to input.email,
             "displayName" to input.displayName,
@@ -7256,15 +7995,16 @@ object UpsertCustomer {
                             "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'",
                         ),
                     ),
-        ), mapOf(listOf("createdAt") to "date-time"))
+        ))
 
         db.collection("customersV1x0x0XGDBEIyG").document(input.id.toString()).set(x1).await()
 
-        return outputOf(x1)
+        return outputOf(readRow(x1))
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import java.math.BigDecimal; import java.time.LocalDate; import java.time.OffsetDateTime; import java.time.ZoneOffset; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.GeoPoint; import java.time.OffsetDateTime; import java.time.ZoneOffset; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/UpsertCustomer.swift
@@ -7315,13 +8055,15 @@ public enum UpsertCustomer {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -7337,116 +8079,83 @@ public enum UpsertCustomer {
         return String(describing: value ?? "")
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func instantOf(_ text: String, _ format: String) -> Date {
-        if format == "date" {
-            return Date(
-                timeIntervalSince1970: Double(
-                    (try? Runtime.parseTime(text, "ISO_DATE")) ?? 0
-                ) / 1000.0
-            )
-        }
-
-        return (Date(
-            timeIntervalSince1970: Double((try? Runtime.parseTime(text, "ISO")) ?? 0) / 1000.0
-        ))
-    }
-
-    private static func valueOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String]
-    ) -> Any {
-        if let x1 = value as? UUID {
-            return x1.uuidString.lowercased()
-        }
-
-        if let x2 = value as? Date {
-            return Timestamp(date: x2)
-        }
-
-        if let x3 = value as? String, let x4 = formatAt(formats, path) {
-            return Timestamp(date: instantOf(x3, x4))
-        }
-
-        if let x5 = value as? [Any] {
-            return x5.map { x6 in valueOf(x6, formats, path + ["[]"]) }
-        }
-
-        if let x7 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x7.map { x8 in
-                    (x8.key, valueOf(x8.value, formats, path + [x8.key]))
+    private static func storedRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreWriteData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        if value is String || value is NSNumber || value is NSNull {
-            return value ?? NSNull()
-        }
-
-        if let x9 = value as? Encodable,
-            let x10 = try? Runtime.jsonEncoder().encode(x9),
-            let x11 = try? JSONSerialization.jsonObject(with: x10, options: [.fragmentsAllowed]) {
-            return valueOf(x11, formats, path)
-        }
-
-        return value ?? NSNull()
-    }
-
-    private static func valuesOf(
-        _ row: [String: Any],
-        _ formats: [[String]: String]
-    ) -> [String: Any] {
-        return Dictionary(
-            uniqueKeysWithValues: row.map { x1 in (x1.key, valueOf(x1.value, formats, [x1.key])) }
-        )
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
-        }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
+                if let x4 = x3["id"], !(x4 is NSNull) {
+                    x3["id"] = firestoreWriteUuid(x4)
                 }
-            )
-        }
-
-        return value ?? NSNull()
+                return x3
+            }
+            return x1(x0)
+        }(firestoreData(({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["createdAt"], !(x4 is NSNull) {
+                    x3["createdAt"] = Self.instantOfMoment(x4)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0)) as? [String: Any] ?? x0)))
     }
 
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func readRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["displayName"], !(x4 is NSNull) {
+                    x3["displayName"] = firestoreReadReference(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = firestoreReadInstant(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
+    }
+
+    private static func instantOfMoment(_ value: Any) -> Any {
+        if let x1 = value as? String {
+            return (Date(
+                timeIntervalSince1970: Double((try? Runtime.parseTime(x1, "ISO")) ?? 0) / 1000.0
+            ))
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
+    }
+
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
+        }
+
+        return value
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        let x0 = wireOf(value, [:])
+        let x0 = { (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["createdAt"], !(x4 is NSNull) {
+                    x3["createdAt"] = Self.wireDateTime(x4)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(value ?? NSNull())
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -7461,21 +8170,23 @@ public enum UpsertCustomer {
         auth: Auth,
         input: Input
     ) async throws -> Output {
-        let x1: [String: Any] = valuesOf([
-            "id": input.id,
-            "email": input.email,
-            "displayName": input.displayName,
-            "createdAt": Runtime.formatTime(Date(), "ISO"),
-        ], [["createdAt"]: "date-time"])
+        let x1: [String: Any] = storedRow(
+            ([
+                "id": input.id,
+                "email": input.email,
+                "displayName": input.displayName,
+                "createdAt": Runtime.formatTime(Date(), "ISO"),
+            ] as [String: Any?]).compactMapValues { $0 }
+        )
 
         try await db.collection("customersV1x0x0XGDBEIyG").document(keyOf(input.id)).setData(x1)
 
-        return try outputOf(x1)
+        return try outputOf(Self.readRow(x1))
     }
 }
 ```
 Imports: import FirebaseAuth; import FirebaseFirestore; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: formatTime, jsonDecoder, jsonEncoder, jsonTypeName, parseTime, validationError
+Runtime helpers: formatTime, jsonDecoder, jsonTypeName, parseTime, validationError
 Go:
 ```
 --- connector/DslDatabaseConnectorFirestoreConnector/server/upsertcustomer.go
@@ -7486,6 +8197,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"
 	"strings"
 )
 
@@ -7505,7 +8217,7 @@ func UpsertCustomer(
 		"id":          strings.ToLower(input.Id),
 		"email":       input.Email,
 		"displayName": input.DisplayName,
-		"createdAt":   TimeNow(),
+		"createdAt":   runtime.TimeNow(),
 	}
 
 	_, err = db.Collection("customersV1x0x0XGDBEIyG").Doc(fmt.Sprint(strings.ToLower(input.Id))).Set(ctx, x1)
@@ -7513,8 +8225,8 @@ func UpsertCustomer(
 		return
 	}
 
-	err = ValidateValue(x1, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x1, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -7536,14 +8248,15 @@ func UpsertCustomer(
 	return
 }
 ```
-Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "fmt"; import "strings"
+Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"; import "strings"
+Runtime helpers: Schema, SchemaSet, TimeNow, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/__init__.py
-from .upsert_customer import UpsertCustomer
+from .units.upsert_customer import UpsertCustomer
 ...
     'UpsertCustomer',
---- src/connector/DslDatabaseConnectorFirestoreConnector/server/upsert_customer.py
+--- src/connector/DslDatabaseConnectorFirestoreConnector/server/units/upsert_customer.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
@@ -7551,11 +8264,13 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter
 
 from firebase_admin import firestore
+from primegraph_core import instant_text
+from primegraph_dsldatabaseconnectorfirestoreconnector import runtime
 from typing_extensions import Self
 import pprint
 
@@ -7566,8 +8281,8 @@ class Input(BaseModel):
     """
     Input
     """
-    id: StrictStr = Field(..., pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$')
-    email: StrictStr = Field(..., pattern=r'^[^@\s]+@[^@\s.]+(?:\.[^@\s.]+)*\.[A-Za-z]{2,}$')
+    id: Annotated[StrictStr, StringConstraints(to_lower=True)]
+    email: StrictStr
     display_name: StrictStr = Field(
         ...,
         validation_alias="displayName",
@@ -7583,12 +8298,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -7596,7 +8305,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -7605,25 +8314,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -7703,14 +8396,15 @@ async def UpsertCustomer(db: firestore.Client, input: Input) -> Output:
         "id": input.id,
         "email": input.email,
         "displayName": input.display_name,
-        "createdAt": datetime.now(timezone.utc).isoformat(),
+        "createdAt": instant_text(datetime.now(timezone.utc)),
     }
 
     db.collection("customersV1x0x0XGDBEIyG").document(str(input.id)).set(x1)
 
-    return _validate_output(x1)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x1))
 ```
-Imports: from .upsert_customer import UpsertCustomer; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from firebase_admin import firestore; from typing_extensions import Self; import pprint
+Imports: from .units.upsert_customer import UpsertCustomer; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter; from firebase_admin import firestore; from primegraph_core import instant_text; from primegraph_dsldatabaseconnectorfirestoreconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -7849,6 +8543,7 @@ TypeScript:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/MarkOrderPaid.ts
 import {
+  DocumentReference,
   Timestamp,
   collection,
   doc,
@@ -7858,6 +8553,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -7979,45 +8675,61 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-export async function MarkOrderPaid(db: Firestore, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output> {
   const x0 = doc(collection(db, 'ordersV1x0x0XGDBEIyG'), String(input.orderId.toLowerCase()));
   const x1 = await getDoc(x0);
-  const x2 = x1.data();
+  const x2 = readRow(x1.data());
 
   if (x2 === undefined) {
     throw new Error('no row matched');
@@ -8034,15 +8746,59 @@ export async function MarkOrderPaid(db: Firestore, auth: Auth, input: Input): Pr
     secretNote: null,
   };
 
-  await updateDoc(x0, x3);
+  await updateDoc(x0, (
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        if (x3.id === undefined) {
+          delete x3.id;
+        }
+        if (x3.customerId === undefined) {
+          delete x3.customerId;
+        }
+        if (x3.status === undefined) {
+          delete x3.status;
+        }
+        if (x3.total === undefined) {
+          delete x3.total;
+        }
+        if (x3.version === undefined) {
+          delete x3.version;
+        }
+        if (x3.events === undefined) {
+          delete x3.events;
+        }
+        if (x3.secretNote === undefined) {
+          delete x3.secretNote;
+        }
+        if (x3.placedBy === undefined) {
+          delete x3.placedBy;
+        }
+        if (x3.expiresAt === undefined) {
+          delete x3.expiresAt;
+        }
+        if (x3.createdAt === undefined) {
+          delete x3.createdAt;
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(x3));
 
-  return OutputValidate(wireOf({ ...x2, ...x3 }));
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, { ...x2, ...x3 }, '$'));
 }
+
+export { unit as MarkOrderPaid };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './MarkOrderPaid.ts';
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/MarkOrderPaid.ts
-import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { DocumentReference, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -8164,45 +8920,61 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-export async function MarkOrderPaid(db: Firestore, input: Input): Promise<Output> {
+async function unit(db: Firestore, input: Input): Promise<Output> {
   const x0 = db.collection('ordersV1x0x0XGDBEIyG').doc(String(input.orderId.toLowerCase()));
   const x1 = await x0.get();
-  const x2 = x1.data();
+  const x2 = readRow(x1.data());
 
   if (x2 === undefined) {
     throw new Error('no row matched');
@@ -8219,27 +8991,72 @@ export async function MarkOrderPaid(db: Firestore, input: Input): Promise<Output
     secretNote: null,
   };
 
-  await x0.update(x3);
+  await x0.update((
+    (x0: any): any => {
+      function x1(x2: any): any {
+        if (x2 == null || typeof x2 !== 'object') {
+          return x2;
+        }
+        const x3 = { ...x2 };
+        if (x3.id === undefined) {
+          delete x3.id;
+        }
+        if (x3.customerId === undefined) {
+          delete x3.customerId;
+        }
+        if (x3.status === undefined) {
+          delete x3.status;
+        }
+        if (x3.total === undefined) {
+          delete x3.total;
+        }
+        if (x3.version === undefined) {
+          delete x3.version;
+        }
+        if (x3.events === undefined) {
+          delete x3.events;
+        }
+        if (x3.secretNote === undefined) {
+          delete x3.secretNote;
+        }
+        if (x3.placedBy === undefined) {
+          delete x3.placedBy;
+        }
+        if (x3.expiresAt === undefined) {
+          delete x3.expiresAt;
+        }
+        if (x3.createdAt === undefined) {
+          delete x3.createdAt;
+        }
+        return x3;
+      }
+      return x1(x0);
+    }
+  )(x3));
 
-  return OutputValidate(wireOf({ ...x2, ...x3 }));
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, { ...x2, ...x3 }, '$'));
 }
+
+export { unit as MarkOrderPaid };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/index.ts
 export * from './MarkOrderPaid.ts';
 ```
-Imports: import { Timestamp, collection, doc, getDoc, updateDoc, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+Imports: import { DocumentReference, Timestamp, collection, doc, getDoc, updateDoc, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { DocumentReference, Timestamp, type Firestore } from 'firebase-admin/firestore';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/MarkOrderPaid.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.OffsetDateTime
-import java.util.UUID
+import com.google.firebase.firestore.GeoPoint
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
@@ -8253,6 +9070,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
 
@@ -8341,73 +9159,166 @@ object MarkOrderPaid {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
-
-    private fun instantOf(text: String, format: String): java.time.OffsetDateTime =
-        if (format == "date") {
-            java.time.LocalDate.parse(text.substringBefore('T'))
-                .atStartOfDay(java.time.ZoneOffset.UTC)
-                .toOffsetDateTime()
-        } else {
-            java.time.OffsetDateTime.parse(text)
-        }
-
-    private fun valueOf(value: Any?, formats: Map<List<String>, String>, path: List<String>): Any? {
-        val x1 = formatAt(formats, path)
-
-        return when (value) {
-            is UUID -> value.toString()
-            is OffsetDateTime ->
-                com.google.firebase.Timestamp(java.util.Date.from(value.toInstant()))
-            is String -> if (x1 == null) value else valueOf(instantOf(value, x1), formats, path)
-            is LocalDate -> value.toString()
-            is BigDecimal -> value.toString()
-            is List<*> -> value.map { x2 -> valueOf(x2, formats, path + "[]") }
-            is Map<*, *> -> value.entries.associate { (x2, x3) ->
-                x2.toString() to valueOf(x3, formats, path + x2.toString())
+    private fun storedPatch(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreWriteData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                if (x3["id"] == null) {
+                    x3.remove("id")
+                }
+                val x4 = x3["id"]
+                if (x4 != null) {
+                    x3["id"] = firestoreWriteUuid(x4)
+                }
+                if (x3["customerId"] == null) {
+                    x3.remove("customerId")
+                }
+                val x5 = x3["customerId"]
+                if (x5 != null) {
+                    x3["customerId"] = firestoreWriteUuid(x5)
+                }
+                if (x3["status"] == null) {
+                    x3.remove("status")
+                }
+                if (x3["total"] == null) {
+                    x3.remove("total")
+                }
+                if (x3["version"] == null) {
+                    x3.remove("version")
+                }
+                if (x3["events"] == null) {
+                    x3.remove("events")
+                }
+                val x6 = x3["expiresAt"]
+                if (x6 != null) {
+                    x3["expiresAt"] = firestoreWriteInstant(x6)
+                }
+                if (x3["createdAt"] == null) {
+                    x3.remove("createdAt")
+                }
+                val x7 = x3["createdAt"]
+                if (x7 != null) {
+                    x3["createdAt"] = firestoreWriteInstant(x7)
+                }
+                return x3
             }
-            is Boolean, is Number -> value
-            else -> value?.let { x4 -> jsonElementOfSerializable(x4) }
-                ?.let { x5 -> valueOf(plainOf(x5), formats, path) }
-                ?: value
-        }
+        }.x1(writtenRow(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["expiresAt"]
+                if (x4 != null) {
+                    x3["expiresAt"] = instantOfMoment(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = instantOfMoment(x5)
+                }
+                return x3
+            }
+        }.x1(x0))))
+
+    private fun writtenRow(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 } ?: emptyMap()
+
+    private fun readRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["status"]
+                if (x4 != null) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                val x5 = (x3["events"] as? List<*>)?.toMutableList()
+                if (x5 != null) {
+                    for (x6 in x5.indices) {
+                        val x7 = x5[x6]
+                        if (x7 != null) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                val x8 = x3["secretNote"]
+                if (x8 != null) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                val x9 = x3["placedBy"]
+                if (x9 != null) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                val x10 = x3["expiresAt"]
+                if (x10 != null) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                val x11 = x3["createdAt"]
+                if (x11 != null) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
+
+    fun firestoreReadData(value: Any?): Map<String, Any?>? =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
+
+    private fun instantOfMoment(value: Any): Any =
+        if (value is String) java.time.OffsetDateTime.parse(value) else value
+
+    fun firestoreWriteData(value: Any?): kotlin.collections.Map<kotlin.String, Any?> =
+        (value as? kotlin.collections.Map<*, *>)
+            ?.entries
+            ?.associate { (k, v) -> k.toString() to v }
+            ?: kotlin.collections.emptyMap()
+
+    fun firestoreGeoPoint(value: Any?): GeoPoint {
+        val fields = jsonElementOfAny(value) as? JsonObject
+        fun coordinate(key: kotlin.String): kotlin.Double =
+            (fields?.get(key) as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+                ?: throw DslThrow(DslError("VALIDATION_FAILED", "geoPoint latitude and longitude"))
+        return GeoPoint(coordinate("latitude"), coordinate("longitude"))
     }
 
-    private fun valuesOf(
-        row: Map<String, Any?>,
-        formats: Map<List<String>, String>,
-    ): Map<String, Any?> = row.mapValues { (x1, x2) -> valueOf(x2, formats, listOf(x1)) }
 
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    fun firestoreReadInstant(value: Any): Any =
+        if (value is com.google.firebase.Timestamp) {
+            java.time.Instant.ofEpochSecond(value.seconds, value.nanoseconds.toLong())
+                .atOffset(java.time.ZoneOffset.UTC)
         } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
+            value
         }
+
+    fun firestoreReadReference(value: Any): Any =
+        if (value is com.google.firebase.firestore.DocumentReference) value.path else value
+
+    fun firestoreWriteInstant(value: Any?): Any? =
+        if (value is java.time.OffsetDateTime) {
+            value.toInstant().truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
+                .let { com.google.firebase.Timestamp(it.epochSecond, it.nano) }
+        } else {
+            value
+        }
+
+    fun firestoreWriteUuid(value: Any?): Any? =
+        if (value is java.util.UUID) value.toString() else value
 
     private fun outputOf(value: Any?): Map<String, Any?> =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["expiresAt"]
+                if (x4 != null) {
+                    x3["expiresAt"] = wireDateTime(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = wireDateTime(x5)
+                }
+                return x3
+            }
+        }.x1(value)))
 
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
@@ -8441,26 +9352,27 @@ object MarkOrderPaid {
             throw DslThrow(DslError("NO_ROW_MATCHED", "no row matched"))
         }
 
-        val x2 = x1.data.orEmpty()
+        val x2 = readRow(x1.data.orEmpty())
 
         if (!((x2["status"] == "new"))) {
             throw DslThrow(DslError("PRECONDITION_FAILED", "precondition failed"))
         }
 
-        val x3: Map<String, Any?> = valuesOf(mapOf(
+        val x3: Map<String, Any?> = storedPatch(mapOf(
             "status" to "paid",
             "version" to (((x2["version"] as? Long) ?: 0L) + 1L),
             "events" to (((x2["events"] as? List<*>) ?: emptyList<Any?>()) + "paid"),
             "secretNote" to null,
-        ), mapOf(listOf("expiresAt") to "date-time", listOf("createdAt") to "date-time"))
+        ))
 
         x0.update(x3).await()
 
-        return outputOf(x2 + x3)
+        return outputOf(x2 + readRow(x3))
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import java.math.BigDecimal; import java.time.LocalDate; import java.time.OffsetDateTime; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.GeoPoint; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/MarkOrderPaid.swift
@@ -8501,13 +9413,15 @@ public enum MarkOrderPaid {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -8523,116 +9437,116 @@ public enum MarkOrderPaid {
         return String(describing: value ?? "")
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func instantOf(_ text: String, _ format: String) -> Date {
-        if format == "date" {
-            return Date(
-                timeIntervalSince1970: Double(
-                    (try? Runtime.parseTime(text, "ISO_DATE")) ?? 0
-                ) / 1000.0
-            )
-        }
-
-        return (Date(
-            timeIntervalSince1970: Double((try? Runtime.parseTime(text, "ISO")) ?? 0) / 1000.0
-        ))
-    }
-
-    private static func valueOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String]
-    ) -> Any {
-        if let x1 = value as? UUID {
-            return x1.uuidString.lowercased()
-        }
-
-        if let x2 = value as? Date {
-            return Timestamp(date: x2)
-        }
-
-        if let x3 = value as? String, let x4 = formatAt(formats, path) {
-            return Timestamp(date: instantOf(x3, x4))
-        }
-
-        if let x5 = value as? [Any] {
-            return x5.map { x6 in valueOf(x6, formats, path + ["[]"]) }
-        }
-
-        if let x7 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x7.map { x8 in
-                    (x8.key, valueOf(x8.value, formats, path + [x8.key]))
+    private static func storedRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreWriteData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        if value is String || value is NSNumber || value is NSNull {
-            return value ?? NSNull()
-        }
-
-        if let x9 = value as? Encodable,
-            let x10 = try? Runtime.jsonEncoder().encode(x9),
-            let x11 = try? JSONSerialization.jsonObject(with: x10, options: [.fragmentsAllowed]) {
-            return valueOf(x11, formats, path)
-        }
-
-        return value ?? NSNull()
-    }
-
-    private static func valuesOf(
-        _ row: [String: Any],
-        _ formats: [[String]: String]
-    ) -> [String: Any] {
-        return Dictionary(
-            uniqueKeysWithValues: row.map { x1 in (x1.key, valueOf(x1.value, formats, [x1.key])) }
-        )
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
-        }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
+                if let x4 = x3["id"], !(x4 is NSNull) {
+                    x3["id"] = firestoreWriteUuid(x4)
                 }
-            )
-        }
-
-        return value ?? NSNull()
+                if let x5 = x3["customerId"], !(x5 is NSNull) {
+                    x3["customerId"] = firestoreWriteUuid(x5)
+                }
+                if x3["version"] is NSNull {
+                    x3.removeValue(forKey: "version")
+                }
+                if x3["events"] is NSNull {
+                    x3.removeValue(forKey: "events")
+                }
+                return x3
+            }
+            return x1(x0)
+        }(firestoreData(({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["expiresAt"], !(x4 is NSNull) {
+                    x3["expiresAt"] = Self.instantOfMoment(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = Self.instantOfMoment(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0)) as? [String: Any] ?? x0)))
     }
 
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func readRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["status"], !(x4 is NSNull) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                if var x5 = x3["events"] as? [Any] {
+                    for x6 in x5.indices {
+                        let x7 = x5[x6]
+                        if !(x7 is NSNull) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                if let x8 = x3["secretNote"], !(x8 is NSNull) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                if let x9 = x3["placedBy"], !(x9 is NSNull) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                if let x10 = x3["expiresAt"], !(x10 is NSNull) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                if let x11 = x3["createdAt"], !(x11 is NSNull) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
+    }
+
+    private static func instantOfMoment(_ value: Any) -> Any {
+        if let x1 = value as? String {
+            return (Date(
+                timeIntervalSince1970: Double((try? Runtime.parseTime(x1, "ISO")) ?? 0) / 1000.0
+            ))
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
+    }
+
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
+        }
+
+        return value
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        let x0 = wireOf(value, [:])
+        let x0 = { (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["expiresAt"], !(x4 is NSNull) {
+                    x3["expiresAt"] = Self.wireDateTime(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = Self.wireDateTime(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(value ?? NSNull())
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -8654,29 +9568,31 @@ public enum MarkOrderPaid {
             throw DslError(code: "NO_ROW_MATCHED", payload: "no row matched")
         }
 
-        let x2 = x1.data() ?? [:]
+        let x2 = Self.readRow(x1.data() ?? [:])
 
         if !(((x2["status"] as? String) == "new")) {
             throw DslError(code: "PRECONDITION_FAILED", payload: "precondition failed")
         }
 
-        let x3: [String: Any] = valuesOf([
-            "status": "paid",
-            "version": ((x2["version"] as? Int64) ?? 0) + 1,
-            "events": ((x2["events"] as? [String]) ?? []) + ["paid"],
-            "secretNote": NSNull(),
-        ], [["expiresAt"]: "date-time", ["createdAt"]: "date-time"])
+        let x3: [String: Any] = storedRow(
+            ([
+                "status": "paid",
+                "version": ((x2["version"] as? Int64) ?? 0) + 1,
+                "events": ((x2["events"] as? [String]) ?? []) + ["paid"],
+                "secretNote": NSNull(),
+            ] as [String: Any?]).compactMapValues { $0 }
+        )
 
         try await x0.updateData(x3)
 
-        let x5 = x2.merging(x3) { _, x9 in x9 }
+        let x5 = x2.merging(Self.readRow(x3)) { _, x9 in x9 }
 
         return try outputOf(x5)
     }
 }
 ```
 Imports: import FirebaseAuth; import FirebaseFirestore; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: formatTime, jsonDecoder, jsonEncoder, jsonTypeName, parseTime, validationError
+Runtime helpers: formatTime, jsonDecoder, jsonTypeName, parseTime, validationError
 Go:
 ```
 --- connector/DslDatabaseConnectorFirestoreConnector/server/markorderpaid.go
@@ -8688,9 +9604,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"maps"
+	"slices"
 	"strings"
 )
 
@@ -8718,16 +9636,45 @@ func MarkOrderPaid(
 		return
 	}
 
-	x2 := x1.Data()
+	x2 := func(x0 any) any {
+		var x1 func(any) any
+		x1 = func(x2 any) any {
+			x3, ok := x2.(map[string]any)
+			if !ok {
+				return x2
+			}
+			x3 = maps.Clone(x3)
+			if x4 := x3["status"]; x4 != nil {
+				x3["status"] = runtime.FirestoreReadReference(x4)
+			}
+			if x5, ok := x3["events"].([]any); ok {
+				x5 = slices.Clone(x5)
+				for x6 := range x5 {
+					if x7 := x5[x6]; x7 != nil {
+						x5[x6] = runtime.FirestoreReadReference(x7)
+					}
+				}
+				x3["events"] = x5
+			}
+			if x8 := x3["secretNote"]; x8 != nil {
+				x3["secretNote"] = runtime.FirestoreReadReference(x8)
+			}
+			if x9 := x3["placedBy"]; x9 != nil {
+				x3["placedBy"] = runtime.FirestoreReadReference(x9)
+			}
+			return x3
+		}
+		return x1(x0)
+	}(x1.Data()).(map[string]any)
 
-	x60 := OptString(x2["status"])
+	x60 := runtime.OptString(x2["status"])
 
 	if !(x60 != nil && *x60 == "new") {
 		err = errors.New("precondition failed")
 		return
 	}
 
-	x42 := AsInt64(x2["version"])
+	x42 := runtime.AsInt64(x2["version"])
 
 	x44, _ := x2["events"].([]any)
 
@@ -8738,7 +9685,41 @@ func MarkOrderPaid(
 		"secretNote": nil,
 	}
 
-	_, err = x0.Set(ctx, x3, firestore.MergeAll)
+	_, err = x0.Set(ctx, func(x0 any) any {
+		var x1 func(any) any
+		x1 = func(x2 any) any {
+			var x3 map[string]any
+			switch x3v := x2.(type) {
+			case map[string]any:
+				x3 = maps.Clone(x3v)
+			default:
+				return x2
+			}
+			if x3["id"] == nil {
+				delete(x3, "id")
+			}
+			if x3["customerId"] == nil {
+				delete(x3, "customerId")
+			}
+			if x3["status"] == nil {
+				delete(x3, "status")
+			}
+			if x3["total"] == nil {
+				delete(x3, "total")
+			}
+			if x3["version"] == nil {
+				delete(x3, "version")
+			}
+			if x3["events"] == nil {
+				delete(x3, "events")
+			}
+			if x3["createdAt"] == nil {
+				delete(x3, "createdAt")
+			}
+			return x3
+		}
+		return x1(x0)
+	}(x3), firestore.MergeAll)
 	if err != nil {
 		return
 	}
@@ -8749,8 +9730,8 @@ func MarkOrderPaid(
 	x7["events"] = x3["events"]
 	x7["secretNote"] = x3["secretNote"]
 
-	err = ValidateValue(x7, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x7, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -8771,7 +9752,7 @@ func MarkOrderPaid(
 
 	return
 }
---- connector/DslDatabaseConnectorFirestoreConnector/server/utils.go
+--- runtime/runtime.go
 func AsInt64(v any) int64 {
 	switch x := v.(type) {
 	case int64:
@@ -8848,40 +9829,86 @@ func OptString(v any) *string {
 	s := AsString(v)
 	return &s
 ```
-Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "errors"; import "fmt"; import "google.golang.org/grpc/codes"; import "google.golang.org/grpc/status"; import "maps"; import "strings"; import "math"; import "reflect"; import "strconv"
+Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "errors"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"; import "google.golang.org/grpc/codes"; import "google.golang.org/grpc/status"; import "maps"; import "slices"; import "strings"; import "math"; import "reflect"; import "strconv"
+Runtime helpers: AsInt64, FirestoreReadReference, OptString, Schema, SchemaSet, ValidateValue, go
 Python:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/__init__.py
-from .mark_order_paid import MarkOrderPaid
+from .units.mark_order_paid import MarkOrderPaid
 ...
     'MarkOrderPaid',
---- src/connector/DslDatabaseConnectorFirestoreConnector/server/mark_order_paid.py
+--- src/connector/DslDatabaseConnectorFirestoreConnector/server/units/mark_order_paid.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter
 
 from firebase_admin import firestore
+from primegraph_dsldatabaseconnectorfirestoreconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['MarkOrderPaid']
 
 
+def _firestore_read1(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    x3 = x2.get("status")
+    if x3 is not None:
+        x2["status"] = runtime.firestore_read_reference(x3)
+    x4 = x2.get("events")
+    if isinstance(x4, list):
+        x4 = list(x4)
+        for x5 in range(len(x4)):
+            x6 = x4[x5]
+            if x6 is not None:
+                x4[x5] = runtime.firestore_read_reference(x6)
+        x2["events"] = x4
+    x7 = x2.get("secretNote")
+    if x7 is not None:
+        x2["secretNote"] = runtime.firestore_read_reference(x7)
+    x8 = x2.get("placedBy")
+    if x8 is not None:
+        x2["placedBy"] = runtime.firestore_read_reference(x8)
+    return x2
+
+
+def _firestore_write2(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    if x2.get("id") is None:
+        x2.pop("id", None)
+    if x2.get("customerId") is None:
+        x2.pop("customerId", None)
+    if x2.get("status") is None:
+        x2.pop("status", None)
+    if x2.get("total") is None:
+        x2.pop("total", None)
+    if x2.get("version") is None:
+        x2.pop("version", None)
+    if x2.get("events") is None:
+        x2.pop("events", None)
+    if x2.get("createdAt") is None:
+        x2.pop("createdAt", None)
+    return x2
+
+
 class Input(BaseModel):
     """
     Input
     """
-    order_id: StrictStr = Field(
+    order_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="orderId",
         serialization_alias="orderId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     __properties: ClassVar[List[str]] = ["orderId"]
 
@@ -8893,12 +9920,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("order_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -8906,7 +9927,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -8915,25 +9936,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -9011,7 +10016,7 @@ async def MarkOrderPaid(db: firestore.Client, input: Input) -> Output:
     if not x1.exists:
         raise ValueError("no row matched")
 
-    x2 = x1.to_dict()
+    x2 = _firestore_read1(x1.to_dict())
 
     if not (x2.get("status") == "new"):
         raise ValueError("precondition failed")
@@ -9022,12 +10027,14 @@ async def MarkOrderPaid(db: firestore.Client, input: Input) -> Output:
         "events": [*x2.get("events", []), "paid"],
         "secretNote": None,
     }
+    x3 = _firestore_write2(x3)
 
     x0.update(x3)
 
-    return _validate_output({**x2, **x3})
+    return _validate_output(runtime.validate_schema(Dict[str, Any], {**x2, **x3}))
 ```
-Imports: from .mark_order_paid import MarkOrderPaid; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from firebase_admin import firestore; from typing_extensions import Self; import pprint
+Imports: from .units.mark_order_paid import MarkOrderPaid; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter; from firebase_admin import firestore; from primegraph_dsldatabaseconnectorfirestoreconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: firestore_read_reference, validate_schema
 ##### operation.firestore.update (CancelStaleOrders (dsl-database-connector-firestore))
 DSL:
 ```
@@ -9076,6 +10083,8 @@ TypeScript:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/CancelStaleOrders.ts
 import {
+  DocumentReference,
+  Timestamp,
   collection,
   getDocs,
   limit,
@@ -9086,6 +10095,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -9225,7 +10235,58 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function CancelStaleOrders(db: Firestore, auth: Auth, input: Input): Promise<Output> {
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
+  }
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
+}
+
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
+}
+
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output> {
   const x1 = await getDocs(
     query(
       collection(db, 'ordersV1x0x0XGDBEIyG'),
@@ -9238,23 +10299,67 @@ export async function CancelStaleOrders(db: Firestore, auth: Auth, input: Input)
   const x2 = writeBatch(db);
 
   for (const x3 of x1.docs) {
-    const x4 = x3.data();
+    const x4 = readRow(x3.data());
 
-    x2.update(x3.ref, {
+    x2.update(x3.ref, (
+      (x0: any): any => {
+        function x1(x2: any): any {
+          if (x2 == null || typeof x2 !== 'object') {
+            return x2;
+          }
+          const x3 = { ...x2 };
+          if (x3.id === undefined) {
+            delete x3.id;
+          }
+          if (x3.customerId === undefined) {
+            delete x3.customerId;
+          }
+          if (x3.status === undefined) {
+            delete x3.status;
+          }
+          if (x3.total === undefined) {
+            delete x3.total;
+          }
+          if (x3.version === undefined) {
+            delete x3.version;
+          }
+          if (x3.events === undefined) {
+            delete x3.events;
+          }
+          if (x3.secretNote === undefined) {
+            delete x3.secretNote;
+          }
+          if (x3.placedBy === undefined) {
+            delete x3.placedBy;
+          }
+          if (x3.expiresAt === undefined) {
+            delete x3.expiresAt;
+          }
+          if (x3.createdAt === undefined) {
+            delete x3.createdAt;
+          }
+          return x3;
+        }
+        return x1(x0);
+      }
+    )({
       status: 'cancelled',
       events: (x4.events ?? []).filter((x9: any) => x9 !== 'paid'),
-    });
+    }));
   }
 
   await x2.commit();
 
-  return OutputValidate({ count: x1.docs.length });
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, { count: x1.docs.length }, '$'));
 }
+
+export { unit as CancelStaleOrders };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './CancelStaleOrders.ts';
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/CancelStaleOrders.ts
-import { Filter, type Firestore } from 'firebase-admin/firestore';
+import { DocumentReference, Filter, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -9394,7 +10499,58 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function CancelStaleOrders(db: Firestore, input: Input): Promise<Output> {
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
+  }
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
+}
+
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
+}
+
+async function unit(db: Firestore, input: Input): Promise<Output> {
   const x1 = await db.collection('ordersV1x0x0XGDBEIyG')
     .where(Filter.where('status', '==', 'new'))
     .where(Filter.where('createdAt', '<', input.before))
@@ -9404,35 +10560,80 @@ export async function CancelStaleOrders(db: Firestore, input: Input): Promise<Ou
   const x2 = db.batch();
 
   for (const x3 of x1.docs) {
-    const x4 = x3.data();
+    const x4 = readRow(x3.data());
 
-    x2.update(x3.ref, {
+    x2.update(x3.ref, (
+      (x0: any): any => {
+        function x1(x2: any): any {
+          if (x2 == null || typeof x2 !== 'object') {
+            return x2;
+          }
+          const x3 = { ...x2 };
+          if (x3.id === undefined) {
+            delete x3.id;
+          }
+          if (x3.customerId === undefined) {
+            delete x3.customerId;
+          }
+          if (x3.status === undefined) {
+            delete x3.status;
+          }
+          if (x3.total === undefined) {
+            delete x3.total;
+          }
+          if (x3.version === undefined) {
+            delete x3.version;
+          }
+          if (x3.events === undefined) {
+            delete x3.events;
+          }
+          if (x3.secretNote === undefined) {
+            delete x3.secretNote;
+          }
+          if (x3.placedBy === undefined) {
+            delete x3.placedBy;
+          }
+          if (x3.expiresAt === undefined) {
+            delete x3.expiresAt;
+          }
+          if (x3.createdAt === undefined) {
+            delete x3.createdAt;
+          }
+          return x3;
+        }
+        return x1(x0);
+      }
+    )({
       status: 'cancelled',
       events: (x4.events ?? []).filter((x9: any) => x9 !== 'paid'),
-    });
+    }));
   }
 
   await x2.commit();
 
-  return OutputValidate({ count: x1.docs.length });
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, { count: x1.docs.length }, '$'));
 }
+
+export { unit as CancelStaleOrders };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/index.ts
 export * from './CancelStaleOrders.ts';
 ```
-Imports: import { collection, getDocs, limit, query, where, writeBatch, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { Filter, type Firestore } from 'firebase-admin/firestore';
+Imports: import { DocumentReference, Timestamp, collection, getDocs, limit, query, where, writeBatch, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { DocumentReference, Filter, Timestamp, type Firestore } from 'firebase-admin/firestore';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/CancelStaleOrders.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.OffsetDateTime
-import java.util.UUID
+import com.google.firebase.firestore.GeoPoint
 import kotlinx.coroutines.tasks.await
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.SerialName
@@ -9446,6 +10647,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.longOrNull
 
 object CancelStaleOrders {
@@ -9546,7 +10748,24 @@ object CancelStaleOrders {
         }
 
         fun check2(value: JsonElement, path: String) {
+            refuseNonFinite(value, path)
             val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+        }
+
+        private fun refuseNonFinite(value: JsonElement, path: String) {
+            if (
+                value is JsonPrimitive &&
+                value !is JsonNull &&
+                !value.isString &&
+                value.content in setOf("NaN", "Infinity", "-Infinity")
+            ) {
+                throw DslThrow(
+                    DslError(
+                        code = "NON_FINITE_NUMBER",
+                        payload = path + ": " + value.content + " has no decimal representation",
+                    ),
+                )
+            }
         }
 
         private fun longOf(value: JsonElement): Long? =
@@ -9592,88 +10811,152 @@ object CancelStaleOrders {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
-
-    private fun instantOf(text: String, format: String): java.time.OffsetDateTime =
-        if (format == "date") {
-            java.time.LocalDate.parse(text.substringBefore('T'))
-                .atStartOfDay(java.time.ZoneOffset.UTC)
-                .toOffsetDateTime()
-        } else {
-            java.time.OffsetDateTime.parse(text)
-        }
-
-    private fun valueOf(value: Any?, formats: Map<List<String>, String>, path: List<String>): Any? {
-        val x1 = formatAt(formats, path)
-
-        return when (value) {
-            is UUID -> value.toString()
-            is OffsetDateTime ->
-                com.google.firebase.Timestamp(java.util.Date.from(value.toInstant()))
-            is String -> if (x1 == null) value else valueOf(instantOf(value, x1), formats, path)
-            is LocalDate -> value.toString()
-            is BigDecimal -> value.toString()
-            is List<*> -> value.map { x2 -> valueOf(x2, formats, path + "[]") }
-            is Map<*, *> -> value.entries.associate { (x2, x3) ->
-                x2.toString() to valueOf(x3, formats, path + x2.toString())
+    private fun storedPatch(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreWriteData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                if (x3["id"] == null) {
+                    x3.remove("id")
+                }
+                val x4 = x3["id"]
+                if (x4 != null) {
+                    x3["id"] = firestoreWriteUuid(x4)
+                }
+                if (x3["customerId"] == null) {
+                    x3.remove("customerId")
+                }
+                val x5 = x3["customerId"]
+                if (x5 != null) {
+                    x3["customerId"] = firestoreWriteUuid(x5)
+                }
+                if (x3["status"] == null) {
+                    x3.remove("status")
+                }
+                if (x3["total"] == null) {
+                    x3.remove("total")
+                }
+                if (x3["version"] == null) {
+                    x3.remove("version")
+                }
+                if (x3["events"] == null) {
+                    x3.remove("events")
+                }
+                val x6 = x3["expiresAt"]
+                if (x6 != null) {
+                    x3["expiresAt"] = firestoreWriteInstant(x6)
+                }
+                if (x3["createdAt"] == null) {
+                    x3.remove("createdAt")
+                }
+                val x7 = x3["createdAt"]
+                if (x7 != null) {
+                    x3["createdAt"] = firestoreWriteInstant(x7)
+                }
+                return x3
             }
-            is Boolean, is Number -> value
-            else -> value?.let { x4 -> jsonElementOfSerializable(x4) }
-                ?.let { x5 -> valueOf(plainOf(x5), formats, path) }
-                ?: value
-        }
-    }
-
-    private fun valuesOf(
-        row: Map<String, Any?>,
-        formats: Map<List<String>, String>,
-    ): Map<String, Any?> = row.mapValues { (x1, x2) -> valueOf(x2, formats, listOf(x1)) }
-
-    private fun plainOf(value: JsonElement): Any? = when (value) {
-        is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
-        is JsonArray -> value.map { x1 -> plainOf(x1) }
-        is JsonNull -> null
-        is JsonPrimitive ->
-            if (value.isString) {
-                value.content
-            } else {
-                value.longOrNull ?: value.doubleOrNull ?: value.booleanOrNull
+        }.x1(writtenRow(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["expiresAt"]
+                if (x4 != null) {
+                    x3["expiresAt"] = instantOfMoment(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = instantOfMoment(x5)
+                }
+                return x3
             }
+        }.x1(x0))))
+
+    private fun writtenRow(value: Any?): Map<String, Any?> =
+        (value as? Map<*, *>)?.entries?.associate { (x1, x2) -> x1.toString() to x2 } ?: emptyMap()
+
+    private fun readRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["status"]
+                if (x4 != null) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                val x5 = (x3["events"] as? List<*>)?.toMutableList()
+                if (x5 != null) {
+                    for (x6 in x5.indices) {
+                        val x7 = x5[x6]
+                        if (x7 != null) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                val x8 = x3["secretNote"]
+                if (x8 != null) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                val x9 = x3["placedBy"]
+                if (x9 != null) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                val x10 = x3["expiresAt"]
+                if (x10 != null) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                val x11 = x3["createdAt"]
+                if (x11 != null) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
+
+    fun firestoreReadData(value: Any?): Map<String, Any?>? =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
+
+    private fun instantOfMoment(value: Any): Any =
+        if (value is String) java.time.OffsetDateTime.parse(value) else value
+
+    fun firestoreWriteData(value: Any?): kotlin.collections.Map<kotlin.String, Any?> =
+        (value as? kotlin.collections.Map<*, *>)
+            ?.entries
+            ?.associate { (k, v) -> k.toString() to v }
+            ?: kotlin.collections.emptyMap()
+
+    fun firestoreGeoPoint(value: Any?): GeoPoint {
+        val fields = jsonElementOfAny(value) as? JsonObject
+        fun coordinate(key: kotlin.String): kotlin.Double =
+            (fields?.get(key) as? JsonPrimitive)?.takeIf { !it.isString }?.doubleOrNull
+                ?: throw DslThrow(DslError("VALIDATION_FAILED", "geoPoint latitude and longitude"))
+        return GeoPoint(coordinate("latitude"), coordinate("longitude"))
     }
 
-    private fun boundOf(value: Any, formats: Map<List<String>, String>, path: List<String>): Any =
-        valueOf(value, formats, path) ?: value
 
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
+    private fun boundOf(stored: Any?, value: Any): Any = stored ?: value
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    fun firestoreReadInstant(value: Any): Any =
+        if (value is com.google.firebase.Timestamp) {
+            java.time.Instant.ofEpochSecond(value.seconds, value.nanoseconds.toLong())
+                .atOffset(java.time.ZoneOffset.UTC)
         } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
+            value
         }
+
+    fun firestoreReadReference(value: Any): Any =
+        if (value is com.google.firebase.firestore.DocumentReference) value.path else value
+
+    fun firestoreWriteInstant(value: Any?): Any? =
+        if (value is java.time.OffsetDateTime) {
+            value.toInstant().truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
+                .let { com.google.firebase.Timestamp(it.epochSecond, it.nano) }
+        } else {
+            value
+        }
+
+    fun firestoreWriteUuid(value: Any?): Any? =
+        if (value is java.util.UUID) value.toString() else value
 
     private fun outputOf(value: Any?): Output =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(value))
 
     private fun outputOfJson(value: JsonElement): Output {
         validateOutput(value)
@@ -9683,14 +10966,15 @@ object CancelStaleOrders {
     suspend operator fun invoke(db: FirebaseFirestore, auth: FirebaseAuth, input: Input): Output {
         val x1 = db.collection("ordersV1x0x0XGDBEIyG")
             .whereEqualTo("status", "new")
-            .whereLessThan(
-                "createdAt",
-                boundOf(
-                    input.before,
-                    mapOf(listOf("expiresAt") to "date-time", listOf("createdAt") to "date-time"),
-                    listOf("createdAt"),
-                ),
-            )
+            .whereLessThan("createdAt", input.before.let { x8 -> boundOf(object {
+                fun x1(x2: Any?): Any? {
+                    return if (x2 == null) null else firestoreWriteInstant(x2)
+                }
+            }.x1(object {
+                fun x1(x2: Any?): Any? {
+                    return if (x2 == null) null else instantOfMoment(x2)
+                }
+            }.x1(x8)), x8) })
             .limit(500L)
             .get()
             .await()
@@ -9698,13 +10982,13 @@ object CancelStaleOrders {
         val x2 = db.batch()
 
         for (x3 in x1.documents) {
-            val x4 = x3.data.orEmpty()
+            val x4 = readRow(x3.data.orEmpty())
 
-            x2.update(x3.reference, valuesOf(mapOf(
+            x2.update(x3.reference, storedPatch(mapOf(
                 "status" to "cancelled",
                 "events" to
                     ((x4["events"] as? List<*>) ?: emptyList<Any?>()).filter { x9 -> x9 != "paid" },
-            ), mapOf(listOf("expiresAt") to "date-time", listOf("createdAt") to "date-time")))
+            )))
         }
 
         x2.commit().await()
@@ -9715,7 +10999,8 @@ object CancelStaleOrders {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import java.math.BigDecimal; import java.time.LocalDate; import java.time.OffsetDateTime; import java.util.UUID; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import com.google.firebase.firestore.GeoPoint; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/CancelStaleOrders.swift
@@ -9822,153 +11107,134 @@ public enum CancelStaleOrders {
         )
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["count"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/count",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["count"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["count"] {
+                try check2(x3, path + "/count")
+            }
         }
-        if x1["count"] == nil {
-            throw Runtime.validationError(
-                path: path + "/count",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["count"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["count"] {
-            try OutputValidate1(x3, path + "/count")
+
+        static func check2(_ value: Any?, _ path: String) throws {
+            try Runtime.refuseNonFinite(value, path)
+            guard Runtime.isJsonInteger(value) else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "integer",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard Runtime.isJsonInteger(value) else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "integer",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-    }
-
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func instantOf(_ text: String, _ format: String) -> Date {
-        if format == "date" {
-            return Date(
-                timeIntervalSince1970: Double(
-                    (try? Runtime.parseTime(text, "ISO_DATE")) ?? 0
-                ) / 1000.0
-            )
-        }
-
-        return (Date(
-            timeIntervalSince1970: Double((try? Runtime.parseTime(text, "ISO")) ?? 0) / 1000.0
-        ))
-    }
-
-    private static func valueOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String]
-    ) -> Any {
-        if let x1 = value as? UUID {
-            return x1.uuidString.lowercased()
-        }
-
-        if let x2 = value as? Date {
-            return Timestamp(date: x2)
-        }
-
-        if let x3 = value as? String, let x4 = formatAt(formats, path) {
-            return Timestamp(date: instantOf(x3, x4))
-        }
-
-        if let x5 = value as? [Any] {
-            return x5.map { x6 in valueOf(x6, formats, path + ["[]"]) }
-        }
-
-        if let x7 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x7.map { x8 in
-                    (x8.key, valueOf(x8.value, formats, path + [x8.key]))
+    private static func storedRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreWriteData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        if value is String || value is NSNumber || value is NSNull {
-            return value ?? NSNull()
-        }
-
-        if let x9 = value as? Encodable,
-            let x10 = try? Runtime.jsonEncoder().encode(x9),
-            let x11 = try? JSONSerialization.jsonObject(with: x10, options: [.fragmentsAllowed]) {
-            return valueOf(x11, formats, path)
-        }
-
-        return value ?? NSNull()
-    }
-
-    private static func valuesOf(
-        _ row: [String: Any],
-        _ formats: [[String]: String]
-    ) -> [String: Any] {
-        return Dictionary(
-            uniqueKeysWithValues: row.map { x1 in (x1.key, valueOf(x1.value, formats, [x1.key])) }
-        )
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
-        }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
+                if let x4 = x3["id"], !(x4 is NSNull) {
+                    x3["id"] = firestoreWriteUuid(x4)
                 }
-            )
-        }
-
-        return value ?? NSNull()
+                if let x5 = x3["customerId"], !(x5 is NSNull) {
+                    x3["customerId"] = firestoreWriteUuid(x5)
+                }
+                if x3["version"] is NSNull {
+                    x3.removeValue(forKey: "version")
+                }
+                if x3["events"] is NSNull {
+                    x3.removeValue(forKey: "events")
+                }
+                return x3
+            }
+            return x1(x0)
+        }(firestoreData(({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["expiresAt"], !(x4 is NSNull) {
+                    x3["expiresAt"] = Self.instantOfMoment(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = Self.instantOfMoment(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0)) as? [String: Any] ?? x0)))
     }
 
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func readRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["status"], !(x4 is NSNull) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                if var x5 = x3["events"] as? [Any] {
+                    for x6 in x5.indices {
+                        let x7 = x5[x6]
+                        if !(x7 is NSNull) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                if let x8 = x3["secretNote"], !(x8 is NSNull) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                if let x9 = x3["placedBy"], !(x9 is NSNull) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                if let x10 = x3["expiresAt"], !(x10 is NSNull) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                if let x11 = x3["createdAt"], !(x11 is NSNull) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
+    }
+
+    private static func instantOfMoment(_ value: Any) -> Any {
+        if let x1 = value as? String {
+            return (Date(
+                timeIntervalSince1970: Double((try? Runtime.parseTime(x1, "ISO")) ?? 0) / 1000.0
+            ))
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        let x0 = wireOf(value, [:])
+        let x0 = value ?? NSNull()
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -9985,26 +11251,26 @@ public enum CancelStaleOrders {
     ) async throws -> Output {
         let x1 = try await db.collection("ordersV1x0x0XGDBEIyG")
             .whereField("status", isEqualTo: "new")
-            .whereField(
-                "createdAt",
-                isLessThan: valueOf(
-                    input.before,
-                    [["expiresAt"]: "date-time", ["createdAt"]: "date-time"],
-                    ["createdAt"]
-                )
-            )
+            .whereField("createdAt", isLessThan: firestoreQueryValue({ (x0: Any) -> Any in
+                func x1(_ x2: Any) -> Any {
+                    return x2 is NSNull ? x2 : Self.instantOfMoment(x2)
+                }
+                return x1(x0)
+            }(input.before)))
             .limit(to: Int(500))
             .getDocuments()
 
         let x2 = db.batch()
 
         for x3 in x1.documents {
-            let x4 = x3.data()
+            let x4 = Self.readRow(x3.data())
 
-            x2.updateData(valuesOf([
-                "status": "cancelled",
-                "events": ((x4["events"] as? [String]) ?? []).filter { x9 in x9 != "paid" },
-            ], [["expiresAt"]: "date-time", ["createdAt"]: "date-time"]), forDocument: x3.reference)
+            x2.updateData(storedRow(
+                ([
+                    "status": "cancelled",
+                    "events": ((x4["events"] as? [String]) ?? []).filter { x9 in x9 != "paid" },
+                ] as [String: Any?]).compactMapValues { $0 }
+            ), forDocument: x3.reference)
         }
 
         try await x2.commit()
@@ -10016,7 +11282,7 @@ public enum CancelStaleOrders {
 }
 ```
 Imports: import FirebaseAuth; import FirebaseFirestore; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: formatTime, isJsonInteger, jsonDecoder, jsonEncoder, jsonTypeName, parseInstant, parseTime, validationError
+Runtime helpers: isJsonInteger, jsonDecoder, jsonTypeName, parseInstant, parseTime, refuseNonFinite, validationError
 Go:
 ```
 --- connector/DslDatabaseConnectorFirestoreConnector/server/cancelstaleorders.go
@@ -10026,6 +11292,9 @@ import (
 	"cloud.google.com/go/firestore"
 	"context"
 	"encoding/json"
+	"github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"
+	"maps"
+	"slices"
 	"time"
 )
 
@@ -10054,7 +11323,36 @@ func CancelStaleOrders(
 
 	err = db.RunTransaction(ctx, func(ctx context.Context, x2 *firestore.Transaction) error {
 		for _, x3 := range x1 {
-			x4 := x3.Data()
+			x4 := func(x0 any) any {
+				var x1 func(any) any
+				x1 = func(x2 any) any {
+					x3, ok := x2.(map[string]any)
+					if !ok {
+						return x2
+					}
+					x3 = maps.Clone(x3)
+					if x4 := x3["status"]; x4 != nil {
+						x3["status"] = runtime.FirestoreReadReference(x4)
+					}
+					if x5, ok := x3["events"].([]any); ok {
+						x5 = slices.Clone(x5)
+						for x6 := range x5 {
+							if x7 := x5[x6]; x7 != nil {
+								x5[x6] = runtime.FirestoreReadReference(x7)
+							}
+						}
+						x3["events"] = x5
+					}
+					if x8 := x3["secretNote"]; x8 != nil {
+						x3["secretNote"] = runtime.FirestoreReadReference(x8)
+					}
+					if x9 := x3["placedBy"]; x9 != nil {
+						x3["placedBy"] = runtime.FirestoreReadReference(x9)
+					}
+					return x3
+				}
+				return x1(x0)
+			}(x3.Data()).(map[string]any)
 
 			x42, _ := x4["events"].([]any)
 			x43 := make([]any, 0, len(x42))
@@ -10065,10 +11363,44 @@ func CancelStaleOrders(
 				}
 			}
 
-			x5 := x2.Set(x3.Ref, map[string]any{
+			x5 := x2.Set(x3.Ref, func(x0 any) any {
+				var x1 func(any) any
+				x1 = func(x2 any) any {
+					var x3 map[string]any
+					switch x3v := x2.(type) {
+					case map[string]any:
+						x3 = maps.Clone(x3v)
+					default:
+						return x2
+					}
+					if x3["id"] == nil {
+						delete(x3, "id")
+					}
+					if x3["customerId"] == nil {
+						delete(x3, "customerId")
+					}
+					if x3["status"] == nil {
+						delete(x3, "status")
+					}
+					if x3["total"] == nil {
+						delete(x3, "total")
+					}
+					if x3["version"] == nil {
+						delete(x3, "version")
+					}
+					if x3["events"] == nil {
+						delete(x3, "events")
+					}
+					if x3["createdAt"] == nil {
+						delete(x3, "createdAt")
+					}
+					return x3
+				}
+				return x1(x0)
+			}(map[string]any{
 				"status": "cancelled",
 				"events": x43,
-			}, firestore.MergeAll)
+			}), firestore.MergeAll)
 
 			if x5 != nil {
 				return x5
@@ -10085,12 +11417,12 @@ func CancelStaleOrders(
 		"count": len(x1),
 	}
 
-	err = ValidateValue(x8, &SchemaSet{
-		Root: &Schema{
+	err = runtime.ValidateValue(x8, &runtime.SchemaSet{
+		Root: &runtime.Schema{
 			Type:     "object",
 			Closed:   true,
 			Required: []string{"count"},
-			Properties: map[string]*Schema{
+			Properties: map[string]*runtime.Schema{
 				"count": {Type: "integer"},
 			},
 		},
@@ -10115,14 +11447,15 @@ func CancelStaleOrders(
 	return
 }
 ```
-Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "time"
+Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"; import "maps"; import "slices"; import "time"
+Runtime helpers: FirestoreReadReference, Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/__init__.py
-from .cancel_stale_orders import CancelStaleOrders
+from .units.cancel_stale_orders import CancelStaleOrders
 ...
     'CancelStaleOrders',
---- src/connector/DslDatabaseConnectorFirestoreConnector/server/cancel_stale_orders.py
+--- src/connector/DslDatabaseConnectorFirestoreConnector/server/units/cancel_stale_orders.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
@@ -10130,23 +11463,79 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, StrictInt
+from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainSerializer, StrictInt
 
 from firebase_admin import firestore
-from primegraph_core import whole_int
+from primegraph_core import instant_text, instant_value, whole_int
+from primegraph_dsldatabaseconnectorfirestoreconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['CancelStaleOrders']
 
 
+class Validators:
+    class Check1(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        count: Annotated[StrictInt, BeforeValidator(whole_int)]
+
+
+def _firestore_read1(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    x3 = x2.get("status")
+    if x3 is not None:
+        x2["status"] = runtime.firestore_read_reference(x3)
+    x4 = x2.get("events")
+    if isinstance(x4, list):
+        x4 = list(x4)
+        for x5 in range(len(x4)):
+            x6 = x4[x5]
+            if x6 is not None:
+                x4[x5] = runtime.firestore_read_reference(x6)
+        x2["events"] = x4
+    x7 = x2.get("secretNote")
+    if x7 is not None:
+        x2["secretNote"] = runtime.firestore_read_reference(x7)
+    x8 = x2.get("placedBy")
+    if x8 is not None:
+        x2["placedBy"] = runtime.firestore_read_reference(x8)
+    return x2
+
+
+def _firestore_write2(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    if x2.get("id") is None:
+        x2.pop("id", None)
+    if x2.get("customerId") is None:
+        x2.pop("customerId", None)
+    if x2.get("status") is None:
+        x2.pop("status", None)
+    if x2.get("total") is None:
+        x2.pop("total", None)
+    if x2.get("version") is None:
+        x2.pop("version", None)
+    if x2.get("events") is None:
+        x2.pop("events", None)
+    if x2.get("createdAt") is None:
+        x2.pop("createdAt", None)
+    return x2
+
+
 class Input(BaseModel):
     """
     Input
     """
-    before: datetime
+    before: Annotated[
+        datetime,
+        BeforeValidator(instant_value),
+        PlainSerializer(instant_text, return_type=str, when_used="json"),
+    ]
     __properties: ClassVar[List[str]] = ["before"]
 
     model_config = ConfigDict(
@@ -10164,7 +11553,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -10173,25 +11562,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -10255,7 +11628,7 @@ class Output(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -10264,25 +11637,9 @@ class Output(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -10335,18 +11692,19 @@ async def CancelStaleOrders(db: firestore.Client, input: Input) -> Output:
     x2 = db.batch()
 
     for x3 in x1:
-        x4 = x3.to_dict()
+        x4 = _firestore_read1(x3.to_dict())
 
-        x2.update(x3.reference, {
+        x2.update(x3.reference, _firestore_write2({
             "status": "cancelled",
             "events": [x9 for x9 in x4.get("events", []) if x9 != "paid"],
-        })
+        }))
 
     x2.commit()
 
-    return Output.validate_value({"count": len(x1)})
+    return Output.validate_value(runtime.validate_schema(Validators.Check1, {"count": len(x1)}))
 ```
-Imports: from .cancel_stale_orders import CancelStaleOrders; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, BeforeValidator, ConfigDict, StrictInt; from firebase_admin import firestore; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: from .units.cancel_stale_orders import CancelStaleOrders; from __future__ import annotations; from datetime import datetime, timezone; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, BeforeValidator, ConfigDict, PlainSerializer, StrictInt; from firebase_admin import firestore; from primegraph_core import instant_text, instant_value, whole_int; from primegraph_dsldatabaseconnectorfirestoreconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: firestore_read_reference, validate_schema
 
 #### Rules the validators hold it to
 - Refused with "a "update" by filter must declare a limit": A write selected by `where` is always bounded: add `limit`, or address one row with `key`.
@@ -10475,6 +11833,7 @@ TypeScript:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/DeleteOrder.ts
 import {
+  DocumentReference,
   Timestamp,
   collection,
   deleteDoc,
@@ -10484,6 +11843,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -10605,45 +11965,61 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-export async function DeleteOrder(db: Firestore, auth: Auth, input: Input): Promise<Output | null> {
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output | null> {
   const x0 = doc(collection(db, 'ordersV1x0x0XGDBEIyG'), String(input.orderId.toLowerCase()));
   const x1 = await getDoc(x0);
-  const x2 = x1.data();
+  const x2 = readRow(x1.data());
 
   if (x2 === undefined) {
     return null;
@@ -10651,13 +12027,16 @@ export async function DeleteOrder(db: Firestore, auth: Auth, input: Input): Prom
 
   await deleteDoc(x0);
 
-  return OutputValidate(wireOf(x2));
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as DeleteOrder };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './DeleteOrder.ts';
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/DeleteOrder.ts
-import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { DocumentReference, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -10779,45 +12158,61 @@ function zeroOfOutput(): Output {
   return {};
 }
 
-function wireOf(
-  value: unknown,
-  dates: readonly (readonly string[])[] = [],
-  path: readonly string[] = [],
-): unknown {
-  if (value instanceof Timestamp) {
-    return wireInstant(value.toDate(), dates, path);
+const readRow = (
+  (x0: any): any => {
+    function x1(x2: any): any {
+      if (x2 == null || typeof x2 !== 'object') {
+        return x2;
+      }
+      const x3 = { ...x2 };
+      const x4 = x3.status;
+      if (x4 != null) {
+        x3.status = firestoreReadReference(x4);
+      }
+      if (Array.isArray(x3.events)) {
+        const x5 = [...x3.events];
+        for (let x6 = 0; x6 < x5.length; x6++) {
+          const x7 = x5[x6];
+          if (x7 != null) {
+            x5[x6] = firestoreReadReference(x7);
+          }
+        }
+        x3.events = x5;
+      }
+      const x8 = x3.secretNote;
+      if (x8 != null) {
+        x3.secretNote = firestoreReadReference(x8);
+      }
+      const x9 = x3.placedBy;
+      if (x9 != null) {
+        x3.placedBy = firestoreReadReference(x9);
+      }
+      const x10 = x3.expiresAt;
+      if (x10 != null) {
+        x3.expiresAt = firestoreReadInstant(x10);
+      }
+      const x11 = x3.createdAt;
+      if (x11 != null) {
+        x3.createdAt = firestoreReadInstant(x11);
+      }
+      return x3;
+    }
+    return x1(x0);
   }
-  if (value instanceof Date) {
-    return wireInstant(value, dates, path);
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => wireOf(item, dates, [...path, '[]']));
-  }
-  if (value !== null && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, wireOf(item, dates, [...path, key])]),
-    );
-  }
-  return value;
+);
+
+function firestoreReadInstant(value: unknown): unknown {
+  return value instanceof Timestamp ? value.toDate() : value;
 }
 
-function wireInstant(
-  value: Date,
-  dates: readonly (readonly string[])[],
-  path: readonly string[],
-): string {
-  const day = dates.some(
-    (date) =>
-      date.length === path.length &&
-      date.every((segment, at) => segment === '*' || segment === path[at]),
-  );
-  return day ? value.toISOString().substring(0, 10) : value.toISOString();
+function firestoreReadReference(value: unknown): unknown {
+  return value instanceof DocumentReference ? value.path : value;
 }
 
-export async function DeleteOrder(db: Firestore, input: Input): Promise<Output | null> {
+async function unit(db: Firestore, input: Input): Promise<Output | null> {
   const x0 = db.collection('ordersV1x0x0XGDBEIyG').doc(String(input.orderId.toLowerCase()));
   const x1 = await x0.get();
-  const x2 = x1.data();
+  const x2 = readRow(x1.data());
 
   if (x2 === undefined) {
     return null;
@@ -10825,18 +12220,25 @@ export async function DeleteOrder(db: Firestore, input: Input): Promise<Output |
 
   await x0.delete();
 
-  return OutputValidate(wireOf(x2));
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, x2, '$'));
 }
+
+export { unit as DeleteOrder };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/index.ts
 export * from './DeleteOrder.ts';
 ```
-Imports: import { Timestamp, collection, deleteDoc, doc, getDoc, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+Imports: import { DocumentReference, Timestamp, collection, deleteDoc, doc, getDoc, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { DocumentReference, Timestamp, type Firestore } from 'firebase-admin/firestore';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/DeleteOrder.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -10941,38 +12343,76 @@ object DeleteOrder {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
+    private fun readRow(x0: Map<String, Any?>): Map<String, Any?> =
+        firestoreReadData(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["status"]
+                if (x4 != null) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                val x5 = (x3["events"] as? List<*>)?.toMutableList()
+                if (x5 != null) {
+                    for (x6 in x5.indices) {
+                        val x7 = x5[x6]
+                        if (x7 != null) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                val x8 = x3["secretNote"]
+                if (x8 != null) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                val x9 = x3["placedBy"]
+                if (x9 != null) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                val x10 = x3["expiresAt"]
+                if (x10 != null) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                val x11 = x3["createdAt"]
+                if (x11 != null) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+        }.x1(x0)).orEmpty()
 
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
+    fun firestoreReadData(value: Any?): Map<String, Any?>? =
+        (value as? Map<*, *>)?.entries?.associate { (k, v) -> k.toString() to v }
 
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
+    private fun wireDateTime(value: Any): Any =
+        if (value is java.time.OffsetDateTime) value.withOffsetSameInstant(java.time.ZoneOffset.UTC).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")) else value
+
+    fun firestoreReadInstant(value: Any): Any =
+        if (value is com.google.firebase.Timestamp) {
+            java.time.Instant.ofEpochSecond(value.seconds, value.nanoseconds.toLong())
+                .atOffset(java.time.ZoneOffset.UTC)
         } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
+            value
         }
+
+    fun firestoreReadReference(value: Any): Any =
+        if (value is com.google.firebase.firestore.DocumentReference) value.path else value
 
     private fun outputOf(value: Any?): Map<String, Any?>? =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(object {
+            fun x1(x2: Any?): Any? {
+                val x3 = (x2 as? Map<*, *>)?.toMutableMap() ?: return x2
+                val x4 = x3["expiresAt"]
+                if (x4 != null) {
+                    x3["expiresAt"] = wireDateTime(x4)
+                }
+                val x5 = x3["createdAt"]
+                if (x5 != null) {
+                    x3["createdAt"] = wireDateTime(x5)
+                }
+                return x3
+            }
+        }.x1(value)))
 
     private fun plainOf(value: JsonElement): Any? = when (value) {
         is JsonObject -> value.mapValues { (_, x1) -> plainOf(x1) }
@@ -11009,7 +12449,7 @@ object DeleteOrder {
             return outputOf(null)
         }
 
-        val x2 = x1.data.orEmpty()
+        val x2 = readRow(x1.data.orEmpty())
 
         x0.delete().await()
 
@@ -11017,7 +12457,8 @@ object DeleteOrder {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.booleanOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.jsonObject; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/DeleteOrder.swift
@@ -11058,13 +12499,15 @@ public enum DeleteOrder {
 
     public typealias Output = [String: AnyCodable]
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard (value as? [String: Any]) != nil else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard (value as? [String: Any]) != nil else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
     }
 
@@ -11080,45 +12523,48 @@ public enum DeleteOrder {
         return String(describing: value ?? "")
     }
 
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
-        }
-
-        return x1?.value
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
-        }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
+    private static func readRow(_ x0: [String: Any]) -> [String: Any] {
+        return firestoreReadData({ (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
                 }
-            )
-        }
-
-        return value ?? NSNull()
+                if let x4 = x3["status"], !(x4 is NSNull) {
+                    x3["status"] = firestoreReadReference(x4)
+                }
+                if var x5 = x3["events"] as? [Any] {
+                    for x6 in x5.indices {
+                        let x7 = x5[x6]
+                        if !(x7 is NSNull) {
+                            x5[x6] = firestoreReadReference(x7)
+                        }
+                    }
+                    x3["events"] = x5
+                }
+                if let x8 = x3["secretNote"], !(x8 is NSNull) {
+                    x3["secretNote"] = firestoreReadReference(x8)
+                }
+                if let x9 = x3["placedBy"], !(x9 is NSNull) {
+                    x3["placedBy"] = firestoreReadReference(x9)
+                }
+                if let x10 = x3["expiresAt"], !(x10 is NSNull) {
+                    x3["expiresAt"] = firestoreReadInstant(x10)
+                }
+                if let x11 = x3["createdAt"], !(x11 is NSNull) {
+                    x3["createdAt"] = firestoreReadInstant(x11)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(x0))
     }
 
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
+    private static func wireDateTime(_ value: Any) -> Any {
+        if let x1 = value as? Date {
+            return Runtime.formatTime(x1, "ISO")
         }
 
-        return Runtime.formatTime(value, "ISO")
+        return value
     }
 
     private static func outputOf(_ value: Any?) throws -> Output? {
@@ -11126,9 +12572,23 @@ public enum DeleteOrder {
             return nil
         }
 
-        let x0 = wireOf(value, [:])
+        let x0 = { (x0: Any) -> Any in
+            func x1(_ x2: Any) -> Any {
+                guard var x3 = x2 as? [String: Any] else {
+                    return x2
+                }
+                if let x4 = x3["expiresAt"], !(x4 is NSNull) {
+                    x3["expiresAt"] = Self.wireDateTime(x4)
+                }
+                if let x5 = x3["createdAt"], !(x5 is NSNull) {
+                    x3["createdAt"] = Self.wireDateTime(x5)
+                }
+                return x3
+            }
+            return x1(x0)
+        }(value ?? NSNull())
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -11150,7 +12610,7 @@ public enum DeleteOrder {
             return try outputOf(nil)
         }
 
-        let x2 = x1.data() ?? [:]
+        let x2 = Self.readRow(x1.data() ?? [:])
 
         try await x0.delete()
 
@@ -11170,8 +12630,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"maps"
+	"slices"
 	"strings"
 )
 
@@ -11198,15 +12661,44 @@ func DeleteOrder(
 		return
 	}
 
-	x2 := x1.Data()
+	x2 := func(x0 any) any {
+		var x1 func(any) any
+		x1 = func(x2 any) any {
+			x3, ok := x2.(map[string]any)
+			if !ok {
+				return x2
+			}
+			x3 = maps.Clone(x3)
+			if x4 := x3["status"]; x4 != nil {
+				x3["status"] = runtime.FirestoreReadReference(x4)
+			}
+			if x5, ok := x3["events"].([]any); ok {
+				x5 = slices.Clone(x5)
+				for x6 := range x5 {
+					if x7 := x5[x6]; x7 != nil {
+						x5[x6] = runtime.FirestoreReadReference(x7)
+					}
+				}
+				x3["events"] = x5
+			}
+			if x8 := x3["secretNote"]; x8 != nil {
+				x3["secretNote"] = runtime.FirestoreReadReference(x8)
+			}
+			if x9 := x3["placedBy"]; x9 != nil {
+				x3["placedBy"] = runtime.FirestoreReadReference(x9)
+			}
+			return x3
+		}
+		return x1(x0)
+	}(x1.Data()).(map[string]any)
 
 	_, err = x0.Delete(ctx)
 	if err != nil {
 		return
 	}
 
-	err = ValidateValue(x2, &SchemaSet{
-		Root: &Schema{Type: "object"},
+	err = runtime.ValidateValue(x2, &runtime.SchemaSet{
+		Root: &runtime.Schema{Type: "object"},
 	})
 	if err != nil {
 		return
@@ -11228,40 +12720,65 @@ func DeleteOrder(
 	return
 }
 ```
-Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "fmt"; import "google.golang.org/grpc/codes"; import "google.golang.org/grpc/status"; import "strings"
+Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "fmt"; import "github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"; import "google.golang.org/grpc/codes"; import "google.golang.org/grpc/status"; import "maps"; import "slices"; import "strings"
+Runtime helpers: FirestoreReadReference, Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/__init__.py
-from .delete_order import DeleteOrder
+from .units.delete_order import DeleteOrder
 ...
     'DeleteOrder',
---- src/connector/DslDatabaseConnectorFirestoreConnector/server/delete_order.py
+--- src/connector/DslDatabaseConnectorFirestoreConnector/server/units/delete_order.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
 
 import json
 
-from typing import Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter
 
 from firebase_admin import firestore
+from primegraph_dsldatabaseconnectorfirestoreconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['DeleteOrder']
 
 
+def _firestore_read1(x1: Any) -> Any:
+    if not isinstance(x1, dict):
+        return x1
+    x2 = dict(x1)
+    x3 = x2.get("status")
+    if x3 is not None:
+        x2["status"] = runtime.firestore_read_reference(x3)
+    x4 = x2.get("events")
+    if isinstance(x4, list):
+        x4 = list(x4)
+        for x5 in range(len(x4)):
+            x6 = x4[x5]
+            if x6 is not None:
+                x4[x5] = runtime.firestore_read_reference(x6)
+        x2["events"] = x4
+    x7 = x2.get("secretNote")
+    if x7 is not None:
+        x2["secretNote"] = runtime.firestore_read_reference(x7)
+    x8 = x2.get("placedBy")
+    if x8 is not None:
+        x2["placedBy"] = runtime.firestore_read_reference(x8)
+    return x2
+
+
 class Input(BaseModel):
     """
     Input
     """
-    order_id: StrictStr = Field(
+    order_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="orderId",
         serialization_alias="orderId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     __properties: ClassVar[List[str]] = ["orderId"]
 
@@ -11273,12 +12790,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("order_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -11286,7 +12797,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -11295,25 +12806,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -11384,20 +12879,21 @@ def _zero_output() -> Output:
     return {}
 
 
-async def DeleteOrder(db: firestore.Client, input: Input) -> Output | None:
+async def DeleteOrder(db: firestore.Client, input: Input) -> Optional[Output]:
     x0 = db.collection("ordersV1x0x0XGDBEIyG").document(str(input.order_id))
     x1 = x0.get()
 
     if not x1.exists:
         return None
 
-    x2 = x1.to_dict()
+    x2 = _firestore_read1(x1.to_dict())
 
     x0.delete()
 
-    return _validate_output(x2)
+    return _validate_output(runtime.validate_schema(Dict[str, Any], x2))
 ```
-Imports: from .delete_order import DeleteOrder; from __future__ import annotations; import json; from typing import Any, ClassVar, Dict, List, Optional, Set; from pydantic import BaseModel, ConfigDict, Field, StrictStr, TypeAdapter, field_validator; from firebase_admin import firestore; from typing_extensions import Self; import pprint
+Imports: from .units.delete_order import DeleteOrder; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import BaseModel, ConfigDict, Field, StrictStr, StringConstraints, TypeAdapter; from firebase_admin import firestore; from primegraph_dsldatabaseconnectorfirestoreconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: firestore_read_reference, validate_schema
 ##### operation.firestore.delete (RemoveOrderTag (dsl-database-connector-firestore))
 DSL:
 ```
@@ -11453,6 +12949,7 @@ import {
 } from 'firebase/firestore';
 import type { Auth } from 'firebase/auth';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -11603,7 +13100,7 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function RemoveOrderTag(db: Firestore, auth: Auth, input: Input): Promise<Output> {
+async function unit(db: Firestore, auth: Auth, input: Input): Promise<Output> {
   const x1 = await getDocs(
     query(
       collection(db, 'orderTagsV1x0x0XGDBEIyG'),
@@ -11621,13 +13118,16 @@ export async function RemoveOrderTag(db: Firestore, auth: Auth, input: Input): P
 
   await x2.commit();
 
-  return OutputValidate({ count: x1.docs.length });
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, { count: x1.docs.length }, '$'));
 }
+
+export { unit as RemoveOrderTag };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/client/index.ts
 export * from './RemoveOrderTag.ts';
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/RemoveOrderTag.ts
 import { Filter, type Firestore } from 'firebase-admin/firestore';
 import { z } from 'zod';
+import { runtime } from '../../../runtime/index.ts';
 
 /**
  * @export
@@ -11778,7 +13278,7 @@ function zeroOfOutput(): Output {
   };
 }
 
-export async function RemoveOrderTag(db: Firestore, input: Input): Promise<Output> {
+async function unit(db: Firestore, input: Input): Promise<Output> {
   const x1 = await db.collection('orderTagsV1x0x0XGDBEIyG')
     .where(Filter.where('orderId', '==', input.orderId.toLowerCase()))
     .where(Filter.where('tagId', '==', input.tagId.toLowerCase()))
@@ -11793,18 +13293,25 @@ export async function RemoveOrderTag(db: Firestore, input: Input): Promise<Outpu
 
   await x2.commit();
 
-  return OutputValidate({ count: x1.docs.length });
+  return OutputFromJSON(runtime.validateSchema(schemaOfOutput, { count: x1.docs.length }, '$'));
 }
+
+export { unit as RemoveOrderTag };
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/index.ts
 export * from './RemoveOrderTag.ts';
 ```
-Imports: import { collection, getDocs, limit, query, where, writeBatch, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { Filter, type Firestore } from 'firebase-admin/firestore';
+Imports: import { collection, getDocs, limit, query, where, writeBatch, type Firestore } from 'firebase/firestore';; import type { Auth } from 'firebase/auth';; import { z } from 'zod';; import { runtime } from '../../../runtime/index.ts';; import { Filter, type Firestore } from 'firebase-admin/firestore';
+Runtime helpers: validateSchema
 Kotlin:
 ```
 --- src/main/kotlin/connector/DslDatabaseConnectorFirestoreConnector/RemoveOrderTag.kt
 package com.github.primegraph.dsldatabaseconnectorfirestoreconnector.DslDatabaseConnectorFirestoreConnector.connector
 
-import com.github.primegraph.core.runtime.*
+import com.github.primegraph.core.runtime.DslError
+import com.github.primegraph.core.runtime.DslThrow
+import com.github.primegraph.core.runtime.integralJson
+import com.github.primegraph.core.runtime.jsonElementOfAny
+import com.github.primegraph.core.runtime.ktJson
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -11924,7 +13431,24 @@ object RemoveOrderTag {
         }
 
         fun check2(value: JsonElement, path: String) {
+            refuseNonFinite(value, path)
             val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+        }
+
+        private fun refuseNonFinite(value: JsonElement, path: String) {
+            if (
+                value is JsonPrimitive &&
+                value !is JsonNull &&
+                !value.isString &&
+                value.content in setOf("NaN", "Infinity", "-Infinity")
+            ) {
+                throw DslThrow(
+                    DslError(
+                        code = "NON_FINITE_NUMBER",
+                        payload = path + ": " + value.content + " has no decimal representation",
+                    ),
+                )
+            }
         }
 
         private fun longOf(value: JsonElement): Long? =
@@ -11970,38 +13494,8 @@ object RemoveOrderTag {
             fail(path, "enum: " + allowed.joinToString("|"), actual)
     }
 
-    private fun formatAt(formats: Map<List<String>, String>, path: List<String>): String? =
-        formats.entries.firstOrNull { (x1, _) ->
-            x1.size == path.size && x1.indices.all { x2 -> x1[x2] == "*" || x1[x2] == path[x2] }
-        }?.value
-
-    private fun wireOf(
-        value: Any?,
-        formats: Map<List<String>, String>,
-        path: List<String> = emptyList(),
-    ): Any? = when (value) {
-        is com.google.firebase.Timestamp -> wireInstant(
-            value.toDate().toInstant().atOffset(java.time.ZoneOffset.UTC),
-            formatAt(formats, path),
-        )
-        is List<*> -> value.map { x1 -> wireOf(x1, formats, path + "[]") }
-        is Map<*, *> -> value.entries.associate { (x1, x2) ->
-            x1.toString() to wireOf(x2, formats, path + x1.toString())
-        }
-        else -> value
-    }
-
-    private fun wireInstant(value: java.time.OffsetDateTime, format: String?): String =
-        if (format == "date") {
-            value.withOffsetSameInstant(java.time.ZoneOffset.UTC).toLocalDate().toString()
-        } else {
-            value.withOffsetSameInstant(
-                java.time.ZoneOffset.UTC,
-            ).format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'"))
-        }
-
     private fun outputOf(value: Any?): Output =
-        outputOfJson(jsonElementOfAny(wireOf(value, emptyMap())))
+        outputOfJson(jsonElementOfAny(value))
 
     private fun outputOfJson(value: JsonElement): Output {
         validateOutput(value)
@@ -12030,7 +13524,8 @@ object RemoveOrderTag {
     }
 }
 ```
-Imports: import com.github.primegraph.core.runtime.*; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.longOrNull
+Imports: import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.jsonElementOfAny; import com.github.primegraph.core.runtime.ktJson; import com.google.firebase.auth.FirebaseAuth; import com.google.firebase.firestore.FirebaseFirestore; import kotlinx.coroutines.tasks.await; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.longOrNull
+Runtime helpers: DslError, DslThrow, integralJson, jsonElementOfAny, ktJson
 Swift:
 ```
 --- Sources/Connector/DslDatabaseConnectorFirestoreConnector/RemoveOrderTag.swift
@@ -12102,88 +13597,50 @@ public enum RemoveOrderTag {
         )
     }
 
-    private static func OutputValidate(_ value: Any?, _ path: String) throws {
-        guard let x1 = value as? [String: Any] else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "object",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-        if x1["count"] == nil {
-            throw Runtime.validationError(
-                path: path + "/count",
-                expected: "required property",
-                actual: "missing"
-            )
-        }
-        for (x2, _) in x1 where !["count"].contains(x2) {
-            throw Runtime.validationError(
-                path: path + "/" + x2,
-                expected: "no additional properties",
-                actual: "unexpected property"
-            )
-        }
-        if let x3 = x1["count"] {
-            try OutputValidate1(x3, path + "/count")
-        }
-    }
-
-    private static func OutputValidate1(_ value: Any?, _ path: String) throws {
-        guard Runtime.isJsonInteger(value) else {
-            throw Runtime.validationError(
-                path: path,
-                expected: "integer",
-                actual: Runtime.jsonTypeName(value)
-            )
-        }
-    }
-
-    private static func formatAt(_ formats: [[String]: String], _ path: [String]) -> String? {
-        let x1 = formats.first { x2 in
-            x2.key.count == path.count
-                && zip(x2.key, path).allSatisfy { x3 in x3.0 == "*" || x3.0 == x3.1 }
+    private enum Validators {
+        static func check1(_ value: Any?, _ path: String) throws {
+            guard let x1 = value as? [String: Any] else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "object",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
+            if x1["count"] == nil {
+                throw Runtime.validationError(
+                    path: path + "/count",
+                    expected: "required property",
+                    actual: "missing"
+                )
+            }
+            for (x2, _) in x1 where !["count"].contains(x2) {
+                throw Runtime.validationError(
+                    path: path + "/" + x2,
+                    expected: "no additional properties",
+                    actual: "unexpected property"
+                )
+            }
+            if let x3 = x1["count"] {
+                try check2(x3, path + "/count")
+            }
         }
 
-        return x1?.value
-    }
-
-    private static func wireOf(
-        _ value: Any?,
-        _ formats: [[String]: String],
-        _ path: [String] = []
-    ) -> Any {
-        if let x1 = value as? Timestamp {
-            return wireInstant(x1.dateValue(), formatAt(formats, path))
+        static func check2(_ value: Any?, _ path: String) throws {
+            try Runtime.refuseNonFinite(value, path)
+            guard Runtime.isJsonInteger(value) else {
+                throw Runtime.validationError(
+                    path: path,
+                    expected: "integer",
+                    actual: Runtime.jsonTypeName(value)
+                )
+            }
         }
-
-        if let x2 = value as? [Any] {
-            return x2.map { x3 in wireOf(x3, formats, path + ["[]"]) }
-        }
-
-        if let x4 = value as? [String: Any] {
-            return Dictionary(
-                uniqueKeysWithValues: x4.map { x5 in
-                    (x5.key, wireOf(x5.value, formats, path + [x5.key]))
-                }
-            )
-        }
-
-        return value ?? NSNull()
-    }
-
-    private static func wireInstant(_ value: Date, _ format: String?) -> String {
-        if format == "date" {
-            return Runtime.formatTime(value, "ISO_DATE")
-        }
-
-        return Runtime.formatTime(value, "ISO")
     }
 
     private static func outputOf(_ value: Any?) throws -> Output {
-        let x0 = wireOf(value, [:])
+        let x0 = value ?? NSNull()
 
-        try OutputValidate(x0, "$")
+        try Validators.check1(x0, "$")
 
         let x1 = try JSONSerialization.data(
             withJSONObject: x0,
@@ -12219,7 +13676,7 @@ public enum RemoveOrderTag {
 }
 ```
 Imports: import FirebaseAuth; import FirebaseFirestore; import Foundation; import PrimeGraphCore; import Runtime
-Runtime helpers: formatTime, isJsonInteger, jsonDecoder, jsonTypeName, validationError
+Runtime helpers: isJsonInteger, jsonDecoder, jsonTypeName, refuseNonFinite, validationError
 Go:
 ```
 --- connector/DslDatabaseConnectorFirestoreConnector/server/removeordertag.go
@@ -12229,6 +13686,7 @@ import (
 	"cloud.google.com/go/firestore"
 	"context"
 	"encoding/json"
+	"github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"
 	"strings"
 )
 
@@ -12275,12 +13733,12 @@ func RemoveOrderTag(
 		"count": len(x1),
 	}
 
-	err = ValidateValue(x8, &SchemaSet{
-		Root: &Schema{
+	err = runtime.ValidateValue(x8, &runtime.SchemaSet{
+		Root: &runtime.Schema{
 			Type:     "object",
 			Closed:   true,
 			Required: []string{"count"},
-			Properties: map[string]*Schema{
+			Properties: map[string]*runtime.Schema{
 				"count": {Type: "integer"},
 			},
 		},
@@ -12305,21 +13763,22 @@ func RemoveOrderTag(
 	return
 }
 ```
-Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "strings"
+Imports: import "cloud.google.com/go/firestore"; import "context"; import "encoding/json"; import "github.com/primegraph/dsldatabaseconnectorfirestoreconnector/runtime"; import "strings"
+Runtime helpers: Schema, SchemaSet, ValidateValue
 Python:
 ```
 --- src/connector/DslDatabaseConnectorFirestoreConnector/server/__init__.py
-from .remove_order_tag import RemoveOrderTag
+from .units.remove_order_tag import RemoveOrderTag
 ...
     'RemoveOrderTag',
---- src/connector/DslDatabaseConnectorFirestoreConnector/server/remove_order_tag.py
+--- src/connector/DslDatabaseConnectorFirestoreConnector/server/units/remove_order_tag.py
 # mypy: disable-error-code="import-untyped"
 
 from __future__ import annotations
 
 import json
 
-from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set
+from typing import Annotated, Any, ClassVar, Dict, List, Optional
 
 from pydantic import (
     BaseModel,
@@ -12328,32 +13787,37 @@ from pydantic import (
     Field,
     StrictInt,
     StrictStr,
-    field_validator,
+    StringConstraints,
 )
 
 from firebase_admin import firestore
 from primegraph_core import whole_int
+from primegraph_dsldatabaseconnectorfirestoreconnector import runtime
 from typing_extensions import Self
 import pprint
 
 __all__ = ['RemoveOrderTag']
 
 
+class Validators:
+    class Check1(BaseModel):
+        model_config = ConfigDict(extra='forbid')
+        count: Annotated[StrictInt, BeforeValidator(whole_int)]
+
+
 class Input(BaseModel):
     """
     Input
     """
-    order_id: StrictStr = Field(
+    order_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="orderId",
         serialization_alias="orderId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
-    tag_id: StrictStr = Field(
+    tag_id: Annotated[StrictStr, StringConstraints(to_lower=True)] = Field(
         ...,
         validation_alias="tagId",
         serialization_alias="tagId",
-        pattern=r'^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$',
     )
     __properties: ClassVar[List[str]] = ["orderId", "tagId"]
 
@@ -12365,12 +13829,6 @@ class Input(BaseModel):
         extra='forbid',
     )
 
-    @field_validator("order_id", "tag_id", mode="before")
-    @classmethod
-    def _normalize_uuid(cls, value: Any) -> Any:
-        """Read a uuid in either case; hold it in the canonical lowercase form"""
-        return value.lower() if isinstance(value, str) else value
-
 
     def to_str(self) -> str:
         """Returns the string representation of the model using alias"""
@@ -12378,7 +13836,7 @@ class Input(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -12387,25 +13845,9 @@ class Input(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -12471,7 +13913,7 @@ class Output(BaseModel):
 
     def to_json(self) -> str:
         """Returns the JSON representation of the model using alias"""
-        return json.dumps(self.to_dict())
+        return json.dumps(self.model_dump(mode="json", by_alias=True))
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
@@ -12480,25 +13922,9 @@ class Output(BaseModel):
             raise ValueError("JSON does not state " + name)
         return cls.from_dict(json.loads(json_str, parse_constant=_reject_json_constant))
 
-    def to_dict(self) -> Dict[str, Any]:
-        """Return the dictionary representation of the model using alias.
-
-        This has the following differences from calling pydantic's
-        `self.model_dump(by_alias=True)`:
-
-        * `None` is only added to the output dict for nullable fields that
-          were set at model initialization. Other fields with value `None`
-          are ignored.
-        """
-        excluded_fields: Set[str] = set([
-        ])
-
-        _dict = self.model_dump(
-            by_alias=True,
-            exclude=excluded_fields,
-            exclude_none=True,
-        )
-        return _dict
+    def to_dict(self, mode: str = "python") -> Dict[str, Any]:
+        """Return the dictionary representation of the model using alias."""
+        return self.model_dump(by_alias=True, mode=mode)
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
@@ -12555,9 +13981,10 @@ async def RemoveOrderTag(db: firestore.Client, input: Input) -> Output:
 
     x2.commit()
 
-    return Output.validate_value({"count": len(x1)})
+    return Output.validate_value(runtime.validate_schema(Validators.Check1, {"count": len(x1)}))
 ```
-Imports: from .remove_order_tag import RemoveOrderTag; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional, Set; from pydantic import (; from firebase_admin import firestore; from primegraph_core import whole_int; from typing_extensions import Self; import pprint
+Imports: from .units.remove_order_tag import RemoveOrderTag; from __future__ import annotations; import json; from typing import Annotated, Any, ClassVar, Dict, List, Optional; from pydantic import (; from firebase_admin import firestore; from primegraph_core import whole_int; from primegraph_dsldatabaseconnectorfirestoreconnector import runtime; from typing_extensions import Self; import pprint
+Runtime helpers: validate_schema
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -12600,8 +14027,9 @@ asked. Every kind carries
 `kind`, `input`, `output` and `access`; every field of the kind is present (an absent filter is
 `where: null`, an absent projection `select: []`, no relation read `include: {}`). The target is
 always `<versionId>.yaml#/Name` of a direct database dependency; a physical table name never
-appears. The node name is PascalCase, unique in the graph, named after what the operation does,
-and comes from `peano` for a new operation.
+appears. The node name is PascalCase, unique in the graph and apart from every other in more than
+letter case or separators, named after what the operation does, and comes from `peano` for a new
+operation.
 
 ### The envelope of an operation
 
@@ -12763,11 +14191,13 @@ in deployed function names, which is where its rules come from.
   (extend past the ending: `UserCollection`, not `UserModels`).
 - `backendNode`, `frontendNode` (a block, program, transport or transport event): PascalCase,
   only `A-Z a-z 0-9 _ -` (no dot), at most 48 characters, unique in the whole graph together with
-  every step name.
+  every step name. A block, program or transport name is a letter, then letters, digits
+  and `_`, or it is refused with
+  `Name "X" must start with a letter and hold only letters, digits and underscores`.
 - `step`: letter-initial, then letters, digits, `_`, `-`; at most 48 characters; unique in the
   graph.
-- `variable` (an `assign` name, a loop value or index, a `catch` error name): letter-initial,
-  then letters, digits, `_`, `-`.
+- `variable` (an `assign` name, a call `result`, a response variable, a loop value or index, a
+  `catch` error name): letter-initial, then letters, digits, `_`; never a hyphen.
 
 The 48-character cap exists because deployed function names are built from these names and must
 stay under the platform's 63-character limit.
@@ -12775,7 +14205,7 @@ stay under the platform's 63-character limit.
 Several hundred identifiers are reserved because they are keywords or built-in types of a target
 language or names the compiler emits beside a node: `Error`, `Response`, `Request`, `Result`,
 `Data`, `Type`, `Object`, `String`, `List`, `Map`, `Date`, `Event`, `State`, `Transport`,
-`Index`, `Utils`, `Runtime`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
+`Index`, `Utils`, `Runtime`, `GeneratedEnv`, `Schema`, `Input`, `Output`, `Scope`, `Callbacks` and many more.
 Treat the list as unknowable: qualify with the domain instead of shortening (`PaymentError`, not
 `Error`); `return_result` checks it.
 
@@ -12812,8 +14242,8 @@ declaration is needed (`schema must define at least one meaningful declaration`)
 `format` is a closed list (`"format" must be one of [...]`): `int32`, `int64` on `integer`;
 `float`, `double` on `number`; `byte`, `binary`, `file`, `date`, `date-time`, `email`,
 `password`, `uuid`, `uri`, `hostname`, `ipv4`, `ipv6` on `string`. `uuid`, `date`, `date-time`
-are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `file` a
-file with a name and a MIME type.
+are instances in every language (`date-time` requires a zone), `binary` is raw bytes, `byte` is
+base64 text (a string), `file` a file with a name and a MIME type.
 
 ## enum and default
 
@@ -12855,6 +14285,11 @@ file with a name and a MIME type.
 - At most one of `allOf`, `anyOf`, `oneOf` on a node (`only one of allOf, anyOf, oneOf can be
   present (found: <keys>)`), each with at least one member (`"allOf" must contain at least 1
   items`). `allOf` chains may not form a cycle (`cyclic allOf chain detected: A → B → A`).
+- In a models graph a member of `oneOf` or `anyOf` is a `$ref`, a scalar, or an object with
+  `properties`. A member written in place as an array, a map or any other unnamed shape is
+  refused (`branch <i> of oneOf is an inline array, which a union cannot declare: declare the
+  array as a named schema and refer to it with $ref`). Declare it as a schema of its own and
+  refer to it with `$ref`. A typed slot of a block keeps such a member.
 - `not` combines with neither `$ref` nor `type`: `not cannot be combined with $ref`, `not should
   not be combined with type at the same level`.
 - `discriminator` only beside `oneOf` or `anyOf` (`discriminator is only allowed with oneOf or
@@ -12995,7 +14430,7 @@ Schemas the product accepts (refs in the stored form `#/Name`):
 
 - `entity-row-not-object`, refused with "Row schema does not resolve to an object schema": `schema` points at something that is not an object: an unknown `$ref`, or a scalar. A row is always an object: write `type: object` with `properties`, or point `$ref` at a model of a models graph dependency that is one.
 - `entity-key-empty`, refused with "Entity must declare at least one key field": `key` is empty. Name the schema field that identifies a row.
-- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name. Node names are unique in the graph: choose another name.
+- `entity-name-duplicate`, refused with "Duplicate name "Orders" (also used by "Orders")": Two nodes carry the same name, or names apart only by letter case or separators, which emit onto one file. Node names are unique in the graph: choose another name.
 - `entity-store-name-clash`, refused with "Name "order_tags" is stored as "orderTags", which "OrderTags" already claims": Two node names fold to the same store spelling. Rename one of them.
 - `entity-name-too-long`, refused with "Name "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" is too long for store "convex": its Convex table name reaches 65 of 64 characters with the longest version suffix. Shorten the name by 1 characters": The store name carries the published version and a short graph hash after the node name, and the whole must fit the store limit. Shorten the node name by at least the characters the message names.
 - `entity-name-without-letters`, refused with "Name "_-_" has no letter or digit for store "firestore" to spell it with": The store spells a name from its letters and digits only. Give the node a name with letters.
