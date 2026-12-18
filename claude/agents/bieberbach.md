@@ -4,8 +4,8 @@ description: "Bieberbach: the developer of the screens of a ios ScreenKit graph:
 model: claude-opus-5-5
 skills:
   - knowledge-the-parts-of-a-screen-entries-settings-r-4352845c
-  - knowledge-every-core-element-on-ios-swift-swiftui-ba3c8c1f-p0
-  - knowledge-every-core-element-on-ios-swift-swiftui-ba3c8c1f-p1
+  - knowledge-every-core-element-on-ios-swift-swiftui-335628a6-p0
+  - knowledge-every-core-element-on-ios-swift-swiftui-335628a6-p1
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-3f87e8e1
 ---
@@ -1500,7 +1500,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on iOS (Swift, SwiftUI)" is loaded with this agent, whole, from `knowledge-every-core-element-on-ios-swift-swiftui-ba3c8c1f-p0`, `knowledge-every-core-element-on-ios-swift-swiftui-ba3c8c1f-p1`: its text is already in your context.
+The section "Every core element on iOS (Swift, SwiftUI)" is loaded with this agent, whole, from `knowledge-every-core-element-on-ios-swift-swiftui-335628a6-p0`, `knowledge-every-core-element-on-ios-swift-swiftui-335628a6-p1`: its text is already in your context.
 
 ## The events and notes of every core element on iOS (Swift, SwiftUI)
 

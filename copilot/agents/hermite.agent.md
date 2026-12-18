@@ -158,7 +158,7 @@ Answer in English identifiers, one `return_result`, nothing outside the form.
 ## Your target
 You write programs of backend graphs on convex only.
 Target: a backend graph in TypeScript 6.0.3, es2024, Node.js 24, framework convex, provider convex.
-Pinned packages (exact): convex@1.50.0, @convex-dev/static-hosting@0.2.2, @convex-dev/auth@2.1.0, @convex-dev/resend@0.2.10, convex-helpers@0.1.137.
+Pinned packages (exact): convex@1.52.0, @convex-dev/static-hosting@0.2.2, @convex-dev/auth@2.1.0, @convex-dev/resend@0.2.10, convex-helpers@0.1.140.
 
 ## What a body may use, and how
 

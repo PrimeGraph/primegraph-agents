@@ -156,7 +156,7 @@ Answer in English identifiers, one `return_result`, nothing outside the form.
 ## Your target
 You write programs of backend graphs on custom only.
 Target: a backend graph in Python 3.15, framework fastapi, provider custom.
-Pinned packages (exact): fastapi@0.164.0.
+Pinned packages (exact): fastapi@0.168.3.
 
 ## What a body may use, and how
 

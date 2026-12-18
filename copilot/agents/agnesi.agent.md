@@ -4921,15 +4921,15 @@ Runtime helpers: Icons
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/screen-kit/android-shop.yaml at Home.tree.children.18.children.0.slots.navigationIcon:
+From shared/dsl/showcase/dsl-screen-kit-android.yaml at Home.tree.children.18.children.12.children.0:
 ```yaml
-id: m3TopBarMenu
+id: m3HelpIcon
 element: Icon
 props:
   icon:
     icon:
       set: '"material"'
-      name: '"menu"'
+      name: '"help"'
 ```
 
 ### element Vector

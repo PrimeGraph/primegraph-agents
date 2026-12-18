@@ -3,11 +3,13 @@ name: blaschke
 description: "Blaschke: the developer of the screens of a android ScreenKit graph: every screen and custom screen, their links and the templates of the theme"
 model: claude-opus-5-5
 skills:
-  - knowledge-the-parts-of-a-screen-entries-settings-r-d4aadc30-p0
-  - knowledge-the-parts-of-a-screen-entries-settings-r-d4aadc30-p1
-  - knowledge-every-core-element-on-android-kotlin-jet-31ee10b7-p0
-  - knowledge-every-core-element-on-android-kotlin-jet-31ee10b7-p1
-  - knowledge-every-component-of-the-material-3-compos-4562b7f9
+  - knowledge-the-parts-of-a-screen-entries-settings-r-5a59982c-p0
+  - knowledge-the-parts-of-a-screen-entries-settings-r-5a59982c-p1
+  - knowledge-every-core-element-on-android-kotlin-jet-0c208492-p0
+  - knowledge-every-core-element-on-android-kotlin-jet-0c208492-p1
+  - knowledge-every-core-element-on-android-kotlin-jet-0c208492-p2
+  - knowledge-every-core-element-on-android-kotlin-jet-0c208492-p3
+  - knowledge-every-component-of-the-material-3-compos-1b2efcd8
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-df2af186
 ---
@@ -885,7 +887,7 @@ One of: ScreenKitAssetMediaSource, ScreenKitUrlMediaSource
 
 ### ScreenKitStrokeJoinValue - A ScreenKitStrokeJoin member as a JSON string literal such as `"miter"`, or a `${...}` DSL expression evaluating to one
 
-The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-d4aadc30-p0`, `knowledge-the-parts-of-a-screen-entries-settings-r-d4aadc30-p1`: its text is already in your context.
+The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-5a59982c-p0`, `knowledge-the-parts-of-a-screen-entries-settings-r-5a59982c-p1`: its text is already in your context.
 
 ## Every screen event
 
@@ -1502,7 +1504,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on Android (Kotlin, Jetpack Compose)" is loaded with this agent, whole, from `knowledge-every-core-element-on-android-kotlin-jet-31ee10b7-p0`, `knowledge-every-core-element-on-android-kotlin-jet-31ee10b7-p1`: its text is already in your context.
+The section "Every core element on Android (Kotlin, Jetpack Compose)" is loaded with this agent, whole, from `knowledge-every-core-element-on-android-kotlin-jet-0c208492-p0`, `knowledge-every-core-element-on-android-kotlin-jet-0c208492-p1`, `knowledge-every-core-element-on-android-kotlin-jet-0c208492-p2`, `knowledge-every-core-element-on-android-kotlin-jet-0c208492-p3`: its text is already in your context.
 
 ## The events and notes of every core element on Android (Kotlin, Jetpack Compose)
 
@@ -2327,7 +2329,7 @@ It raises no event.
 
 Exists only inside a component tree: the place where the host renders the content it passes for the slot `name`; unique by name in the tree.
 
-The section "Every component of the Material 3 (Compose Material 3) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-material-3-compos-4562b7f9`: its text is already in your context.
+The section "Every component of the Material 3 (Compose Material 3) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-material-3-compos-1b2efcd8`: its text is already in your context.
 
 ## The events and notes of every component of the m3 driver
 

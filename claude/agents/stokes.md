@@ -158,7 +158,7 @@ Answer in English identifiers, one `return_result`, nothing outside the form.
 ## Your target
 You write programs of backend graphs on firebase only.
 Target: a backend graph in TypeScript 6.0.3, es2024, Node.js 24, framework express, provider firebase.
-Pinned packages (exact): firebase-functions@7.4.0, firebase-admin@14.5.1, @firebase/app@0.16.7, firebase@13.4.0.
+Pinned packages (exact): firebase-functions@7.4.1, firebase-admin@14.7.0, @firebase/app@0.16.8, firebase@13.5.1.
 
 ## What a body may use, and how
 
