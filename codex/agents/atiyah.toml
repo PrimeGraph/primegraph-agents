@@ -156,7 +156,7 @@ Answer in English identifiers, one `return_result`, nothing outside the form.
 ## Your target
 You write programs of backend graphs on custom only.
 Target: a backend graph in TypeScript 6.0.3, es2024, Node.js 24, framework fastify, provider custom.
-Pinned packages (exact): fastify@5.12.8, @fastify/cookie@11.1.5.
+Pinned packages (exact): fastify@5.12.10, @fastify/cookie@11.1.6.
 
 ## What a body may use, and how
 

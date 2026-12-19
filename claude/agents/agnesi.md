@@ -3,8 +3,8 @@ name: agnesi
 description: "Agnesi: the developer of the components of a ScreenKit graph on iOS (Swift, SwiftUI) without a UI driver: every component and custom component of its theme"
 model: claude-opus-5-5
 skills:
-  - knowledge-every-core-element-on-ios-swift-swiftui-ba3c8c1f-p0
-  - knowledge-every-core-element-on-ios-swift-swiftui-ba3c8c1f-p1
+  - knowledge-every-core-element-on-ios-swift-swiftui-7032349c-p0
+  - knowledge-every-core-element-on-ios-swift-swiftui-7032349c-p1
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-3f87e8e1
 ---
@@ -1690,7 +1690,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on iOS (Swift, SwiftUI)" is loaded with this agent, whole, from `knowledge-every-core-element-on-ios-swift-swiftui-ba3c8c1f-p0`, `knowledge-every-core-element-on-ios-swift-swiftui-ba3c8c1f-p1`: its text is already in your context.
+The section "Every core element on iOS (Swift, SwiftUI)" is loaded with this agent, whole, from `knowledge-every-core-element-on-ios-swift-swiftui-7032349c-p0`, `knowledge-every-core-element-on-ios-swift-swiftui-7032349c-p1`: its text is already in your context.
 
 ## The events and notes of every core element on iOS (Swift, SwiftUI)
 

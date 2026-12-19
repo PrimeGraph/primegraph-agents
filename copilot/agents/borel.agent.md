@@ -157,7 +157,7 @@ Answer in English identifiers, one `return_result`, nothing outside the form.
 
 ## Your target
 You write programs of frontend graphs on android only.
-Target: a frontend graph in Kotlin 2.4.21, framework native.
+Target: a frontend graph in Kotlin 2.5.0, framework native.
 Pinned packages: none of a provider or framework.
 On Android `android.*` always resolves, every Kotlin package being an Android library compiled against the SDK; an `androidx.*` class resolves only from a Jetpack artifact the app ships, so another Jetpack library is a package of uses.packages. The application Context a program creates itself: `FirebaseApp.getInstance().applicationContext` when the app has its default Firebase app (configured from google-services.json at launch; with none, `getInstance()` throws IllegalStateException), `com.google.firebase.FirebaseApp` imported from the package `com.google.firebase:firebase-common` named in uses.packages; or no Context is needed once the declared package's own singleton is configured, its calls made on its shared instance. A field of `Input` or an answer of a callback typed `any` is `Any?`: cast it (`input.activity as? Activity`) and answer a failure when it is not one. The foreground Activity is held by the custom screen (`LocalActivity.current`): a purchase, a system picker or a sign-in sheet that needs it is started by the screen, which raises its outcome as an event the program reads in its input; an Activity a screen event puts into the object Input of the logic it calls is rebuilt there from JSON, never the Activity.
 

@@ -156,7 +156,7 @@ Answer in English identifiers, one `return_result`, nothing outside the form.
 ## Your target
 You write programs of backend graphs on vercel only.
 Target: a backend graph in TypeScript 6.0.3, es2024, Node.js 24, framework next, provider vercel.
-Pinned packages (exact): next@16.4.6.
+Pinned packages (exact): next@16.5.3.
 
 ## What a body may use, and how
 
