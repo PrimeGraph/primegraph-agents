@@ -1,5 +1,5 @@
 ---
-name: knowledge-every-core-element-on-ios-swift-swiftui-335628a6-p1
+name: knowledge-every-core-element-on-ios-swift-swiftui-7032349c-p1
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---

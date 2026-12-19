@@ -17805,6 +17805,8 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                 keepAlive = false,
                                 tabStyle = "indicator",
                                 selectedColor = parseColor(colors.primary),
+                                ownSelectedColor = false,
+                                onFillColor = parseColor(colors.info),
                                 unselectedColor = parseColor(colors.secondaryText),
                                 labelPadding = SkInsets(0f, 0f, 0f, 0f),
                                 labelStyle = SkTextStyle(
@@ -24136,6 +24138,8 @@ fun TabBar(
     keepAlive: Boolean,
     tabStyle: String,
     selectedColor: Color,
+    ownSelectedColor: Boolean,
+    onFillColor: Color,
     unselectedColor: Color,
     labelPadding: SkInsets,
     labelStyle: SkTextStyle,
@@ -24164,6 +24168,8 @@ struct TabBar: View {
     var keepAlive: Bool
     var tabStyle: String
     var selectedColor: Color
+    var ownSelectedColor: Bool
+    var onFillColor: Color
     var unselectedColor: Color
     var labelPadding: SkInsets
     var labelStyle: SkTextStyle
@@ -24215,6 +24221,19 @@ struct TabBar: View {
         min(max(selected ?? Int(initialIndex), 0), max(tabs.count - 1, 0))
     }
 
+    /// The label color of the selected tab: the stated selected color; on the fill of a button or
+    /// toggle-button tab without one, the color a filled button labels the primary with.
+    var selectedLabelColor: Color {
+        tabStyle == "indicator" || ownSelectedColor ? selectedColor : onFillColor
+    }
+
+    /// The text style of a tab label, in the color of its tab over the style's own.
+    func tabText(active: Bool, color: Color) -> SkTextStyle {
+        var style = active ? labelStyle : (unselectedLabelStyle ?? labelStyle)
+        style.color = color
+        return style
+    }
+
     /// The look of one tab: its fill and border as a button, or the indicator under it.
     @ViewBuilder
     func tabLook(active: Bool) -> some View {
@@ -24249,17 +24268,13 @@ struct TabBar: View {
         let row = HStack(spacing: 0) {
             ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
                 let active = index == chosen
-                let color = active ? selectedColor : unselectedColor
+                let color = active ? selectedLabelColor : unselectedColor
                 VStack(spacing: 2) {
                     if let icon = tab.icon {
                         SkIcon(SkIconStyle(icon: icon, size: iconSize), tint: color)
                     }
                     if let label = tab.label {
-                        SkText(
-                            label,
-                            style: active ? labelStyle : (unselectedLabelStyle ?? labelStyle),
-                            color: color
-                        )
+                        SkText(label, style: tabText(active: active, color: color))
                     }
                 }
                 .padding(labelPadding.edges)

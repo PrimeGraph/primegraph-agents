@@ -1,5 +1,5 @@
 ---
-name: knowledge-every-core-element-on-every-platform-60004f18-p3
+name: knowledge-every-core-element-on-every-platform-9389ab26-p3
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---

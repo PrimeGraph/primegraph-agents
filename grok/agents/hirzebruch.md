@@ -2506,6 +2506,8 @@ fun TabBar(
     keepAlive: Boolean,
     tabStyle: String,
     selectedColor: Color,
+    ownSelectedColor: Boolean,
+    onFillColor: Color,
     unselectedColor: Color,
     labelPadding: SkInsets,
     labelStyle: SkTextStyle,

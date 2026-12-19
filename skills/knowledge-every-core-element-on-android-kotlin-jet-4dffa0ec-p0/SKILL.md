@@ -1,10 +1,10 @@
 ---
-name: knowledge-every-core-element-on-ios-swift-swiftui-335628a6-p0
+name: knowledge-every-core-element-on-android-kotlin-jet-4dffa0ec-p0
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
 
-## Every core element on iOS (Swift, SwiftUI)
+## Every core element on Android (Kotlin, Jetpack Compose)
 
 ### element Row
 Lays its children out horizontally. Children: many (`children`). Events: tap, doubleTap, longPress.
@@ -32,26 +32,24 @@ Event longPress on web, ios, android
 
 #### What it compiles into
 ##### element.Row (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Row<Content: View>: View {
-    var mainAxisAlignment: String
-    var crossAxisAlignment: String
-    var spacing: CGFloat
-    var startSpacing: CGFloat
-    var endSpacing: CGFloat
-    var scrollable: Bool
-    var reverseZIndex: Bool
-    var wrap: Bool
-    var runSpacing: CGFloat
-    var runAlignment: String
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
-
-    @Environment(\.skHostPadding) var hostPadding
+fun Row(
+    mainAxisAlignment: String,
+    crossAxisAlignment: String,
+    spacing: Float,
+    startSpacing: Float,
+    endSpacing: Float,
+    scrollable: Boolean,
+    reverseZIndex: Boolean,
+    wrap: Boolean,
+    runSpacing: Float,
+    runAlignment: String,
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.horizontalScroll; import androidx.compose.foundation.layout.ExperimentalLayoutApi; import androidx.compose.foundation.layout.FlowRow; import androidx.compose.foundation.layout.IntrinsicSize; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.rememberScrollState; import androidx.compose.runtime.Composable; import androidx.compose.runtime.CompositionLocalProvider; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
+Runtime helpers: Linear
 
 #### Rules the validators hold it to
 - Refused with "Only multi-child elements repeat": `repeat` is `{ items: '${…a list…}', item: product, index: i, key: null, maxItems: null }`: `item` and `index` are distinct plain variable names, `maxItems` a whole number.
@@ -101,23 +99,21 @@ Event longPress on web, ios, android
 
 #### What it compiles into
 ##### element.Column (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Column<Content: View>: View {
-    var mainAxisAlignment: String
-    var crossAxisAlignment: String
-    var spacing: CGFloat
-    var startSpacing: CGFloat
-    var endSpacing: CGFloat
-    var scrollable: Bool
-    var reverseZIndex: Bool
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
-
-    @Environment(\.skHostPadding) var hostPadding
+fun Column(
+    mainAxisAlignment: String,
+    crossAxisAlignment: String,
+    spacing: Float,
+    startSpacing: Float,
+    endSpacing: Float,
+    scrollable: Boolean,
+    reverseZIndex: Boolean,
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.rememberScrollState; import androidx.compose.foundation.verticalScroll; import androidx.compose.runtime.Composable; import androidx.compose.runtime.CompositionLocalProvider; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
+Runtime helpers: Linear
 
 #### Rules the validators hold it to
 The same, word for word, as under "element Row" above.
@@ -160,14 +156,13 @@ Event longPress on web, ios, android
 
 #### What it compiles into
 ##### element.Stack (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Stack<Content: View>: View {
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
+fun Stack(
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.runtime.Composable; import androidx.compose.runtime.CompositionLocalProvider; import androidx.compose.ui.Modifier; import androidx.compose.ui.layout.Layout; import androidx.compose.ui.layout.Placeable; import androidx.compose.ui.layout.layoutId; import androidx.compose.ui.unit.Constraints; import androidx.compose.ui.unit.Density; import androidx.compose.ui.unit.dp; import kotlin.math.max; import kotlin.math.roundToInt
 
 #### Rules the validators hold it to
 The same, word for word, as under "element Row" above.
@@ -225,24 +220,22 @@ Event longPress on web, ios, android
 
 #### What it compiles into
 ##### element.Flex (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Flex<Content: View>: View {
-    var mainAxisAlignment: String
-    var crossAxisAlignment: String
-    var spacing: CGFloat
-    var startSpacing: CGFloat
-    var endSpacing: CGFloat
-    var scrollable: Bool
-    var reverseZIndex: Bool
-    var horizontal: Bool
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
-
-    @Environment(\.skHostPadding) var hostPadding
+fun Flex(
+    mainAxisAlignment: String,
+    crossAxisAlignment: String,
+    spacing: Float,
+    startSpacing: Float,
+    endSpacing: Float,
+    scrollable: Boolean,
+    reverseZIndex: Boolean,
+    horizontal: Boolean,
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.horizontalScroll; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.rememberScrollState; import androidx.compose.foundation.verticalScroll; import androidx.compose.runtime.Composable; import androidx.compose.runtime.CompositionLocalProvider; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
+Runtime helpers: Linear
 
 #### Rules the validators hold it to
 The same, word for word, as under "element Row" above.
@@ -293,21 +286,20 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.Wrap (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Wrap<Content: View>: View {
-    var direction: String
-    var spacing: CGFloat
-    var runSpacing: CGFloat
-    var alignment: String
-    var runAlignment: String
-    var crossAxisAlignment: String
-    var verticalDirection: String
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
+fun Wrap(
+    direction: String,
+    spacing: Float,
+    runSpacing: Float,
+    alignment: String,
+    runAlignment: String,
+    crossAxisAlignment: String,
+    verticalDirection: String,
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.ExperimentalLayoutApi; import androidx.compose.foundation.layout.FlowColumn; import androidx.compose.foundation.layout.FlowRow; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 
 #### Rules the validators hold it to
 The same, word for word, as under "element Row" above.
@@ -529,19 +521,16 @@ Event disappear on web, ios, android
 
 #### What it compiles into
 ##### element.Container (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Container<Content: View>: View {
-    var childAlignment: SkAlignment?
-    var safeArea: Bool
-    var animationDuration: Int?
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
-
-    @Environment(\.skSafeAreaInsets) var safeInsets
+fun Container(
+    childAlignment: Alignment?,
+    safeArea: Boolean,
+    animationDuration: Int?,
+    content: @Composable BoxScope.() -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.animation.animateContentSize; import androidx.compose.animation.core.tween; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.foundation.layout.WindowInsets; import androidx.compose.foundation.layout.safeDrawing; import androidx.compose.foundation.layout.windowInsetsPadding; import androidx.compose.runtime.Composable; import androidx.compose.runtime.CompositionLocalProvider; import androidx.compose.ui.Alignment; import androidx.compose.ui.BiasAlignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -625,14 +614,13 @@ Event disappear on web, ios, android
 
 #### What it compiles into
 ##### element.Card (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Card<Content: View>: View {
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
+fun Card(
+    content: @Composable BoxScope.() -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -691,90 +679,32 @@ Event reorder on web, ios, android: {"type":"object","required":["oldIndex","new
 
 #### What it compiles into
 ##### element.ListView (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct ListView: View {
-    var vertical: Bool
-    var physics: String
-    var pullToRefresh: Bool
-    var refreshLook: SkRefreshLook
-    var paging: SkPaging?
-    var reverse: Bool
-    var spacing: CGFloat
-    var startSpacing: CGFloat
-    var endSpacing: CGFloat
-    var startAtEnd: Bool
-    var reorderable: Bool
-    var lazy: Bool = true
-    var onScroll: ((Data) -> Void)? = nil
-    var onScrollStart: ((Data) -> Void)? = nil
-    var onScrollEnd: ((Data) -> Void)? = nil
-    var onScrollDirectionChange: ((Data) -> Void)? = nil
-    var onRefresh: (() async -> Void)? = nil
-    var onPageChange: ((Data) -> Void)? = nil
-    var onReorder: ((Data) -> Void)? = nil
-    var content: (SkItems) -> Void
-
-    @State var request = SkPageRequest()
-
-    /// The scroll events the box raises, each as the payload of its event.
-    var handlers: SkScrollHandlers {
-        SkScrollHandlers(
-            onScroll: onScroll.map { raise in
-                { position in
-                    raise(
-                        skPayload(
-                            ListViewScrollEvent(
-                                offset: position.offset,
-                                maxExtent: position.maxExtent
-                            )
-                        )
-                    )
-                }
-            },
-            onScrollStart: onScrollStart.map { raise in
-                { offset in raise(skPayload(ListViewScrollStartEvent(offset: offset))) }
-            },
-            onScrollEnd: onScrollEnd.map { raise in
-                { offset in raise(skPayload(ListViewScrollEndEvent(offset: offset))) }
-            },
-            onDirectionChange: onScrollDirectionChange.map { raise in
-                { direction in
-                    raise(skPayload(ListViewScrollDirectionChangeEvent(direction: direction)))
-                }
-            }
-        )
-    }
-
-    /// The request of the next page as the payload of `pageChange`.
-    var pageChange: ((Int, Int) -> Void)? {
-        onPageChange.map { raise in
-            { page, size in
-                raise(
-                    skPayload(
-                        ListViewPageChangeEvent(pageIndex: Int64(page), pageSize: Int64(size))
-                    )
-                )
-            }
-        }
-    }
-
-    /// The refresh a pull asks for, when the view refreshes on a pull.
-    var refresh: (() async -> Void)? {
-        pullToRefresh ? onRefresh : nil
-    }
-
-    /// The reorder a drag asks for, when the list is reorderable.
-    var reorder: ((Int, Int) -> Void)? {
-        guard reorderable, let raise = onReorder else {
-            return nil
-        }
-        return { from, to in
-            raise(skPayload(ListViewReorderEvent(oldIndex: Int64(from), newIndex: Int64(to))))
-        }
-    }
+fun ListView(
+    vertical: Boolean,
+    physics: String,
+    pullToRefresh: Boolean,
+    refreshLook: SkRefreshLook,
+    paging: SkPaging?,
+    reverse: Boolean,
+    spacing: Float,
+    startSpacing: Float,
+    endSpacing: Float,
+    startAtEnd: Boolean,
+    reorderable: Boolean,
+    lazy: Boolean = true,
+    onScroll: ((JsonElement) -> Unit)? = null,
+    onScrollStart: ((JsonElement) -> Unit)? = null,
+    onScrollEnd: ((JsonElement) -> Unit)? = null,
+    onScrollDirectionChange: ((JsonElement) -> Unit)? = null,
+    onRefresh: (suspend () -> Unit)? = null,
+    onPageChange: ((JsonElement) -> Unit)? = null,
+    onReorder: ((JsonElement) -> Unit)? = null,
+    content: SkItems.() -> Unit,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.layout.PaddingValues; import androidx.compose.foundation.lazy.LazyColumn; import androidx.compose.foundation.lazy.LazyRow; import androidx.compose.foundation.lazy.rememberLazyListState; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Scrolling
 
 #### Rules the validators hold it to
@@ -848,78 +778,30 @@ Event pageChange on web, ios, android: {"type":"object","required":["pageIndex",
 
 #### What it compiles into
 ##### element.GridView (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct GridView: View {
-    var vertical: Bool
-    var physics: String
-    var pullToRefresh: Bool
-    var refreshLook: SkRefreshLook
-    var paging: SkPaging?
-    var reverse: Bool
-    var crossAxisCount: CGFloat
-    var mainAxisSpacing: CGFloat
-    var crossAxisSpacing: CGFloat
-    var childAspectRatio: CGFloat
-    var lazy: Bool = true
-    var onScroll: ((Data) -> Void)? = nil
-    var onScrollStart: ((Data) -> Void)? = nil
-    var onScrollEnd: ((Data) -> Void)? = nil
-    var onScrollDirectionChange: ((Data) -> Void)? = nil
-    var onRefresh: (() async -> Void)? = nil
-    var onPageChange: ((Data) -> Void)? = nil
-    var content: (SkItems) -> Void
-
-    @State var request = SkPageRequest()
-
-    /// The scroll events the box raises, each as the payload of its event.
-    var handlers: SkScrollHandlers {
-        SkScrollHandlers(
-            onScroll: onScroll.map { raise in
-                { position in
-                    raise(
-                        skPayload(
-                            GridViewScrollEvent(
-                                offset: position.offset,
-                                maxExtent: position.maxExtent
-                            )
-                        )
-                    )
-                }
-            },
-            onScrollStart: onScrollStart.map { raise in
-                { offset in raise(skPayload(GridViewScrollStartEvent(offset: offset))) }
-            },
-            onScrollEnd: onScrollEnd.map { raise in
-                { offset in raise(skPayload(GridViewScrollEndEvent(offset: offset))) }
-            },
-            onDirectionChange: onScrollDirectionChange.map { raise in
-                { direction in
-                    raise(skPayload(GridViewScrollDirectionChangeEvent(direction: direction)))
-                }
-            }
-        )
-    }
-
-    /// The request of the next page as the payload of `pageChange`.
-    var pageChange: ((Int, Int) -> Void)? {
-        onPageChange.map { raise in
-            { page, size in
-                raise(
-                    skPayload(
-                        GridViewPageChangeEvent(pageIndex: Int64(page), pageSize: Int64(size))
-                    )
-                )
-            }
-        }
-    }
-
-    /// The refresh a pull asks for, when the view refreshes on a pull.
-    var refresh: (() async -> Void)? {
-        pullToRefresh ? onRefresh : nil
-    }
+fun GridView(
+    vertical: Boolean,
+    physics: String,
+    pullToRefresh: Boolean,
+    refreshLook: SkRefreshLook,
+    paging: SkPaging?,
+    reverse: Boolean,
+    crossAxisCount: Float,
+    mainAxisSpacing: Float,
+    crossAxisSpacing: Float,
+    childAspectRatio: Float,
+    lazy: Boolean = true,
+    onScroll: ((JsonElement) -> Unit)? = null,
+    onScrollStart: ((JsonElement) -> Unit)? = null,
+    onScrollEnd: ((JsonElement) -> Unit)? = null,
+    onScrollDirectionChange: ((JsonElement) -> Unit)? = null,
+    onRefresh: (suspend () -> Unit)? = null,
+    onPageChange: ((JsonElement) -> Unit)? = null,
+    content: SkItems.() -> Unit,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.aspectRatio; import androidx.compose.foundation.lazy.grid.GridCells; import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid; import androidx.compose.foundation.lazy.grid.LazyVerticalGrid; import androidx.compose.foundation.lazy.grid.rememberLazyGridState; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clipToBounds; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlin.math.roundToInt; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Scrolling
 
 #### Rules the validators hold it to
@@ -981,82 +863,29 @@ The same, word for word, as under "element GridView" above.
 
 #### What it compiles into
 ##### element.StaggeredView (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct StaggeredView: View {
-    var vertical: Bool
-    var physics: String
-    var pullToRefresh: Bool
-    var refreshLook: SkRefreshLook
-    var paging: SkPaging?
-    var reverse: Bool
-    var crossAxisCount: CGFloat
-    var mainAxisSpacing: CGFloat
-    var crossAxisSpacing: CGFloat
-    var lazy: Bool = true
-    var onScroll: ((Data) -> Void)? = nil
-    var onScrollStart: ((Data) -> Void)? = nil
-    var onScrollEnd: ((Data) -> Void)? = nil
-    var onScrollDirectionChange: ((Data) -> Void)? = nil
-    var onRefresh: (() async -> Void)? = nil
-    var onPageChange: ((Data) -> Void)? = nil
-    var content: (SkItems) -> Void
-
-    @State var request = SkPageRequest()
-
-    /// The scroll events the box raises, each as the payload of its event.
-    var handlers: SkScrollHandlers {
-        SkScrollHandlers(
-            onScroll: onScroll.map { raise in
-                { position in
-                    raise(
-                        skPayload(
-                            StaggeredViewScrollEvent(
-                                offset: position.offset,
-                                maxExtent: position.maxExtent
-                            )
-                        )
-                    )
-                }
-            },
-            onScrollStart: onScrollStart.map { raise in
-                { offset in raise(skPayload(StaggeredViewScrollStartEvent(offset: offset))) }
-            },
-            onScrollEnd: onScrollEnd.map { raise in
-                { offset in raise(skPayload(StaggeredViewScrollEndEvent(offset: offset))) }
-            },
-            onDirectionChange: onScrollDirectionChange.map { raise in
-                { direction in
-                    raise(
-                        skPayload(StaggeredViewScrollDirectionChangeEvent(direction: direction))
-                    )
-                }
-            }
-        )
-    }
-
-    /// The request of the next page as the payload of `pageChange`.
-    var pageChange: ((Int, Int) -> Void)? {
-        onPageChange.map { raise in
-            { page, size in
-                raise(
-                    skPayload(
-                        StaggeredViewPageChangeEvent(
-                            pageIndex: Int64(page),
-                            pageSize: Int64(size)
-                        )
-                    )
-                )
-            }
-        }
-    }
-
-    /// The refresh a pull asks for, when the view refreshes on a pull.
-    var refresh: (() async -> Void)? {
-        pullToRefresh ? onRefresh : nil
-    }
+fun StaggeredView(
+    vertical: Boolean,
+    physics: String,
+    pullToRefresh: Boolean,
+    refreshLook: SkRefreshLook,
+    paging: SkPaging?,
+    reverse: Boolean,
+    crossAxisCount: Float,
+    mainAxisSpacing: Float,
+    crossAxisSpacing: Float,
+    lazy: Boolean = true,
+    onScroll: ((JsonElement) -> Unit)? = null,
+    onScrollStart: ((JsonElement) -> Unit)? = null,
+    onScrollEnd: ((JsonElement) -> Unit)? = null,
+    onScrollDirectionChange: ((JsonElement) -> Unit)? = null,
+    onRefresh: (suspend () -> Unit)? = null,
+    onPageChange: ((JsonElement) -> Unit)? = null,
+    content: SkItems.() -> Unit,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.lazy.staggeredgrid.LazyHorizontalStaggeredGrid; import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid; import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells; import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlin.math.roundToInt; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Scrolling
 
 #### Rules the validators hold it to
@@ -1159,61 +988,28 @@ Event disappear on web, ios, android
 
 #### What it compiles into
 ##### element.ListTile (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct ListTile: View {
-    var title: String?
-    var subtitle: String?
-    var titleStyle: SkTextStyle
-    var subtitleStyle: SkTextStyle
-    var leadingIcon: SkIconStyle?
-    var trailingIcon: SkIconStyle?
-    var tileColor: Color?
-    var dense: Bool
-    var contentPadding: SkInsets
-    var radius: SkCorners
-    var slidable: Bool
-    var leading: (() -> AnyView)? = nil
-    var titleSlot: (() -> AnyView)? = nil
-    var subtitleSlot: (() -> AnyView)? = nil
-    var trailing: (() -> AnyView)? = nil
-    var actions: (() -> AnyView)? = nil
-
-    /// The row of the tile: its leading part, its texts and its trailing part, at least 56 tall for
-    /// one line and 72 for two, 8 less when dense, its padding inside.
-    var tile: some View {
-        HStack(spacing: 16) {
-            if let leading {
-                leading()
-            } else if let leadingIcon {
-                SkIcon(leadingIcon)
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                if let titleSlot {
-                    titleSlot()
-                } else if let title {
-                    SkText(title, style: titleStyle)
-                }
-                if let subtitleSlot {
-                    subtitleSlot()
-                } else if let subtitle {
-                    SkText(subtitle, style: subtitleStyle)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if let trailing {
-                trailing()
-            } else if let trailingIcon {
-                SkIcon(trailingIcon)
-            }
-        }
-        .padding(contentPadding.edges)
-        .frame(minHeight: (subtitle != nil || subtitleSlot != nil ? 72 : 56) - (dense ? 8 : 0))
-        .background(tileColor ?? .clear)
-        .clipShape(radius.outline)
-    }
+fun ListTile(
+    title: String?,
+    subtitle: String?,
+    titleStyle: SkTextStyle,
+    subtitleStyle: SkTextStyle,
+    leadingIcon: SkIconStyle?,
+    trailingIcon: SkIconStyle?,
+    tileColor: Color?,
+    dense: Boolean,
+    contentPadding: SkInsets,
+    radius: SkCorners,
+    slidable: Boolean,
+    leading: (@Composable () -> Unit)? = null,
+        titleSlot: (@Composable () -> Unit)? = null,
+        subtitleSlot: (@Composable () -> Unit)? = null,
+        trailing: (@Composable () -> Unit)? = null,
+        actions: (@Composable () -> Unit)? = null,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.horizontalScroll; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.heightIn; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.rememberScrollState; import androidx.compose.runtime.Composable; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 Runtime helpers: Icons, Typography
 
 #### Example (technical capability)
@@ -1271,33 +1067,25 @@ Event complete on web, ios, android: {"type":"object","required":["index"],"prop
 
 #### What it compiles into
 ##### element.PageView (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct PageView: View {
-    var vertical: Bool
-    var initialPage: CGFloat
-    var allowSwipe: Bool
-    var keepAlive: Bool
-    var autoplay: Bool
-    var autoplayDelay: CGFloat
-    var loop: Bool
-    var indicator: SkPageIndicator?
-    var rows: [[() -> AnyView]]
-    var value: Int64? = nil
-    var onValueChange: ((Int64) -> Void)? = nil
-    var onPageChange: ((Data) -> Void)? = nil
-    var onComplete: ((Data) -> Void)? = nil
-
-    @State var current: Int? = nil
-
-    /// The page shown among `count` pages: the one swiped to, else the bound value, else the
-    /// initial page.
-    func page(_ count: Int) -> Int {
-        let wanted = current ?? Int(value ?? Int64(initialPage))
-        return min(max(wanted, 0), max(count - 1, 0))
-    }
+fun PageView(
+    vertical: Boolean,
+    initialPage: Float,
+    allowSwipe: Boolean,
+    keepAlive: Boolean,
+    autoplay: Boolean,
+    autoplayDelay: Float,
+    loop: Boolean,
+    indicator: SkPageIndicator?,
+    rows: List<List<@Composable () -> Unit>>,
+    value: Long? = null,
+    onValueChange: ((Long) -> Unit)? = null,
+    onPageChange: ((JsonElement) -> Unit)? = null,
+    onComplete: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.fillMaxSize; import androidx.compose.foundation.pager.HorizontalPager; import androidx.compose.foundation.pager.VerticalPager; import androidx.compose.foundation.pager.rememberPagerState; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.rememberCoroutineScope; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.coroutines.delay; import kotlinx.coroutines.launch; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Paging
 
 #### Rules the validators hold it to
@@ -1390,144 +1178,36 @@ Event pageChange on web, ios, android: {"type":"object","required":["index"],"pr
 
 #### What it compiles into
 ##### element.TabBar (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct TabBar: View {
-    var tabs: [SkTab]
-    var initialIndex: CGFloat
-    var position: String
-    var scrollable: Bool
-    var alignment: String
-    var margin: SkInsets
-    var allowSwipe: Bool
-    var keepAlive: Bool
-    var tabStyle: String
-    var selectedColor: Color
-    var unselectedColor: Color
-    var labelPadding: SkInsets
-    var labelStyle: SkTextStyle
-    var unselectedLabelStyle: SkTextStyle?
-    var indicatorColor: Color
-    var indicatorWeight: CGFloat
-    var iconSize: CGFloat
-    var tabMinHeight: CGFloat
-    var buttonLook: SkTabButton
-    var rows: [[() -> AnyView]]
-    var onPageChange: ((Data) -> Void)? = nil
-
-    @State var selected: Int? = nil
-
-    /// The tabs whose pages stay alive once shown, when the bar keeps its pages alive.
-
-    @State var kept: Set<Int> = []
-
-    /// A horizontal drag over the page this far swipes to another tab.
-    static let swipeDistance: CGFloat = 50
-
-    /// Selects the tab at `index`, keeping its page alive, and raises `pageChange`.
-    func select(_ index: Int) {
-        guard tabs.indices.contains(index) else {
-            return
-        }
-        selected = index
-        kept.insert(index)
-        onPageChange?(skPayload(TabBarPageChangeEvent(index: Int64(index))))
-    }
-
-    #if !os(tvOS)
-        /// A horizontal swipe over the page: the next tab after a swipe to the left, the previous
-        /// after one to the right.
-        var swipe: some Gesture {
-            DragGesture(minimumDistance: 20)
-                .onEnded { value in
-                    let travel = value.translation
-                    guard allowSwipe, abs(travel.width) > Self.swipeDistance, abs(travel.width) > abs(travel.height) else {
-                        return
-                    }
-                    select(chosen + (travel.width < 0 ? 1 : -1))
-                }
-        }
-    #endif
-
-    /// The tab selected among the tabs: the one tapped, else the initial one.
-    var chosen: Int {
-        min(max(selected ?? Int(initialIndex), 0), max(tabs.count - 1, 0))
-    }
-
-    /// The look of one tab: its fill and border as a button, or the indicator under it.
-    @ViewBuilder
-    func tabLook(active: Bool) -> some View {
-        if tabStyle != "indicator" {
-            let outline = buttonLook.radius.outline
-            outline
-                .fill(active ? buttonLook.fillColor : buttonLook.idleFillColor)
-                .overlay {
-                    outline.strokeBorder(
-                        active ? buttonLook.borderColor : buttonLook.idleBorderColor,
-                        lineWidth: buttonLook.borderWidth
-                    )
-                }
-                .background {
-                    SkDropShadows(
-                        shadows: skElevation(buttonLook.elevation, nil),
-                        outline: outline
-                    )
-                }
-                .padding(buttonLook.margin.edges)
-        } else if active {
-            VStack(spacing: 0) {
-                Color.clear
-                indicatorColor.frame(height: indicatorWeight)
-            }
-        }
-    }
-
-    /// The tabs in a row, filling it, scrolling or centred as the alignment says, each at least
-    /// `tabMinHeight` tall, as the editor's tabs; an icon sits 2 over its label, as on the web.
-    var bar: some View {
-        let row = HStack(spacing: 0) {
-            ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
-                let active = index == chosen
-                let color = active ? selectedColor : unselectedColor
-                VStack(spacing: 2) {
-                    if let icon = tab.icon {
-                        SkIcon(SkIconStyle(icon: icon, size: iconSize), tint: color)
-                    }
-                    if let label = tab.label {
-                        SkText(
-                            label,
-                            style: active ? labelStyle : (unselectedLabelStyle ?? labelStyle),
-                            color: color
-                        )
-                    }
-                }
-                .padding(labelPadding.edges)
-                .frame(minHeight: tabMinHeight)
-                .frame(maxWidth: alignment == "fill" && !scrollable ? .infinity : nil)
-                .background { tabLook(active: active) }
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    select(index)
-                }
-            }
-        }
-        .padding(margin.edges)
-        return Group {
-            if scrollable {
-                ScrollView(.horizontal) {
-                    row
-                }
-            } else {
-                row.frame(
-                    maxWidth: .infinity,
-                    alignment: alignment == "center" ? .center : .leading
-                )
-            }
-        }
-    }
+fun TabBar(
+    tabs: List<SkTab>,
+    initialIndex: Float,
+    position: String,
+    scrollable: Boolean,
+    alignment: String,
+    margin: SkInsets,
+    allowSwipe: Boolean,
+    keepAlive: Boolean,
+    tabStyle: String,
+    selectedColor: Color,
+    ownSelectedColor: Boolean,
+    onFillColor: Color,
+    unselectedColor: Color,
+    labelPadding: SkInsets,
+    labelStyle: SkTextStyle,
+    unselectedLabelStyle: SkTextStyle?,
+    indicatorColor: Color,
+    indicatorWeight: Float,
+    iconSize: Float,
+    tabMinHeight: Float,
+    buttonLook: SkTabButton,
+    rows: List<List<@Composable () -> Unit>>,
+    onPageChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
-Runtime helpers: Icons, Typography
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.border; import androidx.compose.foundation.clickable; import androidx.compose.foundation.gestures.detectHorizontalDragGestures; import androidx.compose.foundation.horizontalScroll; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.heightIn; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.rememberScrollState; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.key; import androidx.compose.runtime.mutableStateListOf; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.drawBehind; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.geometry.Size; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.input.pointer.pointerInput; import androidx.compose.ui.layout.Layout; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlin.math.abs; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
+Runtime helpers: Icons, Linear, Typography
 
 #### Rules the validators hold it to
 The same, word for word, as under "element Row" above.
@@ -1665,36 +1345,28 @@ Event pageChange on web, ios, android: {"type":"object","required":["index"],"pr
 
 #### What it compiles into
 ##### element.Carousel (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Carousel: View {
-    var vertical: Bool
-    var initialPage: CGFloat
-    var loop: Bool
-    var centerItems: Bool
-    var viewportFraction: CGFloat
-    var itemExtent: CGFloat?
-    var shrinkFactor: CGFloat
-    var autoplay: Bool
-    var autoplayDuration: CGFloat
-    var autoplayDelay: CGFloat
-    var indicator: SkPageIndicator?
-    var arrows: SkCarouselArrows?
-    var rows: [[() -> AnyView]]
-    var value: Int64? = nil
-    var onValueChange: ((Int64) -> Void)? = nil
-    var onPageChange: ((Data) -> Void)? = nil
-
-    @State var current: Int? = nil
-
-    /// The page shown among `count` pages: the one swiped to, else the bound value, else the
-    /// initial page.
-    func page(_ count: Int) -> Int {
-        let wanted = current ?? Int(value ?? Int64(initialPage))
-        return min(max(wanted, 0), max(count - 1, 0))
-    }
+fun Carousel(
+    vertical: Boolean,
+    initialPage: Float,
+    loop: Boolean,
+    centerItems: Boolean,
+    viewportFraction: Float,
+    itemExtent: Float?,
+    shrinkFactor: Float,
+    autoplay: Boolean,
+    autoplayDuration: Float,
+    autoplayDelay: Float,
+    indicator: SkPageIndicator?,
+    arrows: SkCarouselArrows?,
+    rows: List<List<@Composable () -> Unit>>,
+    value: Long? = null,
+    onValueChange: ((Long) -> Unit)? = null,
+    onPageChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.animation.core.tween; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxWithConstraints; import androidx.compose.foundation.layout.PaddingValues; import androidx.compose.foundation.layout.fillMaxSize; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.pager.HorizontalPager; import androidx.compose.foundation.pager.PageSize; import androidx.compose.foundation.pager.VerticalPager; import androidx.compose.foundation.pager.rememberPagerState; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.rememberCoroutineScope; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.drawWithContent; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.drawscope.scale; import androidx.compose.ui.graphics.graphicsLayer; import androidx.compose.ui.semantics.Role; import androidx.compose.ui.semantics.contentDescription; import androidx.compose.ui.semantics.semantics; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlin.math.abs; import kotlinx.coroutines.delay; import kotlinx.coroutines.launch; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Paging, Icons
 
 #### Rules the validators hold it to
@@ -1763,39 +1435,28 @@ Event swipeDown on web, ios, android: {"type":"object","required":["index"],"pro
 
 #### What it compiles into
 ##### element.SwipeableStack (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct SwipeableStack: View {
-    var initialIndex: CGFloat
-    var loop: Bool
-    var direction: String
-    var displayCount: CGFloat
-    var nextCardScale: CGFloat
-    var threshold: CGFloat
-    var maxAngle: CGFloat
-    var backCardOffsetX: CGFloat
-    var backCardOffsetY: CGFloat
-    var cardPadding: SkInsets
-    var rows: [[() -> AnyView]]
-    var onSwipe: ((Data) -> Void)? = nil
-    var onSwipeLeft: ((Data) -> Void)? = nil
-    var onSwipeRight: ((Data) -> Void)? = nil
-    var onSwipeUp: ((Data) -> Void)? = nil
-    var onSwipeDown: ((Data) -> Void)? = nil
-
-    @State var top: Int? = nil
-
-    @State var drag: CGSize = .zero
-
-    /// The card at `index` among the cards, wrapping around when the stack loops.
-    func card(_ cards: [() -> AnyView], _ index: Int) -> (() -> AnyView)? {
-        if loop && !cards.isEmpty {
-            return cards[index % cards.count]
-        }
-        return cards.indices.contains(index) ? cards[index] : nil
-    }
+fun SwipeableStack(
+    initialIndex: Float,
+    loop: Boolean,
+    direction: String,
+    displayCount: Float,
+    nextCardScale: Float,
+    threshold: Float,
+    maxAngle: Float,
+    backCardOffsetX: Float,
+    backCardOffsetY: Float,
+    cardPadding: SkInsets,
+    rows: List<List<@Composable () -> Unit>>,
+    onSwipe: ((JsonElement) -> Unit)? = null,
+    onSwipeLeft: ((JsonElement) -> Unit)? = null,
+    onSwipeRight: ((JsonElement) -> Unit)? = null,
+    onSwipeUp: ((JsonElement) -> Unit)? = null,
+    onSwipeDown: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.animation.core.Animatable; import androidx.compose.animation.core.VectorConverter; import androidx.compose.foundation.gestures.detectDragGestures; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxWithConstraints; import androidx.compose.foundation.layout.padding; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.rememberCoroutineScope; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.drawWithContent; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.drawscope.scale; import androidx.compose.ui.graphics.drawscope.translate; import androidx.compose.ui.graphics.graphicsLayer; import androidx.compose.ui.input.pointer.pointerInput; import androidx.compose.ui.unit.dp; import androidx.compose.ui.zIndex; import com.github.primegraph.core.runtime.*; import kotlin.math.abs; import kotlin.math.pow; import kotlinx.coroutines.launch; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 
 #### Rules the validators hold it to
 The same, word for word, as under "element Row" above.
@@ -1850,33 +1511,24 @@ Event toggle on web, ios, android: {"type":"object","required":["expanded"],"pro
 
 #### What it compiles into
 ##### element.Expandable (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Expandable: View {
-    var initiallyExpanded: Bool
-    var tapHeaderToExpand: Bool
-    var tapBodyToExpand: Bool
-    var tapBodyToCollapse: Bool
-    var headerAlignment: String
-    var animationDuration: CGFloat
-    var backgroundColor: Color?
-    var icon: SkIconStyle?
-    var header: (() -> AnyView)? = nil
-    var collapsed: (() -> AnyView)? = nil
-    var expanded: (() -> AnyView)? = nil
-    var onToggle: ((Data) -> Void)? = nil
-
-    @State var isOpen: Bool? = nil
-
-    /// Opens or closes the body, raising `toggle`.
-    func toggle(_ next: Bool) {
-        withAnimation(.easeInOut(duration: Double(animationDuration) / 1000)) {
-            isOpen = next
-        }
-        onToggle?(skPayload(ExpandableToggleEvent(expanded: next)))
-    }
+fun Expandable(
+    initiallyExpanded: Boolean,
+    tapHeaderToExpand: Boolean,
+    tapBodyToExpand: Boolean,
+    tapBodyToCollapse: Boolean,
+    headerAlignment: String,
+    animationDuration: Float,
+    backgroundColor: Color?,
+    icon: SkIconStyle?,
+    onToggle: ((JsonElement) -> Unit)? = null,
+    header: (@Composable () -> Unit)? = null,
+        collapsed: (@Composable () -> Unit)? = null,
+        expanded: (@Composable () -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.animation.animateContentSize; import androidx.compose.animation.core.tween; import androidx.compose.foundation.background; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.rotate; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Icons
 
 #### Example (technical capability)
@@ -1925,24 +1577,19 @@ Event toggle on web, ios, android: {"type":"object","required":["flipped"],"prop
 
 #### What it compiles into
 ##### element.FlippableCard (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct FlippableCard: View {
-    var direction: String
-    var duration: CGFloat
-    var flipOnTap: Bool
-    var flipped: Bool
-    var front: (() -> AnyView)? = nil
-    var back: (() -> AnyView)? = nil
-    var onToggle: ((Data) -> Void)? = nil
-
-    @Environment(\.skForced) var forced
-
-    @State var shown: Bool? = nil
-
-    @State var angle: Double? = nil
+fun FlippableCard(
+    direction: String,
+    duration: Float,
+    flipOnTap: Boolean,
+    flipped: Boolean,
+    onToggle: ((JsonElement) -> Unit)? = null,
+    front: (@Composable () -> Unit)? = null,
+        back: (@Composable () -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.animation.core.animateFloatAsState; import androidx.compose.animation.core.tween; import androidx.compose.foundation.clickable; import androidx.compose.foundation.interaction.MutableInteractionSource; import androidx.compose.foundation.layout.Box; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.graphicsLayer; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2045,163 +1692,53 @@ Event select on web, ios, android: {"type":"object","required":["rows"],"propert
 
 #### What it compiles into
 ##### element.DataTable (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct DataTable: View {
-    var columns: [SkTableColumn]
-    var paginated: Bool
-    var rowsPerPage: CGFloat
-    var hidePaginator: Bool
-    var showFirstLastButtons: Bool
-    var selectable: Bool
-    var sortColumnIndex: CGFloat?
-    var sortAscending: Bool
-    var headerRowHeight: CGFloat
-    var dataRowHeight: CGFloat
-    var columnSpacing: CGFloat
-    var minWidth: CGFloat?
-    var headerRowColor: Color?
-    var rowColor: Color?
-    var alternateRowColor: Color?
-    var sortIconColor: Color
-    var sortIconSize: CGFloat
-    var checkboxSize: CGFloat
-    var paginatorLabel: String?
-    var paginatorTextStyle: SkTextStyle?
-    var paginatorIconColor: Color?
-    var paginatorDisabledIconColor: Color
-    var firstPageLabel: String?
-    var previousPageLabel: String?
-    var nextPageLabel: String?
-    var lastPageLabel: String?
-    var firstPageIcon: SkIconRef
-    var previousPageIcon: SkIconRef
-    var nextPageIcon: SkIconRef
-    var lastPageIcon: SkIconRef
-    var pagerColor: Color
-    var pagerActionColor: Color
-    var radius: SkCorners
-    var hideDefaultDividers: Bool
-    var horizontalDivider: SkTableLine?
-    var verticalDivider: SkTableLine?
-    var checkbox: SkTableCheckbox
-    var rows: [[() -> AnyView]]
-    var onSort: ((Data) -> Void)? = nil
-    var onPageChange: ((Data) -> Void)? = nil
-    var onSelect: ((Data) -> Void)? = nil
-
-    @State var page = 0
-
-    @State var selected: [Int] = []
-
-    /// Selects the row `row` or clears it, raising `select` with the rows selected.
-    func toggle(_ row: Int) {
-        if let at = selected.firstIndex(of: row) {
-            selected.remove(at: at)
-        } else {
-            selected.append(row)
-        }
-        onSelect?(skPayload(DataTableSelectEvent(rows: selected.map { Int64($0) })))
-    }
-
-    @State var viewport: CGFloat = 0
-
-    @Environment(\.locale) var locale
-
-    @State var naturals: [Int: CGFloat] = [:]
-
-    /// The rows of the page shown, the last one when the rows shrink below the page turned to as
-    /// on the web, and the number of pages.
-    func pageOf(_ rows: [[() -> AnyView]]) -> (shown: ArraySlice<[() -> AnyView]>, pages: Int) {
-        let perPage = max(Int(rowsPerPage.rounded()), 1)
-        guard paginated else {
-            return (rows[...], 1)
-        }
-        let pages = max(1, (rows.count + perPage - 1) / perPage)
-        let start = min(min(page, pages - 1) * perPage, rows.count)
-        return (rows[start..<min(start + perPage, rows.count)], pages)
-    }
-
-    /// Turns to the page `next`, raising `pageChange` with the index of its first row.
-    func turn(_ next: Int, pages: Int) {
-        page = min(max(next, 0), pages - 1)
-        onPageChange?(
-            skPayload(
-                DataTablePageChangeEvent(
-                    rowIndex: Int64(page * max(Int(rowsPerPage.rounded()), 1))
-                )
-            )
-        )
-    }
-
-    /// The width of a column whose widest cell and its padding is `content`, as a CSS table lays
-    /// it out: the extra width of the table shared in proportion to the columns, the selection column
-    /// among them; nil until every column has measured its cells.
-    func columnWidth(content: CGFloat) -> CGFloat? {
-        guard !columns.isEmpty, columns.indices.allSatisfy({ naturals[$0] != nil }) else {
-            return nil
-        }
-        let boxes: CGFloat = selectable ? checkboxSize + columnSpacing : 0
-        let sum = columns.indices.map { (naturals[$0] ?? 0) + columnSpacing }.reduce(boxes, +)
-        let room = max(minWidth ?? 0, viewport)
-        return sum < room ? content * room / sum : content
-    }
-
-    /// The width of the column `index`: its widest cell and its padding, its share of the extra.
-    func columnWidth(_ index: Int) -> CGFloat? {
-        columnWidth(content: (naturals[index] ?? 0) + columnSpacing)
-    }
-
-    /// A cell of the selection column at its share of the width, its content half the column
-    /// spacing in from the leading edge.
-    func selectionCell<Cell: View>(@ViewBuilder content: () -> Cell) -> some View {
-        let natural = checkboxSize + columnSpacing
-        return content()
-            .padding(.leading, columnSpacing / 2)
-            .frame(width: columnWidth(content: natural) ?? natural, alignment: .leading)
-    }
-
-    /// A page button of the pager named `name`, 40 a side, its `icon` in the middle at 24 in
-    /// `color`; a button VoiceOver and UI tests press. A disabled one takes no tap and draws its
-    /// glyph in the disabled color of the pager.
-    func pageButton(
-        _ name: String,
-        icon: SkIconRef,
-        enabled: Bool,
-        color: Color,
-        _ action: @escaping () -> Void
-    ) -> some View {
-        SwiftUI.Button(action: action) {
-            SkIcon(SkIconStyle(icon: icon), tint: enabled ? color : paginatorDisabledIconColor)
-                .frame(width: 40, height: 40)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .accessibilityLabel(name)
-    }
-
-    /// The cell of the column `index` at its own width, which it reports, aligned as its column
-    /// says in the column's width.
-    func cell<Cell: View>(_ index: Int, @ViewBuilder content: () -> Cell) -> some View {
-        let numeric = columns.indices.contains(index) && columns[index].numeric
-        let width = columnWidth(index).map { max($0 - columnSpacing, 0) }
-        return content()
-            .fixedSize(horizontal: true, vertical: false)
-            .onGeometryChange(for: CGFloat.self) { proxy in
-                proxy.size.width
-            } action: { natural in
-                naturals[index] = max(naturals[index] ?? 0, natural)
-            }
-            .frame(width: width, alignment: numeric ? .trailing : .leading)
-            .frame(
-                maxWidth: width == nil ? .infinity : nil,
-                alignment: numeric ? .trailing : .leading
-            )
-            .padding(.horizontal, columnSpacing / 2)
-    }
+fun DataTable(
+    columns: List<SkTableColumn>,
+    paginated: Boolean,
+    rowsPerPage: Float,
+    hidePaginator: Boolean,
+    showFirstLastButtons: Boolean,
+    selectable: Boolean,
+    sortColumnIndex: Float?,
+    sortAscending: Boolean,
+    headerRowHeight: Float,
+    dataRowHeight: Float,
+    columnSpacing: Float,
+    minWidth: Float?,
+    headerRowColor: Color?,
+    rowColor: Color?,
+    alternateRowColor: Color?,
+    sortIconColor: Color,
+    sortIconSize: Float,
+    checkboxSize: Float,
+    paginatorLabel: String?,
+    paginatorTextStyle: SkTextStyle?,
+    paginatorIconColor: Color?,
+    paginatorDisabledIconColor: Color,
+    firstPageLabel: String?,
+    previousPageLabel: String?,
+    nextPageLabel: String?,
+    lastPageLabel: String?,
+    firstPageIcon: SkIconRef,
+    previousPageIcon: SkIconRef,
+    nextPageIcon: SkIconRef,
+    lastPageIcon: SkIconRef,
+    pagerColor: Color,
+    pagerActionColor: Color,
+    radius: SkCorners,
+    hideDefaultDividers: Boolean,
+    horizontalDivider: SkTableLine?,
+    verticalDivider: SkTableLine?,
+    checkbox: SkTableCheckbox,
+    rows: List<List<@Composable () -> Unit>>,
+    onSort: ((JsonElement) -> Unit)? = null,
+    onPageChange: ((JsonElement) -> Unit)? = null,
+    onSelect: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import android.icu.text.NumberFormat; import android.icu.util.ULocale; import androidx.compose.foundation.Canvas; import androidx.compose.foundation.background; import androidx.compose.foundation.clickable; import androidx.compose.foundation.horizontalScroll; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.Spacer; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.rememberScrollState; import androidx.compose.foundation.text.BasicText; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateListOf; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.draw.clip; import androidx.compose.ui.draw.drawBehind; import androidx.compose.ui.draw.rotate; import androidx.compose.ui.geometry.CornerRadius; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.geometry.Size; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.Path; import androidx.compose.ui.graphics.drawscope.Stroke; import androidx.compose.ui.layout.Layout; import androidx.compose.ui.layout.layout; import androidx.compose.ui.platform.LocalConfiguration; import androidx.compose.ui.semantics.Role; import androidx.compose.ui.semantics.contentDescription; import androidx.compose.ui.semantics.semantics; import androidx.compose.ui.text.TextStyle; import androidx.compose.ui.unit.Constraints; import androidx.compose.ui.unit.dp; import androidx.compose.ui.unit.sp; import com.github.primegraph.core.runtime.*; import java.util.Locale; import kotlin.math.roundToInt; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Icons, Typography
 
 #### Rules the validators hold it to
@@ -2259,17 +1796,18 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.Divider (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Divider: View {
-    var thickness: CGFloat
-    var lineStyle: String
-    var color: Color
-    var indent: CGFloat
-    var endIndent: CGFloat
-    var dashes: [CGFloat]
+fun Divider(
+    thickness: Float,
+    lineStyle: String,
+    color: Color,
+    indent: Float,
+    endIndent: Float,
+    dashes: List<Float>,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.Canvas; import androidx.compose.foundation.layout.fillMaxHeight; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.width; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.PathEffect; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2298,17 +1836,18 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.VerticalDivider (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct VerticalDivider: View {
-    var thickness: CGFloat
-    var lineStyle: String
-    var color: Color
-    var indent: CGFloat
-    var endIndent: CGFloat
-    var dashes: [CGFloat]
+fun VerticalDivider(
+    thickness: Float,
+    lineStyle: String,
+    color: Color,
+    indent: Float,
+    endIndent: Float,
+    dashes: List<Float>,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.Canvas; import androidx.compose.foundation.layout.fillMaxHeight; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.width; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.PathEffect; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2332,11 +1871,14 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.Spacer (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Spacer: View {
+fun Spacer() {
+    ComposeSpacer(Modifier)
+}
+
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Spacer as ComposeSpacer; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2366,42 +1908,18 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.SafeArea (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct SafeArea<Content: View>: View {
-    var top: Bool
-    var bottom: Bool
-    var left: Bool
-    var right: Bool
-    var minimum: SkInsets
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
-
-    @Environment(\.skSafeAreaInsets) var safeInsets
-
-    /// The padding of each side: the inset still to pad on a side it avoids, at least `minimum`.
-    var padding: EdgeInsets {
-        let least = minimum.edges
-        return EdgeInsets(
-            top: max(top ? safeInsets.top : 0, least.top),
-            leading: max(left ? safeInsets.leading : 0, least.leading),
-            bottom: max(bottom ? safeInsets.bottom : 0, least.bottom),
-            trailing: max(right ? safeInsets.trailing : 0, least.trailing)
-        )
-    }
-
-    /// The insets left for the child to pad: none on the sides this box avoids.
-    var kept: EdgeInsets {
-        EdgeInsets(
-            top: top ? 0 : safeInsets.top,
-            leading: left ? 0 : safeInsets.leading,
-            bottom: bottom ? 0 : safeInsets.bottom,
-            trailing: right ? 0 : safeInsets.trailing
-        )
-    }
+fun SafeArea(
+    top: Boolean,
+    bottom: Boolean,
+    left: Boolean,
+    right: Boolean,
+    minimum: SkInsets,
+    content: @Composable BoxScope.() -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.foundation.layout.WindowInsets; import androidx.compose.foundation.layout.WindowInsetsSides; import androidx.compose.foundation.layout.only; import androidx.compose.foundation.layout.safeDrawing; import androidx.compose.foundation.layout.union; import androidx.compose.foundation.layout.windowInsetsPadding; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2433,13 +1951,14 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.AspectRatio (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct AspectRatio<Content: View>: View {
-    var ratio: CGFloat
-    @ViewBuilder var content: () -> Content
+fun AspectRatio(
+    ratio: Float,
+    content: @Composable BoxScope.() -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.foundation.layout.aspectRatio; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clipToBounds; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 
 #### Rules the validators hold it to
 - Refused with "A custom aspect ratio takes a ratio above 0": An aspect ratio is a preset with no `ratio`, or `"custom"` with a `ratio` above 0.
@@ -2480,112 +1999,19 @@ Event interactionEnd on web, ios, android: {"type":"object","required":["scale"]
 
 #### What it compiles into
 ##### element.InteractiveViewer (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct InteractiveViewer<Content: View>: View {
-    var minScale: CGFloat
-    var maxScale: CGFloat
-    var panEnabled: Bool
-    var scaleEnabled: Bool
-    var clip: Bool
-    var onInteractionEnd: ((Data) -> Void)? = nil
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
-
-    @State var zoom: CGFloat = 1
-
-    @State var offset = CGSize.zero
-
-    @State var size = CGSize.zero
-
-    @State var pinchScale: CGFloat? = nil
-
-    @State var pinchOffset = CGSize.zero
-
-    @State var panOffset: CGSize? = nil
-
-    /// The lowest scale of the child.
-    var low: CGFloat {
-        max(minScale, 0.01)
-    }
-
-    /// The highest scale of the child.
-    var high: CGFloat {
-        max(low, maxScale)
-    }
-
-    /// The scale the child is drawn at, held to its bounds.
-    var scale: CGFloat {
-        min(max(zoom, low), high)
-    }
-
-    /// The offset of the child zoomed by `scale` about the middle of the box, held to where no
-    /// edge of the child comes inside the box when it is larger, or leaves it when it is smaller.
-    func clamped(_ offset: CGSize, scale: CGFloat) -> CGSize {
-        let reachX = abs(scale - 1) * size.width / 2
-        let reachY = abs(scale - 1) * size.height / 2
-        return CGSize(
-            width: min(max(offset.width, -reachX), reachX),
-            height: min(max(offset.height, -reachY), reachY)
-        )
-    }
-
-    #if !os(tvOS)
-        /// Raises `interactionEnd` with the scale once neither the pinch nor the pan is on.
-        private func ended() {
-            if pinchScale == nil && panOffset == nil {
-                onInteractionEnd?(
-                    skPayload(InteractiveViewerInteractionEndEvent(scale: Double(scale)))
-                )
-            }
-        }
-
-        /// The pinch: the scale of its start times the magnification, about the point it started at.
-        private var pinch: some Gesture {
-            MagnifyGesture()
-                .onChanged { value in
-                    let from = pinchScale ?? scale
-                    if pinchScale == nil {
-                        pinchScale = from
-                        pinchOffset = offset
-                    }
-                    let next = min(max(from * value.magnification, low), high)
-                    let focusX = value.startLocation.x - size.width / 2
-                    let focusY = value.startLocation.y - size.height / 2
-                    let moved = CGSize(
-                        width: focusX - (focusX - pinchOffset.width) * next / from,
-                        height: focusY - (focusY - pinchOffset.height) * next / from
-                    )
-                    zoom = next
-                    offset = clamped(moved, scale: next)
-                }
-                .onEnded { _ in
-                    pinchScale = nil
-                    ended()
-                }
-        }
-
-        /// The pan of the zoomed child, held inside the box.
-        private var pan: some Gesture {
-            DragGesture()
-                .onChanged { value in
-                    let from = panOffset ?? offset
-                    panOffset = from
-                    let moved = CGSize(
-                        width: from.width + value.translation.width,
-                        height: from.height + value.translation.height
-                    )
-                    offset = clamped(moved, scale: scale)
-                }
-                .onEnded { _ in
-                    panOffset = nil
-                    ended()
-                }
-        }
-    #endif
+fun InteractiveViewer(
+    minScale: Float,
+    maxScale: Float,
+    panEnabled: Boolean,
+    scaleEnabled: Boolean,
+    clip: Boolean,
+    onInteractionEnd: ((JsonElement) -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.gestures.awaitEachGesture; import androidx.compose.foundation.gestures.awaitFirstDown; import androidx.compose.foundation.gestures.calculateCentroid; import androidx.compose.foundation.gestures.calculateCentroidSize; import androidx.compose.foundation.gestures.calculatePan; import androidx.compose.foundation.gestures.calculateZoom; import androidx.compose.foundation.layout.Box; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableFloatStateOf; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.setValue; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clipToBounds; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.graphicsLayer; import androidx.compose.ui.input.pointer.pointerInput; import androidx.compose.ui.unit.IntSize; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlin.math.abs; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2623,16 +2049,15 @@ Slots: header, content. Binds a value: false.
 
 #### What it compiles into
 ##### element.StickyHeader (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct StickyHeader: View {
-    var overlapHeaders: Bool
-    var header: (() -> AnyView)? = nil
-    var content: (() -> AnyView)? = nil
-
-    @Environment(\.skForced) var forced
+fun StickyHeader(
+    overlapHeaders: Boolean,
+    header: (@Composable () -> Unit)? = null,
+        content: (@Composable () -> Unit)? = null,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2741,20 +2166,31 @@ Slots: leading, center, trailing, body, footer. Binds a value: false.
 
 #### What it compiles into
 ##### element.Scaffold (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Scaffold: View {
-    var safeArea: Bool
-    var contentMaxWidth: CGFloat?
-    var headerHeight: CGFloat
-    var headerScrolledOffset: CGFloat
-    var headerOverlay: Bool
-    var headerPadding: SkInsets
-    var headerSpacing: CGFloat
-    var headerDecoration: SkDecoration?
-    var headerScrolledDecoration: SkDecoration?
+fun Scaffold(
+    safeArea: Boolean,
+    contentMaxWidth: Float?,
+    headerHeight: Float,
+    headerScrolledOffset: Float,
+    headerOverlay: Boolean,
+    headerPadding: SkInsets,
+    headerSpacing: Float,
+    headerDecoration: SkDecoration?,
+    headerScrolledDecoration: SkDecoration?,
+    bodyAlignment: String,
+    bodyScrollable: Boolean,
+    bodyPadding: SkInsets,
+    footerPadding: SkInsets,
+    footerDecoration: SkDecoration?,
+    leading: (@Composable () -> Unit)? = null,
+        center: (@Composable () -> Unit)? = null,
+        trailing: (@Composable () -> Unit)? = null,
+        body: (@Composable () -> Unit)? = null,
+        footer: (@Composable () -> Unit)? = null,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.WindowInsets; import androidx.compose.foundation.layout.fillMaxHeight; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.safeDrawing; import androidx.compose.foundation.layout.widthIn; import androidx.compose.foundation.layout.windowInsetsPadding; import androidx.compose.foundation.rememberScrollState; import androidx.compose.foundation.verticalScroll; import androidx.compose.runtime.Composable; import androidx.compose.runtime.derivedStateOf; import androidx.compose.runtime.getValue; import androidx.compose.runtime.remember; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -2810,14 +2246,13 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.ConditionalBuilder (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct ConditionalBuilder<Content: View>: View {
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
+fun ConditionalBuilder(
+    content: @Composable BoxScope.() -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 
 #### Rules the validators hold it to
 - Refused with "The branch without a condition is the else branch and must be last": Every branch but the last has a `condition`; `previewBranch` is a zero-based index of an existing branch.
@@ -2898,29 +2333,28 @@ Event longPress on web, ios, android
 
 #### What it compiles into
 ##### element.Text (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Text: View {
-    var text: Any?
-    var style: SkTextStyle
-    var paragraphSpacing: CGFloat
-    var maxLines: CGFloat?
-    var overflow: String
-    var softWrap: Bool
-    var autoSize: Bool
-    var minFontSize: CGFloat?
-    var maxCharacters: CGFloat?
-    var selectable: Bool
-    var numberFormat: SkNumberFormat?
-    var dateFormat: String?
-    var gradient: SkPaint?
-    var verticalAlign: String
-    var animationDuration: Int?
-    var animationCurve: String
-
-    @Environment(\.skForced) var forced
+fun Text(
+    text: Any?,
+    style: SkTextStyle,
+    paragraphSpacing: Float,
+    maxLines: Float?,
+    overflow: String,
+    softWrap: Boolean,
+    autoSize: Boolean,
+    minFontSize: Float?,
+    maxCharacters: Float?,
+    selectable: Boolean,
+    numberFormat: SkNumberFormat?,
+    dateFormat: String?,
+    gradient: SkPaint?,
+    verticalAlign: String,
+    animationDuration: Int?,
+    animationCurve: String,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.animation.animateColorAsState; import androidx.compose.animation.core.animateFloatAsState; import androidx.compose.animation.core.tween; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.IntrinsicSize; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.text.BasicText; import androidx.compose.foundation.text.TextAutoSize; import androidx.compose.foundation.text.selection.SelectionContainer; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.remember; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.drawWithContent; import androidx.compose.ui.graphics.BlendMode; import androidx.compose.ui.graphics.Brush; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.CompositingStrategy; import androidx.compose.ui.graphics.graphicsLayer; import androidx.compose.ui.layout.layout; import androidx.compose.ui.text.style.TextOverflow; import androidx.compose.ui.unit.dp; import androidx.compose.ui.unit.sp; import kotlin.math.max; import kotlin.math.roundToInt
 Runtime helpers: Typography, Formats, Easing
 
 #### Example (technical capability)
@@ -2971,86 +2405,22 @@ Event longPress on web, ios, android
 
 #### What it compiles into
 ##### element.RichText (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct RichText: View {
-    var spans: [SkRichSpan]
-    var paragraphs: [SkRichParagraph]
-    var bulletText: String
-    var orderedMarkerText: String
-    var baseStyle: SkTextStyle
-    var textAlign: String
-    var maxLines: CGFloat?
-    var overflow: String
-    var selectable: Bool
-    var verticalAlign: String
-
-    @Environment(\.skForced) var forced
-
-    /// The style of the box holding the spans: the first span's, as the web's box of the spans takes
-    /// its font and line height; the base style when there is no span.
-    private var boxStyle: SkTextStyle {
-        spans.first?.style ?? baseStyle
-    }
-
-    /// The style of the box lined up by the text alignment of the element.
-    private var aligned: SkTextStyle {
-        var style = boxStyle
-        style.textAlign = textAlign
-        return style
-    }
-
-    /// The height of a line of the spans: the tallest line height of the spans and the box style,
-    /// as the CSS line box of the box style holds the inline boxes of the spans.
-    private var lineHeight: CGFloat {
-        ([boxStyle] + spans.map(\.style)).map { $0.lineHeight * $0.fontSize }.max() ?? 0
-    }
-
-    /// The paragraphs as list items: the marker right-aligned before the text, at their level, both
-    /// in the line boxes of the rich text.
-    @ViewBuilder
-    private func listItems() -> some View {
-        let paragraphs = skParagraphs(spans)
-        let markers = skMarkers(
-            self.paragraphs,
-            count: paragraphs.count,
-            texts: (bullet: bulletText, ordered: orderedMarkerText)
-        )
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(paragraphs.indices, id: \.self) { index in
-                let marker = markers[index]
-                HStack(alignment: .firstTextBaseline, spacing: 0) {
-                    if let text = marker.text {
-                        SkLineBox(
-                            lineHeight: lineHeight,
-                            fonts: [aligned.font],
-                            alignment: .trailing
-                        ) { spacing in
-                            SwiftUI.Text(text).font(aligned.font).lineSpacing(spacing)
-                        }
-                        .frame(width: skListIndent - 4, alignment: .trailing)
-                        Color.clear.frame(width: 4, height: 0)
-                    }
-                    let runs = paragraphs[index]
-                    SkLineBox(
-                        lineHeight: lineHeight,
-                        fonts: [aligned.font] + runs.map(\.span.style.font),
-                        alignment: aligned.alignment
-                    ) { spacing in
-                        SwiftUI.Text(
-                            runs.allSatisfy { $0.text.isEmpty } ? AttributedString("\u{200B}") : skAttributedRuns(runs)
-                        )
-                            .font(aligned.font)
-                            .multilineTextAlignment(aligned.alignment)
-                            .lineSpacing(spacing)
-                    }
-                }
-                .padding(.leading, CGFloat(marker.level) * skListIndent)
-            }
-        }
-    }
+fun RichText(
+    spans: List<SkRichSpan>,
+    paragraphs: List<SkRichParagraph>,
+    bulletText: String,
+    orderedMarkerText: String,
+    baseStyle: SkTextStyle,
+    textAlign: String,
+    maxLines: Float?,
+    overflow: String,
+    selectable: Boolean,
+    verticalAlign: String,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.IntrinsicSize; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.Spacer; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.text.BasicText; import androidx.compose.foundation.text.selection.SelectionContainer; import androidx.compose.runtime.Composable; import androidx.compose.runtime.remember; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.drawWithContent; import androidx.compose.ui.graphics.BlendMode; import androidx.compose.ui.graphics.Brush; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.CompositingStrategy; import androidx.compose.ui.graphics.graphicsLayer; import androidx.compose.ui.layout.layout; import androidx.compose.ui.text.AnnotatedString; import androidx.compose.ui.text.LinkAnnotation; import androidx.compose.ui.text.TextStyle; import androidx.compose.ui.text.buildAnnotatedString; import androidx.compose.ui.text.style.TextAlign; import androidx.compose.ui.text.style.TextOverflow; import androidx.compose.ui.text.withLink; import androidx.compose.ui.text.withStyle; import androidx.compose.ui.unit.dp; import androidx.compose.ui.unit.sp; import kotlin.math.max; import kotlin.math.roundToInt
 Runtime helpers: Typography, Formats
 
 #### Example (technical capability)
@@ -3111,21 +2481,22 @@ Event disappear on web, ios, android
 
 #### What it compiles into
 ##### element.Image (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Image: View {
-    var source: SkImage?
-    var errorSource: SkImage?
-    var fit: String
-    var alignment: SkAlignment
-    var fadeInDuration: CGFloat
-    var cached: Bool
-    var radius: SkCorners
-    var aspectRatio: CGFloat?
-    var onLoad: (() -> Void)? = nil
-    var onError: ((Data) -> Void)? = nil
+fun Image(
+    source: SkImage?,
+    errorSource: SkImage?,
+    fit: String,
+    alignment: Alignment,
+    fadeInDuration: Float,
+    cached: Boolean,
+    radius: SkCorners,
+    aspectRatio: Float?,
+    onLoad: (() -> Unit)? = null,
+    onError: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.animation.core.animateFloatAsState; import androidx.compose.animation.core.tween; import androidx.compose.foundation.Image; import androidx.compose.foundation.layout.Box; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.Shape; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Media
 
 #### Rules the validators hold it to
@@ -3173,19 +2544,20 @@ Event error on web, ios, android: {"type":"object","properties":{"message":{"typ
 
 #### What it compiles into
 ##### element.CircleImage (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct CircleImage: View {
-    var source: SkImage?
-    var errorSource: SkImage?
-    var fit: String
-    var alignment: SkAlignment
-    var fadeInDuration: CGFloat
-    var cached: Bool
-    var onLoad: (() -> Void)? = nil
-    var onError: ((Data) -> Void)? = nil
+fun CircleImage(
+    source: SkImage?,
+    errorSource: SkImage?,
+    fit: String,
+    alignment: Alignment,
+    fadeInDuration: Float,
+    cached: Boolean,
+    onLoad: (() -> Unit)? = null,
+    onError: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.animation.core.animateFloatAsState; import androidx.compose.animation.core.tween; import androidx.compose.foundation.Image; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.aspectRatio; import androidx.compose.foundation.shape.CircleShape; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.Shape; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Media
 
 #### Example (technical capability)
@@ -3229,13 +2601,14 @@ Event longPress on web, ios, android
 
 #### What it compiles into
 ##### element.Icon (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Icon: View {
-    var icon: SkIconStyle?
-    var iconColor: Color
+fun Icon(
+    icon: SkIconStyle?,
+    iconColor: Color,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 Runtime helpers: Icons
 
 #### Example (technical capability)
@@ -3328,14 +2701,13 @@ Event disappear on web, ios, android
 
 #### What it compiles into
 ##### element.Vector (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Vector: View {
-    var look: SkVectorLook
-
-    @Environment(\.skForced) var forced
+fun Vector(
+    look: SkVectorLook,
+) {
 ```
-Imports: import PrimeGraphCore; import Runtime; import SwiftUI
+Imports: import android.graphics.BlurMaskFilter; import androidx.compose.foundation.Canvas; import androidx.compose.foundation.layout.size; import androidx.compose.runtime.Composable; import androidx.compose.runtime.remember; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.BlurredEdgeTreatment; import androidx.compose.ui.draw.blur; import androidx.compose.ui.graphics.ClipOp; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.Matrix; import androidx.compose.ui.graphics.Path; import androidx.compose.ui.graphics.PathEffect; import androidx.compose.ui.graphics.PathFillType; import androidx.compose.ui.graphics.StrokeCap; import androidx.compose.ui.graphics.StrokeJoin; import androidx.compose.ui.graphics.asAndroidPath; import androidx.compose.ui.graphics.drawscope.DrawScope; import androidx.compose.ui.graphics.drawscope.Stroke; import androidx.compose.ui.graphics.drawscope.clipPath; import androidx.compose.ui.graphics.drawscope.drawIntoCanvas; import androidx.compose.ui.graphics.nativeCanvas; import androidx.compose.ui.graphics.toArgb; import androidx.compose.ui.graphics.vector.PathParser; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -3448,24 +2820,23 @@ Event longPress on web, ios, android
 
 #### What it compiles into
 ##### element.IconButton (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct IconButton: View {
-    var icon: SkIconStyle?
-    var buttonSize: CGFloat
-    var disabled: Bool
-    var disabledStyle: SkStateLook?
-    var hoverStyle: SkStateLook?
-    var loading: Bool
-    var loadingIndicatorSize: CGFloat
-    var loadingIndicatorThickness: CGFloat
-    var tooltip: String?
-    var iconColor: Color
-    var shadowColor: Color?
-
-    @State var hovered = false
+fun IconButton(
+    icon: SkIconStyle?,
+    buttonSize: Float,
+    disabled: Boolean,
+    disabledStyle: SkStateLook?,
+    hoverStyle: SkStateLook?,
+    loading: Boolean,
+    loadingIndicatorSize: Float,
+    loadingIndicatorThickness: Float,
+    tooltip: String?,
+    iconColor: Color,
+    shadowColor: Color?,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.shape.CircleShape; import androidx.compose.runtime.Composable; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.semantics.contentDescription; import androidx.compose.ui.semantics.semantics; import androidx.compose.ui.unit.dp
 Runtime helpers: Icons, Controls, Progress
 
 #### Example (technical capability)
@@ -3500,16 +2871,17 @@ Event toggle on web, ios, android: {"type":"object","required":["value"],"proper
 
 #### What it compiles into
 ##### element.ToggleIcon (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct ToggleIcon: View {
-    var value: Bool
-    var onIcon: SkIconStyle?
-    var offIcon: SkIconStyle?
-    var iconColor: Color
-    var onToggle: ((Data) -> Void)? = nil
+fun ToggleIcon(
+    value: Boolean,
+    onIcon: SkIconStyle?,
+    offIcon: SkIconStyle?,
+    iconColor: Color,
+    onToggle: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Box; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.semantics.Role; import androidx.compose.ui.semantics.selected; import androidx.compose.ui.semantics.semantics; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Icons
 
 #### Example (technical capability)
@@ -3623,59 +2995,31 @@ Event longPress on web, ios, android
 
 #### What it compiles into
 ##### element.Button (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Button: View {
-    var text: Any?
-    var textStyle: SkTextStyle
-    var ownLabelColor: Bool
-    var icon: SkIconStyle?
-    var iconPosition: String
-    var iconSpacing: CGFloat
-    var variant: String
-    var decorated: Bool
-    var outline: SkCorners?
-    var padding: SkInsets
-    var elevation: CGFloat
-    var shadowColor: Color?
-    var disabled: Bool
-    var disabledStyle: SkStateLook?
-    var hoverStyle: SkStateLook?
-    var loading: Bool
-    var loadingIndicatorSize: CGFloat
-    var loadingIndicatorThickness: CGFloat
-    var colors: SkButtonColors
-
-    @State var hovered = false
-
-    @Environment(\.skForced) var forced
-
-    /// The icon of the button in the color of the state, of the label, or of the theme.
-    @ViewBuilder
-    private func glyph(_ look: SkStateLook?, labelColor: Color?) -> some View {
-        if let icon {
-            SkIcon(icon, tint: look?.iconColor ?? labelColor ?? colors.icon)
-        }
-    }
-
-    /// The style of the label: the color of the state or of the variant, centred.
-    private func labelStyle(_ labelColor: Color?) -> SkTextStyle {
-        var style = textStyle
-        style.color = labelColor ?? textStyle.color
-        style.textAlign = "center"
-        return style
-    }
-
-    /// The label of the button, wrapping over as many lines as it needs, as the editor's button
-    /// grows with it.
-    @ViewBuilder
-    private func label(_ labelColor: Color?) -> some View {
-        if let text {
-            SkText(skPlainText(text), style: labelStyle(labelColor))
-        }
-    }
+fun Button(
+    text: Any?,
+    textStyle: SkTextStyle,
+    ownLabelColor: Boolean,
+    icon: SkIconStyle?,
+    iconPosition: String,
+    iconSpacing: Float,
+    variant: String,
+    decorated: Boolean,
+    outline: SkCorners?,
+    padding: SkInsets,
+    elevation: Float,
+    shadowColor: Color?,
+    disabled: Boolean,
+    disabledStyle: SkStateLook?,
+    hoverStyle: SkStateLook?,
+    loading: Boolean,
+    loadingIndicatorSize: Float,
+    loadingIndicatorThickness: Float,
+    colors: SkButtonColors,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.border; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.defaultMinSize; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.shape.RoundedCornerShape; import androidx.compose.runtime.Composable; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 Runtime helpers: Icons, Typography, Controls, Formats, Progress
 
 #### Example (technical capability)
@@ -3759,62 +3103,25 @@ Slots: child, badge. Binds a value: false.
 
 #### What it compiles into
 ##### element.Badge (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Badge: View {
-    var text: Any?
-    var textStyle: SkTextStyle
-    var textColor: Color?
-    var contrastColor: Color
-    var show: Bool
-    var decoration: SkDecoration
-    var elevation: CGFloat
-    var shadowColor: Color?
-    var position: String
-    var padding: SkInsets
-    var animate: Bool
-    var child: (() -> AnyView)? = nil
-    var badge: (() -> AnyView)? = nil
-
-    @Environment(\.skForced) var forced
-
-    /// The badge: the slot, else the text, else a dot, on its decoration and elevation.
-    @ViewBuilder
-    private func mark() -> some View {
-        Group {
-            if let badge {
-                badge()
-            } else if let text {
-                SkText(
-                    skPlainText(text),
-                    style: textStyle,
-                    color: textColor ?? contrastColor,
-                    maxLines: 1
-                )
-                    .contentTransition(animate ? .numericText() : .identity)
-                    .animation(animate ? .default : nil, value: skPlainText(text))
-            }
-        }
-        .skApply(badge == nil && text == nil ? nil : padding) { view, padding in
-            view
-                .padding(padding.edges)
-                .padding(.horizontal, 4)
-                .frame(minWidth: skBadgeLabelHeight, minHeight: skBadgeLabelHeight)
-        }
-        .skApply(badge == nil && text == nil ? skBadgeDotSize : nil) { view, size in
-            view.frame(width: size, height: size)
-        }
-        .skDecoration(decoration)
-        .background {
-            SkDropShadows(
-                shadows: skElevation(elevation, shadowColor),
-                outline: decoration.outline
-            )
-        }
-        .fixedSize()
-    }
+fun Badge(
+    text: Any?,
+    textStyle: SkTextStyle,
+    textColor: Color?,
+    contrastColor: Color,
+    show: Boolean,
+    decoration: SkDecoration,
+    elevation: Float,
+    shadowColor: Color?,
+    position: String,
+    padding: SkInsets,
+    animate: Boolean,
+    child: (@Composable () -> Unit)? = null,
+        badge: (@Composable () -> Unit)? = null,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.animation.AnimatedContent; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.defaultMinSize; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.runtime.Composable; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.layout.Layout; import androidx.compose.ui.unit.Constraints; import androidx.compose.ui.unit.dp; import kotlin.math.roundToInt
 Runtime helpers: Typography, Formats
 
 #### Example (technical capability)
@@ -3859,17 +3166,18 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.Barcode (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Barcode: View {
-    var kind: String
-    var value: Any?
-    var foregroundColor: Color
-    var backgroundColor: Color
-    var showText: Bool
-    var textStyle: SkTextStyle
+fun Barcode(
+    kind: String,
+    value: Any?,
+    foregroundColor: Color,
+    backgroundColor: Color,
+    showText: Boolean,
+    textStyle: SkTextStyle,
+) {
 ```
-Imports: import CoreImage; import CoreImage.CIFilterBuiltins; import Foundation; import SwiftUI
+Imports: package com.google.zxing:core; import android.graphics.Bitmap; import androidx.compose.foundation.Image; import androidx.compose.foundation.background; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.remember; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.FilterQuality; import androidx.compose.ui.graphics.ImageBitmap; import androidx.compose.ui.graphics.asImageBitmap; import androidx.compose.ui.graphics.toArgb; import androidx.compose.ui.layout.ContentScale; import androidx.compose.ui.unit.dp; import com.google.zxing.BarcodeFormat; import com.google.zxing.EncodeHintType; import com.google.zxing.MultiFormatWriter; import com.google.zxing.WriterException; import kotlin.math.roundToInt
 Runtime helpers: Media, Typography, Formats
 
 #### Example (technical capability)
@@ -3902,20 +3210,19 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.Blur (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Blur<Content: View>: View {
-    var sigmaX: CGFloat
-    var sigmaY: CGFloat
-    var backdrop: Bool
-    var enabled: Bool
-    var clipShape: String?
-    var radius: SkCorners
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
+fun Blur(
+    sigmaX: Float,
+    sigmaY: Float,
+    backdrop: Boolean,
+    enabled: Boolean,
+    clipShape: String?,
+    radius: SkCorners,
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.shape.CircleShape; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.BlurredEdgeTreatment; import androidx.compose.ui.draw.blur; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -4049,309 +3356,58 @@ Event dateSelect on web, ios, android: {"type":"object","required":["start","end
 
 #### What it compiles into
 ##### element.Calendar (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Calendar: View {
-    var rangeSelection: Bool
-    var material: Bool
-    var initialDate: String?
-    var initialRangeStart: String?
-    var initialRangeEnd: String?
-    var minDate: String?
-    var maxDate: String?
-    var color: Color
-    var iconColor: Color
-    var weekView: Bool
-    var startOnMonday: Bool
-    var rowHeight: CGFloat
-    var dropdown: Bool
-    var monthsShown: CGFloat
-    var cellRadius: CGFloat
-    var showOutsideDays: Bool
-    var fixedWeeks: Bool
-    var showWeekNumbers: Bool
-    var showNavigation: Bool
-    var markedDates: [Any]?
-    var marker: String
-    var markerColor: Color
-    var markerCheckColor: Color
-    var rangeColor: Color?
-    var todayBorderWidth: CGFloat
-    var previousIcon: SkIconStyle
-    var nextIcon: SkIconStyle
-    var previousLabel: String?
-    var nextLabel: String?
-    var headerDecoration: SkDecoration
-    var titleStyle: SkTextStyle
-    var dayOfWeekStyle: SkTextStyle
-    var dateStyle: SkTextStyle
-    var selectedDateStyle: SkTextStyle
-    var rangeStyle: SkTextStyle
-    var todayStyle: SkTextStyle
-    var markedDateStyle: SkTextStyle
-    var inactiveDateStyle: SkTextStyle
-    var pastDateStyle: SkTextStyle?
-    var weekendStyle: SkTextStyle?
-    var weekendDayOfWeekStyle: SkTextStyle?
-    var value: String? = nil
-    var onValueChange: ((String) -> Void)? = nil
-    var rangeValue: SkDateRange? = nil
-    var onRangeChange: ((SkDateRange) -> Void)? = nil
-    var onDateSelect: ((Data) -> Void)? = nil
-
-    @Environment(\.locale) var locale
-
-    @State var picked: SkDaySelection? = nil
-
-    @State var touched = false
-
-    @State var pending = false
-
-    @State var page = 0
-
-    /// Whether a state field holds the selection.
-    private var bound: Bool {
-        onValueChange != nil || onRangeChange != nil
-    }
-
-    /// The selection shown: the pick in progress, the bound field, else the latest pick or the
-    /// initial days.
-    private var selection: SkDaySelection? {
-        if bound && !pending {
-            return skBoundSelection(range: rangeSelection, value: value, rangeValue: rangeValue)
-        }
-        if touched {
-            return picked
-        }
-        return skInitialSelection(
-            range: rangeSelection,
-            day: initialDate,
-            start: initialRangeStart,
-            end: initialRangeEnd
-        )
-    }
-
-    /// What starts the calendar over: the initial days and the selection mode.
-    private var initialKey: String {
-        [initialDate, initialRangeStart, initialRangeEnd]
-            .map { $0 ?? "" }.joined(separator: "|")
-            + (rangeSelection ? "|range" : "|single")
-    }
-
-    /// Takes a finished pick: raises `dateSelect` and writes the bound field.
-    private func commit(_ next: SkDaySelection) {
-        picked = next
-        touched = true
-        pending = false
-        onDateSelect?(
-            skPayload(CalendarDateSelectEvent(start: next.start.date, end: next.end.date))
-        )
-        if rangeSelection {
-            onRangeChange?(SkDateRange(start: next.start.iso, end: next.end.iso))
-        } else {
-            onValueChange?(next.start.iso)
-        }
-    }
-
-    /// A tap on a day: a single pick, or the start then the end of a range.
-    private func select(_ day: SkDay) {
-        let current = selection
-        if !rangeSelection {
-            commit(SkDaySelection(start: day, end: day))
-        } else if !pending || current == nil {
-            picked = SkDaySelection(start: day, end: day)
-            touched = true
-            pending = true
-        } else if let current, day < current.start {
-            commit(SkDaySelection(start: day, end: current.start))
-        } else if let current {
-            commit(SkDaySelection(start: current.start, end: day))
-        }
-    }
-
-    /// The look every day cell is drawn with.
-    private var look: SkCalendarLook {
-        SkCalendarLook(
-            selection: selection,
-            range: rangeSelection,
-            accent: color,
-            outline: material
-                ? SkOutline(circle: true, corners: SkCorners())
-                : SkCorners(topLeft: cellRadius, topRight: cellRadius, bottomRight: cellRadius, bottomLeft: cellRadius)
-                    .outline,
-            rowHeight: rowHeight,
-            min: SkDay(minDate),
-            max: SkDay(maxDate),
-            marked: Set((markedDates ?? []).compactMap { SkDay(skCalendarDayText($0)) }),
-            marker: marker,
-            markerColor: markerColor,
-            markerCheckColor: markerCheckColor,
-            rangeColor: rangeColor ?? color.opacity(0.18),
-            todayBorderWidth: todayBorderWidth,
-            dateStyle: dateStyle,
-            selectedStyle: selectedDateStyle,
-            rangeStyle: rangeStyle,
-            todayStyle: todayStyle,
-            markedStyle: markedDateStyle,
-            inactiveStyle: inactiveDateStyle,
-            pastStyle: pastDateStyle,
-            weekendStyle: weekendStyle
-        )
-    }
-
-    /// One day cell: its number in the style of its kind, its selection, today ring and marker.
-    @ViewBuilder
-    private func dayCell(_ day: SkDay, outside: Bool, look: SkCalendarLook) -> some View {
-        let disabled = look.isDisabled(day)
-        let place =
-            outside ? SkRangePlace.outside : skPlace(day, in: look.range ? look.selection : nil)
-        let selected =
-            place == .edge || (!look.range && look.selection?.start == day && !outside)
-        let today = day == SkDay.today
-        let style =
-            look.cellStyle(day, place: place, selected: selected, inactive: outside || disabled)
-        ZStack {
-            SkText(String(day.day), style: style)
-            if !outside && look.marked.contains(day) {
-                SkDayMarker(
-                    marker: look.marker,
-                    color: look.markerColor,
-                    checkColor: look.markerCheckColor
-                )
-            }
-        }
-        .frame(width: 36, height: 36)
-        .background {
-            if selected {
-                look.outline.fill(look.accent)
-            }
-        }
-        .overlay {
-            if today && !selected {
-                look.outline.strokeBorder(look.accent, lineWidth: look.todayBorderWidth)
-            }
-        }
-        .clipShape(look.outline)
-        .contentShape(look.outline)
-        .onTapGesture {
-            if !disabled {
-                select(day)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: look.rowHeight)
-        .background(place == .inside ? look.rangeColor : Color.clear)
-    }
-
-    /// The title with the chevrons that page the months (or the weeks), as the editor's month
-    /// view draws its header: at least 40 tall, 12 above and 4 below, 24 in from the leading edge and
-    /// 12 from the trailing one, the two 40 point chevron buttons 24 apart.
-    @ViewBuilder
-    private func header(_ title: String) -> some View {
-        HStack(spacing: 0) {
-            SkText(title, style: titleStyle)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if showNavigation {
-                HStack(spacing: 24) {
-                    arrow(
-                        previousIcon,
-                        name: previousLabel ?? monthName(previous: true),
-                        step: -1
-                    )
-                    arrow(nextIcon, name: nextLabel ?? monthName(previous: false), step: 1)
-                }
-            }
-        }
-        .frame(minHeight: 40)
-        .padding(.leading, 24)
-        .padding(.trailing, 12)
-        .padding(.top, 12)
-        .padding(.bottom, 4)
-    }
-
-    /// The name MUI's date pickers give a month paging button in the app language; none in the
-    /// week view, which pages weeks.
-    private func monthName(previous: Bool) -> String? {
-        if weekView {
-            return nil
-        }
-        let names =
-            skLocalePackEntry(skMonthNames, fallback: skMonthNamesDefault, locale: locale)
-        return previous ? names.0 : names.1
-    }
-
-    /// A round 40 point button of its icon, the Material chevron at 24 in the icon color unless set,
-    /// paging by `step`.
-    @ViewBuilder
-    private func arrow(_ icon: SkIconStyle, name: String?, step: Int) -> some View {
-        let button = SwiftUI.Button {
-            page += step
-        } label: {
-            SkIcon(icon, tint: iconColor)
-                .frame(width: 40, height: 40)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        if let name {
-            button.accessibilityLabel(name)
-        } else {
-            button
-        }
-    }
-
-    /// The weekday labels of a week row, the weekend ones in their own style when it is set.
-    @ViewBuilder
-    private func weekdayLabels(_ days: [Int], weekNumbers: Bool) -> some View {
-        let symbols = DateFormatter().veryShortStandaloneWeekdaySymbols ?? []
-        HStack(spacing: 0) {
-            if weekNumbers {
-                Color.clear.frame(width: skWeekNumberWidth, height: 0)
-            }
-            ForEach(days, id: \.self) { day in
-                let weekend = day == 1 || day == 7
-                SkText(
-                    day - 1 < symbols.count ? symbols[day - 1] : "",
-                    style: weekend ? weekendDayOfWeekStyle ?? dayOfWeekStyle : dayOfWeekStyle
-                )
-                .frame(maxWidth: .infinity)
-            }
-        }
-    }
-
-    /// One month as weeks of day cells, the days of the other months shown or left blank.
-    @ViewBuilder
-    private func monthGrid(_ month: SkDay, look: SkCalendarLook) -> some View {
-        let first = month.firstOfWeek(startOnMonday: startOnMonday)
-        let lead = (month.weekday - (startOnMonday ? 2 : 1) + 7) % 7
-        let weeks = fixedWeeks ? 6 : (lead + month.daysInMonth + 6) / 7
-        VStack(spacing: 0) {
-            ForEach(0 ..< weeks, id: \.self) { week in
-                let start = first.adding(days: week * 7)
-                HStack(spacing: 0) {
-                    if showWeekNumbers {
-                        SkText(
-                            String(start.weekNumber(startOnMonday: startOnMonday)),
-                            style: look.inactiveStyle
-                        )
-                            .frame(width: skWeekNumberWidth)
-                    }
-                    ForEach(0 ..< 7, id: \.self) { index in
-                        let day = start.adding(days: index)
-                        let outside = day.month != month.month || day.year != month.year
-                        if outside && !showOutsideDays {
-                            Color.clear
-                                .frame(maxWidth: .infinity)
-                                .frame(height: look.rowHeight)
-                        } else {
-                            dayCell(day, outside: outside, look: look)
-                        }
-                    }
-                }
-            }
-        }
-    }
+fun Calendar(
+    rangeSelection: Boolean,
+    material: Boolean,
+    initialDate: String?,
+    initialRangeStart: String?,
+    initialRangeEnd: String?,
+    minDate: String?,
+    maxDate: String?,
+    color: Color,
+    iconColor: Color,
+    weekView: Boolean,
+    startOnMonday: Boolean,
+    rowHeight: Float,
+    dropdown: Boolean,
+    monthsShown: Float,
+    cellRadius: Float,
+    showOutsideDays: Boolean,
+    fixedWeeks: Boolean,
+    showWeekNumbers: Boolean,
+    showNavigation: Boolean,
+    markedDates: List<Any?>?,
+    marker: String,
+    markerColor: Color,
+    markerCheckColor: Color,
+    rangeColor: Color?,
+    todayBorderWidth: Float,
+    previousIcon: SkIconStyle,
+    nextIcon: SkIconStyle,
+    previousLabel: String?,
+    nextLabel: String?,
+    headerDecoration: SkDecoration,
+    titleStyle: SkTextStyle,
+    dayOfWeekStyle: SkTextStyle,
+    dateStyle: SkTextStyle,
+    selectedDateStyle: SkTextStyle,
+    rangeStyle: SkTextStyle,
+    todayStyle: SkTextStyle,
+    markedDateStyle: SkTextStyle,
+    inactiveDateStyle: SkTextStyle,
+    pastDateStyle: SkTextStyle?,
+    weekendStyle: SkTextStyle?,
+    weekendDayOfWeekStyle: SkTextStyle?,
+    value: String? = null,
+    onValueChange: ((String) -> Unit)? = null,
+    rangeValue: SkDateRange? = null,
+    onRangeChange: ((SkDateRange) -> Unit)? = null,
+    onDateSelect: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import PrimeGraphCore; import SwiftUI
+Imports: import android.text.format.DateFormat; import androidx.compose.foundation.Canvas; import androidx.compose.foundation.background; import androidx.compose.foundation.border; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.RowScope; import androidx.compose.foundation.layout.Spacer; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.heightIn; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.shape.CircleShape; import androidx.compose.foundation.shape.RoundedCornerShape; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableIntStateOf; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.Path; import androidx.compose.ui.graphics.Shape; import androidx.compose.ui.graphics.StrokeCap; import androidx.compose.ui.graphics.StrokeJoin; import androidx.compose.ui.graphics.drawscope.Stroke; import androidx.compose.ui.platform.LocalConfiguration; import androidx.compose.ui.semantics.Role; import androidx.compose.ui.semantics.contentDescription; import androidx.compose.ui.semantics.semantics; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import java.time.DayOfWeek; import java.time.LocalDate; import java.time.OffsetDateTime; import java.time.YearMonth; import java.time.ZoneOffset; import java.time.format.DateTimeFormatter; import java.time.format.DateTimeParseException; import java.time.format.TextStyle as DateTextStyle; import java.time.temporal.ChronoUnit; import java.time.temporal.WeekFields; import java.util.Locale; import kotlin.math.roundToInt; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Fields, Icons, Typography
 
 #### Rules the validators hold it to
@@ -4530,119 +3586,31 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.Chart (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Chart: View {
-    var kind: String
-    var series: [SkChartSeries]
-    var fills: [SkPaint]
-    var showGrid: Bool
-    var plotStroke: SkChartStroke?
-    var showTooltip: Bool
-    var tooltipBackgroundColor: Color
-    var tooltipDecoration: SkDecoration?
-    var tooltipTextStyle: SkTextStyle
-    var tooltipText: String
-    var tooltipValueSeparator: String
-    var tooltipPadding: SkInsets
-    var xAxis: SkChartAxis
-    var yAxis: SkChartAxis
-    var targets: [SkChartTarget]
-    var legend: SkChartLegend?
-    var bar: SkChartBar
-    var pie: SkChartPie
-    var reveal: SkChartReveal?
-
-    @Environment(\.skForced) var forced
-
-    @State var progress: CGFloat? = nil
-
-    @State var markerAlpha: CGFloat? = nil
-
-    @State var hover: Int? = nil
-
-    @State var box = CGSize.zero
-
-    /// The values the scene and the drawing read.
-    private var values: SkChartValues {
-        SkChartValues(
-            kind: kind,
-            series: series,
-            showGrid: showGrid,
-            plotStroke: plotStroke,
-            xAxis: xAxis,
-            yAxis: yAxis,
-            targets: targets,
-            bar: bar,
-            pie: pie
-        )
-    }
-
-    /// Draws the chart in after the reveal's delay, then fades its markers in.
-    private func revealIn() async {
-        guard let reveal else {
-            progress = 1
-            markerAlpha = 1
-            return
-        }
-        progress = 0
-        markerAlpha = 0
-        try? await Task.sleep(for: .milliseconds(Int64(max(0, reveal.delay))))
-        let clock = ContinuousClock()
-        let started = clock.now
-        let duration = max(1, reveal.duration)
-        for _ in 0 ..< Int.max {
-            if Task.isCancelled {
-                return
-            }
-            let elapsed = skChartMillis(clock.now - started)
-            let t = min(1, elapsed / duration)
-            progress = reveal.linear ? t : 1 - pow(1 - t, 3)
-            markerAlpha = min(1, max(0, (elapsed - duration) / 200))
-            if elapsed >= duration + 200 {
-                return
-            }
-            try? await Task.sleep(for: .milliseconds(16))
-        }
-    }
-
-    /// The rows of the legend: a pie's sections of the first series by their x labels and section
-    /// paints, else every series by its legend and swatch.
-    private var legendEntries: [(label: String, swatch: [SkPaint])] {
-        if kind == "pie" {
-            let points = series.first?.points ?? []
-            return points.indices.map { index in
-                (
-                    label: points[index].label,
-                    swatch: pie.sectionPaints.isEmpty ? [] : pie.sectionPaints[index % pie.sectionPaints.count]
-                )
-            }
-        }
-        return series.map { entry in (label: entry.legend ?? "", swatch: entry.swatch) }
-    }
-
-    /// The legend: a row per entry, its swatch beside its name.
-    @ViewBuilder
-    private func legendBox(_ legend: SkChartLegend) -> some View {
-        let entries = legendEntries
-        VStack(alignment: .leading, spacing: 4) {
-            ForEach(entries.indices, id: \.self) { index in
-                HStack(spacing: 6) {
-                    SkFills(
-                        fills: entries[index].swatch,
-                        outline: legend.indicatorRadius.outline
-                    )
-                        .frame(width: legend.indicatorSize, height: legend.indicatorSize)
-                    SkText(entries[index].label, style: legend.textStyle)
-                }
-            }
-        }
-        .padding(legend.padding.edges)
-        .frame(width: legend.width, alignment: .leading)
-        .skDecoration(legend.decoration)
-    }
+fun Chart(
+    kind: String,
+    series: List<SkChartSeries>,
+    fills: List<SkPaint>,
+    showGrid: Boolean,
+    plotStroke: SkChartStroke?,
+    showTooltip: Boolean,
+    tooltipBackgroundColor: Color,
+    tooltipDecoration: SkDecoration?,
+    tooltipTextStyle: SkTextStyle,
+    tooltipText: String,
+    tooltipValueSeparator: String,
+    tooltipPadding: SkInsets,
+    xAxis: SkChartAxis,
+    yAxis: SkChartAxis,
+    targets: List<SkChartTarget>,
+    legend: SkChartLegend?,
+    bar: SkChartBar,
+    pie: SkChartPie,
+    reveal: SkChartReveal?,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.animation.core.Animatable; import androidx.compose.animation.core.Easing; import androidx.compose.animation.core.LinearEasing; import androidx.compose.animation.core.animateFloatAsState; import androidx.compose.animation.core.tween; import androidx.compose.foundation.Canvas; import androidx.compose.foundation.gestures.awaitEachGesture; import androidx.compose.foundation.gestures.awaitFirstDown; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxWithConstraints; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.layout.width; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.BiasAlignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clip; import androidx.compose.ui.geometry.CornerRadius; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.geometry.Rect; import androidx.compose.ui.geometry.Size; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.Paint; import androidx.compose.ui.graphics.Path; import androidx.compose.ui.graphics.PathEffect; import androidx.compose.ui.graphics.RectangleShape; import androidx.compose.ui.graphics.StrokeCap; import androidx.compose.ui.graphics.StrokeJoin; import androidx.compose.ui.graphics.drawscope.DrawScope; import androidx.compose.ui.graphics.drawscope.Stroke; import androidx.compose.ui.graphics.drawscope.clipRect; import androidx.compose.ui.graphics.drawscope.withTransform; import androidx.compose.ui.input.pointer.pointerInput; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.text.TextMeasurer; import androidx.compose.ui.text.TextStyle; import androidx.compose.ui.text.drawText; import androidx.compose.ui.text.rememberTextMeasurer; import androidx.compose.ui.unit.dp; import kotlin.math.abs; import kotlin.math.ceil; import kotlin.math.cos; import kotlin.math.floor; import kotlin.math.log10; import kotlin.math.pow; import kotlin.math.roundToInt; import kotlin.math.sin
 Runtime helpers: Typography, Formats
 
 #### Example (technical capability)
@@ -4690,95 +3658,22 @@ One of: LogicExternalTypeRef, LogicInternalTypeRef, LogicVoidTypeRef
 
 #### What it compiles into
 ##### element.Draggable (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Draggable<Content: View>: View {
-    var data: Any?
-    var dataType: String
-    var axis: String?
-    var feedbackOpacity: CGFloat
-    var childWhenDraggingOpacity: CGFloat
-    var onDragStart: ((Data) -> Void)? = nil
-    var onDragUpdate: ((Data) -> Void)? = nil
-    var onDragEnd: ((Data) -> Void)? = nil
-    var onDragCancel: (() -> Void)? = nil
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
-
-    @State var dragging = false
-
-    @State var start = CGPoint.zero
-
-    @State var travel = CGSize.zero
-
-    /// The travel of a drag along the axis the element is dragged on.
-    private func along(_ translation: CGSize) -> CGSize {
-        switch axis {
-        case "horizontal":
-            CGSize(width: translation.width, height: 0)
-        case "vertical":
-            CGSize(width: 0, height: translation.height)
-        default:
-            translation
-        }
-    }
-
-    /// Where the dragged copy is, in the window.
-    private var point: CGPoint {
-        CGPoint(x: start.x + travel.width, y: start.y + travel.height)
-    }
-
-    #if !os(tvOS)
-        /// The in-app drag: it starts on the first move, follows the pointer along the axis and
-        /// ends on a target of its data type or nowhere, which is also its cancel.
-        private var drag: some Gesture {
-            DragGesture(coordinateSpace: .global)
-                .onChanged { value in
-                    if !dragging {
-                        dragging = true
-                        start = value.startLocation
-                        SkDragging.shared.start(
-                            type: dataType,
-                            data: AnyCodable(data),
-                            position: start
-                        )
-                        onDragStart?(
-                            skPayload(
-                                DraggableDragStartEvent(x: Double(start.x), y: Double(start.y))
-                            )
-                        )
-                    }
-                    travel = along(value.translation)
-                    SkDragging.shared.active?.position = point
-                    onDragUpdate?(
-                        skPayload(
-                            DraggableDragUpdateEvent(x: Double(point.x), y: Double(point.y))
-                        )
-                    )
-                }
-                .onEnded { _ in
-                    let end = point
-                    let accepted = SkDragging.shared.end()
-                    dragging = false
-                    travel = .zero
-                    onDragEnd?(
-                        skPayload(
-                            DraggableDragEndEvent(
-                                x: Double(end.x),
-                                y: Double(end.y),
-                                accepted: accepted
-                            )
-                        )
-                    )
-                    if !accepted {
-                        onDragCancel?()
-                    }
-                }
-        }
-    #endif
+fun Draggable(
+    data: Any?,
+    dataType: String,
+    axis: String?,
+    feedbackOpacity: Float,
+    childWhenDraggingOpacity: Float,
+    onDragStart: ((JsonElement) -> Unit)? = null,
+    onDragUpdate: ((JsonElement) -> Unit)? = null,
+    onDragEnd: ((JsonElement) -> Unit)? = null,
+    onDragCancel: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import Foundation; import PrimeGraphCore; import SwiftUI
+Imports: import androidx.compose.foundation.gestures.detectDragGestures; import androidx.compose.foundation.layout.Box; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Modifier; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.graphicsLayer; import androidx.compose.ui.input.pointer.pointerInput; import androidx.compose.ui.layout.onGloballyPositioned; import androidx.compose.ui.layout.positionInWindow; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.unit.IntOffset; import androidx.compose.ui.unit.dp; import androidx.compose.ui.window.Popup; import com.github.primegraph.core.runtime.*; import kotlin.math.roundToInt; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Dragging
 
 #### Example (technical capability)
@@ -4823,31 +3718,20 @@ One of: LogicExternalTypeRef, LogicInternalTypeRef, LogicVoidTypeRef
 
 #### What it compiles into
 ##### element.DragTarget (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct DragTarget<Content: View>: View {
-    var dataType: String
-    var highlightColor: Color
-    var highlightWidth: CGFloat
-    var highlightDashes: [CGFloat]
-    var onDragEnter: ((Data) -> Void)? = nil
-    var onDragExit: ((Data) -> Void)? = nil
-    var onDrop: ((Data) -> Void)? = nil
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
-
-    @State var zone: SkDropZone? = nil
-
-    @State var bounds = CGRect.zero
-
-    @State var dragged: AnyCodable? = nil
-
-    /// Whether the drag that left the zone ended in a drop on it, which raises no dragExit.
-
-    @State var dropped = false
+fun DragTarget(
+    dataType: String,
+    highlightColor: Color,
+    highlightWidth: Float,
+    highlightDashes: List<Float>,
+    onDragEnter: ((JsonElement) -> Unit)? = null,
+    onDragExit: ((JsonElement) -> Unit)? = null,
+    onDrop: ((JsonElement) -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import Foundation; import PrimeGraphCore; import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.drawWithContent; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.geometry.Rect; import androidx.compose.ui.geometry.Size; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.PathEffect; import androidx.compose.ui.graphics.drawscope.Stroke; import androidx.compose.ui.layout.boundsInWindow; import androidx.compose.ui.layout.onGloballyPositioned; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Dragging
 
 #### Example (technical capability)
@@ -4895,24 +3779,25 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.Markdown (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Markdown: View {
-    var data: String?
-    var selectable: Bool
-    var textStyle: SkTextStyle
-    var linkColor: Color
-    var headings: [SkTextStyle]
-    var quoteBarColor: Color?
-    var quoteBarWidth: CGFloat
-    var ruleColor: Color?
-    var ruleThickness: CGFloat
-    var codeBackgroundColor: Color?
-    var codeTextStyle: SkTextStyle?
-    var bulletText: String
-    var orderedMarkerText: String
+fun Markdown(
+    data: String?,
+    selectable: Boolean,
+    textStyle: SkTextStyle,
+    linkColor: Color,
+    headings: List<SkTextStyle>,
+    quoteBarColor: Color?,
+    quoteBarWidth: Float,
+    ruleColor: Color?,
+    ruleThickness: Float,
+    codeBackgroundColor: Color?,
+    codeTextStyle: SkTextStyle?,
+    bulletText: String,
+    orderedMarkerText: String,
+) {
 ```
-Imports: package swift-markdown; import Foundation; import Markdown; import SwiftUI
+Imports: package org.commonmark:commonmark; import androidx.compose.foundation.background; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.IntrinsicSize; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.Spacer; import androidx.compose.foundation.layout.fillMaxHeight; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.text.selection.SelectionContainer; import androidx.compose.runtime.Composable; import androidx.compose.runtime.remember; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.text.AnnotatedString; import androidx.compose.ui.text.LinkAnnotation; import androidx.compose.ui.text.SpanStyle; import androidx.compose.ui.text.TextStyle; import androidx.compose.ui.text.buildAnnotatedString; import androidx.compose.ui.text.font.FontFamily; import androidx.compose.ui.text.font.FontStyle; import androidx.compose.ui.text.font.FontWeight; import androidx.compose.ui.text.style.TextAlign; import androidx.compose.ui.text.withLink; import androidx.compose.ui.text.withStyle; import androidx.compose.ui.unit.dp; import org.commonmark.node.BlockQuote; import org.commonmark.node.BulletList; import org.commonmark.node.Code; import org.commonmark.node.Emphasis; import org.commonmark.node.FencedCodeBlock; import org.commonmark.node.HardLineBreak; import org.commonmark.node.Heading; import org.commonmark.node.IndentedCodeBlock; import org.commonmark.node.Link; import org.commonmark.node.ListBlock; import org.commonmark.node.ListItem; import org.commonmark.node.Node; import org.commonmark.node.OrderedList; import org.commonmark.node.Paragraph; import org.commonmark.node.SoftLineBreak; import org.commonmark.node.StrongEmphasis; import org.commonmark.node.Text as MarkdownText; import org.commonmark.node.ThematicBreak; import org.commonmark.parser.Parser
 Runtime helpers: Typography
 
 #### Example (technical capability)
@@ -4973,73 +3858,40 @@ Event ended on web, ios, android
 
 #### What it compiles into
 ##### element.MediaDisplay (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct MediaDisplay: View {
-    var source: SkImage?
-    var poster: SkImage?
-    var fit: String
-    var alignment: SkAlignment
-    var aspectRatio: CGFloat?
-    var radius: SkCorners
-    var autoplay: Bool
-    var loop: Bool
-    var muted: Bool
-    var showControls: Bool
-    var allowFullScreen: Bool
-    var controlIconColor: Color
-    var controlIconSize: CGFloat
-    var controlBarColor: Color
-    var activeTrackColor: Color
-    var inactiveTrackColor: Color
-    var trackThickness: CGFloat
-    var letterboxColor: Color
-    var playLabel: String?
-    var pauseLabel: String?
-    var fullScreenLabel: String?
-    var exitFullScreenLabel: String?
-    var onLoad: (() -> Void)? = nil
-    var onError: ((Data) -> Void)? = nil
-    var onPlay: (() -> Void)? = nil
-    var onPause: (() -> Void)? = nil
-    var onEnded: (() -> Void)? = nil
-
-    @State var playback = SkPlayback()
-
-    @State var clock = SkPlayerClock()
-
-    /// The media events the clock raises.
-    private var events: SkPlayerEvents {
-        SkPlayerEvents(
-            onReady: onLoad,
-            onPlay: onPlay,
-            onPause: onPause,
-            onEnded: onEnded,
-            onError: { message in
-                onError?(skPayload(MediaDisplayErrorEvent(message: message)))
-            }
-        )
-    }
-
-    /// The look of the controls of the video.
-    private var look: SkVideoLook {
-        SkVideoLook(
-            iconColor: controlIconColor,
-            iconSize: controlIconSize,
-            barColor: controlBarColor,
-            activeTrackColor: activeTrackColor,
-            inactiveTrackColor: inactiveTrackColor,
-            trackThickness: trackThickness,
-            letterboxColor: letterboxColor,
-            playLabel: playLabel,
-            pauseLabel: pauseLabel,
-            fullScreenLabel: fullScreenLabel,
-            exitFullScreenLabel: exitFullScreenLabel
-        )
-    }
+fun MediaDisplay(
+    source: SkImage?,
+    poster: SkImage?,
+    fit: String,
+    alignment: Alignment,
+    aspectRatio: Float?,
+    radius: SkCorners,
+    autoplay: Boolean,
+    loop: Boolean,
+    muted: Boolean,
+    showControls: Boolean,
+    allowFullScreen: Boolean,
+    controlIconColor: Color,
+    controlIconSize: Float,
+    controlBarColor: Color,
+    activeTrackColor: Color,
+    inactiveTrackColor: Color,
+    trackThickness: Float,
+    letterboxColor: Color,
+    playLabel: String?,
+    pauseLabel: String?,
+    fullScreenLabel: String?,
+    exitFullScreenLabel: String?,
+    onLoad: (() -> Unit)? = null,
+    onError: ((JsonElement) -> Unit)? = null,
+    onPlay: (() -> Unit)? = null,
+    onPause: (() -> Unit)? = null,
+    onEnded: (() -> Unit)? = null,
+) {
 ```
-Imports: import AVFoundation; import Foundation; import SwiftUI
-Runtime helpers: Media, Typography, Overlay
+Imports: package androidx.media3:media3-exoplayer; package androidx.media3:media3-ui-compose; import androidx.compose.foundation.Image; import androidx.compose.foundation.layout.Box; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
+Runtime helpers: Media, Typography
 
 #### Rules the validators hold it to
 - Refused with "A custom aspect ratio takes a ratio above 0": An aspect ratio is a preset with no `ratio`, or `"custom"` with a `ratio` above 0.
@@ -5080,15 +3932,14 @@ Event hoverExit on web, ios, android
 
 #### What it compiles into
 ##### element.MouseRegion (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct MouseRegion<Content: View>: View {
-    var cursor: String
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
+fun MouseRegion(
+    cursor: String,
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.input.pointer.PointerIcon; import androidx.compose.ui.input.pointer.pointerHoverIcon; import androidx.compose.ui.unit.dp
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -5199,213 +4050,38 @@ Event complete on web, ios, android
 
 #### What it compiles into
 ##### element.ProgressBar (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct ProgressBar: View {
-    var shape: String
-    var value: CGFloat?
-    var indeterminate: Bool
-    var autoplay: Bool
-    var animate: Bool
-    var animationDuration: CGFloat
-    var animationCurve: String
-    var fills: [SkPaint]
-    var activeFills: [SkPaint]?
-    var trackFills: [SkPaint]
-    var thickness: CGFloat
-    var trackThickness: CGFloat?
-    var startAngle: CGFloat
-    var endRadius: CGFloat
-    var sections: [SkProgressSection]
-    var segmentGap: CGFloat
-    var contentPosition: String
-    var contentSpacing: CGFloat
-    var indicatorSize: CGFloat?
-    var thumb: SkProgressThumb?
-    var text: Any?
-    var percentLabel: Bool
-    var textStyle: SkTextStyle
-    var rows: [[() -> AnyView]]
-    var onSectionChange: ((Data) -> Void)? = nil
-    var onComplete: (() -> Void)? = nil
-
-    @Environment(\.skForced) var forced
-
-    @State var elapsed: CGFloat = 0
-
-    @State var shown: CGFloat? = nil
-
-    /// The look of the indicator from its props.
-    private var look: SkProgressLook {
-        let stroke = max(0, thickness)
-        return SkProgressLook(
-            fills: fills,
-            activeFills: activeFills,
-            trackFills: trackFills,
-            sections: sections,
-            thickness: stroke,
-            trackThickness: max(0, trackThickness ?? stroke),
-            endRadius: max(0, endRadius),
-            gap: max(0, segmentGap)
-        )
-    }
-
-    /// Runs an autoplay through the sections, frame by frame, until the last one ends.
-    private func play(total: CGFloat) async {
-        elapsed = 0
-        guard autoplay else {
-            return
-        }
-        let clock = ContinuousClock()
-        var last = clock.now
-        for _ in 0 ..< Int.max {
-            if elapsed >= total {
-                return
-            }
-            try? await Task.sleep(for: .milliseconds(16))
-            if Task.isCancelled {
-                return
-            }
-            let now = clock.now
-            elapsed = min(total, elapsed + skProgressMillis(now - last))
-            last = now
-        }
-    }
-
-    /// Eases the drawn value to `target` over the animation duration, or sets it at once.
-    private func ease(to target: CGFloat) async {
-        guard animate && !autoplay, let from = shown, from != target else {
-            shown = target
-            return
-        }
-        let clock = ContinuousClock()
-        let started = clock.now
-        for _ in 0 ..< Int.max {
-            try? await Task.sleep(for: .milliseconds(16))
-            if Task.isCancelled {
-                return
-            }
-            let t = min(1, skProgressMillis(clock.now - started) / max(1, animationDuration))
-            shown = from + (target - from) * skCurveProgress(animationCurve, t)
-            if t >= 1 {
-                return
-            }
-        }
-    }
-
-    /// A label over the middle of the indicator.
-    @ViewBuilder
-    private func centerLabel(_ label: String?) -> some View {
-        if let label {
-            SkText(label, style: textStyle)
-        }
-    }
-
-    /// A bar of the sections, the thumb on the value, the label over its middle.
-    @ViewBuilder
-    private func linear(spans: [SkProgressSpan], value: CGFloat, label: String?) -> some View {
-        let look = self.look
-        Group {
-            if indeterminate {
-                TimelineView(.animation) { timeline in
-                    let at = -0.35 +
-                        1.35 * skCubicBezier(skPhase(timeline.date, periodMs: 1200), 0.4, 0, 0.2, 1)
-                    Canvas { context, size in
-                        skDrawIndeterminateBar(context, size: size, look: look, at: at)
-                    }
-                }
-            } else {
-                Canvas { context, size in
-                    skDrawLinear(context, size: size, look: look, spans: spans, value: value)
-                }
-            }
-        }
-        .frame(width: indicatorSize, height: max(look.thickness, look.trackThickness))
-        .frame(maxWidth: indicatorSize == nil ? .infinity : nil)
-        .overlay {
-            if let thumb, !indeterminate {
-                GeometryReader { proxy in
-                    SkProgressThumbView(thumb: thumb)
-                        .position(
-                            x: skPosition(
-                                spans,
-                                length: proxy.size.width,
-                                gap: look.gap,
-                                value: value
-                            ),
-                            y: proxy.size.height / 2 + thumb.offset
-                        )
-                }
-            }
-        }
-        .overlay { centerLabel(label) }
-    }
-
-    /// A ring of the sections from the start angle, the thumb on the value, the label inside.
-    @ViewBuilder
-    private func circular(
-        spans: [SkProgressSpan],
-        value: CGFloat,
-        label: String?
-    ) -> some View {
-        let look = self.look
-        Group {
-            if indeterminate {
-                TimelineView(.animation) { timeline in
-                    let spin = skPhase(timeline.date, periodMs: 1000) * 360
-                    Canvas { context, size in
-                        let quarter = SkProgressSegment(
-                            span: SkProgressSpan(start: 0, end: 1, durationMs: 0),
-                            filled: 0.25,
-                            state: "active"
-                        )
-                        skDrawRing(
-                            context,
-                            size: size,
-                            look: look,
-                            segments: [quarter],
-                            startAngle: startAngle
-                        )
-                    }
-                    .rotationEffect(.degrees(spin))
-                }
-            } else {
-                Canvas { context, size in
-                    skDrawRing(
-                        context,
-                        size: size,
-                        look: look,
-                        segments: skSegments(spans, value),
-                        startAngle: startAngle
-                    )
-                }
-            }
-        }
-        .frame(width: indicatorSize, height: indicatorSize)
-        .frame(maxWidth: indicatorSize == nil ? .infinity : nil)
-        .frame(minWidth: skCircularSize, minHeight: skCircularSize)
-        .aspectRatio(1, contentMode: .fit)
-        .overlay {
-            if let thumb, !indeterminate {
-                GeometryReader { proxy in
-                    let diameter = min(proxy.size.width, proxy.size.height)
-                    let angle = startAngle +
-                        skPosition(spans, length: skRingDegrees, gap: look.gap, value: value)
-                    let reach =
-                        (diameter - max(look.thickness, look.trackThickness)) / 2 + thumb.offset
-                    let radians = (angle - 90) * .pi / 180
-                    SkProgressThumbView(thumb: thumb)
-                        .position(
-                            x: proxy.size.width / 2 + reach * cos(radians),
-                            y: proxy.size.height / 2 + reach * sin(radians)
-                        )
-                }
-            }
-        }
-        .overlay { centerLabel(label) }
-    }
+fun ProgressBar(
+    shape: String,
+    value: Float?,
+    indeterminate: Boolean,
+    autoplay: Boolean,
+    animate: Boolean,
+    animationDuration: Float,
+    animationCurve: String,
+    fills: List<SkPaint>,
+    activeFills: List<SkPaint>?,
+    trackFills: List<SkPaint>,
+    thickness: Float,
+    trackThickness: Float?,
+    startAngle: Float,
+    endRadius: Float,
+    sections: List<SkProgressSection>,
+    segmentGap: Float,
+    contentPosition: String,
+    contentSpacing: Float,
+    indicatorSize: Float?,
+    thumb: SkProgressThumb?,
+    text: Any?,
+    percentLabel: Boolean,
+    textStyle: SkTextStyle,
+    rows: List<List<@Composable () -> Unit>>,
+    onSectionChange: ((JsonElement) -> Unit)? = null,
+    onComplete: (() -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.animation.core.FastOutSlowInEasing; import androidx.compose.animation.core.LinearEasing; import androidx.compose.animation.core.animateFloat; import androidx.compose.animation.core.animateFloatAsState; import androidx.compose.animation.core.infiniteRepeatable; import androidx.compose.animation.core.rememberInfiniteTransition; import androidx.compose.animation.core.snap; import androidx.compose.animation.core.tween; import androidx.compose.foundation.Canvas; import androidx.compose.foundation.Image; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.foundation.layout.aspectRatio; import androidx.compose.foundation.layout.defaultMinSize; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.offset; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.layout.wrapContentHeight; import androidx.compose.foundation.layout.wrapContentSize; import androidx.compose.foundation.shape.CircleShape; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableFloatStateOf; import androidx.compose.runtime.mutableIntStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.runtime.withFrameMillis; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clip; import androidx.compose.ui.geometry.CornerRadius; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.geometry.Size; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.drawscope.DrawScope; import androidx.compose.ui.graphics.drawscope.clipRect; import androidx.compose.ui.graphics.graphicsLayer; import androidx.compose.ui.layout.ContentScale; import androidx.compose.ui.layout.Layout; import androidx.compose.ui.layout.onSizeChanged; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.unit.IntOffset; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlin.math.cos; import kotlin.math.roundToInt; import kotlin.math.sin; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Icons, Typography, Formats, Easing, Progress
 
 #### Rules the validators hold it to
@@ -5460,85 +4136,32 @@ Slots: child, content. Binds a value: false.
 
 #### What it compiles into
 ##### element.Tooltip (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Tooltip: View {
-    var message: Any?
-    var textStyle: SkTextStyle
-    var textColor: Color?
-    var contrastColor: Color
-    var trigger: String
-    var showOnFocus: Bool
-    var direction: String
-    var tailWidth: CGFloat
-    var tailLength: CGFloat
-    var backgroundColor: Color
-    var offset: CGFloat
-    var radius: SkCorners
-    var elevation: CGFloat
-    var shadowColor: Color?
-    var padding: SkInsets
-    var waitDuration: CGFloat
-    var showDuration: CGFloat
-    var child: (() -> AnyView)? = nil
-    var content: (() -> AnyView)? = nil
-
-    @Environment(\.skForced) var forced
-
-    @State var open = false
-
-    @State var pending: Task<Void, Never>? = nil
-
-    @FocusState var focused: Bool
-
-    /// Opens or closes the bubble after `delayMs`, a newer request replacing a pending one.
-    private func later(_ next: Bool, _ delayMs: CGFloat) {
-        pending?.cancel()
-        if delayMs <= 0 {
-            open = next
-            pending = nil
-            return
-        }
-        pending = Task {
-            try? await Task.sleep(for: .milliseconds(Int64(delayMs)))
-            if !Task.isCancelled {
-                open = next
-            }
-        }
-    }
-
-    /// The bubble: the content slot, else the message, on the background with its tail.
-    private func bubble() -> some View {
-        let outline = radius.outline
-        let tail = tailWidth > 0 && tailLength > 0
-        return Group {
-            if let content {
-                content()
-            } else if let message {
-                SkText(
-                    skPlainText(message),
-                    style: textStyle,
-                    color: textColor ?? contrastColor
-                )
-            }
-        }
-        .padding(padding.edges)
-        .background {
-            ZStack {
-                SkDropShadows(shadows: skElevation(elevation, shadowColor), outline: outline)
-                if tail {
-                    SkTooltipTail(direction: direction, width: tailWidth, length: tailLength)
-                        .fill(backgroundColor)
-                }
-                outline.fill(backgroundColor)
-            }
-        }
-        .fixedSize()
-        .skBeside(direction, gap: offset + (tail ? tailLength : 0))
-    }
+fun Tooltip(
+    message: Any?,
+    textStyle: SkTextStyle,
+    textColor: Color?,
+    contrastColor: Color,
+    trigger: String,
+    showOnFocus: Boolean,
+    direction: String,
+    tailWidth: Float,
+    tailLength: Float,
+    backgroundColor: Color,
+    offset: Float,
+    radius: SkCorners,
+    elevation: Float,
+    shadowColor: Color?,
+    padding: SkInsets,
+    waitDuration: Float,
+    showDuration: Float,
+    child: (@Composable () -> Unit)? = null,
+        content: (@Composable () -> Unit)? = null,
+) {
 ```
-Imports: import SwiftUI
-Runtime helpers: Typography, Formats, Overlay
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.gestures.awaitEachGesture; import androidx.compose.foundation.gestures.awaitFirstDown; import androidx.compose.foundation.gestures.waitForUpOrCancellation; import androidx.compose.foundation.hoverable; import androidx.compose.foundation.interaction.MutableInteractionSource; import androidx.compose.foundation.interaction.collectIsHoveredAsState; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.padding; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.rememberCoroutineScope; import androidx.compose.runtime.setValue; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.drawBehind; import androidx.compose.ui.focus.onFocusChanged; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.Path; import androidx.compose.ui.graphics.drawscope.DrawScope; import androidx.compose.ui.input.pointer.pointerInput; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.unit.IntOffset; import androidx.compose.ui.unit.IntRect; import androidx.compose.ui.unit.IntSize; import androidx.compose.ui.unit.LayoutDirection; import androidx.compose.ui.unit.dp; import androidx.compose.ui.window.Popup; import androidx.compose.ui.window.PopupPositionProvider; import androidx.compose.ui.window.PopupProperties; import kotlinx.coroutines.Job; import kotlinx.coroutines.delay; import kotlinx.coroutines.launch
+Runtime helpers: Typography, Formats
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -5583,25 +4206,16 @@ Slots: none. Binds a value: false.
 
 #### What it compiles into
 ##### element.Transform (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Transform<Content: View>: View {
-    var transform: SkTransform
-    var originX: CGFloat
-    var originY: CGFloat
-    @ViewBuilder var content: () -> Content
-
-    @Environment(\.skForced) var forced
-
-    @Environment(\.skProbeSpace) var outer
-
-    @State var size = CGSize.zero
-
-    @State var origin = CGPoint.zero
-
-    @State var probeName = UUID().uuidString
+fun Transform(
+    transform: SkTransform,
+    originX: Float,
+    originY: Float,
+    content: @Composable () -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.layout.Box; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.drawWithContent; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.Matrix; import androidx.compose.ui.graphics.drawscope.withTransform; import androidx.compose.ui.unit.dp; import kotlin.math.tan
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -5642,17 +4256,17 @@ Event error on ios, android: {"type":"object","properties":{"message":{"type":"s
 
 #### What it compiles into
 ##### element.WebView (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct WebView: View {
-    var url: String?
-    var html: String?
-    var javascriptEnabled: Bool
-    var onLoad: ((Data) -> Void)? = nil
-    var onError: ((Data) -> Void)? = nil
+fun WebView(
+    url: String?,
+    html: String?,
+    javascriptEnabled: Boolean,
+    onLoad: ((JsonElement) -> Unit)? = null,
+    onError: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI; import WebKit
-Runtime helpers: Media
+Imports: import android.webkit.WebResourceError; import android.webkit.WebResourceRequest; import android.webkit.WebView; import android.webkit.WebViewClient; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.heightIn; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import androidx.compose.ui.viewinterop.AndroidView; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -5691,70 +4305,18 @@ Event close on ios, android
 
 #### What it compiles into
 ##### element.AdBanner (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct AdBanner: View {
-    var showsTestAd: Bool
-    var adUnitId: String?
-    var onLoad: (() -> Void)? = nil
-    var onError: ((Data) -> Void)? = nil
-    var onOpen: (() -> Void)? = nil
-    var onClose: (() -> Void)? = nil
-
-    @Environment(\.skForced) var forced
-
-    @State var width: CGFloat = 0
-
-    /// The ad unit the banner shows: Google's test unit for test ads, else the iOS unit; nil
-    /// without one.
-    var shownUnit: String? {
-        if showsTestAd {
-            return testBannerAdUnit
-        }
-        guard let adUnitId, !adUnitId.isEmpty else {
-            return nil
-        }
-        return adUnitId
-    }
-
-    #if canImport(GoogleMobileAds)
-        /// The banner of a unit: of the box size when its host fixes both of its sides, else a large
-        /// anchored adaptive banner of its width; a new size or unit makes a new banner.
-        @ViewBuilder
-        private func bannerView(_ unit: String) -> some View {
-            if forced.contains(.horizontal) && forced.contains(.vertical) {
-                GeometryReader { proxy in
-                    SkBanner(banner: self, unit: unit, size: adSizeFor(cgSize: proxy.size))
-                        .id("\(unit) \(proxy.size.width)x\(proxy.size.height)")
-                }
-            } else {
-                let adaptive =
-                    width > 0 ? largeAnchoredAdaptiveBanner(width: width) : AdSizeInvalid
-                let size = adaptive.size
-                Color.clear
-                    .frame(maxWidth: .infinity)
-                    .frame(height: size.height)
-                    .onGeometryChange(for: CGFloat.self) { proxy in
-                        proxy.size.width
-                    } action: { next in
-                        width = next
-                    }
-                    .overlay {
-                        if width > 0 {
-                            SkBanner(banner: self, unit: unit, size: adaptive)
-                                .frame(width: size.width, height: size.height)
-                                .id("\(unit) \(size.width)x\(size.height)")
-                        }
-                    }
-            }
-        }
-    #else
-        private func bannerView(_ unit: String) -> some View {
-            EmptyView()
-        }
-    #endif
+fun AdBanner(
+    showsTestAd: Boolean,
+    adUnitId: String?,
+    onLoad: (() -> Unit)? = null,
+    onError: ((JsonElement) -> Unit)? = null,
+    onOpen: (() -> Unit)? = null,
+    onClose: (() -> Unit)? = null,
+) {
 ```
-Imports: package swift-package-manager-google-mobile-ads; import Foundation; import SwiftUI; import GoogleMobileAds; import UIKit
+Imports: package com.google.android.gms:play-services-ads; import android.content.Context; import androidx.compose.foundation.layout.BoxWithConstraints; import androidx.compose.foundation.layout.fillMaxSize; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.width; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.key; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.platform.LocalContext; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalWindowInfo; import androidx.compose.ui.unit.dp; import androidx.compose.ui.viewinterop.AndroidView; import com.github.primegraph.core.runtime.*; import com.github.primegraph.shop.Shop.BuildConfig; import com.google.android.gms.ads.AdListener; import com.google.android.gms.ads.AdRequest; import com.google.android.gms.ads.AdSize; import com.google.android.gms.ads.AdView; import com.google.android.gms.ads.LoadAdError; import com.google.android.gms.ads.MobileAds; import java.util.concurrent.atomic.AtomicBoolean; import kotlin.math.roundToInt; import kotlinx.coroutines.Dispatchers; import kotlinx.coroutines.withContext; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -5805,34 +4367,21 @@ Event animationEnd on web, ios, android
 
 #### What it compiles into
 ##### element.LottieAnimation (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct LottieAnimation: View {
-    var source: SkImage?
-    var autoplay: Bool
-    var playback: String
-    var frameRate: CGFloat?
-    var fit: String
-    var alignment: SkAlignment
-    var aspectRatio: CGFloat?
-    var onLoad: (() -> Void)? = nil
-    var onAnimationEnd: (() -> Void)? = nil
-
-    @State var scene: LottieScene?
-
-    /// How a run repeats: once, looping, or back and forth.
-    private var loopMode: LottieLoopMode {
-        switch playback {
-        case "once":
-            .playOnce
-        case "boomerang":
-            .autoReverse
-        default:
-            .loop
-        }
-    }
+fun LottieAnimation(
+    source: SkImage?,
+    autoplay: Boolean,
+    playback: String,
+    frameRate: Float?,
+    fit: String,
+    alignment: Alignment,
+    aspectRatio: Float?,
+    onLoad: (() -> Unit)? = null,
+    onAnimationEnd: (() -> Unit)? = null,
+) {
 ```
-Imports: package lottie-spm; import Lottie; import SwiftUI
+Imports: package com.airbnb.android:lottie-compose; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.remember; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.platform.LocalContext; import androidx.compose.ui.unit.dp; import com.airbnb.lottie.LottieCompositionFactory; import com.airbnb.lottie.compose.LottieAnimation as LottieView; import com.airbnb.lottie.compose.LottieCompositionSpec; import com.airbnb.lottie.compose.LottieConstants; import com.airbnb.lottie.compose.animateLottieCompositionAsState; import com.airbnb.lottie.compose.rememberLottieComposition
 Runtime helpers: Media
 
 #### Rules the validators hold it to
@@ -5879,69 +4428,22 @@ The same, word for word, as under "element LottieAnimation" above.
 
 #### What it compiles into
 ##### element.RiveAnimation (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct RiveAnimation: View {
-    var source: SkImage?
-    var artboard: String?
-    var stateMachine: String?
-    var autoplay: Bool
-    var fit: String
-    var alignX: CGFloat
-    var alignY: CGFloat
-    var aspectRatio: CGFloat?
-    var onLoad: (() -> Void)? = nil
-    var onAnimationEnd: (() -> Void)? = nil
-
-    @State var rive: RiveRuntime.Rive?
-
-    /// What the scene is made from, each part as itself (a missing part is nil, never text); a
-    /// change of any part reloads it.
-    private var setup: [AnyHashable] {
-        [
-            AnyHashable(source),
-            AnyHashable(artboard),
-            AnyHashable(stateMachine),
-            AnyHashable(autoplay),
-            AnyHashable(fit),
-            AnyHashable(alignX),
-            AnyHashable(alignY),
-        ]
-    }
-
-    /// The scene of the bytes of a Rive file, fitted and aligned in its box; nil when the
-    /// file, its artboard or its state machine cannot be read.
-    private func scene(_ data: Data) async -> RiveRuntime.Rive? {
-        do {
-            let worker = try await skRiveWorker()
-            let file = try await RiveRuntime.File(source: .data(data), worker: worker)
-            let board = try await file.createArtboard(artboard)
-            let machine = try await board.createStateMachine(stateMachine)
-            return try await RiveRuntime.Rive(
-                file: file,
-                artboard: board,
-                stateMachine: machine,
-                fit: riveFit(fit, riveAlignment(alignX, alignY))
-            )
-        } catch {
-            return nil
-        }
-    }
-
-    /// Reads the file of the source and makes its scene; the box stays empty while none loads.
-    private func load() async {
-        rive = nil
-        guard let source, let data = await skMediaData(source) else {
-            return
-        }
-        guard let made = await scene(data) else {
-            return
-        }
-        rive = made
-        onLoad?()
-    }
+fun RiveAnimation(
+    source: SkImage?,
+    artboard: String?,
+    stateMachine: String?,
+    autoplay: Boolean,
+    fit: String,
+    alignX: Float,
+    alignY: Float,
+    aspectRatio: Float?,
+    onLoad: (() -> Unit)? = null,
+    onAnimationEnd: (() -> Unit)? = null,
+) {
 ```
-Imports: package rive-ios; import RiveRuntime; import SwiftUI
+Imports: package app.rive:rive-android; import android.content.Context; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.fillMaxSize; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.key; import androidx.compose.runtime.produceState; import androidx.compose.runtime.remember; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.platform.LocalContext; import androidx.compose.ui.unit.dp; import app.rive.Alignment as RiveAlignment; import app.rive.Fit; import app.rive.Result as RiveResult; import app.rive.Rive; import app.rive.RiveFile; import app.rive.RiveFileSource; import app.rive.rememberArtboardResult; import app.rive.rememberRiveFile; import app.rive.rememberRiveWorkerOrNull; import app.rive.rememberStateMachineResult; import app.rive.runtime.kotlin.core.Rive as RiveRuntime; import kotlin.math.roundToInt
 Runtime helpers: Media
 
 #### Rules the validators hold it to
@@ -6012,52 +4514,37 @@ Event error on web, ios, android: {"type":"object","properties":{"message":{"typ
 
 #### What it compiles into
 ##### element.AudioPlayer (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct AudioPlayer: View {
-    var source: SkImage?
-    var title: String?
-    var autoplay: Bool
-    var pauseOnNavigate: Bool
-    var playInBackground: String
-    var fillColor: Color
-    var playbackButtonColor: Color
-    var activeTrackColor: Color
-    var inactiveTrackColor: Color
-    var elevation: CGFloat
-    var titleStyle: SkTextStyle
-    var durationStyle: SkTextStyle
-    var shadowColor: Color?
-    var radius: SkCorners
-    var buttonSize: CGFloat
-    var buttonBorderWidth: CGFloat
-    var iconSize: CGFloat
-    var trackThickness: CGFloat
-    var durationLabel: String
-    var playLabel: String?
-    var pauseLabel: String?
-    var onPlay: (() -> Void)? = nil
-    var onPause: (() -> Void)? = nil
-    var onEnded: (() -> Void)? = nil
-    var onError: ((Data) -> Void)? = nil
-
-    @State var playback = SkPlayback()
-
-    @State var clock = SkPlayerClock()
-
-    /// The media events the clock raises.
-    private var events: SkPlayerEvents {
-        SkPlayerEvents(
-            onPlay: onPlay,
-            onPause: onPause,
-            onEnded: onEnded,
-            onError: { message in
-                onError?(skPayload(AudioPlayerErrorEvent(message: message)))
-            }
-        )
-    }
+fun AudioPlayer(
+    source: SkImage?,
+    title: String?,
+    autoplay: Boolean,
+    pauseOnNavigate: Boolean,
+    playInBackground: String,
+    fillColor: Color,
+    playbackButtonColor: Color,
+    activeTrackColor: Color,
+    inactiveTrackColor: Color,
+    elevation: Float,
+    titleStyle: SkTextStyle,
+    durationStyle: SkTextStyle,
+    shadowColor: Color?,
+    radius: SkCorners,
+    buttonSize: Float,
+    buttonBorderWidth: Float,
+    iconSize: Float,
+    trackThickness: Float,
+    durationLabel: String,
+    playLabel: String?,
+    pauseLabel: String?,
+    onPlay: (() -> Unit)? = null,
+    onPause: (() -> Unit)? = null,
+    onEnded: (() -> Unit)? = null,
+    onError: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import AVFoundation; import Foundation; import SwiftUI
+Imports: package androidx.media3:media3-exoplayer; import androidx.activity.compose.LocalActivity; import androidx.compose.foundation.background; import androidx.compose.foundation.border; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.shape.CircleShape; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import androidx.lifecycle.Lifecycle; import androidx.lifecycle.LifecycleEventObserver; import androidx.lifecycle.LifecycleOwner; import androidx.lifecycle.ProcessLifecycleOwner; import androidx.lifecycle.compose.LifecycleEventEffect; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Media, Typography
 
 #### Example (technical capability)
@@ -6165,91 +4652,46 @@ The same, word for word, as under "element AudioPlayer" above.
 
 #### What it compiles into
 ##### element.VideoPlayer (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct VideoPlayer: View {
-    var source: SkImage?
-    var poster: SkImage?
-    var fit: String
-    var alignment: SkAlignment
-    var aspectRatio: CGFloat?
-    var radius: SkCorners
-    var autoplay: Bool
-    var loop: Bool
-    var muted: Bool
-    var showControls: Bool
-    var allowFullScreen: Bool
-    var controlIconColor: Color
-    var controlIconSize: CGFloat
-    var controlBarColor: Color
-    var activeTrackColor: Color
-    var inactiveTrackColor: Color
-    var trackThickness: CGFloat
-    var letterboxColor: Color
-    var playLabel: String?
-    var pauseLabel: String?
-    var fullScreenLabel: String?
-    var exitFullScreenLabel: String?
-    var playbackSpeedMenu: Bool
-    var playbackSpeeds: [CGFloat]
-    var playbackSpeedLabel: String
-    var playbackSpeedLabelStyle: SkTextStyle
-    var playbackSpeedMenuDecoration: SkDecoration
-    var lazyLoad: Bool
-    var pauseOnNavigate: Bool
-    var onPlay: (() -> Void)? = nil
-    var onPause: (() -> Void)? = nil
-    var onEnded: (() -> Void)? = nil
-    var onError: ((Data) -> Void)? = nil
-
-    @State var playback = SkPlayback()
-
-    @State var clock = SkPlayerClock()
-
-    /// The media events the clock raises.
-    private var events: SkPlayerEvents {
-        SkPlayerEvents(
-            onPlay: onPlay,
-            onPause: onPause,
-            onEnded: onEnded,
-            onError: { message in
-                onError?(skPayload(VideoPlayerErrorEvent(message: message)))
-            }
-        )
-    }
-
-    /// The look of the controls of the video.
-    private var look: SkVideoLook {
-        SkVideoLook(
-            iconColor: controlIconColor,
-            iconSize: controlIconSize,
-            barColor: controlBarColor,
-            activeTrackColor: activeTrackColor,
-            inactiveTrackColor: inactiveTrackColor,
-            trackThickness: trackThickness,
-            letterboxColor: letterboxColor,
-            playLabel: playLabel,
-            pauseLabel: pauseLabel,
-            fullScreenLabel: fullScreenLabel,
-            exitFullScreenLabel: exitFullScreenLabel
-        )
-    }
-
-    /// The speed menu of the video, when it shows one.
-    private var speedMenu: SkPlaybackSpeeds? {
-        guard playbackSpeedMenu else {
-            return nil
-        }
-        return SkPlaybackSpeeds(
-            speeds: playbackSpeeds,
-            label: playbackSpeedLabel,
-            style: playbackSpeedLabelStyle,
-            decoration: playbackSpeedMenuDecoration
-        )
-    }
+fun VideoPlayer(
+    source: SkImage?,
+    poster: SkImage?,
+    fit: String,
+    alignment: Alignment,
+    aspectRatio: Float?,
+    radius: SkCorners,
+    autoplay: Boolean,
+    loop: Boolean,
+    muted: Boolean,
+    showControls: Boolean,
+    allowFullScreen: Boolean,
+    controlIconColor: Color,
+    controlIconSize: Float,
+    controlBarColor: Color,
+    activeTrackColor: Color,
+    inactiveTrackColor: Color,
+    trackThickness: Float,
+    letterboxColor: Color,
+    playLabel: String?,
+    pauseLabel: String?,
+    fullScreenLabel: String?,
+    exitFullScreenLabel: String?,
+    playbackSpeedMenu: Boolean,
+    playbackSpeeds: List<Float>,
+    playbackSpeedLabel: String,
+    playbackSpeedLabelStyle: SkTextStyle,
+    playbackSpeedMenuDecoration: SkDecoration,
+    lazyLoad: Boolean,
+    pauseOnNavigate: Boolean,
+    onPlay: (() -> Unit)? = null,
+    onPause: (() -> Unit)? = null,
+    onEnded: (() -> Unit)? = null,
+    onError: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import AVFoundation; import Foundation; import SwiftUI
-Runtime helpers: Media, Typography, Overlay
+Imports: package androidx.media3:media3-exoplayer; package androidx.media3:media3-ui-compose; import androidx.activity.compose.LocalActivity; import androidx.compose.runtime.Composable; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import androidx.lifecycle.Lifecycle; import androidx.lifecycle.LifecycleOwner; import androidx.lifecycle.compose.LifecycleEventEffect; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
+Runtime helpers: Media, Typography
 
 #### Rules the validators hold it to
 - Refused with "A custom aspect ratio takes a ratio above 0": An aspect ratio is a preset with no `ratio`, or `"custom"` with a `ratio` above 0.
@@ -6296,97 +4738,18 @@ Event pageChange on web, ios, android: {"type":"object","required":["page"],"pro
 
 #### What it compiles into
 ##### element.PdfViewer (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct PdfViewer: View {
-    var source: SkImage?
-    var horizontalScroll: Bool
-    var initialPage: CGFloat
-    var onLoad: ((Data) -> Void)? = nil
-    var onError: ((Data) -> Void)? = nil
-    var onPageChange: ((Data) -> Void)? = nil
-
-    @State var document: CGPDFDocument?
-
-    @State var page: Int?
-
-    @State var edges: [Int: CGFloat] = [:]
-
-    /// Opens the document of the source, raising `load` with its page count, or `error` with the
-    /// failure when it cannot be read, and scrolls to the initial page.
-    private func open() async {
-        document = nil
-        guard let source else {
-            return
-        }
-        guard let data = await skMediaData(source),
-            let provider = CGDataProvider(data: data as CFData),
-            let opened = CGPDFDocument(provider),
-            !opened.isEncrypted || opened.isUnlocked
-        else {
-            onError?(skPayload(PdfViewerErrorEvent(message: nil)))
-            return
-        }
-        let count = opened.numberOfPages
-        edges = [:]
-        document = opened
-        page = min(max(Int(initialPage.rounded()) - 1, 0), max(count - 1, 0))
-        onLoad?(skPayload(PdfViewerLoadEvent(pageCount: Int64(count))))
-    }
-
-    /// The pages of the document, the platform numbering them from 1, each keeping the far edge of
-    /// its box in the visible region of the scroll view while it is laid out.
-    @ViewBuilder
-    private func pageViews(_ document: CGPDFDocument) -> some View {
-        let horizontal = horizontalScroll
-        ForEach(0..<document.numberOfPages, id: \.self) { index in
-            if let shown = document.page(at: index + 1) {
-                PdfPage(page: shown, horizontal: horizontal)
-                    .onGeometryChange(for: CGFloat.self) { proxy in
-                        let frame = proxy.frame(in: .scrollView)
-                        return horizontal ? frame.maxX : frame.maxY
-                    } action: { edge in
-                        edges[index] = edge
-                    }
-                    .onDisappear {
-                        edges[index] = nil
-                    }
-            }
-        }
-    }
-
-    /// The page at the start of the view: the first page whose far edge lies past the start of the
-    /// view, as the web and Android count it.
-    private var shownPage: Int? {
-        edges.filter { $0.value > 0 }.keys.min()
-    }
-
-    /// The pages one after the other along the scroll axis, scrolled to the initial page, raising
-    /// `pageChange` with the page at the start of the view as it changes.
-    private func pages(_ document: CGPDFDocument) -> some View {
-        ScrollView(horizontalScroll ? .horizontal : .vertical) {
-            if horizontalScroll {
-                LazyHStack(spacing: 8) {
-                    pageViews(document)
-                }
-                .scrollTargetLayout()
-            } else {
-                LazyVStack(spacing: 8) {
-                    pageViews(document)
-                }
-                .scrollTargetLayout()
-            }
-        }
-        .scrollPosition(id: $page, anchor: horizontalScroll ? .leading : .top)
-        .frame(maxWidth: .infinity, minHeight: 160)
-        .onChange(of: shownPage) { _, next in
-            if let next {
-                onPageChange?(skPayload(PdfViewerPageChangeEvent(page: Int64(next + 1))))
-            }
-        }
-    }
+fun PdfViewer(
+    source: SkImage?,
+    horizontalScroll: Boolean,
+    initialPage: Float,
+    onLoad: ((JsonElement) -> Unit)? = null,
+    onError: ((JsonElement) -> Unit)? = null,
+    onPageChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import CoreGraphics; import Foundation; import SwiftUI
+Imports: import android.content.Context; import android.graphics.Bitmap; import android.graphics.pdf.PdfRenderer; import android.os.ParcelFileDescriptor; import androidx.compose.foundation.Image; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxWithConstraints; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.heightIn; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.lazy.LazyColumn; import androidx.compose.foundation.lazy.LazyListState; import androidx.compose.foundation.lazy.LazyRow; import androidx.compose.foundation.lazy.items; import androidx.compose.foundation.lazy.rememberLazyListState; import androidx.compose.runtime.Composable; import androidx.compose.runtime.DisposableEffect; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.produceState; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.ImageBitmap; import androidx.compose.ui.graphics.asImageBitmap; import androidx.compose.ui.platform.LocalContext; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import java.io.IOException; import kotlin.math.roundToInt; import kotlinx.coroutines.Dispatchers; import kotlinx.coroutines.flow.distinctUntilChanged; import kotlinx.coroutines.flow.drop; import kotlinx.coroutines.sync.Mutex; import kotlinx.coroutines.sync.withLock; import kotlinx.coroutines.withContext; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Media
 
 #### Example (technical capability)
@@ -6497,78 +4860,30 @@ Event markerTap on web, ios, android: {"type":"object","required":["markerId"],"
 
 #### What it compiles into
 ##### element.Map (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Map: View {
-    var latitude: CGFloat
-    var longitude: CGFloat
-    var zoom: CGFloat
-    var mapType: String
-    var style: String?
-    var markers: [SkMapMarker]?
-    var markerColor: Color
-    var markerIcon: SkImage?
-    var markerIconSize: CGFloat
-    var centerOnMarkerTap: Bool
-    var interactive: Bool
-    var zoomEnabled: Bool
-    var showZoomButtons: Bool
-    var gesturePreference: Bool
-    var showUserLocation: Bool
-    var showCompass: Bool
-    var showTraffic: Bool
-    var zoomButtonColor: Color
-    var zoomButtonBackgroundColor: Color
-    var zoomButtonsDecoration: SkDecoration
-    var zoomInLabel: String?
-    var zoomOutLabel: String?
-    var onMarkerTap: ((Data) -> Void)? = nil
-
-    #if canImport(GoogleMaps)
-        @State var controller = SkMapController()
-        @State var icon: CGImage?
-
-        /// A zoom button as the Maps SDKs of the other platforms draw theirs, in the colors of the
-        /// props, named by them.
-        @ViewBuilder
-        private func zoomButton(_ symbol: String, step: Float, name: String?) -> some View {
-            let button = SwiftUI.Button {
-                controller.zoom(by: step)
-            } label: {
-                SwiftUI.Image(systemName: symbol)
-                    .font(.system(size: 20, weight: .medium))
-                    .foregroundStyle(zoomButtonColor)
-                    .frame(width: 40, height: 40)
-                    .background(zoomButtonBackgroundColor)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            if let name {
-                button.accessibilityLabel(name)
-            } else {
-                button
-            }
-        }
-    #else
-        /// The Static Maps image of the map at a box size: its type, its markers in the marker color.
-        private func staticMap(_ size: CGSize) -> SkImage {
-            let places = (markers ?? []).map { marker in
-                "\(marker.latitude),\(marker.longitude)"
-            }
-            return StaticMapRequest(
-                key: mapsApiKey,
-                latitude: latitude,
-                longitude: longitude,
-                zoom: zoom,
-                maptype: mapType,
-                marker: "color:" + staticMapColor(markerColor),
-                places: places,
-                size: size
-            ).image
-        }
-    #endif
+fun Map(
+    latitude: Float,
+    longitude: Float,
+    zoom: Float,
+    mapType: String,
+    style: String?,
+    markers: List<SkMapMarker>?,
+    markerColor: Color,
+    markerIcon: SkImage?,
+    markerIconSize: Float,
+    centerOnMarkerTap: Boolean,
+    interactive: Boolean,
+    zoomEnabled: Boolean,
+    showZoomButtons: Boolean,
+    showUserLocation: Boolean,
+    showCompass: Boolean,
+    showToolbar: Boolean,
+    showTraffic: Boolean,
+    onMarkerTap: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: package ios-maps-sdk; import Foundation; import SwiftUI; import CoreLocation; import GoogleMaps; import UIKit
+Imports: package com.google.android.gms:play-services-maps; package com.google.maps.android:maps-compose; import android.Manifest; import android.content.Context; import android.content.pm.PackageManager; import android.graphics.Bitmap; import android.graphics.Paint; import android.graphics.RectF; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.heightIn; import androidx.compose.runtime.Composable; import androidx.compose.runtime.key; import androidx.compose.runtime.remember; import androidx.compose.runtime.rememberCoroutineScope; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.asAndroidBitmap; import androidx.compose.ui.graphics.toArgb; import androidx.compose.ui.platform.LocalContext; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.text.TextStyle; import androidx.compose.ui.unit.dp; import androidx.compose.ui.unit.sp; import com.github.primegraph.core.runtime.*; import com.github.primegraph.shop.Shop.BuildConfig; import com.google.android.gms.maps.CameraUpdateFactory; import com.google.android.gms.maps.model.BitmapDescriptor; import com.google.android.gms.maps.model.BitmapDescriptorFactory; import com.google.android.gms.maps.model.CameraPosition; import com.google.android.gms.maps.model.LatLng; import com.google.android.gms.maps.model.MapStyleOptions; import com.google.maps.android.compose.GoogleMap; import com.google.maps.android.compose.MapProperties; import com.google.maps.android.compose.MapType; import com.google.maps.android.compose.MapUiSettings; import com.google.maps.android.compose.Marker; import com.google.maps.android.compose.MarkerState; import com.google.maps.android.compose.rememberCameraPositionState; import kotlin.math.roundToInt; import kotlinx.coroutines.launch; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.SerializationException; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonArray; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive; import kotlinx.serialization.json.contentOrNull; import kotlinx.serialization.json.decodeFromJsonElement; import kotlinx.serialization.json.doubleOrNull; import kotlinx.serialization.json.encodeToJsonElement
 Runtime helpers: Media
 
 #### Example (technical capability)
@@ -6620,52 +4935,25 @@ Event longPress on web, ios, android
 
 #### What it compiles into
 ##### element.StaticMap (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct StaticMap: View {
-    var apiKey: String?
-    var latitude: CGFloat
-    var longitude: CGFloat
-    var mapStyle: String
-    var zoom: CGFloat
-    var markerColor: Color?
-    var markerUrl: String?
-    var cached: Bool
-    var fit: String
-    var landColor: Color?
-    var labelColor: Color?
-    var roadColor: Color?
-    var waterColor: Color?
-
-    /// The Static Maps image of the place at a box size, its marker drawn as asked.
-    private func image(_ size: CGSize, key: String) -> SkImage {
-        let look = staticMapLook(mapStyle)
-        let palette = StaticMapPalette(
-            land: landColor.map(staticMapColor) ?? look.palette.land,
-            labels: labelColor.map(staticMapColor) ?? look.palette.labels,
-            roads: roadColor.map(staticMapColor) ?? look.palette.roads,
-            water: waterColor.map(staticMapColor) ?? look.palette.water
-        )
-        var marker: String? = nil
-        if let markerUrl {
-            marker = "icon:" + markerUrl
-        } else if let markerColor {
-            marker = "color:" + staticMapColor(markerColor)
-        }
-        return StaticMapRequest(
-            key: key,
-            latitude: latitude,
-            longitude: longitude,
-            zoom: zoom,
-            maptype: look.maptype,
-            rules: palette.rules(outlined: mapStyle == "dark"),
-            marker: marker,
-            places: ["\(Double(latitude)),\(Double(longitude))"],
-            size: size
-        ).image
-    }
+fun StaticMap(
+    apiKey: String?,
+    latitude: Float,
+    longitude: Float,
+    mapStyle: String,
+    zoom: Float,
+    markerColor: Color?,
+    markerUrl: String?,
+    cached: Boolean,
+    fit: String,
+    landColor: Color?,
+    labelColor: Color?,
+    roadColor: Color?,
+    waterColor: Color?,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.Image; import androidx.compose.foundation.layout.BoxWithConstraints; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.heightIn; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.toArgb; import androidx.compose.ui.unit.dp; import com.github.primegraph.shop.Shop.BuildConfig; import java.net.URLEncoder; import kotlin.math.roundToInt
 Runtime helpers: Media
 
 #### Example (technical capability)
@@ -6770,41 +5058,32 @@ Event select on web, ios, android: {"type":"object","required":["place"],"proper
 
 #### What it compiles into
 ##### element.PlacePicker (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct PlacePicker: View {
-    var text: String?
-    var textStyle: SkTextStyle
-    var icon: SkIconStyle?
-    var surface: Color?
-    var padding: SkInsets
-    var title: String?
-    var searchHint: String?
-    var titleStyle: SkTextStyle
-    var searchStyle: SkTextStyle
-    var searchHintStyle: SkTextStyle
-    var resultTitleStyle: SkTextStyle
-    var resultSubtitleStyle: SkTextStyle
-    var attributionColor: Color
-    var barrierColor: Color
-    var dialogBackgroundColor: Color
-    var dialogRadius: SkCorners
-    var dialogElevation: CGFloat
-    var dialogShadowColor: Color?
-    var onSelect: ((Data) -> Void)? = nil
-
-    @State var searching = false
-
-    /// Opens the place search where the app has its Maps key and the Places SDK, which ships for
-    /// iOS alone.
-    private func open() {
-        #if canImport(GooglePlaces)
-            searching = !mapsApiKey.isEmpty
-        #endif
-    }
+fun PlacePicker(
+    text: String?,
+    textStyle: SkTextStyle,
+    icon: SkIconStyle?,
+    surface: Color?,
+    padding: SkInsets,
+    title: String?,
+    searchHint: String?,
+    titleStyle: SkTextStyle,
+    searchStyle: SkTextStyle,
+    searchHintStyle: SkTextStyle,
+    resultTitleStyle: SkTextStyle,
+    resultSubtitleStyle: SkTextStyle,
+    attributionColor: Color,
+    barrierColor: Color,
+    dialogBackgroundColor: Color,
+    dialogRadius: SkCorners,
+    dialogElevation: Float,
+    dialogShadowColor: Color?,
+    onSelect: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: package ios-places-sdk; import Foundation; import SwiftUI; import GooglePlaces; import UIKit
-Runtime helpers: Fields, Icons, Overlay, Typography
+Imports: package com.google.android.libraries.places:places; import androidx.compose.foundation.background; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.defaultMinSize; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.heightIn; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.widthIn; import androidx.compose.foundation.rememberScrollState; import androidx.compose.foundation.shape.RoundedCornerShape; import androidx.compose.foundation.text.BasicText; import androidx.compose.foundation.text.BasicTextField; import androidx.compose.foundation.text.input.TextFieldLineLimits; import androidx.compose.foundation.text.input.TextFieldState; import androidx.compose.foundation.verticalScroll; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.key; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clip; import androidx.compose.ui.focus.FocusRequester; import androidx.compose.ui.focus.focusRequester; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.SolidColor; import androidx.compose.ui.graphics.takeOrElse; import androidx.compose.ui.platform.LocalContext; import androidx.compose.ui.text.TextStyle; import androidx.compose.ui.unit.dp; import androidx.compose.ui.unit.sp; import com.github.primegraph.core.runtime.*; import com.github.primegraph.shop.Shop.BuildConfig; import com.google.android.libraries.places.api.Places; import com.google.android.libraries.places.api.model.AutocompleteSessionToken; import com.google.android.libraries.places.api.model.Place; import com.google.android.libraries.places.api.net.FetchPlaceRequest; import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest; import com.google.android.libraries.places.api.net.PlacesClient; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
+Runtime helpers: Icons, Overlay, Typography
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -6844,49 +5123,20 @@ Event tick on web, ios, android: {"type":"object","required":["elapsed","remaini
 
 #### What it compiles into
 ##### element.Timer (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Timer: View {
-    var initialMillis: CGFloat
-    var countdown: Bool
-    var running: Bool
-    var updateInterval: CGFloat
-    var format: String?
-    var textStyle: SkTextStyle
-    var onTimerEnd: (() -> Void)? = nil
-    var onTick: ((Data) -> Void)? = nil
-
-    @State var elapsed: Int64 = 0
-
-    /// Runs the clock while it runs: every update interval the time run grows and raises `tick`;
-    /// a countdown stops at its start value and raises `timerEnd`. Pausing keeps the time run.
-    private func run() async {
-        guard running else {
-            return
-        }
-        let start = Int64(initialMillis)
-        let clock = ContinuousClock()
-        var last = clock.now
-        for _ in 0 ..< Int.max {
-            try? await Task.sleep(for: .milliseconds(max(16, Int64(updateInterval))))
-            if Task.isCancelled {
-                return
-            }
-            let now = clock.now
-            let step = elapsed + skMillis(now - last)
-            let total = countdown ? min(start, step) : step
-            last = now
-            elapsed = total
-            let remaining = countdown ? max(0, start - total) : 0
-            onTick?(skPayload(TimerTickEvent(elapsed: total, remaining: remaining)))
-            if countdown && remaining == 0 {
-                onTimerEnd?()
-                return
-            }
-        }
-    }
+fun Timer(
+    initialMillis: Float,
+    countdown: Boolean,
+    running: Boolean,
+    updateInterval: Float,
+    format: String?,
+    textStyle: SkTextStyle,
+    onTimerEnd: (() -> Unit)? = null,
+    onTick: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import android.os.SystemClock; import androidx.compose.foundation.text.BasicText; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.key; import androidx.compose.runtime.mutableLongStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.setValue; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.coroutines.delay; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Typography
 
 #### Example (technical capability)
@@ -6926,29 +5176,26 @@ Slots: leading, title, actions. Binds a value: false.
 
 #### What it compiles into
 ##### element.AppBar (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct AppBar: View {
-    var height: CGFloat
-    var elevation: CGFloat
-    var shadowColor: Color?
-    var backgroundColor: Color
-    var foregroundColor: Color?
-    var centerTitle: Bool
-    var showBackButton: Bool
-    var titleSpacing: CGFloat
-    var backIcon: SkIconStyle
-    var backButtonLabel: String?
-    var leading: (() -> AnyView)? = nil
-    var title: (() -> AnyView)? = nil
-    var actions: (() -> AnyView)? = nil
-
-    @Environment(\.isPresented) var isPresented
-
-    @Environment(\.dismiss) var dismiss
+fun AppBar(
+    height: Float,
+    elevation: Float,
+    shadowColor: Color?,
+    backgroundColor: Color,
+    foregroundColor: Color?,
+    centerTitle: Boolean,
+    showBackButton: Boolean,
+    titleSpacing: Float,
+    backIcon: SkIconStyle,
+    backButtonLabel: String?,
+    leading: (@Composable () -> Unit)? = null,
+        title: (@Composable () -> Unit)? = null,
+        actions: (@Composable () -> Unit)? = null,
+) {
 ```
-Imports: import SwiftUI
-Runtime helpers: Icons
+Imports: import androidx.activity.compose.LocalOnBackPressedDispatcherOwner; import androidx.compose.foundation.background; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.runtime.Composable; import androidx.compose.runtime.CompositionLocalProvider; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.RectangleShape; import androidx.compose.ui.semantics.Role; import androidx.compose.ui.semantics.contentDescription; import androidx.compose.ui.semantics.semantics; import androidx.compose.ui.unit.dp
+Runtime helpers: Icons, Linear
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.
@@ -7013,20 +5260,21 @@ Event tap on web, ios, android
 
 #### What it compiles into
 ##### element.FloatingActionButton (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct FloatingActionButton: View {
-    var extended: Bool
-    var icon: SkIconStyle?
-    var label: String?
-    var labelStyle: SkTextStyle
-    var backgroundColor: Color
-    var elevation: CGFloat
-    var shadowColor: Color?
-    var radius: SkCorners
-    var onTap: (() -> Void)? = nil
+fun FloatingActionButton(
+    extended: Boolean,
+    icon: SkIconStyle?,
+    label: String?,
+    labelStyle: SkTextStyle,
+    backgroundColor: Color,
+    elevation: Float,
+    shadowColor: Color?,
+    radius: SkCorners,
+    onTap: (() -> Unit)? = null,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxSize; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.layout.widthIn; import androidx.compose.runtime.Composable; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp
 Runtime helpers: Icons, Overlay, Typography
 
 #### Example (technical capability)
@@ -7062,19 +5310,20 @@ Event dismiss on web, ios, android
 
 #### What it compiles into
 ##### element.Drawer (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Drawer<Content: View>: View {
-    var open: Bool
-    var width: CGFloat
-    var backgroundColor: Color
-    var elevation: CGFloat
-    var shadowColor: Color?
-    var barrierColor: Color
-    var onDismiss: (() -> Void)? = nil
-    @ViewBuilder var content: () -> Content
+fun Drawer(
+    open: Boolean,
+    width: Float,
+    backgroundColor: Color,
+    elevation: Float,
+    shadowColor: Color?,
+    barrierColor: Color,
+    onDismiss: (() -> Unit)? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.foundation.layout.fillMaxHeight; import androidx.compose.foundation.layout.width; import androidx.compose.runtime.Composable; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.RectangleShape; import androidx.compose.ui.unit.dp
 Runtime helpers: Overlay
 
 #### Example (technical capability)
@@ -7130,19 +5379,20 @@ The same, word for word, as under "element Drawer" above.
 
 #### What it compiles into
 ##### element.EndDrawer (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct EndDrawer<Content: View>: View {
-    var open: Bool
-    var width: CGFloat
-    var backgroundColor: Color
-    var elevation: CGFloat
-    var shadowColor: Color?
-    var barrierColor: Color
-    var onDismiss: (() -> Void)? = nil
-    @ViewBuilder var content: () -> Content
+fun EndDrawer(
+    open: Boolean,
+    width: Float,
+    backgroundColor: Color,
+    elevation: Float,
+    shadowColor: Color?,
+    barrierColor: Color,
+    onDismiss: (() -> Unit)? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
 ```
-Imports: import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.foundation.layout.fillMaxHeight; import androidx.compose.foundation.layout.width; import androidx.compose.runtime.Composable; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.RectangleShape; import androidx.compose.ui.unit.dp
 Runtime helpers: Overlay
 
 #### Example (technical capability)
@@ -7221,72 +5471,32 @@ Event pageChange on web, ios, android: {"type":"object","required":["index"],"pr
 
 #### What it compiles into
 ##### element.NavBar (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct NavBar: View {
-    var navStyle: String
-    var items: [SkNavItem]
-    var currentIndex: Int?
-    var backgroundColor: Color
-    var selectedColor: Color
-    var unselectedColor: Color
-    var selectedBackgroundColor: Color?
-    var showSelectedLabels: Bool
-    var showUnselectedLabels: Bool
-    var iconSize: CGFloat
-    var labelStyle: SkTextStyle
-    var elevation: CGFloat
-    var shadowColor: Color?
-    var border: SkNavBorder?
-    var width: CGFloat?
-    var buttonPadding: SkInsets
-    var buttonMargin: SkInsets
-    var iconTextGap: CGFloat
-    var hapticFeedback: Bool
-    var onPageChange: ((Data) -> Void)? = nil
-
-    @State var selected: Int? = nil
-
-    /// The taps that selected another item, each played as a selection feedback.
-
-    @State var selections = 0
-
-    /// One item: its icon over its label in the color of its state (over the color of the label
-    /// style), its tile when selected.
-    func item(_ index: Int, _ item: SkNavItem, active: Bool) -> some View {
-        let color = active ? selectedColor : unselectedColor
-        let icon = active ? item.selectedIcon ?? item.icon : item.icon
-        let labelled = active ? showSelectedLabels : showUnselectedLabels
-        var tinted = labelStyle
-        tinted.color = color
-        return VStack(spacing: navStyle == "rounded" ? iconTextGap : 4) {
-            if let icon {
-                SkIcon(SkIconStyle(icon: icon, size: iconSize), tint: color)
-            }
-            if labelled, let label = item.label {
-                SkText(label, style: tinted)
-            }
-        }
-        .padding(buttonPadding.edges)
-        .background {
-            if active, let selectedBackgroundColor {
-                Capsule().fill(selectedBackgroundColor)
-            }
-        }
-        .padding(buttonMargin.edges)
-        .frame(maxWidth: .infinity)
-        .contentShape(Rectangle())
-        .onTapGesture {
-            if !active {
-                selections += 1
-            }
-            selected = index
-            onPageChange?(skPayload(NavBarPageChangeEvent(index: Int64(index))))
-            item.open?()
-        }
-    }
+fun NavBar(
+    navStyle: String,
+    items: List<SkNavItem>,
+    currentIndex: Int?,
+    backgroundColor: Color,
+    selectedColor: Color,
+    unselectedColor: Color,
+    selectedBackgroundColor: Color?,
+    showSelectedLabels: Boolean,
+    showUnselectedLabels: Boolean,
+    iconSize: Float,
+    labelStyle: SkTextStyle,
+    elevation: Float,
+    shadowColor: Color?,
+    border: SkNavBorder?,
+    width: Float?,
+    buttonPadding: SkInsets,
+    buttonMargin: SkInsets,
+    iconTextGap: Float,
+    hapticFeedback: Boolean,
+    onPageChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.border; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.WindowInsets; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.heightIn; import androidx.compose.foundation.layout.navigationBars; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.layout.windowInsetsPadding; import androidx.compose.foundation.shape.RoundedCornerShape; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.hapticfeedback.HapticFeedbackType; import androidx.compose.ui.platform.LocalHapticFeedback; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Icons, Typography
 
 #### Rules the validators hold it to
@@ -7342,28 +5552,24 @@ Event dismiss on web, ios, android: {"type":"object","required":["result"],"prop
 
 #### What it compiles into
 ##### element.BottomSheet (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct BottomSheet<Content: View>: View {
-    var open: Bool
-    var height: CGFloat?
-    var backgroundColor: Color
-    var barrierColor: Color
-    var modal: Bool
-    var dismissible: Bool
-    var dragEnabled: Bool
-    var showDragHandle: Bool
-    var handleColor: Color
-    var radius: SkCorners
-    var onDismiss: ((Data) -> Void)? = nil
-    @ViewBuilder var content: () -> Content
-
-    /// Dismisses the sheet with no result.
-    func dismiss() {
-        onDismiss?(skPayload(BottomSheetDismissEvent(result: nil)))
-    }
+fun BottomSheet(
+    open: Boolean,
+    height: Float?,
+    backgroundColor: Color,
+    barrierColor: Color,
+    modal: Boolean,
+    dismissible: Boolean,
+    dragEnabled: Boolean,
+    showDragHandle: Boolean,
+    handleColor: Color,
+    radius: SkCorners,
+    onDismiss: ((JsonElement) -> Unit)? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
 ```
-Imports: import Foundation; import PrimeGraphCore; import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.gestures.detectVerticalDragGestures; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.fillMaxHeight; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.shape.RoundedCornerShape; import androidx.compose.runtime.Composable; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.input.pointer.pointerInput; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Overlay
 
 #### Example (technical capability)
@@ -7428,37 +5634,33 @@ Event dismiss on web, ios, android: {"type":"object","required":["result"],"prop
 
 #### What it compiles into
 ##### element.Dialog (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Dialog<Content: View>: View {
-    var open: Bool
-    var kind: String
-    var title: String?
-    var message: String?
-    var confirmText: String?
-    var dismissText: String?
-    var width: CGFloat?
-    var height: CGFloat?
-    var backgroundColor: Color
-    var barrierColor: Color
-    var modal: Bool
-    var dismissible: Bool
-    var alignment: SkAlignment
-    var radius: SkCorners
-    var elevation: CGFloat
-    var shadowColor: Color?
-    var titleStyle: SkTextStyle
-    var messageStyle: SkTextStyle
-    var buttonStyle: SkTextStyle
-    var onDismiss: ((Data) -> Void)? = nil
-    @ViewBuilder var content: () -> Content
-
-    /// Closes the dialog with `result`.
-    func close(_ result: Bool?) {
-        onDismiss?(skPayload(DialogDismissEvent(result: result.map { AnyCodable($0) })))
-    }
+fun Dialog(
+    open: Boolean,
+    kind: String,
+    title: String?,
+    message: String?,
+    confirmText: String?,
+    dismissText: String?,
+    width: Float?,
+    height: Float?,
+    backgroundColor: Color,
+    barrierColor: Color,
+    modal: Boolean,
+    dismissible: Boolean,
+    alignment: Alignment,
+    radius: SkCorners,
+    elevation: Float,
+    shadowColor: Color?,
+    titleStyle: SkTextStyle,
+    messageStyle: SkTextStyle,
+    buttonStyle: SkTextStyle,
+    onDismiss: ((JsonElement) -> Unit)? = null,
+    content: @Composable BoxScope.() -> Unit,
+) {
 ```
-Imports: import Foundation; import PrimeGraphCore; import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxScope; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxHeight; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.layout.widthIn; import androidx.compose.runtime.Composable; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.Contextual; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Overlay, Typography
 
 #### Example (technical capability)
@@ -7509,28 +5711,27 @@ Event dismiss on web, ios, android: {"type":"object","required":["result"],"prop
 
 #### What it compiles into
 ##### element.SnackBar (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct SnackBar: View {
-    var open: Bool
-    var message: String?
-    var textStyle: SkTextStyle
-    var actionLabel: String?
-    var actionColor: Color
-    var duration: CGFloat
-    var backgroundColor: Color
-    var showCloseIcon: Bool
-    var closeColor: Color
-    var closeIcon: SkIconStyle
-    var closeButtonLabel: String?
-    var elevation: CGFloat
-    var shadowColor: Color?
-    var radius: SkCorners
-    var onDismiss: ((Data) -> Void)? = nil
-
-    @Environment(\.locale) var locale
+fun SnackBar(
+    open: Boolean,
+    message: String?,
+    textStyle: SkTextStyle,
+    actionLabel: String?,
+    actionColor: Color,
+    duration: Float,
+    backgroundColor: Color,
+    showCloseIcon: Boolean,
+    closeColor: Color,
+    closeIcon: SkIconStyle,
+    closeButtonLabel: String?,
+    elevation: Float,
+    shadowColor: Color?,
+    radius: SkCorners,
+    onDismiss: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.padding; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.platform.LocalConfiguration; import androidx.compose.ui.semantics.Role; import androidx.compose.ui.semantics.contentDescription; import androidx.compose.ui.semantics.semantics; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.coroutines.delay; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Fields, Icons, Overlay, Typography
 
 #### Example (technical capability)
@@ -7683,331 +5884,60 @@ Event keyPress on web, ios, android: {"type":"object","required":["key"],"proper
 
 #### What it compiles into
 ##### element.TextField (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct TextField: View {
-    var initialValue: String
-    var label: String?
-    var labelStyle: SkTextStyle
-    var alignLabelWithHint: Bool
-    var hint: String?
-    var hintStyle: SkTextStyle
-    var textStyle: SkTextStyle
-    var textAlign: String
-    var minLines: CGFloat
-    var maxLines: CGFloat?
-    var leadingIcon: SkIconStyle?
-    var trailingIcon: SkIconStyle?
-    var passwordToggleIcon: SkIconStyle?
-    var clearIcon: SkIconStyle?
-    var clearLabel: String?
-    var revealPasswordLabel: String?
-    var hidePasswordLabel: String?
-    var decoration: SkFieldDecoration
-    var password: Bool
-    var autofocus: Bool
-    var readOnly: Bool
-    var disabled: Bool
-    var disabledOpacity: CGFloat
-    var cursorColor: Color
-    var keyboardType: String
-    var capitalization: String
-    var submitType: String
-    var autofillHint: String
-    var mask: String?
-    var allowedCharacters: String?
-    var maxLength: CGFloat?
-    var enforceMaxLength: Bool
-    var hideMaxLengthCounter: Bool
-    var changeDelay: CGFloat
-    var counterBaseStyle: SkTextStyle
-    var counterStyle: SkTextStyle?
-    var suggestions: SkSuggestions?
-    var error: Bool
-    var errorText: String?
-    var errorStyle: SkTextStyle
-    var value: String? = nil
-    var onValueChange: ((String) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-    var onSubmit: ((Data) -> Void)? = nil
-    var onFocus: (() -> Void)? = nil
-    var onBlur: (() -> Void)? = nil
-    var onKeyPress: ((Data) -> Void)? = nil
-
-    @State var local: String? = nil
-
-    @State var revealed = false
-
-    @State var labelWidth: CGFloat = 0
-
-    @State var anchor: CGFloat = 0
-
-    @State var pending: Task<Void, Never>? = nil
-
-    @FocusState var focused: Bool
-
-    @State var selected: Range<Int>? = nil
-
-    @State private var caret = SkMaskCaret()
-
-    @State private var shownAgain = 0
-
-    @State private var showing: Task<Void, Never>? = nil
-
-    /// What the field keeps of a typed text: the allowed characters, the mask, the length cap.
-    private var rules: SkAcceptRules {
-        SkAcceptRules(
-            allowedCharacters: allowedCharacters,
-            mask: mask,
-            maxLength: maxLength.map { Int($0.rounded()) },
-            enforce: enforceMaxLength
-        )
-    }
-
-    /// The text: the bound field's, else the own one, else the initial one; under a mask, masked
-    /// as an edit leaves it.
-    var text: String {
-        let written = value ?? local ?? initialValue
-        return mask == nil ? written : skAccepted(written, rules: rules)
-    }
-
-    /// Whether the input takes several lines.
-    var multiline: Bool {
-        maxLines == nil || (maxLines ?? 1) > 1 || minLines > 1
-    }
-
-    /// The fewest and the most lines a multiline input shows.
-    var lineRange: ClosedRange<Int> {
-        let lower = max(1, Int(minLines.rounded()))
-        return lower...max(lower, Int((maxLines ?? 10_000).rounded()))
-    }
-
-    /// The box of the input without its stroke, which the field draws itself.
-    var plainBox: SkDecoration {
-        var box = decoration.box
-        box.stroke = nil
-        return box
-    }
-
-    /// Keeps what the rules accept of `raw`, writing it and raising `change` after the delay. The
-    /// text field writing back the text it shows changes nothing and raises nothing: only an edit of the
-    /// text is a change.
-    func write(_ raw: String) {
-        if readOnly {
-            return
-        }
-        let next = skAccepted(raw, rules: rules)
-        let changed = next != text
-        local = next
-        guard changed else {
-            return
-        }
-        onValueChange?(next)
-        pending?.cancel()
-        guard changeDelay > 0 else {
-            onChange?(skPayload(TextFieldChangeEvent(value: next)))
-            return
-        }
-        let delay = UInt64(changeDelay * 1_000_000)
-        let handler = onChange
-        pending = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: delay)
-            if !Task.isCancelled {
-                handler?(skPayload(TextFieldChangeEvent(value: next)))
-            }
-        }
-    }
-
-    /// Shows `kept`, the text the field keeps of the edited text `raw`. SwiftUI may leave the edited
-    /// text on the screen when the two differ, and always does when the kept text is the one before the
-    /// edit: the view is updated with the edit, and once more when no key follows within two frames, as
-    /// an update made between the keys of a burst can drop the next one.
-    func show(_ kept: String, over raw: String) {
-        showing?.cancel()
-        guard kept != raw else {
-            return
-        }
-        shownAgain += 1
-        showing = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 32_000_000)
-            if !Task.isCancelled {
-                shownAgain += 1
-            }
-        }
-    }
-
-    /// The input itself: a masked field shown as typed sets its caret with every edit where the
-    /// SwiftUI text field takes a selection; a hidden password, tvOS and the systems before it
-    /// rewrite the text alone.
-    @ViewBuilder
-    var input: some View {
-        #if os(tvOS)
-            swiftInput
-        #else
-            if let mask, !(password && !revealed) {
-                if #available(iOS 18.0, macOS 15.0, visionOS 2.0, *) {
-                    maskedInput(mask)
-                } else {
-                    swiftInput
-                }
-            } else {
-                swiftInput
-            }
-        #endif
-    }
-
-    /// Makes the edit SwiftUI made of the shown text into `raw` on the typed characters: the
-    /// masked text and the caret after the kept characters the edit put before it change together.
-    func editMasked(_ raw: String, mask: String) {
-        defer { caret.reported = false }
-        caret.shown = raw
-        let before = text
-        guard !readOnly, raw != before else {
-            show(before, over: raw)
-            return
-        }
-        let reported = caret.reported
-        let edit = skInferredEdit(
-            before: before,
-            after: raw,
-            selected: reported ? caret.before : selected
-        )
-        let next = skMaskedEdit(
-            SkMaskEdit(
-                shown: before,
-                mask: mask,
-                start: edit.start,
-                end: edit.end,
-                inserted: skAllowedOnly(edit.inserted, allowedCharacters),
-                deletion: edit.deletion,
-                cap: skCap(rules)
-            )
-        )
-        let echoed = !reported && edit.atSelection && next.shown != raw
-        caret.echo =
-            echoed ? SkMaskEcho(text: raw, offset: edit.start + edit.inserted.count) : nil
-        selected = next.cursor..<next.cursor
-        write(next.shown)
-        show(next.shown, over: raw)
-    }
-
-    #if !os(tvOS)
-        /// A masked field shown as typed: SwiftUI hands it every edit and every move of the caret,
-        /// and it writes the masked text and the caret after the character typed last in the same
-        /// state change, so the next key lands after the written characters the edit brought in.
-        @available(iOS 18.0, macOS 15.0, visionOS 2.0, *)
-        func maskedInput(_ mask: String) -> some View {
-            caret.reported = false
-            let binding = Binding(
-                get: {
-                    let shown = text
-                    caret.shown = shown
-                    return shown
-                },
-                set: { raw in editMasked(raw, mask: mask) }
-            )
-            let selection = Binding<TextSelection?>(
-                get: { skSelection(selected, in: text) },
-                set: { next in select(next) }
-            )
-            return styledInput {
-                if multiline {
-                    SwiftUI.TextField("", text: binding, selection: selection, axis: .vertical)
-                        .lineLimit(lineRange)
-                } else {
-                    SwiftUI.TextField("", text: binding, selection: selection)
-                }
-            }
-        }
-
-        /// Keeps the selection SwiftUI reports as character positions of the shown text, the one
-        /// before it until the edit it belongs to, or the next update of the view, ends; the caret
-        /// SwiftUI reports for the text it edited before the field wrote the masked one is left out.
-        /// The reported indices are counted in the text the field shows, which SwiftUI reports them
-        /// in, and kept within the masked text.
-        @available(iOS 18.0, macOS 15.0, visionOS 2.0, *)
-        func select(_ next: TextSelection?) {
-            let echo = caret.echo
-            caret.echo = nil
-            let shown = caret.shown ?? text
-            var range: Range<Int>? = nil
-            if let next, case let .selection(indices) = next.indices {
-                let bound = text.count
-                let lower = skOffset(indices.lowerBound, in: shown)
-                let upper = max(lower, skOffset(indices.upperBound, in: shown))
-                range = min(lower, bound)..<min(upper, bound)
-                let echoed = echo.map { skOffset(indices.lowerBound, in: $0.text) == $0.offset }
-                if indices.isEmpty && echoed == true {
-                    return
-                }
-            }
-            if !caret.reported {
-                caret.before = selected
-                caret.reported = true
-            }
-            selected = range
-        }
-    #endif
-
-    /// The SwiftUI field: a secure field while the password is hidden, its dots drawn by the view
-    /// while it is not being edited (a secure field draws nothing into a capture of the screen), else
-    /// a text field. An invisible field takes no touches, so the dots span the field and hand it the
-    /// focus on a tap.
-    var swiftInput: some View {
-        let binding = Binding(
-            get: { text },
-            set: { raw in
-                let kept = readOnly ? text : skAccepted(raw, rules: rules)
-                write(raw)
-                show(kept, over: raw)
-            }
-        )
-        return styledInput {
-            if password && !revealed {
-                SwiftUI.SecureField("", text: binding)
-                    .opacity(focused ? 1 : 0)
-                    .overlay(alignment: .leading) {
-                        if !focused {
-                            SwiftUI.Text(String(repeating: "•", count: text.count))
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .contentShape(Rectangle())
-                                .onTapGesture { focused = true }
-                        }
-                    }
-            } else if multiline {
-                SwiftUI.TextField("", text: binding, axis: .vertical)
-                    .lineLimit(lineRange)
-            } else {
-                SwiftUI.TextField("", text: binding)
-            }
-        }
-    }
-
-    /// A SwiftUI input of the field in its text style, with its keyboard, focus and events.
-    func styledInput<Field: View>(@ViewBuilder _ field: () -> Field) -> some View {
-        _ = shownAgain
-        return field()
-            .textFieldStyle(.plain)
-            .skInputStyle(textStyle)
-            .multilineTextAlignment(skTextAlignmentOf(textAlign))
-            .tint(cursorColor)
-            .disabled(disabled)
-            .focused($focused)
-            .submitLabel(skSubmitLabel(submitType))
-            .onSubmit { onSubmit?(skPayload(TextFieldSubmitEvent(value: text))) }
-            .onKeyPress(phases: .down) { press in
-                onKeyPress?(skPayload(TextFieldKeyPressEvent(key: skKeyName(press))))
-                return .ignored
-            }
-            .skKeyboard(keyboardType)
-            #if os(iOS)
-                .textInputAutocapitalization(skCapitalization(capitalization))
-                .textContentType(skContentType(autofillHint))
-            #endif
-    }
+fun TextField(
+    initialValue: String,
+    label: String?,
+    labelStyle: SkTextStyle,
+    alignLabelWithHint: Boolean,
+    hint: String?,
+    hintStyle: SkTextStyle,
+    textStyle: SkTextStyle,
+    textAlign: String,
+    minLines: Float,
+    maxLines: Float?,
+    leadingIcon: SkIconStyle?,
+    trailingIcon: SkIconStyle?,
+    passwordToggleIcon: SkIconStyle?,
+    clearIcon: SkIconStyle?,
+    clearLabel: String?,
+    revealPasswordLabel: String?,
+    hidePasswordLabel: String?,
+    decoration: SkFieldDecoration,
+    password: Boolean,
+    autofocus: Boolean,
+    readOnly: Boolean,
+    disabled: Boolean,
+    disabledOpacity: Float,
+    cursorColor: Color,
+    keyboardType: String,
+    capitalization: String,
+    submitType: String,
+    autofillHint: String,
+    mask: String?,
+    allowedCharacters: String?,
+    maxLength: Float?,
+    enforceMaxLength: Boolean,
+    hideMaxLengthCounter: Boolean,
+    changeDelay: Float,
+    counterStyle: SkTextStyle?,
+    counterColor: Color,
+    suggestions: SkSuggestions?,
+    error: Boolean,
+    errorText: String?,
+    errorStyle: SkTextStyle,
+    value: String? = null,
+    onValueChange: ((String) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+    onSubmit: ((JsonElement) -> Unit)? = null,
+    onFocus: (() -> Unit)? = null,
+    onBlur: (() -> Unit)? = null,
+    onKeyPress: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
-Runtime helpers: Fields, Typography, Icons, Overlay, Errors
+Imports: import androidx.compose.animation.core.animateFloatAsState; import androidx.compose.animation.core.tween; import androidx.compose.foundation.background; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.PaddingValues; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.heightIn; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.rememberScrollState; import androidx.compose.foundation.shape.RoundedCornerShape; import androidx.compose.foundation.text.BasicSecureTextField; import androidx.compose.foundation.text.BasicTextField; import androidx.compose.foundation.text.KeyboardOptions; import androidx.compose.foundation.text.input.InputTransformation; import androidx.compose.foundation.text.input.KeyboardActionHandler; import androidx.compose.foundation.text.input.OutputTransformation; import androidx.compose.foundation.text.input.TextFieldBuffer; import androidx.compose.foundation.text.input.TextFieldDecorator; import androidx.compose.foundation.text.input.TextFieldLineLimits; import androidx.compose.foundation.text.input.TextFieldState; import androidx.compose.foundation.text.input.TextObfuscationMode; import androidx.compose.foundation.text.input.delete; import androidx.compose.foundation.text.input.insert; import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd; import androidx.compose.foundation.verticalScroll; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.rememberCoroutineScope; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.autofill.ContentType; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.draw.drawBehind; import androidx.compose.ui.focus.FocusRequester; import androidx.compose.ui.focus.focusRequester; import androidx.compose.ui.focus.onFocusChanged; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.graphics.ClipOp; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.Shape; import androidx.compose.ui.graphics.SolidColor; import androidx.compose.ui.graphics.TransformOrigin; import androidx.compose.ui.graphics.drawOutline; import androidx.compose.ui.graphics.drawscope.Stroke; import androidx.compose.ui.graphics.drawscope.clipRect; import androidx.compose.ui.graphics.graphicsLayer; import androidx.compose.ui.input.key.Key; import androidx.compose.ui.input.key.KeyEvent; import androidx.compose.ui.input.key.KeyEventType; import androidx.compose.ui.input.key.key; import androidx.compose.ui.input.key.onPreviewKeyEvent; import androidx.compose.ui.input.key.type; import androidx.compose.ui.input.key.utf16CodePoint; import androidx.compose.ui.layout.layout; import androidx.compose.ui.layout.onSizeChanged; import androidx.compose.ui.platform.LocalConfiguration; import androidx.compose.ui.semantics.contentDescription; import androidx.compose.ui.semantics.contentType; import androidx.compose.ui.semantics.semantics; import androidx.compose.ui.text.AnnotatedString; import androidx.compose.ui.text.TextLayoutResult; import androidx.compose.ui.text.TextStyle; import androidx.compose.ui.text.input.ImeAction; import androidx.compose.ui.text.input.KeyboardCapitalization; import androidx.compose.ui.text.input.KeyboardType; import androidx.compose.ui.text.rememberTextMeasurer; import androidx.compose.ui.text.style.TextAlign; import androidx.compose.ui.unit.Density; import androidx.compose.ui.unit.IntOffset; import androidx.compose.ui.unit.dp; import androidx.compose.ui.unit.sp; import androidx.compose.ui.window.Popup; import androidx.compose.ui.window.PopupProperties; import com.github.primegraph.core.runtime.*; import java.util.regex.PatternSyntaxException; import kotlin.math.roundToInt; import kotlinx.coroutines.Job; import kotlinx.coroutines.delay; import kotlinx.coroutines.launch; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
+Runtime helpers: Fields, Typography, Icons, Errors
 
 #### Rules the validators hold it to
 The same, word for word, as under "element Calendar" above.
@@ -8135,97 +6065,53 @@ Event blur on web, ios, android
 
 #### What it compiles into
 ##### element.DropDown (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct DropDown: View {
-    var error: Bool
-    var errorText: String?
-    var errorStyle: SkTextStyle?
-    var errorColor: Color
-    var options: [SkOption]
-    var initialValue: [String]
-    var hint: String?
-    var hintStyle: SkTextStyle
-    var textStyle: SkTextStyle
-    var searchable: Bool
-    var searchHint: String?
-    var searchStyle: SkTextStyle
-    var multiSelect: Bool
-    var disabled: Bool
-    var disabledOpacity: CGFloat
-    var openLabel: String?
-    var closeLabel: String?
-    var contentPadding: SkInsets
-    var hideUnderline: Bool
-    var icon: SkIconStyle?
-    var menuElevation: CGFloat
-    var menuShadowColor: Color?
-    var menuColor: Color?
-    var menuFill: [SkPaint]
-    var menuMaxHeight: CGFloat?
-    var fixPosition: Bool
-    var selectedTint: Color
-    var menuRadius: SkCorners
-    var selectedOptionColor: Color?
-    var underlineColor: Color
-    var searchBorderColor: Color
-    var chipDecoration: SkDecoration
-    var chipTextStyle: SkTextStyle?
-    var value: String? = nil
-    var onValueChange: ((String) -> Void)? = nil
-    var values: [String]? = nil
-    var onValuesChange: (([String]) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-    var onFocus: (() -> Void)? = nil
-    var onBlur: (() -> Void)? = nil
-
-    @State var local: [String]? = nil
-
-    /// The selection: the bound field's, else the own one, else the initial one.
-    var selected: [String] {
-        values ?? value.map { skSelection($0) } ?? local ?? initialValue
-    }
-
-    /// Picks `picked`, toggled under `multiSelect`: writes the selection to the bound field
-    /// and raises `change` with it.
-    func choose(_ picked: String) {
-        let next = multiSelect ? skToggled(selected, picked) : [picked]
-        local = next
-        onValuesChange?(next)
-        onValueChange?(next.first ?? "")
-        let ordered = options.map(\.value).filter { item in next.contains(item) }
-        onChange?(skPayload(DropDownChangeEvent(value: picked, values: ordered)))
-    }
-
-    @Environment(\.locale) var locale
-
-    /// The name of the arrow: the author's while the menu is closed or open, else MUI's in the app
-    /// language.
-    var arrowName: String {
-        let names = skLocalePackEntry(skMenuNames, fallback: skMenuNamesDefault, locale: locale)
-        return open ? closeLabel ?? names.1 : openLabel ?? names.0
-    }
-
-    @State var open = false
-
-    @State var search = ""
-
-    @State var anchor = CGSize.zero
-
-    @FocusState var focused: Bool
-
-    /// Picks `option`: toggled under `multiSelect`, else chosen and the menu closed; the pick
-    /// takes the focus away from the closed box, as a press on an option does on the web.
-    func pick(_ option: String) {
-        choose(option)
-        focused = false
-        if !multiSelect {
-            open = false
-        }
-    }
+fun DropDown(
+    error: Boolean,
+    errorText: String?,
+    errorStyle: SkTextStyle?,
+    errorColor: Color,
+    options: List<SkOption>,
+    initialValue: Any?,
+    hint: String?,
+    hintStyle: SkTextStyle,
+    textStyle: SkTextStyle,
+    searchable: Boolean,
+    searchHint: String?,
+    searchStyle: SkTextStyle,
+    multiSelect: Boolean,
+    disabled: Boolean,
+    disabledOpacity: Float,
+    openLabel: String?,
+    closeLabel: String?,
+    contentPadding: SkInsets,
+    hideUnderline: Boolean,
+    icon: SkIconStyle?,
+    menuElevation: Float,
+    menuShadowColor: Color?,
+    menuColor: Color?,
+    menuFill: List<SkPaint>,
+    menuMaxHeight: Float?,
+    fixPosition: Boolean,
+    selectedTint: Color,
+    menuRadius: SkCorners,
+    selectedOptionColor: Color?,
+    underlineColor: Color,
+    searchBorderColor: Color,
+    chipDecoration: SkDecoration,
+    chipTextStyle: SkTextStyle?,
+    value: String? = null,
+    onValueChange: ((String) -> Unit)? = null,
+    values: List<String>? = null,
+    onValuesChange: ((List<String>) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+    onFocus: (() -> Unit)? = null,
+    onBlur: (() -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
-Runtime helpers: Fields, Typography, Icons, Overlay, Errors
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.border; import androidx.compose.foundation.clickable; import androidx.compose.foundation.focusable; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.ExperimentalLayoutApi; import androidx.compose.foundation.layout.FlowRow; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.heightIn; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.rememberScrollState; import androidx.compose.foundation.shape.RoundedCornerShape; import androidx.compose.foundation.text.BasicTextField; import androidx.compose.foundation.text.input.TextFieldDecorator; import androidx.compose.foundation.text.input.TextFieldLineLimits; import androidx.compose.foundation.text.input.TextFieldState; import androidx.compose.foundation.verticalScroll; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.draw.drawBehind; import androidx.compose.ui.focus.FocusRequester; import androidx.compose.ui.focus.focusRequester; import androidx.compose.ui.focus.onFocusChanged; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.layout.onSizeChanged; import androidx.compose.ui.platform.LocalConfiguration; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.platform.LocalFocusManager; import androidx.compose.ui.semantics.contentDescription; import androidx.compose.ui.semantics.semantics; import androidx.compose.ui.unit.Dp; import androidx.compose.ui.unit.IntOffset; import androidx.compose.ui.unit.IntSize; import androidx.compose.ui.unit.dp; import androidx.compose.ui.window.Popup; import androidx.compose.ui.window.PopupProperties; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
+Runtime helpers: Fields, Typography, Icons, Errors
 
 #### Rules the validators hold it to
 - Refused with "TextField writes a string; state.age is integer": `bind` names one of the state fields the element data lists, of the type the element writes; a Calendar in range selection binds an object `{ start, end }` of two strings.
@@ -8344,67 +6230,39 @@ Event change on web, ios, android: {"type":"object","required":["value"],"proper
 
 #### What it compiles into
 ##### element.LanguageSelector (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct LanguageSelector: View {
-    var options: [SkLanguageOption]
-    var initialValue: [String]
-    var hint: String?
-    var hintStyle: SkTextStyle
-    var textStyle: SkTextStyle
-    var displayLocale: String?
-    var hideFlags: Bool
-    var flagSize: CGFloat
-    var flagTextGap: CGFloat
-    var disabled: Bool
-    var disabledOpacity: CGFloat
-    var openLabel: String?
-    var closeLabel: String?
-    var contentPadding: SkInsets
-    var icon: SkIconStyle?
-    var menuElevation: CGFloat
-    var menuShadowColor: Color?
-    var menuColor: Color?
-    var menuFill: [SkPaint]
-    var menuMaxHeight: CGFloat?
-    var selectedTint: Color
-    var menuRadius: SkCorners
-    var selectedOptionColor: Color?
-    var value: String? = nil
-    var onValueChange: ((String) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-
-    @State var local: [String]? = nil
-
-    @State var open = false
-
-    @State var anchor = CGSize.zero
-
-    @Environment(\.locale) var locale
-
-    /// The name of the arrow: the author's while the menu is closed or open, else MUI's in the app
-    /// language.
-    var arrowName: String {
-        let names = skLocalePackEntry(skMenuNames, fallback: skMenuNamesDefault, locale: locale)
-        return open ? closeLabel ?? names.1 : openLabel ?? names.0
-    }
-
-    /// The selection: the bound field's, else the own one, else the initial one.
-    var selected: [String] {
-        value.map { skSelection($0) } ?? local ?? initialValue
-    }
-
-    /// Picks the language of `tag`: writes it to the bound field, raises `change` with it and
-    /// closes the menu.
-    func pick(_ tag: String) {
-        local = [tag]
-        onValueChange?(tag)
-        onChange?(skPayload(LanguageSelectorChangeEvent(value: tag)))
-        open = false
-    }
+fun LanguageSelector(
+    options: List<SkLanguageOption>,
+    initialValue: Any?,
+    hint: String?,
+    hintStyle: SkTextStyle,
+    textStyle: SkTextStyle,
+    displayLocale: String?,
+    hideFlags: Boolean,
+    flagSize: Float,
+    flagTextGap: Float,
+    disabled: Boolean,
+    disabledOpacity: Float,
+    openLabel: String?,
+    closeLabel: String?,
+    contentPadding: SkInsets,
+    icon: SkIconStyle?,
+    menuElevation: Float,
+    menuShadowColor: Color?,
+    menuColor: Color?,
+    menuFill: List<SkPaint>,
+    menuMaxHeight: Float?,
+    selectedTint: Color,
+    menuRadius: SkCorners,
+    selectedOptionColor: Color?,
+    value: String? = null,
+    onValueChange: ((String) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
-Runtime helpers: Fields, Typography, Icons, Overlay
+Imports: import android.icu.util.ULocale; import androidx.compose.foundation.background; import androidx.compose.foundation.clickable; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.Spacer; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.heightIn; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.layout.width; import androidx.compose.foundation.layout.wrapContentSize; import androidx.compose.foundation.rememberScrollState; import androidx.compose.foundation.shape.RoundedCornerShape; import androidx.compose.foundation.text.BasicText; import androidx.compose.foundation.verticalScroll; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.layout.onSizeChanged; import androidx.compose.ui.platform.LocalConfiguration; import androidx.compose.ui.platform.LocalDensity; import androidx.compose.ui.semantics.contentDescription; import androidx.compose.ui.semantics.semantics; import androidx.compose.ui.text.TextStyle; import androidx.compose.ui.unit.Dp; import androidx.compose.ui.unit.IntOffset; import androidx.compose.ui.unit.IntSize; import androidx.compose.ui.unit.dp; import androidx.compose.ui.window.Popup; import androidx.compose.ui.window.PopupProperties; import com.github.primegraph.core.runtime.*; import java.util.Locale; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.decodeFromJsonElement
+Runtime helpers: Fields, Typography, Icons
 
 #### Rules the validators hold it to
 The same, word for word, as under "element DropDown" above.
@@ -8467,44 +6325,33 @@ Event change on web, ios, android: {"type":"object","required":["value"],"proper
 
 #### What it compiles into
 ##### element.RadioButton (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct RadioButton: View {
-    var error: Bool
-    var errorText: String?
-    var errorStyle: SkTextStyle?
-    var errorColor: Color
-    var options: [SkOption]
-    var initialValue: String?
-    var textStyle: SkTextStyle
-    var selectedTextStyle: SkTextStyle?
-    var optionHeight: CGFloat
-    var axis: String
-    var alignment: String
-    var radioPosition: String
-    var selectedColor: Color
-    var unselectedColor: Color
-    var radioSize: CGFloat
-    var radioBorderWidth: CGFloat?
-    var disabled: Bool
-    var disabledOpacity: CGFloat
-    var value: String? = nil
-    var onValueChange: ((String) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-
-    @State var local: String? = nil
-
-    /// Selects `next` unless disabled or chosen, writing it and raising `change` with it.
-    func select(_ next: String) {
-        if disabled || next == (value ?? local ?? initialValue) {
-            return
-        }
-        local = next
-        onValueChange?(next)
-        onChange?(skPayload(RadioButtonChangeEvent(value: next)))
-    }
+fun RadioButton(
+    error: Boolean,
+    errorText: String?,
+    errorStyle: SkTextStyle?,
+    errorColor: Color,
+    options: List<SkOption>,
+    initialValue: String?,
+    textStyle: SkTextStyle,
+    selectedTextStyle: SkTextStyle?,
+    optionHeight: Float,
+    axis: String,
+    alignment: String,
+    radioPosition: String,
+    selectedColor: Color,
+    unselectedColor: Color,
+    radioSize: Float,
+    radioBorderWidth: Float?,
+    disabled: Boolean,
+    disabledOpacity: Float,
+    value: String? = null,
+    onValueChange: ((String) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.Canvas; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.ExperimentalLayoutApi; import androidx.compose.foundation.layout.FlowRow; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.selection.selectable; import androidx.compose.foundation.selection.selectableGroup; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.drawscope.Stroke; import androidx.compose.ui.semantics.Role; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Fields, Typography, Errors
 
 #### Rules the validators hold it to
@@ -8553,40 +6400,26 @@ Event change on web, ios, android: {"type":"object","required":["value"],"proper
 
 #### What it compiles into
 ##### element.Checkbox (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Checkbox: View {
-    var initialValue: Bool
-    var checkedColor: Color
-    var uncheckedColor: Color
-    var checkColor: Color
-    var disabledCheckColor: Color?
-    var size: CGFloat
-    var radius: SkCorners
-    var circular: Bool
-    var borderWidth: CGFloat
-    var disabled: Bool
-    var disabledOpacity: CGFloat
-    var value: Bool? = nil
-    var onValueChange: ((Bool) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-
-    @State var local: Bool? = nil
-
-    /// The value: the bound field's, else the own one, else the initial one.
-    var checked: Bool {
-        value ?? local ?? initialValue
-    }
-
-    /// Turns the value over, writing it to the bound field and raising `change` with it.
-    func toggle() {
-        let next = !checked
-        local = next
-        onValueChange?(next)
-        onChange?(skPayload(CheckboxChangeEvent(value: next)))
-    }
+fun Checkbox(
+    initialValue: Boolean,
+    checkedColor: Color,
+    uncheckedColor: Color,
+    checkColor: Color,
+    disabledCheckColor: Color?,
+    size: Float,
+    radius: SkCorners,
+    circular: Boolean,
+    borderWidth: Float,
+    disabled: Boolean,
+    disabledOpacity: Float,
+    value: Boolean? = null,
+    onValueChange: ((Boolean) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.shape.CircleShape; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Fields
 
 #### Rules the validators hold it to
@@ -8640,46 +6473,32 @@ Event change on web, ios, android: {"type":"object","required":["value"],"proper
 
 #### What it compiles into
 ##### element.CheckboxListTile (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct CheckboxListTile: View {
-    var initialValue: Bool
-    var title: String?
-    var subtitle: String?
-    var titleStyle: SkTextStyle
-    var subtitleStyle: SkTextStyle
-    var controlPosition: String
-    var checkedColor: Color
-    var uncheckedColor: Color
-    var checkColor: Color
-    var checkboxSize: CGFloat
-    var checkboxRadius: SkCorners
-    var checkboxBorderWidth: CGFloat
-    var tileColor: Color?
-    var dense: Bool
-    var contentPadding: SkInsets
-    var disabled: Bool
-    var disabledOpacity: CGFloat
-    var value: Bool? = nil
-    var onValueChange: ((Bool) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-
-    @State var local: Bool? = nil
-
-    /// The value: the bound field's, else the own one, else the initial one.
-    var checked: Bool {
-        value ?? local ?? initialValue
-    }
-
-    /// Turns the value over, writing it to the bound field and raising `change` with it.
-    func toggle() {
-        let next = !checked
-        local = next
-        onValueChange?(next)
-        onChange?(skPayload(CheckboxListTileChangeEvent(value: next)))
-    }
+fun CheckboxListTile(
+    initialValue: Boolean,
+    title: String?,
+    subtitle: String?,
+    titleStyle: SkTextStyle,
+    subtitleStyle: SkTextStyle,
+    controlPosition: String,
+    checkedColor: Color,
+    uncheckedColor: Color,
+    checkColor: Color,
+    checkboxSize: Float,
+    checkboxRadius: SkCorners,
+    checkboxBorderWidth: Float,
+    tileColor: Color?,
+    dense: Boolean,
+    contentPadding: SkInsets,
+    disabled: Boolean,
+    disabledOpacity: Float,
+    value: Boolean? = null,
+    onValueChange: ((Boolean) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.layout.defaultMinSize; import androidx.compose.foundation.layout.padding; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Fields, Typography
 
 #### Rules the validators hold it to
@@ -8741,40 +6560,31 @@ Event change on web, ios, android: {"type":"object","required":["value"],"proper
 
 #### What it compiles into
 ##### element.CheckboxGroup (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct CheckboxGroup: View {
-    var error: Bool
-    var errorText: String?
-    var errorStyle: SkTextStyle?
-    var errorColor: Color
-    var options: [SkOption]
-    var initialValue: [String]
-    var textStyle: SkTextStyle
-    var itemPadding: SkInsets
-    var activeColor: Color
-    var checkColor: Color
-    var checkBorderColor: Color
-    var radius: SkCorners
-    var checkboxSize: CGFloat
-    var checkboxBorderWidth: CGFloat
-    var disabled: Bool
-    var disabledOpacity: CGFloat
-    var value: [String]? = nil
-    var onValueChange: (([String]) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-
-    @State var local: [String]? = nil
-
-    /// Checks or unchecks `option`, writing the selection and raising `change` with it.
-    func toggle(_ option: String) {
-        let next = skToggled(value ?? local ?? initialValue, option)
-        local = next
-        onValueChange?(next)
-        onChange?(skPayload(CheckboxGroupChangeEvent(value: next)))
-    }
+fun CheckboxGroup(
+    error: Boolean,
+    errorText: String?,
+    errorStyle: SkTextStyle?,
+    errorColor: Color,
+    options: List<SkOption>,
+    initialValue: List<String>,
+    textStyle: SkTextStyle,
+    itemPadding: SkInsets,
+    activeColor: Color,
+    checkColor: Color,
+    checkBorderColor: Color,
+    radius: SkCorners,
+    checkboxSize: Float,
+    checkboxBorderWidth: Float,
+    disabled: Boolean,
+    disabledOpacity: Float,
+    value: List<String>? = null,
+    onValueChange: ((List<String>) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.padding; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Fields, Typography, Icons, Errors
 
 #### Rules the validators hold it to
@@ -8826,38 +6636,24 @@ Event change on web, ios, android: {"type":"object","required":["value"],"proper
 
 #### What it compiles into
 ##### element.Switch (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Switch: View {
-    var initialValue: Bool
-    var colors: SkSwitchColors
-    var disabledActiveColor: Color?
-    var disabledActiveTrackColor: Color?
-    var disabledInactiveThumbColor: Color?
-    var disabledInactiveTrackColor: Color?
-    var size: SkSwitchSize
-    var disabled: Bool
-    var disabledOpacity: CGFloat
-    var value: Bool? = nil
-    var onValueChange: ((Bool) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-
-    @State var local: Bool? = nil
-
-    /// The value: the bound field's, else the own one, else the initial one.
-    var checked: Bool {
-        value ?? local ?? initialValue
-    }
-
-    /// Turns the value over, writing it to the bound field and raising `change` with it.
-    func toggle() {
-        let next = !checked
-        local = next
-        onValueChange?(next)
-        onChange?(skPayload(SwitchChangeEvent(value: next)))
-    }
+fun Switch(
+    initialValue: Boolean,
+    colors: SkSwitchColors,
+    disabledActiveColor: Color?,
+    disabledActiveTrackColor: Color?,
+    disabledInactiveThumbColor: Color?,
+    disabledInactiveTrackColor: Color?,
+    size: SkSwitchSize,
+    disabled: Boolean,
+    disabledOpacity: Float,
+    value: Boolean? = null,
+    onValueChange: ((Boolean) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Modifier; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Fields
 
 #### Rules the validators hold it to
@@ -8909,42 +6705,28 @@ Event change on web, ios, android: {"type":"object","required":["value"],"proper
 
 #### What it compiles into
 ##### element.SwitchListTile (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct SwitchListTile: View {
-    var initialValue: Bool
-    var title: String?
-    var subtitle: String?
-    var titleStyle: SkTextStyle
-    var subtitleStyle: SkTextStyle
-    var controlPosition: String
-    var colors: SkSwitchColors
-    var size: SkSwitchSize
-    var tileColor: Color?
-    var dense: Bool
-    var contentPadding: SkInsets
-    var disabled: Bool
-    var disabledOpacity: CGFloat
-    var value: Bool? = nil
-    var onValueChange: ((Bool) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-
-    @State var local: Bool? = nil
-
-    /// The value: the bound field's, else the own one, else the initial one.
-    var checked: Bool {
-        value ?? local ?? initialValue
-    }
-
-    /// Turns the value over, writing it to the bound field and raising `change` with it.
-    func toggle() {
-        let next = !checked
-        local = next
-        onValueChange?(next)
-        onChange?(skPayload(SwitchListTileChangeEvent(value: next)))
-    }
+fun SwitchListTile(
+    initialValue: Boolean,
+    title: String?,
+    subtitle: String?,
+    titleStyle: SkTextStyle,
+    subtitleStyle: SkTextStyle,
+    controlPosition: String,
+    colors: SkSwitchColors,
+    size: SkSwitchSize,
+    tileColor: Color?,
+    dense: Boolean,
+    contentPadding: SkInsets,
+    disabled: Boolean,
+    disabledOpacity: Float,
+    value: Boolean? = null,
+    onValueChange: ((Boolean) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.layout.defaultMinSize; import androidx.compose.foundation.layout.padding; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Fields, Typography
 
 #### Rules the validators hold it to
@@ -9016,49 +6798,32 @@ Event change on web, ios, android: {"type":"object","required":["value","values"
 
 #### What it compiles into
 ##### element.ChoiceChips (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct ChoiceChips: View {
-    var error: Bool
-    var errorText: String?
-    var errorStyle: SkTextStyle?
-    var errorColor: Color
-    var options: [SkOption]
-    var initialValue: [String]
-    var multiSelect: Bool
-    var disabled: Bool
-    var disabledOpacity: CGFloat
-    var chipSpacing: CGFloat
-    var rowSpacing: CGFloat
-    var alignment: String
-    var selectedStyle: SkChipLook
-    var unselectedStyle: SkChipLook
-    var shadowColor: Color?
-    var value: String? = nil
-    var onValueChange: ((String) -> Void)? = nil
-    var values: [String]? = nil
-    var onValuesChange: (([String]) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-
-    @State var local: [String]? = nil
-
-    /// The selection: the bound field's, else the own one, else the initial one.
-    var selected: [String] {
-        values ?? value.map { skSelection($0) } ?? local ?? initialValue
-    }
-
-    /// Picks `picked`, toggled under `multiSelect`: writes the selection to the bound field
-    /// and raises `change` with it.
-    func choose(_ picked: String) {
-        let next = multiSelect ? skToggled(selected, picked) : [picked]
-        local = next
-        onValuesChange?(next)
-        onValueChange?(next.first ?? "")
-        let ordered = options.map(\.value).filter { item in next.contains(item) }
-        onChange?(skPayload(ChoiceChipsChangeEvent(value: picked, values: ordered)))
-    }
+fun ChoiceChips(
+    error: Boolean,
+    errorText: String?,
+    errorStyle: SkTextStyle?,
+    errorColor: Color,
+    options: List<SkOption>,
+    initialValue: Any?,
+    multiSelect: Boolean,
+    disabled: Boolean,
+    disabledOpacity: Float,
+    chipSpacing: Float,
+    rowSpacing: Float,
+    alignment: String,
+    selectedStyle: SkChipLook,
+    unselectedStyle: SkChipLook,
+    shadowColor: Color?,
+    value: String? = null,
+    onValueChange: ((String) -> Unit)? = null,
+    values: List<String>? = null,
+    onValuesChange: ((List<String>) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.background; import androidx.compose.foundation.border; import androidx.compose.foundation.layout.Arrangement; import androidx.compose.foundation.layout.Column; import androidx.compose.foundation.layout.ExperimentalLayoutApi; import androidx.compose.foundation.layout.FlowRow; import androidx.compose.foundation.layout.Row; import androidx.compose.foundation.layout.defaultMinSize; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.selection.toggleable; import androidx.compose.foundation.shape.RoundedCornerShape; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.draw.alpha; import androidx.compose.ui.draw.clip; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.semantics.Role; import androidx.compose.ui.unit.dp; import com.github.primegraph.core.runtime.*; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Fields, Typography, Icons, Errors
 
 #### Rules the validators hold it to
@@ -9166,49 +6931,32 @@ Event change on web, ios, android: {"type":"object","required":["value"],"proper
 
 #### What it compiles into
 ##### element.Slider (the kit component an element of the kind is drawn by)
-Swift / swiftui:
+Kotlin / compose:
 ```
-struct Slider: View {
-    var min: CGFloat
-    var max: CGFloat
-    var initialValue: CGFloat?
-    var step: CGFloat?
-    var divisions: CGFloat?
-    var activeColor: Color
-    var inactiveColor: Color
-    var thumbColor: Color?
-    var disabledColor: Color
-    var trackHeight: CGFloat
-    var thumbSize: CGFloat
-    var showValue: Bool
-    var roundValue: Bool
-    var decimalPlaces: CGFloat
-    var disabled: Bool
-    var valueLabelDecoration: SkDecoration
-    var valueLabelStyle: SkTextStyle?
-    var value: Double? = nil
-    var onValueChange: ((Double) -> Void)? = nil
-    var onChange: ((Data) -> Void)? = nil
-
-    @State var local: Double? = nil
-
-    @State var dragging = false
-
-    /// Moves the value to the step nearest `raw`, writing it and raising `change` with it.
-    func write(_ raw: Double) {
-        let low = Double(min)
-        let high = Double(max)
-        let current = value ?? local ?? initialValue.map { Double($0) } ?? low
-        let size = skStepOf(min: low, max: high, step: step, divisions: divisions)
-        let next = skSnapped(raw, min: low, max: high, step: size)
-        if next != current {
-            local = next
-            onValueChange?(next)
-            onChange?(skPayload(SliderChangeEvent(value: next)))
-        }
-    }
+fun Slider(
+    min: Float,
+    max: Float,
+    initialValue: Float?,
+    step: Float?,
+    divisions: Float?,
+    activeColor: Color,
+    inactiveColor: Color,
+    thumbColor: Color?,
+    disabledColor: Color,
+    trackHeight: Float,
+    thumbSize: Float,
+    showValue: Boolean,
+    roundValue: Boolean,
+    decimalPlaces: Float,
+    disabled: Boolean,
+    valueLabelDecoration: SkDecoration,
+    valueLabelStyle: SkTextStyle?,
+    value: Double? = null,
+    onValueChange: ((Double) -> Unit)? = null,
+    onChange: ((JsonElement) -> Unit)? = null,
+) {
 ```
-Imports: import Foundation; import SwiftUI
+Imports: import androidx.compose.foundation.Canvas; import androidx.compose.foundation.background; import androidx.compose.foundation.gestures.awaitEachGesture; import androidx.compose.foundation.gestures.awaitFirstDown; import androidx.compose.foundation.gestures.drag; import androidx.compose.foundation.layout.Box; import androidx.compose.foundation.layout.BoxWithConstraints; import androidx.compose.foundation.layout.fillMaxWidth; import androidx.compose.foundation.layout.height; import androidx.compose.foundation.layout.offset; import androidx.compose.foundation.layout.padding; import androidx.compose.foundation.layout.size; import androidx.compose.foundation.shape.CircleShape; import androidx.compose.foundation.text.BasicText; import androidx.compose.runtime.Composable; import androidx.compose.runtime.getValue; import androidx.compose.runtime.mutableStateOf; import androidx.compose.runtime.remember; import androidx.compose.runtime.rememberUpdatedState; import androidx.compose.runtime.setValue; import androidx.compose.ui.Alignment; import androidx.compose.ui.Modifier; import androidx.compose.ui.geometry.Offset; import androidx.compose.ui.graphics.Color; import androidx.compose.ui.graphics.StrokeCap; import androidx.compose.ui.input.pointer.pointerInput; import androidx.compose.ui.layout.layout; import androidx.compose.ui.text.TextStyle; import androidx.compose.ui.unit.IntOffset; import androidx.compose.ui.unit.dp; import androidx.compose.ui.unit.sp; import com.github.primegraph.core.runtime.*; import kotlin.math.roundToInt; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.encodeToString; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.decodeFromJsonElement
 Runtime helpers: Fields, Formats
 
 #### Rules the validators hold it to

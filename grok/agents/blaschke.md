@@ -8111,6 +8111,8 @@ import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScr
                                 keepAlive = false,
                                 tabStyle = "indicator",
                                 selectedColor = parseColor(colors.primary),
+                                ownSelectedColor = false,
+                                onFillColor = parseColor(colors.info),
                                 unselectedColor = parseColor(colors.secondaryText),
                                 labelPadding = SkInsets(0f, 0f, 0f, 0f),
                                 labelStyle = SkTextStyle(
@@ -13263,6 +13265,8 @@ fun TabBar(
     keepAlive: Boolean,
     tabStyle: String,
     selectedColor: Color,
+    ownSelectedColor: Boolean,
+    onFillColor: Color,
     unselectedColor: Color,
     labelPadding: SkInsets,
     labelStyle: SkTextStyle,

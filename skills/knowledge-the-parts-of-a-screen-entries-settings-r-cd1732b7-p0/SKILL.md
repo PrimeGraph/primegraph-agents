@@ -1,5 +1,5 @@
 ---
-name: knowledge-the-parts-of-a-screen-entries-settings-r-585aaa45-p0
+name: knowledge-the-parts-of-a-screen-entries-settings-r-cd1732b7-p0
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
