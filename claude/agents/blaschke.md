@@ -3,13 +3,13 @@ name: blaschke
 description: "Blaschke: the developer of the screens of a android ScreenKit graph: every screen and custom screen, their links and the templates of the theme"
 model: claude-opus-5-5
 skills:
-  - knowledge-the-parts-of-a-screen-entries-settings-r-cb76ce1d-p0
-  - knowledge-the-parts-of-a-screen-entries-settings-r-cb76ce1d-p1
-  - knowledge-every-core-element-on-android-kotlin-jet-4dffa0ec-p0
-  - knowledge-every-core-element-on-android-kotlin-jet-4dffa0ec-p1
-  - knowledge-every-core-element-on-android-kotlin-jet-4dffa0ec-p2
-  - knowledge-every-core-element-on-android-kotlin-jet-4dffa0ec-p3
-  - knowledge-every-component-of-the-material-3-compos-1b2efcd8
+  - knowledge-the-parts-of-a-screen-entries-settings-r-61e3ba1c-p0
+  - knowledge-the-parts-of-a-screen-entries-settings-r-61e3ba1c-p1
+  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p0
+  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p1
+  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p2
+  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p3
+  - knowledge-every-component-of-the-material-3-compos-bb473c57
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-df2af186
 ---
@@ -887,7 +887,7 @@ One of: ScreenKitAssetMediaSource, ScreenKitUrlMediaSource
 
 ### ScreenKitStrokeJoinValue - A ScreenKitStrokeJoin member as a JSON string literal such as `"miter"`, or a `${...}` DSL expression evaluating to one
 
-The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-cb76ce1d-p0`, `knowledge-the-parts-of-a-screen-entries-settings-r-cb76ce1d-p1`: its text is already in your context.
+The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-61e3ba1c-p0`, `knowledge-the-parts-of-a-screen-entries-settings-r-61e3ba1c-p1`: its text is already in your context.
 
 ## Every screen event
 
@@ -1504,7 +1504,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on Android (Kotlin, Jetpack Compose)" is loaded with this agent, whole, from `knowledge-every-core-element-on-android-kotlin-jet-4dffa0ec-p0`, `knowledge-every-core-element-on-android-kotlin-jet-4dffa0ec-p1`, `knowledge-every-core-element-on-android-kotlin-jet-4dffa0ec-p2`, `knowledge-every-core-element-on-android-kotlin-jet-4dffa0ec-p3`: its text is already in your context.
+The section "Every core element on Android (Kotlin, Jetpack Compose)" is loaded with this agent, whole, from `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p0`, `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p1`, `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p2`, `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p3`: its text is already in your context.
 
 ## The events and notes of every core element on Android (Kotlin, Jetpack Compose)
 
@@ -2329,7 +2329,7 @@ It raises no event.
 
 Exists only inside a component tree: the place where the host renders the content it passes for the slot `name`; unique by name in the tree.
 
-The section "Every component of the Material 3 (Compose Material 3) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-material-3-compos-1b2efcd8`: its text is already in your context.
+The section "Every component of the Material 3 (Compose Material 3) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-material-3-compos-bb473c57`: its text is already in your context.
 
 ## The events and notes of every component of the m3 driver
 
@@ -2437,6 +2437,38 @@ No rules of its own beyond the protocol above.
 
 No rules of its own beyond the protocol above.
 
+### m3.ToggleButton: events
+
+- change (event { value })
+
+### m3.ToggleButton: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.ElevatedToggleButton: events
+
+- change (event { value })
+
+### m3.ElevatedToggleButton: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.FilledTonalToggleButton: events
+
+- change (event { value })
+
+### m3.FilledTonalToggleButton: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.OutlinedToggleButton: events
+
+- change (event { value })
+
+### m3.OutlinedToggleButton: notes
+
+No rules of its own beyond the protocol above.
+
 ### m3.FloatingActionButton: events
 
 - click (no payload)
@@ -2461,11 +2493,67 @@ No rules of its own beyond the protocol above.
 
 No rules of its own beyond the protocol above.
 
+### m3.MediumFloatingActionButton: events
+
+- click (no payload)
+
+### m3.MediumFloatingActionButton: notes
+
+No rules of its own beyond the protocol above.
+
 ### m3.ExtendedFloatingActionButton: events
 
 - click (no payload)
 
 ### m3.ExtendedFloatingActionButton: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.SmallExtendedFloatingActionButton: events
+
+- click (no payload)
+
+### m3.SmallExtendedFloatingActionButton: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.MediumExtendedFloatingActionButton: events
+
+- click (no payload)
+
+### m3.MediumExtendedFloatingActionButton: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.LargeExtendedFloatingActionButton: events
+
+- click (no payload)
+
+### m3.LargeExtendedFloatingActionButton: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.FloatingActionButtonMenu: events
+
+It raises no event.
+
+### m3.FloatingActionButtonMenu: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.FloatingActionButtonMenuItem: events
+
+- click (no payload)
+
+### m3.FloatingActionButtonMenuItem: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.ToggleFloatingActionButton: events
+
+- change (event { value })
+
+### m3.ToggleFloatingActionButton: notes
 
 No rules of its own beyond the protocol above.
 
@@ -2501,6 +2589,30 @@ No rules of its own beyond the protocol above.
 
 No rules of its own beyond the protocol above.
 
+### m3.SplitButtonLayout: events
+
+It raises no event.
+
+### m3.SplitButtonLayout: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.SplitButtonLeadingButton: events
+
+- click (no payload)
+
+### m3.SplitButtonLeadingButton: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.SplitButtonTrailingButton: events
+
+- change (event { value })
+
+### m3.SplitButtonTrailingButton: notes
+
+No rules of its own beyond the protocol above.
+
 ### m3.Badge: events
 
 It raises no event.
@@ -2530,6 +2642,22 @@ No rules of its own beyond the protocol above.
 It raises no event.
 
 ### m3.LinearProgressIndicator: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.CircularWavyProgressIndicator: events
+
+It raises no event.
+
+### m3.CircularWavyProgressIndicator: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.LinearWavyProgressIndicator: events
+
+It raises no event.
+
+### m3.LinearWavyProgressIndicator: notes
 
 No rules of its own beyond the protocol above.
 
@@ -2599,9 +2727,37 @@ No rules of its own beyond the protocol above.
 
 ### m3.ListItem: events
 
-It raises no event.
+- click (no payload)
+- longClick (no payload)
 
 ### m3.ListItem: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.SelectableListItem: events
+
+- click (no payload)
+- longClick (no payload)
+
+### m3.SelectableListItem: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.CheckableListItem: events
+
+- change (event { value })
+- longClick (no payload)
+
+### m3.CheckableListItem: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.SegmentedListItem: events
+
+- click (no payload)
+- longClick (no payload)
+
+### m3.SegmentedListItem: notes
 
 No rules of its own beyond the protocol above.
 
@@ -2653,6 +2809,30 @@ It raises no event.
 
 No rules of its own beyond the protocol above.
 
+### m3.BottomSheetScaffold: events
+
+It raises no event.
+
+### m3.BottomSheetScaffold: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.SwipeToDismissBox: events
+
+- dismiss (event { value })
+
+### m3.SwipeToDismissBox: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.Scrim: events
+
+- click (no payload)
+
+### m3.Scrim: notes
+
+No rules of its own beyond the protocol above.
+
 ### m3.Surface: events
 
 - click (no payload)
@@ -2682,6 +2862,14 @@ No rules of its own beyond the protocol above.
 - change (event { value })
 
 ### m3.HorizontalUncontainedCarousel: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.HorizontalCenteredHeroCarousel: events
+
+- change (event { value })
+
+### m3.HorizontalCenteredHeroCarousel: notes
 
 No rules of its own beyond the protocol above.
 
@@ -2717,11 +2905,75 @@ It raises no event.
 
 No rules of its own beyond the protocol above.
 
+### m3.MediumFlexibleTopAppBar: events
+
+It raises no event.
+
+### m3.MediumFlexibleTopAppBar: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.LargeFlexibleTopAppBar: events
+
+It raises no event.
+
+### m3.LargeFlexibleTopAppBar: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.TwoRowsTopAppBar: events
+
+It raises no event.
+
+### m3.TwoRowsTopAppBar: notes
+
+No rules of its own beyond the protocol above.
+
 ### m3.BottomAppBar: events
 
 It raises no event.
 
 ### m3.BottomAppBar: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.FlexibleBottomAppBar: events
+
+It raises no event.
+
+### m3.FlexibleBottomAppBar: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.HorizontalFloatingToolbar: events
+
+It raises no event.
+
+### m3.HorizontalFloatingToolbar: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.HorizontalFloatingToolbarWithFab: events
+
+It raises no event.
+
+### m3.HorizontalFloatingToolbarWithFab: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.VerticalFloatingToolbar: events
+
+It raises no event.
+
+### m3.VerticalFloatingToolbar: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.VerticalFloatingToolbarWithFab: events
+
+It raises no event.
+
+### m3.VerticalFloatingToolbarWithFab: notes
 
 No rules of its own beyond the protocol above.
 
@@ -2741,6 +2993,22 @@ No rules of its own beyond the protocol above.
 
 No rules of its own beyond the protocol above.
 
+### m3.ShortNavigationBar: events
+
+It raises no event.
+
+### m3.ShortNavigationBar: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.ShortNavigationBarItem: events
+
+- click (no payload)
+
+### m3.ShortNavigationBarItem: notes
+
+No rules of its own beyond the protocol above.
+
 ### m3.NavigationRail: events
 
 It raises no event.
@@ -2754,6 +3022,30 @@ No rules of its own beyond the protocol above.
 - click (no payload)
 
 ### m3.NavigationRailItem: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.WideNavigationRail: events
+
+- expandedChange (event { value })
+
+### m3.WideNavigationRail: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.ModalWideNavigationRail: events
+
+- expandedChange (event { value })
+
+### m3.ModalWideNavigationRail: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.WideNavigationRailItem: events
+
+- click (no payload)
+
+### m3.WideNavigationRailItem: notes
 
 No rules of its own beyond the protocol above.
 
@@ -2893,6 +3185,22 @@ No rules of its own beyond the protocol above.
 
 No rules of its own beyond the protocol above.
 
+### m3.DockedSearchBarWithGap: events
+
+- expandedChange (event { value })
+
+### m3.DockedSearchBarWithGap: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.ContainedSearchBar: events
+
+- expandedChange (event { value })
+
+### m3.ContainedSearchBar: notes
+
+No rules of its own beyond the protocol above.
+
 ### m3.Checkbox: events
 
 - change (event { value })
@@ -2931,6 +3239,15 @@ No rules of its own beyond the protocol above.
 - changeFinished (no payload)
 
 ### m3.Slider: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.VerticalSlider: events
+
+- change (event { value })
+- changeFinished (no payload)
+
+### m3.VerticalSlider: notes
 
 No rules of its own beyond the protocol above.
 
@@ -3039,6 +3356,30 @@ No rules of its own beyond the protocol above.
 
 No rules of its own beyond the protocol above.
 
+### m3.TimePickerDialog: events
+
+- dismissRequest (no payload)
+
+### m3.TimePickerDialog: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.VibrantTimePickerDialog: events
+
+- dismissRequest (no payload)
+
+### m3.VibrantTimePickerDialog: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.ScrollField: events
+
+- change (event { value })
+
+### m3.ScrollField: notes
+
+No rules of its own beyond the protocol above.
+
 ### m3.DropdownMenu: events
 
 - dismissRequest (no payload)
@@ -3052,6 +3393,38 @@ No rules of its own beyond the protocol above.
 - click (no payload)
 
 ### m3.DropdownMenuItem: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.SelectableDropdownMenuItem: events
+
+- click (no payload)
+
+### m3.SelectableDropdownMenuItem: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.CheckableDropdownMenuItem: events
+
+- change (event { value })
+
+### m3.CheckableDropdownMenuItem: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.DropdownMenuGroup: events
+
+It raises no event.
+
+### m3.DropdownMenuGroup: notes
+
+No rules of its own beyond the protocol above.
+
+### m3.DropdownMenuPopup: events
+
+- dismissRequest (no payload)
+
+### m3.DropdownMenuPopup: notes
 
 No rules of its own beyond the protocol above.
 

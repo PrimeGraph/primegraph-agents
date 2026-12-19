@@ -10293,34 +10293,33 @@ private val glyphMaterialStorefront: ImageVector by lazy {
 ...
         "material:storefront" -> glyphMaterialStorefront
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/schemas/Schemas.kt
-    /**
-     * 
-     *
-     * @param `value`
-     */
-    @Serializable
-
-    data class Schema7 (
-
-        @SerialName(value = "value")
         val `value`: kotlin.Double
-
-    ) {
-
-        fun toJson(): String = ktJson.encodeToString(this)
-
-        companion object {
-            fun fromJson(text: String): Schema7 =
-                ktJson.decodeFromJsonElement(integralJson(text))
-        }
-
-    }
-
-    /**
-     * The zero value of Schema7: every required field at the zero of its
-     * own type, every optional field absent.
-     */
+...
     internal fun zeroSchema7(): Schema7 = Schema7(`value` = 0.0)
+...
+        val `value`: Value
+...
+        /**
+         * 
+         *
+         * Values: START_TO_END, END_TO_START, SETTLED
+         */
+        @Serializable
+        enum class Value(val value: kotlin.String) {
+            @SerialName(value = "StartToEnd") START_TO_END("StartToEnd"),
+            @SerialName(value = "EndToStart") END_TO_START("EndToStart"),
+            @SerialName(value = "Settled") SETTLED("Settled");
+        }
+...
+    internal fun zeroSchema8(): Schema8 = Schema8(`value` = Schema8.Value.START_TO_END)
+...
+        val `value`: kotlin.Long
+...
+    internal fun zeroSchema9(): Schema9 = Schema9(`value` = 0L)
+...
+        val `value`: Schemas.Schema11
+...
+    internal fun zeroSchema10(): Schema10 = Schema10(`value` = Schemas.zeroSchema11())
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.NavigationBarItem
@@ -12282,8 +12281,36 @@ import kotlinx.coroutines.flow.drop
                                         }
                                     }
                                 }
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Showroom.kt
+                                            var event = Schemas.zeroSchema8()
+...
+                                                    .decodeFromJsonElement<Schemas.Schema8>(
+...
+                                            var event = Schemas.zeroSchema9()
+...
+                                                    .decodeFromJsonElement<Schemas.Schema9>(
+...
+                                                                                    .zeroSchema10()
+...
+                                                                                    .decodeFromJsonElement<Schemas.Schema10>(
+...
+                                                                                    .zeroSchema10()
+...
+                                                                                    .decodeFromJsonElement<Schemas.Schema10>(
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+                                                var event = Schemas.zeroSchema7()
+...
+                                                        .decodeFromJsonElement<Schemas.Schema7>(
+...
+                                                var event = Schemas.zeroSchema9()
+...
+                                                        .decodeFromJsonElement<Schemas.Schema9>(
+...
+                                                            var event = Schemas.zeroSchema10()
+...
+                                                                    .decodeFromJsonElement<Schemas.Schema10>(
 ```
-Imports: import java.math.MathContext; import java.math.RoundingMode; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.Runtime; import androidx.compose.ui.graphics.vector.ImageVector; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import androidx.compose.material3.ExposedDropdownMenu; import androidx.compose.material3.NavigationBarItem; import androidx.compose.material3.PlainTooltip; import androidx.compose.material3.SegmentedButton; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.numberDiv; import kotlinx.coroutines.flow.drop; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.ConditionalBuilder; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
+Imports: import java.math.MathContext; import java.math.RoundingMode; import com.github.primegraph.core.runtime.DslError; import com.github.primegraph.core.runtime.DslThrow; import com.github.primegraph.core.runtime.Runtime; import androidx.compose.ui.graphics.vector.ImageVector; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import androidx.compose.material3.ExposedDropdownMenu; import androidx.compose.material3.NavigationBarItem; import androidx.compose.material3.PlainTooltip; import androidx.compose.material3.SegmentedButton; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.numberDiv; import kotlinx.coroutines.flow.drop; import androidx.compose.runtime.Composable; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTarget; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.NavigationTransition; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.ConditionalBuilder; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
 Runtime helpers: LaunchedEffect, Runtime, kt, numberDiv, snapshotFlow
 ##### driver.m3 (m3.TopAppBar (m3TopBar) (dsl-screen-kit-android))
 DSL:
@@ -13279,34 +13306,33 @@ events:
 Kotlin / compose:
 ```
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/schemas/Schemas.kt
-    /**
-     * 
-     *
-     * @param `value`
-     */
-    @Serializable
-
-    data class Schema7 (
-
-        @SerialName(value = "value")
         val `value`: kotlin.Double
-
-    ) {
-
-        fun toJson(): String = ktJson.encodeToString(this)
-
-        companion object {
-            fun fromJson(text: String): Schema7 =
-                ktJson.decodeFromJsonElement(integralJson(text))
-        }
-
-    }
-
-    /**
-     * The zero value of Schema7: every required field at the zero of its
-     * own type, every optional field absent.
-     */
+...
     internal fun zeroSchema7(): Schema7 = Schema7(`value` = 0.0)
+...
+        val `value`: Value
+...
+        /**
+         * 
+         *
+         * Values: START_TO_END, END_TO_START, SETTLED
+         */
+        @Serializable
+        enum class Value(val value: kotlin.String) {
+            @SerialName(value = "StartToEnd") START_TO_END("StartToEnd"),
+            @SerialName(value = "EndToStart") END_TO_START("EndToStart"),
+            @SerialName(value = "Settled") SETTLED("Settled");
+        }
+...
+    internal fun zeroSchema8(): Schema8 = Schema8(`value` = Schema8.Value.START_TO_END)
+...
+        val `value`: kotlin.Long
+...
+    internal fun zeroSchema9(): Schema9 = Schema9(`value` = 0L)
+...
+        val `value`: Schemas.Schema11
+...
+    internal fun zeroSchema10(): Schema10 = Schema10(`value` = Schemas.zeroSchema11())
 --- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Home.kt
     data class M3SliderChangeEvent (
 
@@ -13672,8 +13698,36 @@ Kotlin / compose:
                                                                 throw x95
 ...
                                                                     x95,
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Showroom.kt
+                                            var event = Schemas.zeroSchema8()
+...
+                                                    .decodeFromJsonElement<Schemas.Schema8>(
+...
+                                            var event = Schemas.zeroSchema9()
+...
+                                                    .decodeFromJsonElement<Schemas.Schema9>(
+...
+                                                                                    .zeroSchema10()
+...
+                                                                                    .decodeFromJsonElement<Schemas.Schema10>(
+...
+                                                                                    .zeroSchema10()
+...
+                                                                                    .decodeFromJsonElement<Schemas.Schema10>(
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+                                                var event = Schemas.zeroSchema7()
+...
+                                                        .decodeFromJsonElement<Schemas.Schema7>(
+...
+                                                var event = Schemas.zeroSchema9()
+...
+                                                        .decodeFromJsonElement<Schemas.Schema9>(
+...
+                                                            var event = Schemas.zeroSchema10()
+...
+                                                                    .decodeFromJsonElement<Schemas.Schema10>(
 ```
-Imports: import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
+Imports: import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
 ##### driver.m3 (m3.Checkbox (m3Agree) (dsl-screen-kit-android))
 DSL:
 ```
@@ -17469,6 +17523,13113 @@ private val glyphMaterialStorefront: ImageVector by lazy {
                                         }
 ```
 Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.material3.NavigationBarItem; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+##### driver.m3 (m3.PullToRefreshBox (showroomRefresh) (dsl-screen-kit-android))
+DSL:
+```
+id: showroomRefresh
+element: driver
+driver: m3
+ref: m3.PullToRefreshBox
+props:
+  isRefreshing: ${state.refreshing}
+  enabled: ${state.refreshes < 5}
+  threshold: '96'
+children:
+  - id: showroomMug
+    element: driver
+    driver: m3
+    ref: m3.ListItem
+    props:
+      enabled: 'true'
+    children: []
+    slots:
+      headlineContent:
+        id: showroomMugName
+        element: Text
+        props:
+          text: '"Mug"'
+      supportingContent:
+        id: showroomMugHint
+        element: Text
+        props:
+          text: ${"Pulled " + string(state.refreshes) + " times"}
+    events:
+      click:
+        assign:
+          - path: opened
+            value: '"mug"'
+        routes: []
+      longClick:
+        assign:
+          - path: held
+            value: '"mug"'
+        routes: []
+slots: {}
+events:
+  refresh:
+    assign:
+      - path: refreshes
+        value: ${state.refreshes + 1}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Showroom.kt
+                                    id = "showroomRefresh",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                                ) {
+                                    androidx.compose.material3.pulltorefresh.PullToRefreshBox(
+                                        isRefreshing = state.refreshing,
+                                        enabled = (state.refreshes < 5L),
+                                        threshold = 96f.dp,
+                                        onRefresh = latestEvent(scope) {
+                                            var error: DslErrorView<Any?>? = null
+                                            try {
+                                                state =
+                                                    state.copy(refreshes = (state.refreshes + 1L))
+                                            } catch (x3: Throwable) {
+                                                if (
+                                                    x3 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x3
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x3,
+                                                        "Showroom: element showroomRefresh: events.refresh",
+                                                        "assign refreshes",
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    ) {
+                                        Host(id = "showroomMug") {
+                                            androidx.compose.material3.ListItem(
+                                                enabled = true,
+                                                content = {
+                                                    Host(id = "showroomMugName") {
+                                                        Text(
+                                                            text = "Mug",
+                                                            style = SkTextStyle(
+                                                                fontFamily = "Nunito Sans",
+                                                                fontSize = 14f,
+                                                                fontWeight = 400,
+                                                                italic = false,
+                                                                letterSpacing = 0f,
+                                                                lineHeight = 1.5f,
+                                                                color =
+                                                                    parseColor(colors.primaryText),
+                                                                textAlign = "start",
+                                                                decoration = "none",
+                                                                textCase = "original",
+                                                            ),
+                                                            paragraphSpacing = 0f,
+                                                            maxLines = null,
+                                                            overflow = "clip",
+                                                            softWrap = true,
+                                                            autoSize = false,
+                                                            minFontSize = null,
+                                                            maxCharacters = null,
+                                                            selectable = false,
+                                                            numberFormat = null,
+                                                            dateFormat = null,
+                                                            gradient = null,
+                                                            verticalAlign = "top",
+                                                            animationDuration = null,
+                                                            animationCurve = "easeInAndOut",
+                                                        )
+                                                    }
+                                                },
+                                                supportingContent = {
+                                                    Host(id = "showroomMugHint") {
+                                                        Text(
+                                                            text = (("Pulled " +
+                                                                state.refreshes.toString()) +
+                                                                " times"),
+                                                            style = SkTextStyle(
+                                                                fontFamily = "Nunito Sans",
+                                                                fontSize = 14f,
+                                                                fontWeight = 400,
+                                                                italic = false,
+                                                                letterSpacing = 0f,
+                                                                lineHeight = 1.5f,
+                                                                color =
+                                                                    parseColor(colors.primaryText),
+                                                                textAlign = "start",
+                                                                decoration = "none",
+                                                                textCase = "original",
+                                                            ),
+                                                            paragraphSpacing = 0f,
+                                                            maxLines = null,
+                                                            overflow = "clip",
+                                                            softWrap = true,
+                                                            autoSize = false,
+                                                            minFontSize = null,
+                                                            maxCharacters = null,
+                                                            selectable = false,
+                                                            numberFormat = null,
+                                                            dateFormat = null,
+                                                            gradient = null,
+                                                            verticalAlign = "top",
+                                                            animationDuration = null,
+                                                            animationCurve = "easeInAndOut",
+                                                        )
+                                                    }
+                                                },
+                                                onClick = latestEvent(scope) {
+                                                    var error: DslErrorView<Any?>? = null
+                                                    try {
+                                                        state = state.copy(opened = "mug")
+                                                    } catch (x4: Throwable) {
+                                                        if (
+                                                            x4 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x4
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x4,
+                                                                "Showroom: element showroomMug: events.click",
+                                                                "assign opened",
+                                                            )
+                                                        }
+                                                    }
+                                                },
+                                                onLongClick = latestEvent(scope) {
+                                                    var error: DslErrorView<Any?>? = null
+                                                    try {
+                                                        state = state.copy(held = "mug")
+                                                    } catch (x5: Throwable) {
+                                                        if (
+                                                            x5 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x5
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x5,
+                                                                "Showroom: element showroomMug: events.longClick",
+                                                                "assign held",
+                                                            )
+                                                        }
+                                                    }
+                                                },
+                                            )
+                                        }
+                                    }
+                                }
+                                Host(
+...
+                                            } catch (x6: Throwable) {
+...
+                                                    x6 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x6
+...
+                                                        x6,
+...
+                                    val x11: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x8 ->
+...
+                                                Validators.check1(x8, "event")
+...
+                                                        x8,
+...
+                                            } catch (x9: Throwable) {
+...
+                                                    x9 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x9
+...
+                                                        x9,
+...
+                                            } catch (x7: Throwable) {
+...
+                                                    x7 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x7
+...
+                                                        x7,
+...
+                                        onDismiss = { x10 ->
+                                            x11(
+...
+                                                                        entry.value == x10.name
+...
+                                    val x12 = androidx.compose.material3.carousel
+...
+                                    val x17: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x14 ->
+...
+                                                Validators.check3(x14, "event")
+...
+                                                        x14,
+...
+                                            } catch (x15: Throwable) {
+...
+                                                    x15 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x15
+...
+                                                        x15,
+...
+                                            } catch (x13: Throwable) {
+...
+                                                    x13 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x13
+...
+                                                        x13,
+...
+                                    LaunchedEffect(x12) {
+                                        snapshotFlow { x12.currentItem }.drop(1).collect { x16 ->
+                                            x17(
+...
+                                                        `value` = x16.toLong(),
+...
+                                        state = x12,
+...
+                                    ) { x18 ->
+                                        when (x18) {
+...
+                                            } catch (x19: Throwable) {
+...
+                                                    x19 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x19
+...
+                                                        x19,
+...
+                                            } catch (x20: Throwable) {
+...
+                                                    x20 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x20
+...
+                                                        x20,
+...
+                                                                    } catch (x22: Throwable) {
+...
+                                                                            x22 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x22
+...
+                                                                                x22,
+...
+                                                                    } catch (x23: Throwable) {
+...
+                                                                            x23 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x23
+...
+                                                                                x23,
+...
+                                                                    } catch (x24: Throwable) {
+...
+                                                                            x24 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x24
+...
+                                                                                x24,
+...
+                                                        } catch (x21: Throwable) {
+...
+                                                                x21 is kotlinx.coroutines.CancellationException
+...
+                                                                throw x21
+...
+                                                                    x21,
+...
+                                                                    val x25 =
+...
+                                                                    val x31: (JsonElement) -> Unit =
+...
+                                                                        ) { x28 ->
+...
+                                                                                    x28,
+...
+                                                                                        x28,
+...
+                                                                            } catch (x29: Throwable) {
+...
+                                                                                    x29 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x29
+...
+                                                                                            x29,
+...
+                                                                            } catch (x26: Throwable) {
+...
+                                                                                    x26 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x26
+...
+                                                                                            x26,
+...
+                                                                            } catch (x27: Throwable) {
+...
+                                                                                    x27 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x27
+...
+                                                                                            x27,
+...
+                                                                    LaunchedEffect(x25) {
+...
+                                                                            x25.hour to x25.minute
+...
+                                                                            .collect { x30 ->
+                                                                            x31(
+...
+                                                                                                                                                            x30.first.toLong(),
+...
+                                                                                                                                                            x30.second.toLong(),
+...
+                                                                            state = x25,
+...
+                                                                    val x32 =
+...
+                                                                    val x38: (JsonElement) -> Unit =
+...
+                                                                        ) { x35 ->
+...
+                                                                                    x35,
+...
+                                                                                        x35,
+...
+                                                                            } catch (x36: Throwable) {
+...
+                                                                                    x36 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x36
+...
+                                                                                            x36,
+...
+                                                                            } catch (x33: Throwable) {
+...
+                                                                                    x33 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x33
+...
+                                                                                            x33,
+...
+                                                                            } catch (x34: Throwable) {
+...
+                                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x34
+...
+                                                                                            x34,
+...
+                                                                    LaunchedEffect(x32) {
+...
+                                                                            x32.hour to x32.minute
+...
+                                                                            .collect { x37 ->
+                                                                            x38(
+...
+                                                                                                                                                            x37.first.toLong(),
+...
+                                                                                                                                                            x37.second.toLong(),
+...
+                                                                            state = x32,
+...
+                                                        } catch (x39: Throwable) {
+...
+                                                                x39 is kotlinx.coroutines.CancellationException
+...
+                                                                throw x39
+...
+                                                                    x39,
+```
+Imports: import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.SwipeToDismissBox (showroomSwipe) (dsl-screen-kit-android))
+DSL:
+```
+id: showroomSwipe
+element: driver
+driver: m3
+ref: m3.SwipeToDismissBox
+props:
+  enableDismissFromStartToEnd: 'true'
+  enableDismissFromEndToStart: 'false'
+  gesturesEnabled: ${state.dismissed == "Settled"}
+children:
+  - id: showroomSwipeText
+    element: Text
+    props:
+      text: '"Swipe the cup away"'
+slots:
+  backgroundContent:
+    id: showroomSwipeBehind
+    element: Text
+    props:
+      text: '"Removed from the basket"'
+events:
+  dismiss:
+    assign:
+      - path: dismissed
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/schemas/Schemas.kt
+        val `value`: Value
+...
+        /**
+         * 
+         *
+         * Values: START_TO_END, END_TO_START, SETTLED
+         */
+        @Serializable
+        enum class Value(val value: kotlin.String) {
+            @SerialName(value = "StartToEnd") START_TO_END("StartToEnd"),
+            @SerialName(value = "EndToStart") END_TO_START("EndToStart"),
+            @SerialName(value = "Settled") SETTLED("Settled");
+        }
+...
+    internal fun zeroSchema8(): Schema8 = Schema8(`value` = Schema8.Value.START_TO_END)
+...
+        val `value`: kotlin.Long
+...
+    internal fun zeroSchema9(): Schema9 = Schema9(`value` = 0L)
+...
+     * @param `value`
+     */
+    @Serializable
+
+    data class Schema10 (
+
+        @SerialName(value = "value")
+        val `value`: Schemas.Schema11
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): Schema10 =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of Schema10: every required field at the zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroSchema10(): Schema10 = Schema10(`value` = Schemas.zeroSchema11())
+
+    /**
+     * 
+     *
+...
+    data class Schema11 (
+...
+            fun fromJson(text: String): Schema11 =
+...
+     * The zero value of Schema11: every required field at the zero of its
+...
+    internal fun zeroSchema11(): Schema11 = Schema11(hour = 0L, minute = 0L)
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Showroom.kt
+    data class M3SwipeToDismissBoxDismissEvent (
+
+        @SerialName(value = "value")
+        val `value`: Value
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3SwipeToDismissBoxDismissEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+        /**
+         * 
+         *
+         * Values: START_TO_END, END_TO_START, SETTLED
+         */
+        @Serializable
+        enum class Value(val value: kotlin.String) {
+            @SerialName(value = "StartToEnd") START_TO_END("StartToEnd"),
+            @SerialName(value = "EndToStart") END_TO_START("EndToStart"),
+            @SerialName(value = "Settled") SETTLED("Settled");
+        }
+
+    }
+
+    /**
+     * The zero value of M3SwipeToDismissBoxDismissEvent: every required field at the zero of
+     * its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3SwipeToDismissBoxDismissEvent(): M3SwipeToDismissBoxDismissEvent =
+        M3SwipeToDismissBoxDismissEvent(
+        `value` = M3SwipeToDismissBoxDismissEvent.Value.START_TO_END,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+            if (!matchesEnum(value, setOf("StartToEnd", "EndToStart", "Settled"))) {
+                failEnum(path, setOf("StartToEnd", "EndToStart", "Settled"), kindOf(value))
+            }
+            if (value !is JsonPrimitive || !value.isString) {
+                fail(path, "string", kindOf(value))
+            }
+...
+            refuseNonFinite(value, path)
+            val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+        }
+
+        fun check5(value: JsonElement, path: String) {
+...
+            if (!value.containsKey("value")) {
+                fail("$path/value", "required", "absent")
+            }
+            value["value"]?.let { check6(it, "$path/value") }
+            for (key in value.keys) {
+                if (key !in setOf("value")) {
+                    fail("$path/$key", "no additional property", "present")
+                }
+            }
+        }
+
+        fun check6(value: JsonElement, path: String) {
+            if (value !is JsonObject) {
+                fail(path, "object", kindOf(value))
+            }
+...
+            value["hour"]?.let { check4(it, "$path/hour") }
+            value["minute"]?.let { check4(it, "$path/minute") }
+...
+        private fun matchesEnum(
+            value: JsonElement,
+            allowed: kotlin.collections.Set<String>,
+        ): Boolean =
+            value is JsonPrimitive && value !is JsonNull && value.content in allowed
+...
+                                    id = "showroomSwipe",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                                ) {
+                                    val x11: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x8 ->
+                                            var error: DslErrorView<Any?>? = null
+                                            var event = Schemas.zeroSchema8()
+                                            try {
+                                                Validators.check1(x8, "event")
+                                                event = ktJson
+                                                    .decodeFromJsonElement<Schemas.Schema8>(
+                                                        x8,
+                                                    )
+                                            } catch (x9: Throwable) {
+                                                if (
+                                                    x9 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x9
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x9,
+                                                        "Showroom: element showroomSwipe: events.dismiss",
+                                                        "seam",
+                                                    )
+                                                }
+                                            }
+                                            try {
+                                                state = state.copy(dismissed = event.`value`.value)
+                                            } catch (x7: Throwable) {
+                                                if (
+                                                    x7 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x7
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x7,
+                                                        "Showroom: element showroomSwipe: events.dismiss",
+                                                        "assign dismissed",
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    androidx.compose.material3.SwipeToDismissBox(
+                                        state =
+                                            androidx.compose.material3
+                                                .rememberSwipeToDismissBoxState(),
+                                        enableDismissFromStartToEnd = true,
+                                        enableDismissFromEndToStart = false,
+                                        gesturesEnabled = (state.dismissed == "Settled"),
+                                        backgroundContent = {
+                                            Host(id = "showroomSwipeBehind") {
+                                                Text(
+                                                    text = "Removed from the basket",
+                                                    style = SkTextStyle(
+                                                        fontFamily = "Nunito Sans",
+                                                        fontSize = 14f,
+                                                        fontWeight = 400,
+                                                        italic = false,
+                                                        letterSpacing = 0f,
+                                                        lineHeight = 1.5f,
+                                                        color = parseColor(colors.primaryText),
+                                                        textAlign = "start",
+                                                        decoration = "none",
+                                                        textCase = "original",
+                                                    ),
+                                                    paragraphSpacing = 0f,
+                                                    maxLines = null,
+                                                    overflow = "clip",
+                                                    softWrap = true,
+                                                    autoSize = false,
+                                                    minFontSize = null,
+                                                    maxCharacters = null,
+                                                    selectable = false,
+                                                    numberFormat = null,
+                                                    dateFormat = null,
+                                                    gradient = null,
+                                                    verticalAlign = "top",
+                                                    animationDuration = null,
+                                                    animationCurve = "easeInAndOut",
+                                                )
+                                            }
+                                        },
+                                        onDismiss = { x10 ->
+                                            x11(
+                                                skPayload(
+                                                    M3SwipeToDismissBoxDismissEvent(
+                                                        `value` =
+                                                            M3SwipeToDismissBoxDismissEvent.Value
+                                                                .entries
+                                                                    .first{ entry ->
+                                                                        entry.value == x10.name
+                                                                    },
+                                                    ),
+                                                ),
+                                            )
+                                        },
+                                    ) {
+                                        Host(id = "showroomSwipeText") {
+                                            Text(
+                                                text = "Swipe the cup away",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    }
+                                }
+                                Host(
+...
+                                    val x12 = androidx.compose.material3.carousel
+...
+                                    val x17: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x14 ->
+...
+                                            var event = Schemas.zeroSchema9()
+...
+                                                Validators.check3(x14, "event")
+...
+                                                    .decodeFromJsonElement<Schemas.Schema9>(
+                                                        x14,
+...
+                                            } catch (x15: Throwable) {
+...
+                                                    x15 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x15
+...
+                                                        x15,
+...
+                                            } catch (x13: Throwable) {
+...
+                                                    x13 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x13
+...
+                                                        x13,
+...
+                                    LaunchedEffect(x12) {
+                                        snapshotFlow { x12.currentItem }.drop(1).collect { x16 ->
+                                            x17(
+...
+                                                        `value` = x16.toLong(),
+...
+                                        state = x12,
+...
+                                    ) { x18 ->
+                                        when (x18) {
+...
+                                            } catch (x19: Throwable) {
+...
+                                                    x19 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x19
+...
+                                                        x19,
+...
+                                            } catch (x20: Throwable) {
+...
+                                                    x20 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x20
+...
+                                                        x20,
+...
+                                                                    } catch (x22: Throwable) {
+...
+                                                                            x22 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x22
+...
+                                                                                x22,
+...
+                                                                    } catch (x23: Throwable) {
+...
+                                                                            x23 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x23
+...
+                                                                                x23,
+...
+                                                                    } catch (x24: Throwable) {
+...
+                                                                            x24 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x24
+...
+                                                                                x24,
+...
+                                                        } catch (x21: Throwable) {
+...
+                                                                x21 is kotlinx.coroutines.CancellationException
+...
+                                                                throw x21
+...
+                                                                    x21,
+...
+                                                                    val x25 =
+...
+                                                                    val x31: (JsonElement) -> Unit =
+...
+                                                                        ) { x28 ->
+...
+                                                                                    .zeroSchema10()
+...
+                                                                                Validators.check5(
+                                                                                    x28,
+...
+                                                                                    .decodeFromJsonElement<Schemas.Schema10>(
+                                                                                        x28,
+...
+                                                                            } catch (x29: Throwable) {
+...
+                                                                                    x29 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x29
+...
+                                                                                            x29,
+...
+                                                                            } catch (x26: Throwable) {
+...
+                                                                                    x26 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x26
+...
+                                                                                            x26,
+...
+                                                                            } catch (x27: Throwable) {
+...
+                                                                                    x27 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x27
+...
+                                                                                            x27,
+...
+                                                                    LaunchedEffect(x25) {
+...
+                                                                            x25.hour to x25.minute
+...
+                                                                            .collect { x30 ->
+                                                                            x31(
+...
+                                                                                                                                                            x30.first.toLong(),
+...
+                                                                                                                                                            x30.second.toLong(),
+...
+                                                                            state = x25,
+...
+                                                                    val x32 =
+...
+                                                                    val x38: (JsonElement) -> Unit =
+...
+                                                                        ) { x35 ->
+...
+                                                                                    .zeroSchema10()
+...
+                                                                                Validators.check5(
+                                                                                    x35,
+...
+                                                                                    .decodeFromJsonElement<Schemas.Schema10>(
+                                                                                        x35,
+...
+                                                                            } catch (x36: Throwable) {
+...
+                                                                                    x36 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x36
+...
+                                                                                            x36,
+...
+                                                                            } catch (x33: Throwable) {
+...
+                                                                                    x33 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x33
+...
+                                                                                            x33,
+...
+                                                                            } catch (x34: Throwable) {
+...
+                                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x34
+...
+                                                                                            x34,
+...
+                                                                    LaunchedEffect(x32) {
+...
+                                                                            x32.hour to x32.minute
+...
+                                                                            .collect { x37 ->
+                                                                            x38(
+...
+                                                                                                                                                            x37.first.toLong(),
+...
+                                                                                                                                                            x37.second.toLong(),
+...
+                                                                            state = x32,
+...
+                                                        } catch (x39: Throwable) {
+...
+                                                                x39 is kotlinx.coroutines.CancellationException
+...
+                                                                throw x39
+...
+                                                                    x39,
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+                                                var event = Schemas.zeroSchema9()
+...
+                                                        .decodeFromJsonElement<Schemas.Schema9>(
+...
+                                                            var event = Schemas.zeroSchema10()
+...
+                                                                    .decodeFromJsonElement<Schemas.Schema10>(
+```
+Imports: import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive
+##### driver.m3 (m3.HorizontalCenteredHeroCarousel (showroomHero) (dsl-screen-kit-android))
+DSL:
+```
+id: showroomHero
+element: driver
+driver: m3
+ref: m3.HorizontalCenteredHeroCarousel
+props:
+  preferredItemWidth: '240'
+layout:
+  height:
+    base:
+      unit: '"px"'
+      value: '160'
+children:
+  - id: showroomHeroMug
+    element: Image
+    props:
+      source:
+        kind: url
+        url: '"https://example.com/mug.png"'
+      fit: '"cover"'
+  - id: showroomHeroKettle
+    element: Image
+    props:
+      source:
+        kind: url
+        url: '"https://example.com/kettle.png"'
+      fit: '"cover"'
+  - id: showroomHeroTeapot
+    element: Image
+    props:
+      source:
+        kind: url
+        url: '"https://example.com/teapot.png"'
+      fit: '"cover"'
+slots: {}
+events:
+  change:
+    assign:
+      - path: hero
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/schemas/Schemas.kt
+        val `value`: kotlin.Long
+...
+    internal fun zeroSchema9(): Schema9 = Schema9(`value` = 0L)
+...
+        val `value`: Schemas.Schema11
+...
+    internal fun zeroSchema10(): Schema10 = Schema10(`value` = Schemas.zeroSchema11())
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Showroom.kt
+import androidx.compose.ui.BiasAlignment
+...
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Image
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkCorners
+...
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkImage
+...
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkSize
+...
+    data class M3HorizontalCenteredHeroCarouselChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Long
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3HorizontalCenteredHeroCarouselChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3HorizontalCenteredHeroCarouselChangeEvent: every required field at
+     * the zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3HorizontalCenteredHeroCarouselChangeEvent():
+        M3HorizontalCenteredHeroCarouselChangeEvent =
+            M3HorizontalCenteredHeroCarouselChangeEvent(
+        `value` = 0L,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+            refuseNonFinite(value, path)
+            val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+        }
+
+        fun check5(value: JsonElement, path: String) {
+...
+            if (!value.containsKey("value")) {
+                fail("$path/value", "required", "absent")
+            }
+            value["value"]?.let { check6(it, "$path/value") }
+            for (key in value.keys) {
+                if (key !in setOf("value")) {
+                    fail("$path/$key", "no additional property", "present")
+                }
+            }
+        }
+
+        fun check6(value: JsonElement, path: String) {
+            if (value !is JsonObject) {
+                fail(path, "object", kindOf(value))
+            }
+...
+            value["hour"]?.let { check4(it, "$path/hour") }
+            value["minute"]?.let { check4(it, "$path/minute") }
+...
+                                    id = "showroomHero",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                                    look = HostLook(height = SkSize.Px(160f)),
+                                ) {
+                                    val x12 = androidx.compose.material3.carousel
+                                        .rememberCarouselState(
+                                            itemCount = { 3 },
+                                        )
+                                    val x17: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x14 ->
+                                            var error: DslErrorView<Any?>? = null
+                                            var event = Schemas.zeroSchema9()
+                                            try {
+                                                Validators.check3(x14, "event")
+                                                event = ktJson
+                                                    .decodeFromJsonElement<Schemas.Schema9>(
+                                                        x14,
+                                                    )
+                                            } catch (x15: Throwable) {
+                                                if (
+                                                    x15 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x15
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x15,
+                                                        "Showroom: element showroomHero: events.change",
+                                                        "seam",
+                                                    )
+                                                }
+                                            }
+                                            try {
+                                                state = state.copy(hero = event.`value`)
+                                            } catch (x13: Throwable) {
+                                                if (
+                                                    x13 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x13
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x13,
+                                                        "Showroom: element showroomHero: events.change",
+                                                        "assign hero",
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    LaunchedEffect(x12) {
+                                        snapshotFlow { x12.currentItem }.drop(1).collect { x16 ->
+                                            x17(
+                                                skPayload(
+                                                    M3HorizontalCenteredHeroCarouselChangeEvent(
+                                                        `value` = x16.toLong(),
+                                                    ),
+                                                ),
+                                            )
+                                        }
+                                    }
+                                    androidx.compose.material3.carousel
+                                        .HorizontalCenteredHeroCarousel(
+                                        state = x12,
+                                        preferredItemWidth = 240f.dp,
+                                    ) { x18 ->
+                                        when (x18) {
+                                            0 -> {
+                                                Host(id = "showroomHeroMug") {
+                                                    Image(
+                                                        source = SkImage.Url(
+                                                            "https://example.com/mug.png",
+                                                        ),
+                                                        errorSource = null,
+                                                        fit = "cover",
+                                                        alignment = BiasAlignment(0f, 0f),
+                                                        fadeInDuration = 0f,
+                                                        cached = false,
+                                                        radius = SkCorners(0f, 0f, 0f, 0f),
+                                                        aspectRatio = null,
+                                                    )
+                                                }
+                                            }
+                                            1 -> {
+                                                Host(id = "showroomHeroKettle") {
+                                                    Image(
+                                                        source = SkImage.Url(
+                                                            "https://example.com/kettle.png",
+                                                        ),
+                                                        errorSource = null,
+                                                        fit = "cover",
+                                                        alignment = BiasAlignment(0f, 0f),
+                                                        fadeInDuration = 0f,
+                                                        cached = false,
+                                                        radius = SkCorners(0f, 0f, 0f, 0f),
+                                                        aspectRatio = null,
+                                                    )
+                                                }
+                                            }
+                                            2 -> {
+                                                Host(id = "showroomHeroTeapot") {
+                                                    Image(
+                                                        source = SkImage.Url(
+                                                            "https://example.com/teapot.png",
+                                                        ),
+                                                        errorSource = null,
+                                                        fit = "cover",
+                                                        alignment = BiasAlignment(0f, 0f),
+                                                        fadeInDuration = 0f,
+                                                        cached = false,
+                                                        radius = SkCorners(0f, 0f, 0f, 0f),
+                                                        aspectRatio = null,
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                Host(
+...
+                                            } catch (x19: Throwable) {
+...
+                                                    x19 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x19
+...
+                                                        x19,
+...
+                                            } catch (x20: Throwable) {
+...
+                                                    x20 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x20
+...
+                                                        x20,
+...
+                                                                    } catch (x22: Throwable) {
+...
+                                                                            x22 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x22
+...
+                                                                                x22,
+...
+                                                                    } catch (x23: Throwable) {
+...
+                                                                            x23 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x23
+...
+                                                                                x23,
+...
+                                                                    } catch (x24: Throwable) {
+...
+                                                                            x24 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x24
+...
+                                                                                x24,
+...
+                                                        } catch (x21: Throwable) {
+...
+                                                                x21 is kotlinx.coroutines.CancellationException
+...
+                                                                throw x21
+...
+                                                                    x21,
+...
+                                                                    val x25 =
+...
+                                                                    val x31: (JsonElement) -> Unit =
+...
+                                                                        ) { x28 ->
+...
+                                                                                    .zeroSchema10()
+...
+                                                                                Validators.check5(
+                                                                                    x28,
+...
+                                                                                    .decodeFromJsonElement<Schemas.Schema10>(
+                                                                                        x28,
+...
+                                                                            } catch (x29: Throwable) {
+...
+                                                                                    x29 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x29
+...
+                                                                                            x29,
+...
+                                                                            } catch (x26: Throwable) {
+...
+                                                                                    x26 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x26
+...
+                                                                                            x26,
+...
+                                                                            } catch (x27: Throwable) {
+...
+                                                                                    x27 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x27
+...
+                                                                                            x27,
+...
+                                                                    LaunchedEffect(x25) {
+...
+                                                                            x25.hour to x25.minute
+...
+                                                                            .collect { x30 ->
+                                                                            x31(
+...
+                                                                                                                                                            x30.first.toLong(),
+...
+                                                                                                                                                            x30.second.toLong(),
+...
+                                                                            state = x25,
+...
+                                                                    val x32 =
+...
+                                                                    val x38: (JsonElement) -> Unit =
+...
+                                                                        ) { x35 ->
+...
+                                                                                    .zeroSchema10()
+...
+                                                                                Validators.check5(
+                                                                                    x35,
+...
+                                                                                    .decodeFromJsonElement<Schemas.Schema10>(
+                                                                                        x35,
+...
+                                                                            } catch (x36: Throwable) {
+...
+                                                                                    x36 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x36
+...
+                                                                                            x36,
+...
+                                                                            } catch (x33: Throwable) {
+...
+                                                                                    x33 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x33
+...
+                                                                                            x33,
+...
+                                                                            } catch (x34: Throwable) {
+...
+                                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x34
+...
+                                                                                            x34,
+...
+                                                                    LaunchedEffect(x32) {
+...
+                                                                            x32.hour to x32.minute
+...
+                                                                            .collect { x37 ->
+                                                                            x38(
+...
+                                                                                                                                                            x37.first.toLong(),
+...
+                                                                                                                                                            x37.second.toLong(),
+...
+                                                                            state = x32,
+...
+                                                        } catch (x39: Throwable) {
+...
+                                                                x39 is kotlinx.coroutines.CancellationException
+...
+                                                                throw x39
+...
+                                                                    x39,
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+                                                var event = Schemas.zeroSchema9()
+...
+                                                        .decodeFromJsonElement<Schemas.Schema9>(
+...
+                                                            var event = Schemas.zeroSchema10()
+...
+                                                                    .decodeFromJsonElement<Schemas.Schema10>(
+```
+Imports: import androidx.compose.ui.BiasAlignment; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Image; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkCorners; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkImage; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkSize; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostLook; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
+##### driver.m3 (m3.IconButton (showroomTopBarBack) (dsl-screen-kit-android))
+DSL:
+```
+id: showroomTopBarBack
+element: driver
+driver: m3
+ref: m3.IconButton
+props: {}
+children:
+  - id: showroomTopBarBackIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"arrow_back"'
+slots: {}
+events:
+  click:
+    routes:
+      - target:
+          kind: back
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/Showroom.kt
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.LocalNavigation
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.LocalNavigationOwner
+...
+        val navigation = LocalNavigation.current
+        val navigationOwner = LocalNavigationOwner.current
+...
+                                navigationIcon = {
+                                    Host(id = "showroomTopBarBack") {
+                                        androidx.compose.material3.IconButton(
+                                            onClick = latestEvent(scope) {
+                                                var error: DslErrorView<Any?>? = null
+                                                try {
+                                                    navigation.back(null, navigationOwner)
+                                                } catch (x1: Throwable) {
+                                                    if (
+                                                        x1 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x1
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x1,
+                                                            "Showroom: element showroomTopBarBack: events.click",
+                                                            "route 0",
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        ) {
+                                            Host(id = "showroomTopBarBackIcon") {
+                                                Icon(
+                                                    icon = SkIconStyle(
+                                                        SkIconRef("material", "arrow_back"),
+                                                        24f,
+                                                        null,
+                                                    ),
+                                                    iconColor = parseColor(colors.primaryText),
+                                                )
+                                            }
+                                        }
+                                    }
+                                },
+...
+                ) { x2 ->
+                    androidx.compose.foundation.layout.Box(modifier = Modifier.padding(x2)) {
+...
+                                            } catch (x3: Throwable) {
+...
+                                                    x3 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x3
+...
+                                                        x3,
+...
+                                                    } catch (x4: Throwable) {
+...
+                                                            x4 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x4
+...
+                                                                x4,
+...
+                                                    } catch (x5: Throwable) {
+...
+                                                            x5 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x5
+...
+                                                                x5,
+...
+                                            } catch (x6: Throwable) {
+...
+                                                    x6 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x6
+...
+                                                        x6,
+...
+                                    val x11: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x8 ->
+...
+                                                Validators.check1(x8, "event")
+...
+                                                        x8,
+...
+                                            } catch (x9: Throwable) {
+...
+                                                    x9 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x9
+...
+                                                        x9,
+...
+                                            } catch (x7: Throwable) {
+...
+                                                    x7 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x7
+...
+                                                        x7,
+...
+                                        onDismiss = { x10 ->
+                                            x11(
+...
+                                                                        entry.value == x10.name
+...
+                                    val x12 = androidx.compose.material3.carousel
+...
+                                    val x17: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x14 ->
+...
+                                                Validators.check3(x14, "event")
+...
+                                                        x14,
+...
+                                            } catch (x15: Throwable) {
+...
+                                                    x15 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x15
+...
+                                                        x15,
+...
+                                            } catch (x13: Throwable) {
+...
+                                                    x13 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x13
+...
+                                                        x13,
+...
+                                    LaunchedEffect(x12) {
+                                        snapshotFlow { x12.currentItem }.drop(1).collect { x16 ->
+                                            x17(
+...
+                                                        `value` = x16.toLong(),
+...
+                                        state = x12,
+...
+                                    ) { x18 ->
+                                        when (x18) {
+...
+                                            } catch (x19: Throwable) {
+...
+                                                    x19 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x19
+...
+                                                        x19,
+...
+                                            } catch (x20: Throwable) {
+...
+                                                    x20 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x20
+...
+                                                        x20,
+...
+                                                                    } catch (x22: Throwable) {
+...
+                                                                            x22 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x22
+...
+                                                                                x22,
+...
+                                                                    } catch (x23: Throwable) {
+...
+                                                                            x23 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x23
+...
+                                                                                x23,
+...
+                                                                    } catch (x24: Throwable) {
+...
+                                                                            x24 is kotlinx.coroutines.CancellationException
+...
+                                                                            throw x24
+...
+                                                                                x24,
+...
+                                                        } catch (x21: Throwable) {
+...
+                                                                x21 is kotlinx.coroutines.CancellationException
+...
+                                                                throw x21
+...
+                                                                    x21,
+...
+                                                                    val x25 =
+...
+                                                                    val x31: (JsonElement) -> Unit =
+...
+                                                                        ) { x28 ->
+...
+                                                                                    x28,
+...
+                                                                                        x28,
+...
+                                                                            } catch (x29: Throwable) {
+...
+                                                                                    x29 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x29
+...
+                                                                                            x29,
+...
+                                                                            } catch (x26: Throwable) {
+...
+                                                                                    x26 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x26
+...
+                                                                                            x26,
+...
+                                                                            } catch (x27: Throwable) {
+...
+                                                                                    x27 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x27
+...
+                                                                                            x27,
+...
+                                                                    LaunchedEffect(x25) {
+...
+                                                                            x25.hour to x25.minute
+...
+                                                                            .collect { x30 ->
+                                                                            x31(
+...
+                                                                                                                                                            x30.first.toLong(),
+...
+                                                                                                                                                            x30.second.toLong(),
+...
+                                                                            state = x25,
+...
+                                                                    val x32 =
+...
+                                                                    val x38: (JsonElement) -> Unit =
+...
+                                                                        ) { x35 ->
+...
+                                                                                    x35,
+...
+                                                                                        x35,
+...
+                                                                            } catch (x36: Throwable) {
+...
+                                                                                    x36 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x36
+...
+                                                                                            x36,
+...
+                                                                            } catch (x33: Throwable) {
+...
+                                                                                    x33 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x33
+...
+                                                                                            x33,
+...
+                                                                            } catch (x34: Throwable) {
+...
+                                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                                    throw x34
+...
+                                                                                            x34,
+...
+                                                                    LaunchedEffect(x32) {
+...
+                                                                            x32.hour to x32.minute
+...
+                                                                            .collect { x37 ->
+                                                                            x38(
+...
+                                                                                                                                                            x37.first.toLong(),
+...
+                                                                                                                                                            x37.second.toLong(),
+...
+                                                                            state = x32,
+...
+                                                        } catch (x39: Throwable) {
+...
+                                                                x39 is kotlinx.coroutines.CancellationException
+...
+                                                                throw x39
+...
+                                                                    x39,
+```
+Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.LocalNavigation; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.LocalNavigationOwner; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.ToggleButton (buttonsBold) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsBold
+element: driver
+driver: m3
+ref: m3.ToggleButton
+props:
+  checked: ${state.bold}
+children:
+  - id: buttonsBoldLabel
+    element: Text
+    props:
+      text: '"Bold"'
+slots:
+  icon:
+    id: buttonsBoldIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"format_bold"'
+events:
+  change:
+    assign:
+      - path: bold
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialFormatBold: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M15.6 10.79c.97-.67 1.65-1.77 1.65-2.79 0-2.26-1.75-4-4-4H7v14h7.04c2.09" +
+            " 0 3.71-1.7 3.71-3.79 0-1.52-.86-2.82-2.15-3.42M10 6.5h3c.83 0 <version> 1." +
+            "5 1.5s-.67 1.5-1.5 1.5h-3zm3.5 9H10v-3h3.5c.83 0 <version> 1.5 1.5s-.67 1.5" +
+            "-1.5 1.5"),
+    )
+}
+...
+        "material:format_bold" -> glyphMaterialFormatBold
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+    data class M3ToggleButtonChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3ToggleButtonChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3ToggleButtonChangeEvent: every required field at the zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3ToggleButtonChangeEvent(): M3ToggleButtonChangeEvent =
+        M3ToggleButtonChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+                                id = "buttonsBold",
+...
+                                                    "ShowroomButtons: element buttonsBold: events.change",
+...
+                                            state = state.copy(bold = event.`value`)
+...
+                                                    "ShowroomButtons: element buttonsBold: events.change",
+                                                    "assign bold",
+...
+                                androidx.compose.material3.ToggleButton(
+                                    checked = state.bold,
+                                    icon = {
+                                        Host(id = "buttonsBoldIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "format_bold"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+...
+                                        x5(skPayload(M3ToggleButtonChangeEvent(`value` = x4)))
+...
+                                    Host(id = "buttonsBoldLabel") {
+...
+                                            text = "Bold",
+...
+                                id = "buttonsItalic",
+...
+                                                    "ShowroomButtons: element buttonsItalic: events.change",
+...
+                                            state = state.copy(italic = event.`value`)
+...
+                                                    "ShowroomButtons: element buttonsItalic: events.change",
+                                                    "assign italic",
+...
+                                androidx.compose.material3.ElevatedToggleButton(
+                                    checked = state.italic,
+                                    enabled = state.bold,
+...
+                                                M3ElevatedToggleButtonChangeEvent(`value` = x9),
+...
+                                    Host(id = "buttonsItalicLabel") {
+...
+                                            text = "Italic",
+...
+                                id = "buttonsUnderline",
+...
+                                                    "ShowroomButtons: element buttonsUnderline: events.change",
+...
+                                            state = state.copy(underline = event.`value`)
+...
+                                                    "ShowroomButtons: element buttonsUnderline: events.change",
+                                                    "assign underline",
+                                                )
+                                            }
+                                        }
+                                    }
+                                androidx.compose.material3.FilledTonalToggleButton(
+                                    checked = state.underline,
+                                    onCheckedChange = { x14 ->
+                                        x15(
+                                            skPayload(
+                                                M3FilledTonalToggleButtonChangeEvent(`value` = x14),
+                                            ),
+                                        )
+                                    },
+                                ) {
+                                    Host(id = "buttonsUnderlineLabel") {
+                                        Text(
+                                            text = "Underline",
+                                            style = SkTextStyle(
+                                                fontFamily = "Nunito Sans",
+                                                fontSize = 14f,
+                                                fontWeight = 400,
+                                                italic = false,
+                                                letterSpacing = 0f,
+                                                lineHeight = 1.5f,
+                                                color = parseColor(colors.primaryText),
+                                                textAlign = "start",
+                                                decoration = "none",
+                                                textCase = "original",
+                                            ),
+                                            paragraphSpacing = 0f,
+                                            maxLines = null,
+                                            overflow = "clip",
+                                            softWrap = true,
+                                            autoSize = false,
+                                            minFontSize = null,
+                                            maxCharacters = null,
+                                            selectable = false,
+                                            numberFormat = null,
+                                            dateFormat = null,
+                                            gradient = null,
+                                            verticalAlign = "top",
+                                            animationDuration = null,
+                                            animationCurve = "easeInAndOut",
+                                        )
+                                    }
+                                }
+                            }
+                            Host(
+                                id = "buttonsStrike",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                val x20: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x17 ->
+                                        var error: DslErrorView<Any?>? = null
+                                        var event = Schemas.zeroSchema3()
+                                        try {
+                                            Validators.check1(x17, "event")
+                                            event =
+                                                ktJson.decodeFromJsonElement<Schemas.Schema3>(x17)
+                                        } catch (x18: Throwable) {
+                                            if (x18 is kotlinx.coroutines.CancellationException) {
+                                                throw x18
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x18,
+...
+                                                    "seam",
+                                                )
+                                            }
+                                        }
+                                        try {
+                                            state = state.copy(strike = event.`value`)
+                                        } catch (x16: Throwable) {
+                                            if (x16 is kotlinx.coroutines.CancellationException) {
+                                                throw x16
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x16,
+                                                    "ShowroomButtons: element buttonsStrike: events.change",
+...
+                                    onCheckedChange = { x19 ->
+                                        x20(
+...
+                                                M3OutlinedToggleButtonChangeEvent(`value` = x19),
+...
+                                            } catch (x21: Throwable) {
+...
+                                                    x21 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x21
+...
+                                                        x21,
+...
+                                    val x26: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x23 ->
+...
+                                                Validators.check1(x23, "event")
+...
+                                                        x23,
+...
+                                            } catch (x24: Throwable) {
+...
+                                                    x24 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x24
+...
+                                                        x24,
+...
+                                            } catch (x22: Throwable) {
+...
+                                                    x22 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x22
+...
+                                                        x22,
+...
+                                        onCheckedChange = { x25 ->
+                                            x26(
+...
+                                                        `value` = x25,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                        } catch (x28: Throwable) {
+                                            if (x28 is kotlinx.coroutines.CancellationException) {
+                                                throw x28
+...
+                                                    x28,
+...
+                                        } catch (x29: Throwable) {
+                                            if (x29 is kotlinx.coroutines.CancellationException) {
+                                                throw x29
+...
+                                                    x29,
+...
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+...
+                                                    x30,
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.ElevatedToggleButton (buttonsItalic) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsItalic
+element: driver
+driver: m3
+ref: m3.ElevatedToggleButton
+props:
+  checked: ${state.italic}
+  enabled: ${state.bold}
+children:
+  - id: buttonsItalicLabel
+    element: Text
+    props:
+      text: '"Italic"'
+slots: {}
+events:
+  change:
+    assign:
+      - path: italic
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+    data class M3ElevatedToggleButtonChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3ElevatedToggleButtonChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3ElevatedToggleButtonChangeEvent: every required field at the zero of
+     * its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3ElevatedToggleButtonChangeEvent(): M3ElevatedToggleButtonChangeEvent =
+        M3ElevatedToggleButtonChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+                                id = "buttonsItalic",
+...
+                                                    "ShowroomButtons: element buttonsItalic: events.change",
+...
+                                            state = state.copy(italic = event.`value`)
+...
+                                                    "ShowroomButtons: element buttonsItalic: events.change",
+                                                    "assign italic",
+...
+                                androidx.compose.material3.ElevatedToggleButton(
+                                    checked = state.italic,
+                                    enabled = state.bold,
+...
+                                                M3ElevatedToggleButtonChangeEvent(`value` = x9),
+...
+                                    Host(id = "buttonsItalicLabel") {
+...
+                                            text = "Italic",
+...
+                                id = "buttonsUnderline",
+...
+                                                    "ShowroomButtons: element buttonsUnderline: events.change",
+...
+                                            state = state.copy(underline = event.`value`)
+...
+                                                    "ShowroomButtons: element buttonsUnderline: events.change",
+                                                    "assign underline",
+                                                )
+                                            }
+                                        }
+                                    }
+                                androidx.compose.material3.FilledTonalToggleButton(
+                                    checked = state.underline,
+                                    onCheckedChange = { x14 ->
+                                        x15(
+                                            skPayload(
+                                                M3FilledTonalToggleButtonChangeEvent(`value` = x14),
+                                            ),
+                                        )
+                                    },
+                                ) {
+                                    Host(id = "buttonsUnderlineLabel") {
+                                        Text(
+                                            text = "Underline",
+                                            style = SkTextStyle(
+                                                fontFamily = "Nunito Sans",
+                                                fontSize = 14f,
+                                                fontWeight = 400,
+                                                italic = false,
+                                                letterSpacing = 0f,
+                                                lineHeight = 1.5f,
+                                                color = parseColor(colors.primaryText),
+                                                textAlign = "start",
+                                                decoration = "none",
+                                                textCase = "original",
+                                            ),
+                                            paragraphSpacing = 0f,
+                                            maxLines = null,
+                                            overflow = "clip",
+                                            softWrap = true,
+                                            autoSize = false,
+                                            minFontSize = null,
+                                            maxCharacters = null,
+                                            selectable = false,
+                                            numberFormat = null,
+                                            dateFormat = null,
+                                            gradient = null,
+                                            verticalAlign = "top",
+                                            animationDuration = null,
+                                            animationCurve = "easeInAndOut",
+                                        )
+                                    }
+                                }
+                            }
+                            Host(
+                                id = "buttonsStrike",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                val x20: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x17 ->
+                                        var error: DslErrorView<Any?>? = null
+                                        var event = Schemas.zeroSchema3()
+                                        try {
+                                            Validators.check1(x17, "event")
+                                            event =
+                                                ktJson.decodeFromJsonElement<Schemas.Schema3>(x17)
+                                        } catch (x18: Throwable) {
+                                            if (x18 is kotlinx.coroutines.CancellationException) {
+                                                throw x18
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x18,
+...
+                                                    "seam",
+                                                )
+                                            }
+                                        }
+                                        try {
+                                            state = state.copy(strike = event.`value`)
+                                        } catch (x16: Throwable) {
+                                            if (x16 is kotlinx.coroutines.CancellationException) {
+                                                throw x16
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x16,
+                                                    "ShowroomButtons: element buttonsStrike: events.change",
+...
+                                    onCheckedChange = { x19 ->
+                                        x20(
+...
+                                                M3OutlinedToggleButtonChangeEvent(`value` = x19),
+...
+                                            } catch (x21: Throwable) {
+...
+                                                    x21 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x21
+...
+                                                        x21,
+...
+                                    val x26: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x23 ->
+...
+                                                Validators.check1(x23, "event")
+...
+                                                        x23,
+...
+                                            } catch (x24: Throwable) {
+...
+                                                    x24 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x24
+...
+                                                        x24,
+...
+                                            } catch (x22: Throwable) {
+...
+                                                    x22 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x22
+...
+                                                        x22,
+...
+                                        onCheckedChange = { x25 ->
+                                            x26(
+...
+                                                        `value` = x25,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                        } catch (x28: Throwable) {
+                                            if (x28 is kotlinx.coroutines.CancellationException) {
+                                                throw x28
+...
+                                                    x28,
+...
+                                        } catch (x29: Throwable) {
+                                            if (x29 is kotlinx.coroutines.CancellationException) {
+                                                throw x29
+...
+                                                    x29,
+...
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+...
+                                                    x30,
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.FilledTonalToggleButton (buttonsUnderline) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsUnderline
+element: driver
+driver: m3
+ref: m3.FilledTonalToggleButton
+props:
+  checked: ${state.underline}
+children:
+  - id: buttonsUnderlineLabel
+    element: Text
+    props:
+      text: '"Underline"'
+slots: {}
+events:
+  change:
+    assign:
+      - path: underline
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+    data class M3FilledTonalToggleButtonChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3FilledTonalToggleButtonChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3FilledTonalToggleButtonChangeEvent: every required field at the zero
+     * of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3FilledTonalToggleButtonChangeEvent(): M3FilledTonalToggleButtonChangeEvent =
+        M3FilledTonalToggleButtonChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+                                id = "buttonsUnderline",
+...
+                                                    "ShowroomButtons: element buttonsUnderline: events.change",
+...
+                                            state = state.copy(underline = event.`value`)
+...
+                                                    "ShowroomButtons: element buttonsUnderline: events.change",
+                                                    "assign underline",
+                                                )
+                                            }
+                                        }
+                                    }
+                                androidx.compose.material3.FilledTonalToggleButton(
+                                    checked = state.underline,
+                                    onCheckedChange = { x14 ->
+                                        x15(
+                                            skPayload(
+                                                M3FilledTonalToggleButtonChangeEvent(`value` = x14),
+                                            ),
+                                        )
+                                    },
+                                ) {
+                                    Host(id = "buttonsUnderlineLabel") {
+                                        Text(
+                                            text = "Underline",
+                                            style = SkTextStyle(
+                                                fontFamily = "Nunito Sans",
+                                                fontSize = 14f,
+                                                fontWeight = 400,
+                                                italic = false,
+                                                letterSpacing = 0f,
+                                                lineHeight = 1.5f,
+                                                color = parseColor(colors.primaryText),
+                                                textAlign = "start",
+                                                decoration = "none",
+                                                textCase = "original",
+                                            ),
+                                            paragraphSpacing = 0f,
+                                            maxLines = null,
+                                            overflow = "clip",
+                                            softWrap = true,
+                                            autoSize = false,
+                                            minFontSize = null,
+                                            maxCharacters = null,
+                                            selectable = false,
+                                            numberFormat = null,
+                                            dateFormat = null,
+                                            gradient = null,
+                                            verticalAlign = "top",
+                                            animationDuration = null,
+                                            animationCurve = "easeInAndOut",
+                                        )
+                                    }
+                                }
+                            }
+                            Host(
+                                id = "buttonsStrike",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                val x20: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x17 ->
+                                        var error: DslErrorView<Any?>? = null
+                                        var event = Schemas.zeroSchema3()
+                                        try {
+                                            Validators.check1(x17, "event")
+                                            event =
+                                                ktJson.decodeFromJsonElement<Schemas.Schema3>(x17)
+                                        } catch (x18: Throwable) {
+                                            if (x18 is kotlinx.coroutines.CancellationException) {
+                                                throw x18
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x18,
+...
+                                                    "seam",
+                                                )
+                                            }
+                                        }
+                                        try {
+                                            state = state.copy(strike = event.`value`)
+                                        } catch (x16: Throwable) {
+                                            if (x16 is kotlinx.coroutines.CancellationException) {
+                                                throw x16
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x16,
+                                                    "ShowroomButtons: element buttonsStrike: events.change",
+...
+                                    onCheckedChange = { x19 ->
+                                        x20(
+...
+                                                M3OutlinedToggleButtonChangeEvent(`value` = x19),
+...
+                                            } catch (x21: Throwable) {
+...
+                                                    x21 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x21
+...
+                                                        x21,
+...
+                                    val x26: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x23 ->
+...
+                                                Validators.check1(x23, "event")
+...
+                                                        x23,
+...
+                                            } catch (x24: Throwable) {
+...
+                                                    x24 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x24
+...
+                                                        x24,
+...
+                                            } catch (x22: Throwable) {
+...
+                                                    x22 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x22
+...
+                                                        x22,
+...
+                                        onCheckedChange = { x25 ->
+                                            x26(
+...
+                                                        `value` = x25,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                        } catch (x28: Throwable) {
+                                            if (x28 is kotlinx.coroutines.CancellationException) {
+                                                throw x28
+...
+                                                    x28,
+...
+                                        } catch (x29: Throwable) {
+                                            if (x29 is kotlinx.coroutines.CancellationException) {
+                                                throw x29
+...
+                                                    x29,
+...
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+...
+                                                    x30,
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.OutlinedToggleButton (buttonsStrike) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsStrike
+element: driver
+driver: m3
+ref: m3.OutlinedToggleButton
+props:
+  checked: ${state.strike}
+children:
+  - id: buttonsStrikeLabel
+    element: Text
+    props:
+      text: '"Strike"'
+slots: {}
+events:
+  change:
+    assign:
+      - path: strike
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+    data class M3OutlinedToggleButtonChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3OutlinedToggleButtonChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3OutlinedToggleButtonChangeEvent: every required field at the zero of
+     * its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3OutlinedToggleButtonChangeEvent(): M3OutlinedToggleButtonChangeEvent =
+        M3OutlinedToggleButtonChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+                            Host(
+                                id = "buttonsStrike",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                val x20: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x17 ->
+                                        var error: DslErrorView<Any?>? = null
+                                        var event = Schemas.zeroSchema3()
+                                        try {
+                                            Validators.check1(x17, "event")
+                                            event =
+                                                ktJson.decodeFromJsonElement<Schemas.Schema3>(x17)
+                                        } catch (x18: Throwable) {
+                                            if (x18 is kotlinx.coroutines.CancellationException) {
+                                                throw x18
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x18,
+                                                    "ShowroomButtons: element buttonsStrike: events.change",
+                                                    "seam",
+                                                )
+                                            }
+                                        }
+                                        try {
+                                            state = state.copy(strike = event.`value`)
+                                        } catch (x16: Throwable) {
+                                            if (x16 is kotlinx.coroutines.CancellationException) {
+                                                throw x16
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x16,
+                                                    "ShowroomButtons: element buttonsStrike: events.change",
+                                                    "assign strike",
+                                                )
+                                            }
+                                        }
+                                    }
+                                androidx.compose.material3.OutlinedToggleButton(
+                                    checked = state.strike,
+                                    onCheckedChange = { x19 ->
+                                        x20(
+                                            skPayload(
+                                                M3OutlinedToggleButtonChangeEvent(`value` = x19),
+                                            ),
+                                        )
+                                    },
+                                ) {
+                                    Host(id = "buttonsStrikeLabel") {
+                                        Text(
+                                            text = "Strike",
+                                            style = SkTextStyle(
+                                                fontFamily = "Nunito Sans",
+                                                fontSize = 14f,
+                                                fontWeight = 400,
+                                                italic = false,
+                                                letterSpacing = 0f,
+                                                lineHeight = 1.5f,
+                                                color = parseColor(colors.primaryText),
+                                                textAlign = "start",
+                                                decoration = "none",
+                                                textCase = "original",
+                                            ),
+                                            paragraphSpacing = 0f,
+                                            maxLines = null,
+                                            overflow = "clip",
+                                            softWrap = true,
+                                            autoSize = false,
+                                            minFontSize = null,
+                                            maxCharacters = null,
+                                            selectable = false,
+                                            numberFormat = null,
+                                            dateFormat = null,
+                                            gradient = null,
+                                            verticalAlign = "top",
+                                            animationDuration = null,
+                                            animationCurve = "easeInAndOut",
+                                        )
+                                    }
+                                }
+                            }
+...
+                                            } catch (x21: Throwable) {
+...
+                                                    x21 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x21
+...
+                                                        x21,
+...
+                                    val x26: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x23 ->
+...
+                                                Validators.check1(x23, "event")
+...
+                                                        x23,
+...
+                                            } catch (x24: Throwable) {
+...
+                                                    x24 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x24
+...
+                                                        x24,
+...
+                                            } catch (x22: Throwable) {
+...
+                                                    x22 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x22
+...
+                                                        x22,
+...
+                                        onCheckedChange = { x25 ->
+                                            x26(
+...
+                                                        `value` = x25,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                        } catch (x28: Throwable) {
+                                            if (x28 is kotlinx.coroutines.CancellationException) {
+                                                throw x28
+...
+                                                    x28,
+...
+                                        } catch (x29: Throwable) {
+                                            if (x29 is kotlinx.coroutines.CancellationException) {
+                                                throw x29
+...
+                                                    x29,
+...
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+...
+                                                    x30,
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.SplitButtonLayout (buttonsSplit) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsSplit
+element: driver
+driver: m3
+ref: m3.SplitButtonLayout
+props: {}
+children: []
+slots:
+  leadingButton:
+    id: buttonsSplitSend
+    element: driver
+    driver: m3
+    ref: m3.SplitButtonLeadingButton
+    props:
+      enabled: 'true'
+    children:
+      - id: buttonsSplitSendLabel
+        element: Text
+        props:
+          text: ${"Send (" + string(state.sent) + ")"}
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: sent
+            value: ${state.sent + 1}
+        routes: []
+  trailingButton:
+    id: buttonsSplitMore
+    element: driver
+    driver: m3
+    ref: m3.SplitButtonTrailingButton
+    props:
+      checked: ${state.splitOpen}
+    children:
+      - id: buttonsSplitMoreIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"expand_more"'
+    slots: {}
+    events:
+      change:
+        assign:
+          - path: splitOpen
+            value: ${event.value}
+        routes: []
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+    data class M3SplitButtonTrailingButtonChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3SplitButtonTrailingButtonChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3SplitButtonTrailingButtonChangeEvent: every required field at the
+     * zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3SplitButtonTrailingButtonChangeEvent():
+        M3SplitButtonTrailingButtonChangeEvent =
+            M3SplitButtonTrailingButtonChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+                        id = "buttonsSplit",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        androidx.compose.material3.SplitButtonLayout(
+                            leadingButton = {
+                                Host(id = "buttonsSplitSend") {
+                                    androidx.compose.material3.SplitButtonDefaults.LeadingButton(
+                                        enabled = true,
+                                        onClick = latestEvent(scope) {
+                                            var error: DslErrorView<Any?>? = null
+                                            try {
+                                                state = state.copy(sent = (state.sent + 1L))
+                                            } catch (x21: Throwable) {
+                                                if (
+                                                    x21 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x21
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x21,
+                                                        "ShowroomButtons: element buttonsSplitSend: events.click",
+                                                        "assign sent",
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    ) {
+                                        Host(id = "buttonsSplitSendLabel") {
+                                            Text(
+                                                text = (("Send (" + state.sent.toString()) + ")"),
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                            trailingButton = {
+                                Host(id = "buttonsSplitMore") {
+                                    val x26: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x23 ->
+                                            var error: DslErrorView<Any?>? = null
+                                            var event = Schemas.zeroSchema3()
+                                            try {
+                                                Validators.check1(x23, "event")
+                                                event = ktJson
+                                                    .decodeFromJsonElement<Schemas.Schema3>(
+                                                        x23,
+                                                    )
+                                            } catch (x24: Throwable) {
+                                                if (
+                                                    x24 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x24
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x24,
+                                                        "ShowroomButtons: element buttonsSplitMore: events.change",
+                                                        "seam",
+                                                    )
+                                                }
+                                            }
+                                            try {
+                                                state = state.copy(splitOpen = event.`value`)
+                                            } catch (x22: Throwable) {
+                                                if (
+                                                    x22 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x22
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x22,
+                                                        "ShowroomButtons: element buttonsSplitMore: events.change",
+                                                        "assign splitOpen",
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    androidx.compose.material3.SplitButtonDefaults.TrailingButton(
+                                        checked = state.splitOpen,
+                                        onCheckedChange = { x25 ->
+                                            x26(
+                                                skPayload(
+                                                    M3SplitButtonTrailingButtonChangeEvent(
+                                                        `value` = x25,
+                                                    ),
+                                                ),
+                                            )
+                                        },
+                                    ) {
+                                        Host(id = "buttonsSplitMoreIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "expand_more"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                        )
+                    }
+                    Host(
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                        } catch (x28: Throwable) {
+                                            if (x28 is kotlinx.coroutines.CancellationException) {
+                                                throw x28
+...
+                                                    x28,
+...
+                                        } catch (x29: Throwable) {
+                                            if (x29 is kotlinx.coroutines.CancellationException) {
+                                                throw x29
+...
+                                                    x29,
+...
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+...
+                                                    x30,
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.SplitButtonLeadingButton (buttonsSplitSend) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsSplitSend
+element: driver
+driver: m3
+ref: m3.SplitButtonLeadingButton
+props:
+  enabled: 'true'
+children:
+  - id: buttonsSplitSendLabel
+    element: Text
+    props:
+      text: ${"Send (" + string(state.sent) + ")"}
+slots: {}
+events:
+  click:
+    assign:
+      - path: sent
+        value: ${state.sent + 1}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+                            leadingButton = {
+                                Host(id = "buttonsSplitSend") {
+                                    androidx.compose.material3.SplitButtonDefaults.LeadingButton(
+                                        enabled = true,
+                                        onClick = latestEvent(scope) {
+                                            var error: DslErrorView<Any?>? = null
+                                            try {
+                                                state = state.copy(sent = (state.sent + 1L))
+                                            } catch (x21: Throwable) {
+                                                if (
+                                                    x21 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x21
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x21,
+                                                        "ShowroomButtons: element buttonsSplitSend: events.click",
+                                                        "assign sent",
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    ) {
+                                        Host(id = "buttonsSplitSendLabel") {
+                                            Text(
+                                                text = (("Send (" + state.sent.toString()) + ")"),
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+...
+                                    val x26: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x23 ->
+...
+                                                Validators.check1(x23, "event")
+...
+                                                        x23,
+...
+                                            } catch (x24: Throwable) {
+...
+                                                    x24 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x24
+...
+                                                        x24,
+...
+                                            } catch (x22: Throwable) {
+...
+                                                    x22 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x22
+...
+                                                        x22,
+...
+                                        onCheckedChange = { x25 ->
+                                            x26(
+...
+                                                        `value` = x25,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                        } catch (x28: Throwable) {
+                                            if (x28 is kotlinx.coroutines.CancellationException) {
+                                                throw x28
+...
+                                                    x28,
+...
+                                        } catch (x29: Throwable) {
+                                            if (x29 is kotlinx.coroutines.CancellationException) {
+                                                throw x29
+...
+                                                    x29,
+...
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+...
+                                                    x30,
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.SplitButtonTrailingButton (buttonsSplitMore) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsSplitMore
+element: driver
+driver: m3
+ref: m3.SplitButtonTrailingButton
+props:
+  checked: ${state.splitOpen}
+children:
+  - id: buttonsSplitMoreIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"expand_more"'
+slots: {}
+events:
+  change:
+    assign:
+      - path: splitOpen
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+    data class M3SplitButtonTrailingButtonChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3SplitButtonTrailingButtonChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3SplitButtonTrailingButtonChangeEvent: every required field at the
+     * zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3SplitButtonTrailingButtonChangeEvent():
+        M3SplitButtonTrailingButtonChangeEvent =
+            M3SplitButtonTrailingButtonChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+                            trailingButton = {
+                                Host(id = "buttonsSplitMore") {
+                                    val x26: (JsonElement) -> Unit =
+                                        latestPayloadEvent(scope) { x23 ->
+                                            var error: DslErrorView<Any?>? = null
+                                            var event = Schemas.zeroSchema3()
+                                            try {
+                                                Validators.check1(x23, "event")
+                                                event = ktJson
+                                                    .decodeFromJsonElement<Schemas.Schema3>(
+                                                        x23,
+                                                    )
+                                            } catch (x24: Throwable) {
+                                                if (
+                                                    x24 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x24
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x24,
+                                                        "ShowroomButtons: element buttonsSplitMore: events.change",
+                                                        "seam",
+                                                    )
+                                                }
+                                            }
+                                            try {
+                                                state = state.copy(splitOpen = event.`value`)
+                                            } catch (x22: Throwable) {
+                                                if (
+                                                    x22 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x22
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x22,
+                                                        "ShowroomButtons: element buttonsSplitMore: events.change",
+                                                        "assign splitOpen",
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    androidx.compose.material3.SplitButtonDefaults.TrailingButton(
+                                        checked = state.splitOpen,
+                                        onCheckedChange = { x25 ->
+                                            x26(
+                                                skPayload(
+                                                    M3SplitButtonTrailingButtonChangeEvent(
+                                                        `value` = x25,
+                                                    ),
+                                                ),
+                                            )
+                                        },
+                                    ) {
+                                        Host(id = "buttonsSplitMoreIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "expand_more"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                        } catch (x28: Throwable) {
+                                            if (x28 is kotlinx.coroutines.CancellationException) {
+                                                throw x28
+...
+                                                    x28,
+...
+                                        } catch (x29: Throwable) {
+                                            if (x29 is kotlinx.coroutines.CancellationException) {
+                                                throw x29
+...
+                                                    x29,
+...
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+...
+                                                    x30,
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.MediumFloatingActionButton (buttonsMediumFab) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsMediumFab
+element: driver
+driver: m3
+ref: m3.MediumFloatingActionButton
+props: {}
+children:
+  - id: buttonsMediumFabIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"add"'
+slots: {}
+events:
+  click:
+    assign:
+      - path: extended
+        value: ${state.extended == false}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+                                id = "buttonsMediumFab",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                androidx.compose.material3.MediumFloatingActionButton(
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(extended = (state.extended == false))
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x27,
+                                                    "ShowroomButtons: element buttonsMediumFab: events.click",
+                                                    "assign extended",
+                                                )
+                                            }
+                                        }
+                                    },
+                                ) {
+                                    Host(id = "buttonsMediumFabIcon") {
+                                        Icon(
+                                            icon =
+                                                SkIconStyle(
+                                                    SkIconRef("material", "add"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                            iconColor = parseColor(colors.primaryText),
+                                        )
+                                    }
+                                }
+                            }
+                            Host(
+...
+                                        } catch (x28: Throwable) {
+                                            if (x28 is kotlinx.coroutines.CancellationException) {
+                                                throw x28
+...
+                                                    x28,
+...
+                                        } catch (x29: Throwable) {
+                                            if (x29 is kotlinx.coroutines.CancellationException) {
+                                                throw x29
+...
+                                                    x29,
+...
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+...
+                                                    x30,
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.SmallExtendedFloatingActionButton (buttonsSmallExtended) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsSmallExtended
+element: driver
+driver: m3
+ref: m3.SmallExtendedFloatingActionButton
+props:
+  expanded: ${state.extended}
+children: []
+slots:
+  text:
+    id: buttonsSmallExtendedText
+    element: Text
+    props:
+      text: '"Compose"'
+  icon:
+    id: buttonsSmallExtendedIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"edit"'
+events:
+  click:
+    assign:
+      - path: picked
+        value: '"compose"'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+                            Host(
+                                id = "buttonsSmallExtended",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                androidx.compose.material3.SmallExtendedFloatingActionButton(
+                                    expanded = state.extended,
+                                    text = {
+                                        Host(id = "buttonsSmallExtendedText") {
+                                            Text(
+                                                text = "Compose",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    },
+                                    icon = {
+                                        Host(id = "buttonsSmallExtendedIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "edit"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(picked = "compose")
+                                        } catch (x28: Throwable) {
+                                            if (x28 is kotlinx.coroutines.CancellationException) {
+                                                throw x28
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x28,
+                                                    "ShowroomButtons: element buttonsSmallExtended: events.click",
+                                                    "assign picked",
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+...
+                                        } catch (x29: Throwable) {
+                                            if (x29 is kotlinx.coroutines.CancellationException) {
+                                                throw x29
+...
+                                                    x29,
+...
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+...
+                                                    x30,
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.MediumExtendedFloatingActionButton (buttonsMediumExtended) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsMediumExtended
+element: driver
+driver: m3
+ref: m3.MediumExtendedFloatingActionButton
+props:
+  expanded: ${state.extended}
+children: []
+slots:
+  text:
+    id: buttonsMediumExtendedText
+    element: Text
+    props:
+      text: '"Reply"'
+  icon:
+    id: buttonsMediumExtendedIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"reply"'
+events:
+  click:
+    assign:
+      - path: picked
+        value: '"reply"'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialReply: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11"),
+    )
+}
+...
+        "material:reply" -> glyphMaterialReply
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+                                id = "buttonsMediumExtended",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                androidx.compose.material3.MediumExtendedFloatingActionButton(
+                                    expanded = state.extended,
+                                    text = {
+                                        Host(id = "buttonsMediumExtendedText") {
+                                            Text(
+                                                text = "Reply",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    },
+                                    icon = {
+                                        Host(id = "buttonsMediumExtendedIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "reply"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(picked = "reply")
+                                        } catch (x29: Throwable) {
+                                            if (x29 is kotlinx.coroutines.CancellationException) {
+                                                throw x29
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x29,
+                                                    "ShowroomButtons: element buttonsMediumExtended: events.click",
+                                                    "assign picked",
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                            Host(
+...
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+...
+                                                    x30,
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.LargeExtendedFloatingActionButton (buttonsLargeExtended) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsLargeExtended
+element: driver
+driver: m3
+ref: m3.LargeExtendedFloatingActionButton
+props:
+  expanded: ${state.extended}
+children: []
+slots:
+  text:
+    id: buttonsLargeExtendedText
+    element: Text
+    props:
+      text: '"Share"'
+  icon:
+    id: buttonsLargeExtendedIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"share"'
+events:
+  click:
+    assign:
+      - path: picked
+        value: '"share"'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+                            Host(
+                                id = "buttonsLargeExtended",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                androidx.compose.material3.LargeExtendedFloatingActionButton(
+                                    expanded = state.extended,
+                                    text = {
+                                        Host(id = "buttonsLargeExtendedText") {
+                                            Text(
+                                                text = "Share",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    },
+                                    icon = {
+                                        Host(id = "buttonsLargeExtendedIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "share"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(picked = "share")
+                                        } catch (x30: Throwable) {
+                                            if (x30 is kotlinx.coroutines.CancellationException) {
+                                                throw x30
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x30,
+                                                    "ShowroomButtons: element buttonsLargeExtended: events.click",
+                                                    "assign picked",
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+...
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+...
+                                                        Validators.check1(x32, "event")
+...
+                                                                x32,
+...
+                                                    } catch (x33: Throwable) {
+...
+                                                            x33 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x33
+...
+                                                                x33,
+...
+                                                    } catch (x31: Throwable) {
+...
+                                                            x31 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x31
+...
+                                                                x31,
+...
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+...
+                                                                `value` = x34,
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.FloatingActionButtonMenu (buttonsFabMenu) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsFabMenu
+element: driver
+driver: m3
+ref: m3.FloatingActionButtonMenu
+props:
+  expanded: ${state.menuOpen}
+  horizontalAlignment: '"End"'
+children:
+  - id: buttonsFabMenuCamera
+    element: driver
+    driver: m3
+    ref: m3.FloatingActionButtonMenuItem
+    props: {}
+    children: []
+    slots:
+      text:
+        id: buttonsFabMenuCameraText
+        element: Text
+        props:
+          text: '"Camera"'
+      icon:
+        id: buttonsFabMenuCameraIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"photo_camera"'
+    events:
+      click:
+        assign:
+          - path: picked
+            value: '"camera"'
+          - path: menuOpen
+            value: 'false'
+        routes: []
+  - id: buttonsFabMenuGallery
+    element: driver
+    driver: m3
+    ref: m3.FloatingActionButtonMenuItem
+    props: {}
+    children: []
+    slots:
+      text:
+        id: buttonsFabMenuGalleryText
+        element: Text
+        props:
+          text: '"Gallery"'
+      icon:
+        id: buttonsFabMenuGalleryIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"photo_library"'
+    events:
+      click:
+        assign:
+          - path: picked
+            value: '"gallery"'
+          - path: menuOpen
+            value: 'false'
+        routes: []
+slots:
+  button:
+    id: buttonsFabMenuToggle
+    element: driver
+    driver: m3
+    ref: m3.ToggleFloatingActionButton
+    props:
+      checked: ${state.menuOpen}
+    children:
+      - id: buttonsFabMenuToggleIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"add"'
+    slots: {}
+    events:
+      change:
+        assign:
+          - path: menuOpen
+            value: ${event.value}
+        routes: []
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialPhotoCamera: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M8.8 12a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0z"),
+        SkGlyphPath("M9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 <version> 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1" +
+            "-.9-2-2-2h-3.17L15 2zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24" +
+            " 5-5 5"),
+    )
+}
+
+private val glyphMaterialPhotoLibrary: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 <version> 2 2 2h12c1.1 0 2-.9" +
+            " 2-2m-11-4 2.03 2.71L16 11l4 5H8zM2 6v14c0 <version> 2 2 2h14v-2H4V6z"),
+    )
+}
+...
+        "material:photo_camera" -> glyphMaterialPhotoCamera
+        "material:photo_library" -> glyphMaterialPhotoLibrary
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+import androidx.compose.material3.FloatingActionButtonMenuItem
+...
+    data class M3ToggleFloatingActionButtonChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3ToggleFloatingActionButtonChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3ToggleFloatingActionButtonChangeEvent: every required field at the
+     * zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3ToggleFloatingActionButtonChangeEvent():
+        M3ToggleFloatingActionButtonChangeEvent =
+            M3ToggleFloatingActionButtonChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+                        ) {
+                            Host(
+                                id = "buttonsFabMenu",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                androidx.compose.material3.FloatingActionButtonMenu(
+                                    expanded = state.menuOpen,
+                                    horizontalAlignment = androidx.compose.ui.Alignment.End,
+                                    button = {
+                                        Host(id = "buttonsFabMenuToggle") {
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+                                                    var error: DslErrorView<Any?>? = null
+                                                    var event = Schemas.zeroSchema3()
+                                                    try {
+                                                        Validators.check1(x32, "event")
+                                                        event = ktJson
+                                                            .decodeFromJsonElement<Schemas.Schema3>(
+                                                                x32,
+                                                            )
+                                                    } catch (x33: Throwable) {
+                                                        if (
+                                                            x33 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x33
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x33,
+                                                                "ShowroomButtons: element buttonsFabMenuToggle: events.change",
+                                                                "seam",
+                                                            )
+                                                        }
+                                                    }
+                                                    try {
+                                                        state = state.copy(menuOpen = event.`value`)
+                                                    } catch (x31: Throwable) {
+                                                        if (
+                                                            x31 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x31
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x31,
+                                                                "ShowroomButtons: element buttonsFabMenuToggle: events.change",
+                                                                "assign menuOpen",
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            androidx.compose.material3.ToggleFloatingActionButton(
+                                                checked = state.menuOpen,
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+                                                        skPayload(
+                                                            M3ToggleFloatingActionButtonChangeEvent(
+                                                                `value` = x34,
+                                                            ),
+                                                        ),
+                                                    )
+                                                },
+                                            ) {
+                                                Host(id = "buttonsFabMenuToggleIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "add"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+                                ) {
+                                    Host(id = "buttonsFabMenuCamera") {
+                                        FloatingActionButtonMenuItem(
+                                            text = {
+                                                Host(id = "buttonsFabMenuCameraText") {
+                                                    Text(
+                                                        text = "Camera",
+                                                        style = SkTextStyle(
+                                                            fontFamily = "Nunito Sans",
+                                                            fontSize = 14f,
+                                                            fontWeight = 400,
+                                                            italic = false,
+                                                            letterSpacing = 0f,
+                                                            lineHeight = 1.5f,
+                                                            color = parseColor(colors.primaryText),
+                                                            textAlign = "start",
+                                                            decoration = "none",
+                                                            textCase = "original",
+                                                        ),
+                                                        paragraphSpacing = 0f,
+                                                        maxLines = null,
+                                                        overflow = "clip",
+                                                        softWrap = true,
+                                                        autoSize = false,
+                                                        minFontSize = null,
+                                                        maxCharacters = null,
+                                                        selectable = false,
+                                                        numberFormat = null,
+                                                        dateFormat = null,
+                                                        gradient = null,
+                                                        verticalAlign = "top",
+                                                        animationDuration = null,
+                                                        animationCurve = "easeInAndOut",
+                                                    )
+                                                }
+                                            },
+                                            icon = {
+                                                Host(id = "buttonsFabMenuCameraIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "photo_camera"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            },
+                                            onClick = latestEvent(scope) {
+                                                var error: DslErrorView<Any?>? = null
+                                                try {
+                                                    state = state.copy(picked = "camera")
+                                                } catch (x36: Throwable) {
+                                                    if (
+                                                        x36 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x36
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x36,
+                                                            "ShowroomButtons: element buttonsFabMenuCamera: events.click",
+                                                            "assign picked",
+                                                        )
+                                                    }
+                                                }
+                                                try {
+                                                    state = state.copy(menuOpen = false)
+                                                } catch (x37: Throwable) {
+                                                    if (
+                                                        x37 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x37
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x37,
+                                                            "ShowroomButtons: element buttonsFabMenuCamera: events.click",
+                                                            "assign menuOpen",
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        )
+                                    }
+                                    Host(id = "buttonsFabMenuGallery") {
+                                        FloatingActionButtonMenuItem(
+                                            text = {
+                                                Host(id = "buttonsFabMenuGalleryText") {
+                                                    Text(
+                                                        text = "Gallery",
+                                                        style = SkTextStyle(
+                                                            fontFamily = "Nunito Sans",
+                                                            fontSize = 14f,
+                                                            fontWeight = 400,
+                                                            italic = false,
+                                                            letterSpacing = 0f,
+                                                            lineHeight = 1.5f,
+                                                            color = parseColor(colors.primaryText),
+                                                            textAlign = "start",
+                                                            decoration = "none",
+                                                            textCase = "original",
+                                                        ),
+                                                        paragraphSpacing = 0f,
+                                                        maxLines = null,
+                                                        overflow = "clip",
+                                                        softWrap = true,
+                                                        autoSize = false,
+                                                        minFontSize = null,
+                                                        maxCharacters = null,
+                                                        selectable = false,
+                                                        numberFormat = null,
+                                                        dateFormat = null,
+                                                        gradient = null,
+                                                        verticalAlign = "top",
+                                                        animationDuration = null,
+                                                        animationCurve = "easeInAndOut",
+                                                    )
+                                                }
+                                            },
+                                            icon = {
+                                                Host(id = "buttonsFabMenuGalleryIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "photo_library"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            },
+                                            onClick = latestEvent(scope) {
+                                                var error: DslErrorView<Any?>? = null
+                                                try {
+                                                    state = state.copy(picked = "gallery")
+                                                } catch (x38: Throwable) {
+                                                    if (
+                                                        x38 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x38
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x38,
+                                                            "ShowroomButtons: element buttonsFabMenuGallery: events.click",
+                                                            "assign picked",
+                                                        )
+                                                    }
+                                                }
+                                                try {
+                                                    state = state.copy(menuOpen = false)
+                                                } catch (x39: Throwable) {
+                                                    if (
+                                                        x39 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x39
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x39,
+                                                            "ShowroomButtons: element buttonsFabMenuGallery: events.click",
+                                                            "assign menuOpen",
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.material3.FloatingActionButtonMenuItem; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.FloatingActionButtonMenuItem (buttonsFabMenuCamera) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsFabMenuCamera
+element: driver
+driver: m3
+ref: m3.FloatingActionButtonMenuItem
+props: {}
+children: []
+slots:
+  text:
+    id: buttonsFabMenuCameraText
+    element: Text
+    props:
+      text: '"Camera"'
+  icon:
+    id: buttonsFabMenuCameraIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"photo_camera"'
+events:
+  click:
+    assign:
+      - path: picked
+        value: '"camera"'
+      - path: menuOpen
+        value: 'false'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialPhotoCamera: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M8.8 12a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0z"),
+        SkGlyphPath("M9 2 7.17 4H4c-1.1 0-2 .9-2 2v12c0 <version> 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1" +
+            "-.9-2-2-2h-3.17L15 2zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24" +
+            " 5-5 5"),
+    )
+}
+...
+        "material:photo_camera" -> glyphMaterialPhotoCamera
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+                                    Host(id = "buttonsFabMenuCamera") {
+...
+                                                Host(id = "buttonsFabMenuCameraText") {
+...
+                                                        text = "Camera",
+...
+                                                Host(id = "buttonsFabMenuCameraIcon") {
+...
+                                                            SkIconRef("material", "photo_camera"),
+...
+                                                    state = state.copy(picked = "camera")
+...
+                                                            "ShowroomButtons: element buttonsFabMenuCamera: events.click",
+...
+                                                            "ShowroomButtons: element buttonsFabMenuCamera: events.click",
+                                                            "assign menuOpen",
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        )
+                                    }
+                                    Host(id = "buttonsFabMenuGallery") {
+                                        FloatingActionButtonMenuItem(
+                                            text = {
+                                                Host(id = "buttonsFabMenuGalleryText") {
+                                                    Text(
+                                                        text = "Gallery",
+                                                        style = SkTextStyle(
+                                                            fontFamily = "Nunito Sans",
+                                                            fontSize = 14f,
+                                                            fontWeight = 400,
+                                                            italic = false,
+                                                            letterSpacing = 0f,
+                                                            lineHeight = 1.5f,
+                                                            color = parseColor(colors.primaryText),
+                                                            textAlign = "start",
+                                                            decoration = "none",
+                                                            textCase = "original",
+                                                        ),
+                                                        paragraphSpacing = 0f,
+                                                        maxLines = null,
+                                                        overflow = "clip",
+                                                        softWrap = true,
+                                                        autoSize = false,
+                                                        minFontSize = null,
+                                                        maxCharacters = null,
+                                                        selectable = false,
+                                                        numberFormat = null,
+                                                        dateFormat = null,
+                                                        gradient = null,
+                                                        verticalAlign = "top",
+                                                        animationDuration = null,
+                                                        animationCurve = "easeInAndOut",
+                                                    )
+                                                }
+                                            },
+                                            icon = {
+                                                Host(id = "buttonsFabMenuGalleryIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "photo_library"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            },
+                                            onClick = latestEvent(scope) {
+                                                var error: DslErrorView<Any?>? = null
+                                                try {
+                                                    state = state.copy(picked = "gallery")
+                                                } catch (x38: Throwable) {
+                                                    if (
+                                                        x38 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x38
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x38,
+...
+                                                            "assign picked",
+                                                        )
+                                                    }
+                                                }
+                                                try {
+                                                    state = state.copy(menuOpen = false)
+                                                } catch (x39: Throwable) {
+                                                    if (
+                                                        x39 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x39
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x39,
+                                                            "ShowroomButtons: element buttonsFabMenuGallery: events.click",
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.material3.FloatingActionButtonMenuItem; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.ToggleFloatingActionButton (buttonsFabMenuToggle) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsFabMenuToggle
+element: driver
+driver: m3
+ref: m3.ToggleFloatingActionButton
+props:
+  checked: ${state.menuOpen}
+children:
+  - id: buttonsFabMenuToggleIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"add"'
+slots: {}
+events:
+  change:
+    assign:
+      - path: menuOpen
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+    data class M3ToggleFloatingActionButtonChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3ToggleFloatingActionButtonChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3ToggleFloatingActionButtonChangeEvent: every required field at the
+     * zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3ToggleFloatingActionButtonChangeEvent():
+        M3ToggleFloatingActionButtonChangeEvent =
+            M3ToggleFloatingActionButtonChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+                                    button = {
+                                        Host(id = "buttonsFabMenuToggle") {
+                                            val x35: (JsonElement) -> Unit =
+                                                latestPayloadEvent(scope) { x32 ->
+                                                    var error: DslErrorView<Any?>? = null
+                                                    var event = Schemas.zeroSchema3()
+                                                    try {
+                                                        Validators.check1(x32, "event")
+                                                        event = ktJson
+                                                            .decodeFromJsonElement<Schemas.Schema3>(
+                                                                x32,
+                                                            )
+                                                    } catch (x33: Throwable) {
+                                                        if (
+                                                            x33 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x33
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x33,
+                                                                "ShowroomButtons: element buttonsFabMenuToggle: events.change",
+                                                                "seam",
+                                                            )
+                                                        }
+                                                    }
+                                                    try {
+                                                        state = state.copy(menuOpen = event.`value`)
+                                                    } catch (x31: Throwable) {
+                                                        if (
+                                                            x31 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x31
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x31,
+                                                                "ShowroomButtons: element buttonsFabMenuToggle: events.change",
+                                                                "assign menuOpen",
+                                                            )
+                                                        }
+                                                    }
+                                                }
+                                            androidx.compose.material3.ToggleFloatingActionButton(
+                                                checked = state.menuOpen,
+                                                onCheckedChange = { x34 ->
+                                                    x35(
+                                                        skPayload(
+                                                            M3ToggleFloatingActionButtonChangeEvent(
+                                                                `value` = x34,
+                                                            ),
+                                                        ),
+                                                    )
+                                                },
+                                            ) {
+                                                Host(id = "buttonsFabMenuToggleIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "add"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+...
+                                                } catch (x36: Throwable) {
+...
+                                                        x36 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x36
+...
+                                                            x36,
+...
+                                                } catch (x37: Throwable) {
+...
+                                                        x37 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x37
+...
+                                                            x37,
+...
+                                                } catch (x38: Throwable) {
+...
+                                                        x38 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x38
+...
+                                                            x38,
+...
+                                                } catch (x39: Throwable) {
+...
+                                                        x39 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x39
+...
+                                                            x39,
+...
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+...
+                                            x40,
+...
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+...
+                                            x41,
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.LinearWavyProgressIndicator (buttonsLinearWave) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsLinearWave
+element: driver
+driver: m3
+ref: m3.LinearWavyProgressIndicator
+props:
+  progress: 'null'
+children: []
+slots: {}
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+                        id = "buttonsLinearWave",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        androidx.compose.material3.LinearWavyProgressIndicator()
+                    }
+                    Host(
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes
+##### driver.m3 (m3.CircularWavyProgressIndicator (buttonsCircularWave) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsCircularWave
+element: driver
+driver: m3
+ref: m3.CircularWavyProgressIndicator
+props:
+  progress: ${state.progress}
+children: []
+slots: {}
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+                        ) {
+                            Host(
+                                id = "buttonsCircularWave",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                androidx.compose.material3.CircularWavyProgressIndicator(
+                                    progress = { (state.progress).toFloat() },
+                                )
+                            }
+                        }
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes
+##### driver.m3 (m3.SelectableListItem (buttonsChosen) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsChosen
+element: driver
+driver: m3
+ref: m3.SelectableListItem
+props:
+  selected: ${state.chosen}
+children: []
+slots:
+  headlineContent:
+    id: buttonsChosenText
+    element: Text
+    props:
+      text: '"Express delivery"'
+  supportingContent:
+    id: buttonsChosenHint
+    element: Text
+    props:
+      text: '${"Picked: " + state.picked}'
+events:
+  click:
+    assign:
+      - path: chosen
+        value: ${state.chosen == false}
+    routes: []
+  longClick:
+    assign:
+      - path: held
+        value: '"express"'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+                        id = "buttonsChosen",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        androidx.compose.material3.ListItem(
+                            selected = state.chosen,
+                            content = {
+                                Host(id = "buttonsChosenText") {
+                                    Text(
+                                        text = "Express delivery",
+                                        style = SkTextStyle(
+                                            fontFamily = "Nunito Sans",
+                                            fontSize = 14f,
+                                            fontWeight = 400,
+                                            italic = false,
+                                            letterSpacing = 0f,
+                                            lineHeight = 1.5f,
+                                            color = parseColor(colors.primaryText),
+                                            textAlign = "start",
+                                            decoration = "none",
+                                            textCase = "original",
+                                        ),
+                                        paragraphSpacing = 0f,
+                                        maxLines = null,
+                                        overflow = "clip",
+                                        softWrap = true,
+                                        autoSize = false,
+                                        minFontSize = null,
+                                        maxCharacters = null,
+                                        selectable = false,
+                                        numberFormat = null,
+                                        dateFormat = null,
+                                        gradient = null,
+                                        verticalAlign = "top",
+                                        animationDuration = null,
+                                        animationCurve = "easeInAndOut",
+                                    )
+                                }
+                            },
+                            supportingContent = {
+                                Host(id = "buttonsChosenHint") {
+                                    Text(
+                                        text = ("Picked: " + state.picked),
+                                        style = SkTextStyle(
+                                            fontFamily = "Nunito Sans",
+                                            fontSize = 14f,
+                                            fontWeight = 400,
+                                            italic = false,
+                                            letterSpacing = 0f,
+                                            lineHeight = 1.5f,
+                                            color = parseColor(colors.primaryText),
+                                            textAlign = "start",
+                                            decoration = "none",
+                                            textCase = "original",
+                                        ),
+                                        paragraphSpacing = 0f,
+                                        maxLines = null,
+                                        overflow = "clip",
+                                        softWrap = true,
+                                        autoSize = false,
+                                        minFontSize = null,
+                                        maxCharacters = null,
+                                        selectable = false,
+                                        numberFormat = null,
+                                        dateFormat = null,
+                                        gradient = null,
+                                        verticalAlign = "top",
+                                        animationDuration = null,
+                                        animationCurve = "easeInAndOut",
+                                    )
+                                }
+                            },
+                            onClick = latestEvent(scope) {
+                                var error: DslErrorView<Any?>? = null
+                                try {
+                                    state = state.copy(chosen = (state.chosen == false))
+                                } catch (x40: Throwable) {
+                                    if (x40 is kotlinx.coroutines.CancellationException) {
+                                        throw x40
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x40,
+                                            "ShowroomButtons: element buttonsChosen: events.click",
+                                            "assign chosen",
+                                        )
+                                    }
+                                }
+                            },
+                            onLongClick = latestEvent(scope) {
+                                var error: DslErrorView<Any?>? = null
+                                try {
+                                    state = state.copy(held = "express")
+                                } catch (x41: Throwable) {
+                                    if (x41 is kotlinx.coroutines.CancellationException) {
+                                        throw x41
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x41,
+                                            "ShowroomButtons: element buttonsChosen: events.longClick",
+                                            "assign held",
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    }
+                    Host(
+...
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+...
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+...
+                                            x44,
+...
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+...
+                                            x42,
+...
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+...
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+...
+                                            x47,
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.CheckableListItem (buttonsTicked) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsTicked
+element: driver
+driver: m3
+ref: m3.CheckableListItem
+props:
+  checked: ${state.ticked}
+children: []
+slots:
+  headlineContent:
+    id: buttonsTickedText
+    element: Text
+    props:
+      text: '"Gift wrap"'
+events:
+  change:
+    assign:
+      - path: ticked
+        value: ${event.value}
+    routes: []
+  longClick:
+    assign:
+      - path: held
+        value: '"gift"'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+
+    data class M3CheckableListItemChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3CheckableListItemChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3CheckableListItemChangeEvent: every required field at the zero of
+     * its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3CheckableListItemChangeEvent(): M3CheckableListItemChangeEvent =
+        M3CheckableListItemChangeEvent(
+        `value` = false,
+    )
+...
+                        id = "buttonsTicked",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        val x46: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x43 ->
+                                var error: DslErrorView<Any?>? = null
+                                var event = Schemas.zeroSchema3()
+                                try {
+                                    Validators.check1(x43, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x43)
+                                } catch (x44: Throwable) {
+                                    if (x44 is kotlinx.coroutines.CancellationException) {
+                                        throw x44
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x44,
+                                            "ShowroomButtons: element buttonsTicked: events.change",
+                                            "seam",
+                                        )
+                                    }
+                                }
+                                try {
+                                    state = state.copy(ticked = event.`value`)
+                                } catch (x42: Throwable) {
+                                    if (x42 is kotlinx.coroutines.CancellationException) {
+                                        throw x42
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x42,
+                                            "ShowroomButtons: element buttonsTicked: events.change",
+                                            "assign ticked",
+                                        )
+                                    }
+                                }
+                            }
+                        androidx.compose.material3.ListItem(
+                            checked = state.ticked,
+                            content = {
+                                Host(id = "buttonsTickedText") {
+                                    Text(
+                                        text = "Gift wrap",
+                                        style = SkTextStyle(
+                                            fontFamily = "Nunito Sans",
+                                            fontSize = 14f,
+                                            fontWeight = 400,
+                                            italic = false,
+                                            letterSpacing = 0f,
+                                            lineHeight = 1.5f,
+                                            color = parseColor(colors.primaryText),
+                                            textAlign = "start",
+                                            decoration = "none",
+                                            textCase = "original",
+                                        ),
+                                        paragraphSpacing = 0f,
+                                        maxLines = null,
+                                        overflow = "clip",
+                                        softWrap = true,
+                                        autoSize = false,
+                                        minFontSize = null,
+                                        maxCharacters = null,
+                                        selectable = false,
+                                        numberFormat = null,
+                                        dateFormat = null,
+                                        gradient = null,
+                                        verticalAlign = "top",
+                                        animationDuration = null,
+                                        animationCurve = "easeInAndOut",
+                                    )
+                                }
+                            },
+                            onCheckedChange = { x45 ->
+                                x46(skPayload(M3CheckableListItemChangeEvent(`value` = x45)))
+                            },
+                            onLongClick = latestEvent(scope) {
+                                var error: DslErrorView<Any?>? = null
+                                try {
+                                    state = state.copy(held = "gift")
+                                } catch (x47: Throwable) {
+                                    if (x47 is kotlinx.coroutines.CancellationException) {
+                                        throw x47
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x47,
+                                            "ShowroomButtons: element buttonsTicked: events.longClick",
+                                            "assign held",
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    }
+                    Host(
+...
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+...
+                                                    x48,
+...
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+...
+                                                    x49,
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.SegmentedListItem (buttonsSegmentMug) (dsl-screen-kit-android))
+DSL:
+```
+id: buttonsSegmentMug
+element: driver
+driver: m3
+ref: m3.SegmentedListItem
+props: {}
+children: []
+slots:
+  headlineContent:
+    id: buttonsSegmentMugText
+    element: Text
+    props:
+      text: '"Mug"'
+events:
+  click:
+    assign:
+      - path: opened
+        value: '"mug"'
+    routes: []
+  longClick:
+    assign:
+      - path: held
+        value: '"mug"'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomButtons.kt
+                            Host(id = "buttonsSegmentMug") {
+...
+                                            count = 2,
+                                        ),
+                                    content = {
+                                        Host(id = "buttonsSegmentMugText") {
+                                            Text(
+                                                text = "Mug",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    },
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(opened = "mug")
+                                        } catch (x48: Throwable) {
+                                            if (x48 is kotlinx.coroutines.CancellationException) {
+                                                throw x48
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x48,
+                                                    "ShowroomButtons: element buttonsSegmentMug: events.click",
+                                                    "assign opened",
+                                                )
+                                            }
+                                        }
+                                    },
+                                    onLongClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(held = "mug")
+                                        } catch (x49: Throwable) {
+                                            if (x49 is kotlinx.coroutines.CancellationException) {
+                                                throw x49
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x49,
+                                                    "ShowroomButtons: element buttonsSegmentMug: events.longClick",
+                                                    "assign held",
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                            Host(id = "buttonsSegmentKettle") {
+                                androidx.compose.material3.SegmentedListItem(
+                                    shapes = androidx.compose.material3.ListItemDefaults
+                                        .segmentedShapes(
+                                            index = 1,
+                                            count = 2,
+```
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+##### driver.m3 (m3.MediumFlexibleTopAppBar (barsMediumTop) (dsl-screen-kit-android))
+DSL:
+```
+id: barsMediumTop
+element: driver
+driver: m3
+ref: m3.MediumFlexibleTopAppBar
+props:
+  titleHorizontalAlignment: '"Start"'
+children: []
+slots:
+  title:
+    id: barsMediumTopTitle
+    element: Text
+    props:
+      text: '"Orders"'
+  subtitle:
+    id: barsMediumTopSubtitle
+    element: Text
+    props:
+      text: '${"Last action: " + state.action}'
+  navigationIcon:
+    id: barsMediumTopBack
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: barsMediumTopBackIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"arrow_back"'
+    slots: {}
+    events:
+      click:
+        routes:
+          - target:
+              kind: back
+  actions:
+    id: barsMediumTopSearch
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: barsMediumTopSearchIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"search"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: gapOpen
+            value: 'true'
+        routes: []
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.LocalNavigation
+import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.LocalNavigationOwner
+...
+        val navigation = LocalNavigation.current
+        val navigationOwner = LocalNavigationOwner.current
+...
+                        id = "barsMediumTop",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        androidx.compose.material3.MediumFlexibleTopAppBar(
+                            titleHorizontalAlignment = androidx.compose.ui.Alignment.Start,
+                            title = {
+                                Host(id = "barsMediumTopTitle") {
+                                    Text(
+                                        text = "Orders",
+                                        style = SkTextStyle(
+                                            fontFamily = "Nunito Sans",
+                                            fontSize = 14f,
+                                            fontWeight = 400,
+                                            italic = false,
+                                            letterSpacing = 0f,
+                                            lineHeight = 1.5f,
+                                            color = parseColor(colors.primaryText),
+                                            textAlign = "start",
+                                            decoration = "none",
+                                            textCase = "original",
+                                        ),
+                                        paragraphSpacing = 0f,
+                                        maxLines = null,
+                                        overflow = "clip",
+                                        softWrap = true,
+                                        autoSize = false,
+                                        minFontSize = null,
+                                        maxCharacters = null,
+                                        selectable = false,
+                                        numberFormat = null,
+                                        dateFormat = null,
+                                        gradient = null,
+                                        verticalAlign = "top",
+                                        animationDuration = null,
+                                        animationCurve = "easeInAndOut",
+                                    )
+                                }
+                            },
+                            subtitle = {
+                                Host(id = "barsMediumTopSubtitle") {
+                                    Text(
+                                        text = ("Last action: " + state.action),
+                                        style = SkTextStyle(
+                                            fontFamily = "Nunito Sans",
+                                            fontSize = 14f,
+                                            fontWeight = 400,
+                                            italic = false,
+                                            letterSpacing = 0f,
+                                            lineHeight = 1.5f,
+                                            color = parseColor(colors.primaryText),
+                                            textAlign = "start",
+                                            decoration = "none",
+                                            textCase = "original",
+                                        ),
+                                        paragraphSpacing = 0f,
+                                        maxLines = null,
+                                        overflow = "clip",
+                                        softWrap = true,
+                                        autoSize = false,
+                                        minFontSize = null,
+                                        maxCharacters = null,
+                                        selectable = false,
+                                        numberFormat = null,
+                                        dateFormat = null,
+                                        gradient = null,
+                                        verticalAlign = "top",
+                                        animationDuration = null,
+                                        animationCurve = "easeInAndOut",
+                                    )
+                                }
+                            },
+                            navigationIcon = {
+                                Host(id = "barsMediumTopBack") {
+                                    androidx.compose.material3.IconButton(
+                                        onClick = latestEvent(scope) {
+                                            var error: DslErrorView<Any?>? = null
+                                            try {
+                                                navigation.back(null, navigationOwner)
+                                            } catch (x1: Throwable) {
+                                                if (
+                                                    x1 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x1
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x1,
+                                                        "ShowroomBars: element barsMediumTopBack: events.click",
+                                                        "route 0",
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    ) {
+                                        Host(id = "barsMediumTopBackIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "arrow_back"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                            actions = {
+                                Host(id = "barsMediumTopSearch") {
+                                    androidx.compose.material3.IconButton(
+                                        onClick = latestEvent(scope) {
+                                            var error: DslErrorView<Any?>? = null
+                                            try {
+                                                state = state.copy(gapOpen = true)
+                                            } catch (x2: Throwable) {
+                                                if (
+                                                    x2 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x2
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x2,
+                                                        "ShowroomBars: element barsMediumTopSearch: events.click",
+                                                        "assign gapOpen",
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    ) {
+                                        Host(id = "barsMediumTopSearchIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "search"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                        )
+                    }
+                    Host(
+...
+                                            } catch (x3: Throwable) {
+...
+                                                    x3 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x3
+...
+                                                        x3,
+...
+                                                    } catch (x4: Throwable) {
+...
+                                                            x4 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x4
+...
+                                                                x4,
+...
+                                                } catch (x5: Throwable) {
+...
+                                                        x5 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x5
+...
+                                                            x5,
+...
+                                                    } catch (x6: Throwable) {
+...
+                                                            x6 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x6
+...
+                                                                x6,
+...
+                                                } catch (x7: Throwable) {
+...
+                                                        x7 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x7
+...
+                                                            x7,
+...
+                                                    } catch (x8: Throwable) {
+...
+                                                            x8 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x8
+...
+                                                                x8,
+...
+                                                } catch (x9: Throwable) {
+...
+                                                        x9 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x9
+...
+                                                            x9,
+...
+                                                    } catch (x10: Throwable) {
+...
+                                                            x10 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x10
+...
+                                                                x10,
+...
+                                                } catch (x11: Throwable) {
+...
+                                                        x11 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x11
+...
+                                                            x11,
+...
+                        val x12 = state.gapOpen
+                        val x13 = androidx.compose.material3.rememberSearchBarWithGapState(
+                            initialValue = if (x12) {
+...
+                        LaunchedEffect(x12) {
+                            if (x12) {
+                                x13.animateToExpanded()
+...
+                                x13.animateToCollapsed()
+...
+                        val x18: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x15 ->
+...
+                                    Validators.check1(x15, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x15)
+                                } catch (x16: Throwable) {
+                                    if (x16 is kotlinx.coroutines.CancellationException) {
+                                        throw x16
+...
+                                            x16,
+...
+                                } catch (x14: Throwable) {
+                                    if (x14 is kotlinx.coroutines.CancellationException) {
+                                        throw x14
+...
+                                            x14,
+...
+                        LaunchedEffect(x13) {
+                            snapshotFlow { x13.currentValue }.drop(1).collect { x17 ->
+                                x18(
+...
+                                                x17 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x24: @Composable () -> Unit = {
+...
+                                val x23: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x20 ->
+...
+                                            Validators.check3(x20, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x20)
+                                        } catch (x21: Throwable) {
+                                            if (x21 is kotlinx.coroutines.CancellationException) {
+                                                throw x21
+...
+                                                    x21,
+...
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+...
+                                                    x19,
+...
+                                    onValueChange = { x22 ->
+                                        x23(skPayload(M3TextFieldChangeEvent(`value` = x22)))
+...
+                        androidx.compose.material3.SearchBar(state = x13, inputField = x24)
+...
+                            state = x13,
+                            inputField = x24,
+...
+                        val x25 = state.containedOpen
+                        val x26 = androidx.compose.material3.rememberContainedSearchBarState(
+                            initialValue = if (x25) {
+...
+                        LaunchedEffect(x25) {
+                            if (x25) {
+                                x26.animateToExpanded()
+...
+                                x26.animateToCollapsed()
+...
+                        val x31: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x28 ->
+...
+                                    Validators.check1(x28, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x28)
+                                } catch (x29: Throwable) {
+                                    if (x29 is kotlinx.coroutines.CancellationException) {
+                                        throw x29
+...
+                                            x29,
+...
+                                } catch (x27: Throwable) {
+                                    if (x27 is kotlinx.coroutines.CancellationException) {
+                                        throw x27
+...
+                                            x27,
+...
+                        LaunchedEffect(x26) {
+                            snapshotFlow { x26.currentValue }.drop(1).collect { x30 ->
+                                x31(
+...
+                                                x30 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x37: @Composable () -> Unit = {
+...
+                                val x36: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x33 ->
+...
+                                            Validators.check3(x33, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x33)
+                                        } catch (x34: Throwable) {
+                                            if (x34 is kotlinx.coroutines.CancellationException) {
+                                                throw x34
+...
+                                                    x34,
+...
+                                        } catch (x32: Throwable) {
+                                            if (x32 is kotlinx.coroutines.CancellationException) {
+                                                throw x32
+...
+                                                    x32,
+...
+                                    onValueChange = { x35 ->
+                                        x36(skPayload(M3TextFieldChangeEvent(`value` = x35)))
+...
+                        androidx.compose.material3.SearchBar(state = x26, inputField = x37)
+...
+                            state = x26,
+                            inputField = x37,
+...
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+...
+                                                    x38,
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.LocalNavigation; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.LocalNavigationOwner; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.LargeFlexibleTopAppBar (barsLargeTop) (dsl-screen-kit-android))
+DSL:
+```
+id: barsLargeTop
+element: driver
+driver: m3
+ref: m3.LargeFlexibleTopAppBar
+props:
+  titleHorizontalAlignment: '"CenterHorizontally"'
+children: []
+slots:
+  title:
+    id: barsLargeTopTitle
+    element: Text
+    props:
+      text: '"Basket"'
+  subtitle:
+    id: barsLargeTopSubtitle
+    element: Text
+    props:
+      text: '"Three items"'
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                        id = "barsLargeTop",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        androidx.compose.material3.LargeFlexibleTopAppBar(
+                            titleHorizontalAlignment =
+                                androidx.compose.ui.Alignment.CenterHorizontally,
+                            title = {
+                                Host(id = "barsLargeTopTitle") {
+                                    Text(
+                                        text = "Basket",
+                                        style = SkTextStyle(
+                                            fontFamily = "Nunito Sans",
+                                            fontSize = 14f,
+                                            fontWeight = 400,
+                                            italic = false,
+                                            letterSpacing = 0f,
+                                            lineHeight = 1.5f,
+                                            color = parseColor(colors.primaryText),
+                                            textAlign = "start",
+                                            decoration = "none",
+                                            textCase = "original",
+                                        ),
+                                        paragraphSpacing = 0f,
+                                        maxLines = null,
+                                        overflow = "clip",
+                                        softWrap = true,
+                                        autoSize = false,
+                                        minFontSize = null,
+                                        maxCharacters = null,
+                                        selectable = false,
+                                        numberFormat = null,
+                                        dateFormat = null,
+                                        gradient = null,
+                                        verticalAlign = "top",
+                                        animationDuration = null,
+                                        animationCurve = "easeInAndOut",
+                                    )
+                                }
+                            },
+                            subtitle = {
+                                Host(id = "barsLargeTopSubtitle") {
+                                    Text(
+                                        text = "Three items",
+                                        style = SkTextStyle(
+                                            fontFamily = "Nunito Sans",
+                                            fontSize = 14f,
+                                            fontWeight = 400,
+                                            italic = false,
+                                            letterSpacing = 0f,
+                                            lineHeight = 1.5f,
+                                            color = parseColor(colors.primaryText),
+                                            textAlign = "start",
+                                            decoration = "none",
+                                            textCase = "original",
+                                        ),
+                                        paragraphSpacing = 0f,
+                                        maxLines = null,
+                                        overflow = "clip",
+                                        softWrap = true,
+                                        autoSize = false,
+                                        minFontSize = null,
+                                        maxCharacters = null,
+                                        selectable = false,
+                                        numberFormat = null,
+                                        dateFormat = null,
+                                        gradient = null,
+                                        verticalAlign = "top",
+                                        animationDuration = null,
+                                        animationCurve = "easeInAndOut",
+                                    )
+                                }
+                            },
+                        )
+                    }
+                    Host(
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+##### driver.m3 (m3.TwoRowsTopAppBar (barsTwoRows) (dsl-screen-kit-android))
+DSL:
+```
+id: barsTwoRows
+element: driver
+driver: m3
+ref: m3.TwoRowsTopAppBar
+props:
+  titleHorizontalAlignment: '"End"'
+children: []
+slots:
+  title:
+    id: barsTwoRowsTitle
+    element: Text
+    props:
+      text: '"Receipts"'
+  navigationIcon:
+    id: barsTwoRowsMenu
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: barsTwoRowsMenuIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"menu"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: action
+            value: '"menu"'
+        routes: []
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                        id = "barsTwoRows",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        androidx.compose.material3.TwoRowsTopAppBar(
+                            titleHorizontalAlignment = androidx.compose.ui.Alignment.End,
+                            title = {
+                                Host(id = "barsTwoRowsTitle") {
+                                    Text(
+                                        text = "Receipts",
+                                        style = SkTextStyle(
+                                            fontFamily = "Nunito Sans",
+                                            fontSize = 14f,
+                                            fontWeight = 400,
+                                            italic = false,
+                                            letterSpacing = 0f,
+                                            lineHeight = 1.5f,
+                                            color = parseColor(colors.primaryText),
+                                            textAlign = "start",
+                                            decoration = "none",
+                                            textCase = "original",
+                                        ),
+                                        paragraphSpacing = 0f,
+                                        maxLines = null,
+                                        overflow = "clip",
+                                        softWrap = true,
+                                        autoSize = false,
+                                        minFontSize = null,
+                                        maxCharacters = null,
+                                        selectable = false,
+                                        numberFormat = null,
+                                        dateFormat = null,
+                                        gradient = null,
+                                        verticalAlign = "top",
+                                        animationDuration = null,
+                                        animationCurve = "easeInAndOut",
+                                    )
+                                }
+                            },
+                            navigationIcon = {
+                                Host(id = "barsTwoRowsMenu") {
+                                    androidx.compose.material3.IconButton(
+                                        onClick = latestEvent(scope) {
+                                            var error: DslErrorView<Any?>? = null
+                                            try {
+                                                state = state.copy(action = "menu")
+                                            } catch (x3: Throwable) {
+                                                if (
+                                                    x3 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x3
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x3,
+                                                        "ShowroomBars: element barsTwoRowsMenu: events.click",
+                                                        "assign action",
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    ) {
+                                        Host(id = "barsTwoRowsMenuIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "menu"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                        )
+                    }
+                    Host(
+...
+                                                    } catch (x4: Throwable) {
+...
+                                                            x4 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x4
+...
+                                                                x4,
+...
+                                                } catch (x5: Throwable) {
+...
+                                                        x5 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x5
+...
+                                                            x5,
+...
+                                                    } catch (x6: Throwable) {
+...
+                                                            x6 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x6
+...
+                                                                x6,
+...
+                                                } catch (x7: Throwable) {
+...
+                                                        x7 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x7
+...
+                                                            x7,
+...
+                                                    } catch (x8: Throwable) {
+...
+                                                            x8 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x8
+...
+                                                                x8,
+...
+                                                } catch (x9: Throwable) {
+...
+                                                        x9 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x9
+...
+                                                            x9,
+...
+                                                    } catch (x10: Throwable) {
+...
+                                                            x10 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x10
+...
+                                                                x10,
+...
+                                                } catch (x11: Throwable) {
+...
+                                                        x11 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x11
+...
+                                                            x11,
+...
+                        val x12 = state.gapOpen
+                        val x13 = androidx.compose.material3.rememberSearchBarWithGapState(
+                            initialValue = if (x12) {
+...
+                        LaunchedEffect(x12) {
+                            if (x12) {
+                                x13.animateToExpanded()
+...
+                                x13.animateToCollapsed()
+...
+                        val x18: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x15 ->
+...
+                                    Validators.check1(x15, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x15)
+                                } catch (x16: Throwable) {
+                                    if (x16 is kotlinx.coroutines.CancellationException) {
+                                        throw x16
+...
+                                            x16,
+...
+                                } catch (x14: Throwable) {
+                                    if (x14 is kotlinx.coroutines.CancellationException) {
+                                        throw x14
+...
+                                            x14,
+...
+                        LaunchedEffect(x13) {
+                            snapshotFlow { x13.currentValue }.drop(1).collect { x17 ->
+                                x18(
+...
+                                                x17 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x24: @Composable () -> Unit = {
+...
+                                val x23: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x20 ->
+...
+                                            Validators.check3(x20, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x20)
+                                        } catch (x21: Throwable) {
+                                            if (x21 is kotlinx.coroutines.CancellationException) {
+                                                throw x21
+...
+                                                    x21,
+...
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+...
+                                                    x19,
+...
+                                    onValueChange = { x22 ->
+                                        x23(skPayload(M3TextFieldChangeEvent(`value` = x22)))
+...
+                        androidx.compose.material3.SearchBar(state = x13, inputField = x24)
+...
+                            state = x13,
+                            inputField = x24,
+...
+                        val x25 = state.containedOpen
+                        val x26 = androidx.compose.material3.rememberContainedSearchBarState(
+                            initialValue = if (x25) {
+...
+                        LaunchedEffect(x25) {
+                            if (x25) {
+                                x26.animateToExpanded()
+...
+                                x26.animateToCollapsed()
+...
+                        val x31: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x28 ->
+...
+                                    Validators.check1(x28, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x28)
+                                } catch (x29: Throwable) {
+                                    if (x29 is kotlinx.coroutines.CancellationException) {
+                                        throw x29
+...
+                                            x29,
+...
+                                } catch (x27: Throwable) {
+                                    if (x27 is kotlinx.coroutines.CancellationException) {
+                                        throw x27
+...
+                                            x27,
+...
+                        LaunchedEffect(x26) {
+                            snapshotFlow { x26.currentValue }.drop(1).collect { x30 ->
+                                x31(
+...
+                                                x30 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x37: @Composable () -> Unit = {
+...
+                                val x36: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x33 ->
+...
+                                            Validators.check3(x33, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x33)
+                                        } catch (x34: Throwable) {
+                                            if (x34 is kotlinx.coroutines.CancellationException) {
+                                                throw x34
+...
+                                                    x34,
+...
+                                        } catch (x32: Throwable) {
+                                            if (x32 is kotlinx.coroutines.CancellationException) {
+                                                throw x32
+...
+                                                    x32,
+...
+                                    onValueChange = { x35 ->
+                                        x36(skPayload(M3TextFieldChangeEvent(`value` = x35)))
+...
+                        androidx.compose.material3.SearchBar(state = x26, inputField = x37)
+...
+                            state = x26,
+                            inputField = x37,
+...
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+...
+                                                    x38,
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.HorizontalFloatingToolbar (barsTools) (dsl-screen-kit-android))
+DSL:
+```
+id: barsTools
+element: driver
+driver: m3
+ref: m3.HorizontalFloatingToolbar
+props:
+  expanded: ${state.toolsOpen}
+children:
+  - id: barsToolsEdit
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: barsToolsEditIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"edit"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: action
+            value: '"edit"'
+        routes: []
+slots:
+  leadingContent:
+    id: barsToolsCollapse
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: barsToolsCollapseIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"chevron_left"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: toolsOpen
+            value: 'false'
+        routes: []
+  trailingContent:
+    id: barsToolsCount
+    element: Text
+    props:
+      text: '"3"'
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                                id = "barsTools",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugHeight = true)),
+                            ) {
+                                androidx.compose.material3.HorizontalFloatingToolbar(
+                                    expanded = state.toolsOpen,
+                                    leadingContent = {
+                                        Host(id = "barsToolsCollapse") {
+                                            androidx.compose.material3.IconButton(
+                                                onClick = latestEvent(scope) {
+                                                    var error: DslErrorView<Any?>? = null
+                                                    try {
+                                                        state = state.copy(toolsOpen = false)
+                                                    } catch (x4: Throwable) {
+                                                        if (
+                                                            x4 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x4
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x4,
+                                                                "ShowroomBars: element barsToolsCollapse: events.click",
+                                                                "assign toolsOpen",
+                                                            )
+                                                        }
+                                                    }
+                                                },
+                                            ) {
+                                                Host(id = "barsToolsCollapseIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "chevron_left"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+                                    trailingContent = {
+                                        Host(id = "barsToolsCount") {
+                                            Text(
+                                                text = "3",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    },
+                                ) {
+                                    Host(id = "barsToolsEdit") {
+                                        androidx.compose.material3.IconButton(
+                                            onClick = latestEvent(scope) {
+                                                var error: DslErrorView<Any?>? = null
+                                                try {
+                                                    state = state.copy(action = "edit")
+                                                } catch (x5: Throwable) {
+                                                    if (
+                                                        x5 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x5
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x5,
+                                                            "ShowroomBars: element barsToolsEdit: events.click",
+                                                            "assign action",
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        ) {
+                                            Host(id = "barsToolsEditIcon") {
+                                                Icon(
+                                                    icon = SkIconStyle(
+                                                        SkIconRef("material", "edit"),
+                                                        24f,
+                                                        null,
+                                                    ),
+                                                    iconColor = parseColor(colors.primaryText),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Host(
+...
+                                                    } catch (x6: Throwable) {
+...
+                                                            x6 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x6
+...
+                                                                x6,
+...
+                                                } catch (x7: Throwable) {
+...
+                                                        x7 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x7
+...
+                                                            x7,
+...
+                                                    } catch (x8: Throwable) {
+...
+                                                            x8 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x8
+...
+                                                                x8,
+...
+                                                } catch (x9: Throwable) {
+...
+                                                        x9 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x9
+...
+                                                            x9,
+...
+                                                    } catch (x10: Throwable) {
+...
+                                                            x10 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x10
+...
+                                                                x10,
+...
+                                                } catch (x11: Throwable) {
+...
+                                                        x11 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x11
+...
+                                                            x11,
+...
+                        val x12 = state.gapOpen
+                        val x13 = androidx.compose.material3.rememberSearchBarWithGapState(
+                            initialValue = if (x12) {
+...
+                        LaunchedEffect(x12) {
+                            if (x12) {
+                                x13.animateToExpanded()
+...
+                                x13.animateToCollapsed()
+...
+                        val x18: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x15 ->
+...
+                                    Validators.check1(x15, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x15)
+                                } catch (x16: Throwable) {
+                                    if (x16 is kotlinx.coroutines.CancellationException) {
+                                        throw x16
+...
+                                            x16,
+...
+                                } catch (x14: Throwable) {
+                                    if (x14 is kotlinx.coroutines.CancellationException) {
+                                        throw x14
+...
+                                            x14,
+...
+                        LaunchedEffect(x13) {
+                            snapshotFlow { x13.currentValue }.drop(1).collect { x17 ->
+                                x18(
+...
+                                                x17 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x24: @Composable () -> Unit = {
+...
+                                val x23: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x20 ->
+...
+                                            Validators.check3(x20, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x20)
+                                        } catch (x21: Throwable) {
+                                            if (x21 is kotlinx.coroutines.CancellationException) {
+                                                throw x21
+...
+                                                    x21,
+...
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+...
+                                                    x19,
+...
+                                    onValueChange = { x22 ->
+                                        x23(skPayload(M3TextFieldChangeEvent(`value` = x22)))
+...
+                        androidx.compose.material3.SearchBar(state = x13, inputField = x24)
+...
+                            state = x13,
+                            inputField = x24,
+...
+                        val x25 = state.containedOpen
+                        val x26 = androidx.compose.material3.rememberContainedSearchBarState(
+                            initialValue = if (x25) {
+...
+                        LaunchedEffect(x25) {
+                            if (x25) {
+                                x26.animateToExpanded()
+...
+                                x26.animateToCollapsed()
+...
+                        val x31: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x28 ->
+...
+                                    Validators.check1(x28, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x28)
+                                } catch (x29: Throwable) {
+                                    if (x29 is kotlinx.coroutines.CancellationException) {
+                                        throw x29
+...
+                                            x29,
+...
+                                } catch (x27: Throwable) {
+                                    if (x27 is kotlinx.coroutines.CancellationException) {
+                                        throw x27
+...
+                                            x27,
+...
+                        LaunchedEffect(x26) {
+                            snapshotFlow { x26.currentValue }.drop(1).collect { x30 ->
+                                x31(
+...
+                                                x30 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x37: @Composable () -> Unit = {
+...
+                                val x36: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x33 ->
+...
+                                            Validators.check3(x33, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x33)
+                                        } catch (x34: Throwable) {
+                                            if (x34 is kotlinx.coroutines.CancellationException) {
+                                                throw x34
+...
+                                                    x34,
+...
+                                        } catch (x32: Throwable) {
+                                            if (x32 is kotlinx.coroutines.CancellationException) {
+                                                throw x32
+...
+                                                    x32,
+...
+                                    onValueChange = { x35 ->
+                                        x36(skPayload(M3TextFieldChangeEvent(`value` = x35)))
+...
+                        androidx.compose.material3.SearchBar(state = x26, inputField = x37)
+...
+                            state = x26,
+                            inputField = x37,
+...
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+...
+                                                    x38,
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.HorizontalFloatingToolbarWithFab (barsToolsFab) (dsl-screen-kit-android))
+DSL:
+```
+id: barsToolsFab
+element: driver
+driver: m3
+ref: m3.HorizontalFloatingToolbarWithFab
+props:
+  expanded: ${state.toolsOpen}
+  floatingActionButtonPosition: '"Start"'
+children:
+  - id: barsToolsFabShare
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: barsToolsFabShareIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"share"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: action
+            value: '"share"'
+        routes: []
+slots:
+  floatingActionButton:
+    id: barsToolsFabButton
+    element: driver
+    driver: m3
+    ref: m3.FloatingActionButton
+    props: {}
+    children:
+      - id: barsToolsFabButtonIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"tune"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: toolsOpen
+            value: ${state.toolsOpen == false}
+        routes: []
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialTune: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M3 17v2h6v-2zM3 5v2h10V5zm10 16v-2h8v-2h-8v-2h-2v6zM7 9v2H3v2h4v2h2V9zm1" +
+            "4 4v-2H11v2zm-6-4h2V7h4V5h-4V3h-2z"),
+    )
+}
+...
+        "material:tune" -> glyphMaterialTune
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                            Host(
+                                id = "barsToolsFab",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugHeight = true)),
+                            ) {
+                                androidx.compose.material3.HorizontalFloatingToolbar(
+                                    expanded = state.toolsOpen,
+                                    floatingActionButtonPosition =
+                                        androidx.compose.material3
+                                            .FloatingToolbarHorizontalFabPosition.Start,
+                                    floatingActionButton = {
+                                        Host(id = "barsToolsFabButton") {
+                                            androidx.compose.material3.FloatingActionButton(
+                                                onClick = latestEvent(scope) {
+                                                    var error: DslErrorView<Any?>? = null
+                                                    try {
+                                                        state = state.copy(
+                                                            toolsOpen = (state.toolsOpen == false),
+                                                        )
+                                                    } catch (x6: Throwable) {
+                                                        if (
+                                                            x6 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x6
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x6,
+                                                                "ShowroomBars: element barsToolsFabButton: events.click",
+                                                                "assign toolsOpen",
+                                                            )
+                                                        }
+                                                    }
+                                                },
+                                            ) {
+                                                Host(id = "barsToolsFabButtonIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "tune"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+                                ) {
+                                    Host(id = "barsToolsFabShare") {
+                                        androidx.compose.material3.IconButton(
+                                            onClick = latestEvent(scope) {
+                                                var error: DslErrorView<Any?>? = null
+                                                try {
+                                                    state = state.copy(action = "share")
+                                                } catch (x7: Throwable) {
+                                                    if (
+                                                        x7 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x7
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x7,
+                                                            "ShowroomBars: element barsToolsFabShare: events.click",
+                                                            "assign action",
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        ) {
+                                            Host(id = "barsToolsFabShareIcon") {
+                                                Icon(
+                                                    icon = SkIconStyle(
+                                                        SkIconRef("material", "share"),
+                                                        24f,
+                                                        null,
+                                                    ),
+                                                    iconColor = parseColor(colors.primaryText),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+...
+                                                    } catch (x8: Throwable) {
+...
+                                                            x8 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x8
+...
+                                                                x8,
+...
+                                                } catch (x9: Throwable) {
+...
+                                                        x9 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x9
+...
+                                                            x9,
+...
+                                                    } catch (x10: Throwable) {
+...
+                                                            x10 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x10
+...
+                                                                x10,
+...
+                                                } catch (x11: Throwable) {
+...
+                                                        x11 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x11
+...
+                                                            x11,
+...
+                        val x12 = state.gapOpen
+                        val x13 = androidx.compose.material3.rememberSearchBarWithGapState(
+                            initialValue = if (x12) {
+...
+                        LaunchedEffect(x12) {
+                            if (x12) {
+                                x13.animateToExpanded()
+...
+                                x13.animateToCollapsed()
+...
+                        val x18: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x15 ->
+...
+                                    Validators.check1(x15, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x15)
+                                } catch (x16: Throwable) {
+                                    if (x16 is kotlinx.coroutines.CancellationException) {
+                                        throw x16
+...
+                                            x16,
+...
+                                } catch (x14: Throwable) {
+                                    if (x14 is kotlinx.coroutines.CancellationException) {
+                                        throw x14
+...
+                                            x14,
+...
+                        LaunchedEffect(x13) {
+                            snapshotFlow { x13.currentValue }.drop(1).collect { x17 ->
+                                x18(
+...
+                                                x17 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x24: @Composable () -> Unit = {
+...
+                                val x23: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x20 ->
+...
+                                            Validators.check3(x20, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x20)
+                                        } catch (x21: Throwable) {
+                                            if (x21 is kotlinx.coroutines.CancellationException) {
+                                                throw x21
+...
+                                                    x21,
+...
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+...
+                                                    x19,
+...
+                                    onValueChange = { x22 ->
+                                        x23(skPayload(M3TextFieldChangeEvent(`value` = x22)))
+...
+                        androidx.compose.material3.SearchBar(state = x13, inputField = x24)
+...
+                            state = x13,
+                            inputField = x24,
+...
+                        val x25 = state.containedOpen
+                        val x26 = androidx.compose.material3.rememberContainedSearchBarState(
+                            initialValue = if (x25) {
+...
+                        LaunchedEffect(x25) {
+                            if (x25) {
+                                x26.animateToExpanded()
+...
+                                x26.animateToCollapsed()
+...
+                        val x31: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x28 ->
+...
+                                    Validators.check1(x28, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x28)
+                                } catch (x29: Throwable) {
+                                    if (x29 is kotlinx.coroutines.CancellationException) {
+                                        throw x29
+...
+                                            x29,
+...
+                                } catch (x27: Throwable) {
+                                    if (x27 is kotlinx.coroutines.CancellationException) {
+                                        throw x27
+...
+                                            x27,
+...
+                        LaunchedEffect(x26) {
+                            snapshotFlow { x26.currentValue }.drop(1).collect { x30 ->
+                                x31(
+...
+                                                x30 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x37: @Composable () -> Unit = {
+...
+                                val x36: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x33 ->
+...
+                                            Validators.check3(x33, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x33)
+                                        } catch (x34: Throwable) {
+                                            if (x34 is kotlinx.coroutines.CancellationException) {
+                                                throw x34
+...
+                                                    x34,
+...
+                                        } catch (x32: Throwable) {
+                                            if (x32 is kotlinx.coroutines.CancellationException) {
+                                                throw x32
+...
+                                                    x32,
+...
+                                    onValueChange = { x35 ->
+                                        x36(skPayload(M3TextFieldChangeEvent(`value` = x35)))
+...
+                        androidx.compose.material3.SearchBar(state = x26, inputField = x37)
+...
+                            state = x26,
+                            inputField = x37,
+...
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+...
+                                                    x38,
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.FloatingActionButton (barsToolsFabButton) (dsl-screen-kit-android))
+DSL:
+```
+id: barsToolsFabButton
+element: driver
+driver: m3
+ref: m3.FloatingActionButton
+props: {}
+children:
+  - id: barsToolsFabButtonIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"tune"'
+slots: {}
+events:
+  click:
+    assign:
+      - path: toolsOpen
+        value: ${state.toolsOpen == false}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialTune: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M3 17v2h6v-2zM3 5v2h10V5zm10 16v-2h8v-2h-8v-2h-2v6zM7 9v2H3v2h4v2h2V9zm1" +
+            "4 4v-2H11v2zm-6-4h2V7h4V5h-4V3h-2z"),
+    )
+}
+...
+        "material:tune" -> glyphMaterialTune
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                                    floatingActionButton = {
+                                        Host(id = "barsToolsFabButton") {
+                                            androidx.compose.material3.FloatingActionButton(
+                                                onClick = latestEvent(scope) {
+                                                    var error: DslErrorView<Any?>? = null
+                                                    try {
+                                                        state = state.copy(
+                                                            toolsOpen = (state.toolsOpen == false),
+                                                        )
+                                                    } catch (x6: Throwable) {
+                                                        if (
+                                                            x6 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x6
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x6,
+                                                                "ShowroomBars: element barsToolsFabButton: events.click",
+                                                                "assign toolsOpen",
+                                                            )
+                                                        }
+                                                    }
+                                                },
+                                            ) {
+                                                Host(id = "barsToolsFabButtonIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "tune"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+...
+                                                } catch (x7: Throwable) {
+...
+                                                        x7 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x7
+...
+                                                            x7,
+...
+                                                    } catch (x8: Throwable) {
+...
+                                                            x8 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x8
+...
+                                                                x8,
+...
+                                                } catch (x9: Throwable) {
+...
+                                                        x9 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x9
+...
+                                                            x9,
+...
+                                                    } catch (x10: Throwable) {
+...
+                                                            x10 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x10
+...
+                                                                x10,
+...
+                                                } catch (x11: Throwable) {
+...
+                                                        x11 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x11
+...
+                                                            x11,
+...
+                        val x12 = state.gapOpen
+                        val x13 = androidx.compose.material3.rememberSearchBarWithGapState(
+                            initialValue = if (x12) {
+...
+                        LaunchedEffect(x12) {
+                            if (x12) {
+                                x13.animateToExpanded()
+...
+                                x13.animateToCollapsed()
+...
+                        val x18: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x15 ->
+...
+                                    Validators.check1(x15, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x15)
+                                } catch (x16: Throwable) {
+                                    if (x16 is kotlinx.coroutines.CancellationException) {
+                                        throw x16
+...
+                                            x16,
+...
+                                } catch (x14: Throwable) {
+                                    if (x14 is kotlinx.coroutines.CancellationException) {
+                                        throw x14
+...
+                                            x14,
+...
+                        LaunchedEffect(x13) {
+                            snapshotFlow { x13.currentValue }.drop(1).collect { x17 ->
+                                x18(
+...
+                                                x17 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x24: @Composable () -> Unit = {
+...
+                                val x23: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x20 ->
+...
+                                            Validators.check3(x20, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x20)
+                                        } catch (x21: Throwable) {
+                                            if (x21 is kotlinx.coroutines.CancellationException) {
+                                                throw x21
+...
+                                                    x21,
+...
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+...
+                                                    x19,
+...
+                                    onValueChange = { x22 ->
+                                        x23(skPayload(M3TextFieldChangeEvent(`value` = x22)))
+...
+                        androidx.compose.material3.SearchBar(state = x13, inputField = x24)
+...
+                            state = x13,
+                            inputField = x24,
+...
+                        val x25 = state.containedOpen
+                        val x26 = androidx.compose.material3.rememberContainedSearchBarState(
+                            initialValue = if (x25) {
+...
+                        LaunchedEffect(x25) {
+                            if (x25) {
+                                x26.animateToExpanded()
+...
+                                x26.animateToCollapsed()
+...
+                        val x31: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x28 ->
+...
+                                    Validators.check1(x28, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x28)
+                                } catch (x29: Throwable) {
+                                    if (x29 is kotlinx.coroutines.CancellationException) {
+                                        throw x29
+...
+                                            x29,
+...
+                                } catch (x27: Throwable) {
+                                    if (x27 is kotlinx.coroutines.CancellationException) {
+                                        throw x27
+...
+                                            x27,
+...
+                        LaunchedEffect(x26) {
+                            snapshotFlow { x26.currentValue }.drop(1).collect { x30 ->
+                                x31(
+...
+                                                x30 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x37: @Composable () -> Unit = {
+...
+                                val x36: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x33 ->
+...
+                                            Validators.check3(x33, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x33)
+                                        } catch (x34: Throwable) {
+                                            if (x34 is kotlinx.coroutines.CancellationException) {
+                                                throw x34
+...
+                                                    x34,
+...
+                                        } catch (x32: Throwable) {
+                                            if (x32 is kotlinx.coroutines.CancellationException) {
+                                                throw x32
+...
+                                                    x32,
+...
+                                    onValueChange = { x35 ->
+                                        x36(skPayload(M3TextFieldChangeEvent(`value` = x35)))
+...
+                        androidx.compose.material3.SearchBar(state = x26, inputField = x37)
+...
+                            state = x26,
+                            inputField = x37,
+...
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+...
+                                                    x38,
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.VerticalFloatingToolbar (barsSideTools) (dsl-screen-kit-android))
+DSL:
+```
+id: barsSideTools
+element: driver
+driver: m3
+ref: m3.VerticalFloatingToolbar
+props:
+  expanded: ${state.sideOpen}
+children:
+  - id: barsSideToolsZoom
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: barsSideToolsZoomIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"zoom_in"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: action
+            value: '"zoom"'
+        routes: []
+slots:
+  trailingContent:
+    id: barsSideToolsOpen
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: barsSideToolsOpenIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"expand_more"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: sideOpen
+            value: ${state.sideOpen == false}
+        routes: []
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialZoomIn: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3" +
+            "S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99" +
+            "L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 " +
+            "14 9.5 14"),
+        SkGlyphPath("M12 10h-2v2H9v-2H7V9h2V7h1v2h2z"),
+    )
+}
+...
+        "material:zoom_in" -> glyphMaterialZoomIn
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                                id = "barsSideTools",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                androidx.compose.material3.VerticalFloatingToolbar(
+                                    expanded = state.sideOpen,
+                                    trailingContent = {
+                                        Host(id = "barsSideToolsOpen") {
+                                            androidx.compose.material3.IconButton(
+                                                onClick = latestEvent(scope) {
+                                                    var error: DslErrorView<Any?>? = null
+                                                    try {
+                                                        state = state.copy(
+                                                            sideOpen = (state.sideOpen == false),
+                                                        )
+                                                    } catch (x8: Throwable) {
+                                                        if (
+                                                            x8 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x8
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x8,
+                                                                "ShowroomBars: element barsSideToolsOpen: events.click",
+                                                                "assign sideOpen",
+                                                            )
+                                                        }
+                                                    }
+                                                },
+                                            ) {
+                                                Host(id = "barsSideToolsOpenIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "expand_more"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+                                ) {
+                                    Host(id = "barsSideToolsZoom") {
+                                        androidx.compose.material3.IconButton(
+                                            onClick = latestEvent(scope) {
+                                                var error: DslErrorView<Any?>? = null
+                                                try {
+                                                    state = state.copy(action = "zoom")
+                                                } catch (x9: Throwable) {
+                                                    if (
+                                                        x9 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x9
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x9,
+                                                            "ShowroomBars: element barsSideToolsZoom: events.click",
+                                                            "assign action",
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        ) {
+                                            Host(id = "barsSideToolsZoomIcon") {
+                                                Icon(
+                                                    icon = SkIconStyle(
+                                                        SkIconRef("material", "zoom_in"),
+                                                        24f,
+                                                        null,
+                                                    ),
+                                                    iconColor = parseColor(colors.primaryText),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            Host(
+...
+                                                    } catch (x10: Throwable) {
+...
+                                                            x10 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x10
+...
+                                                                x10,
+...
+                                                } catch (x11: Throwable) {
+...
+                                                        x11 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x11
+...
+                                                            x11,
+...
+                        val x12 = state.gapOpen
+                        val x13 = androidx.compose.material3.rememberSearchBarWithGapState(
+                            initialValue = if (x12) {
+...
+                        LaunchedEffect(x12) {
+                            if (x12) {
+                                x13.animateToExpanded()
+...
+                                x13.animateToCollapsed()
+...
+                        val x18: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x15 ->
+...
+                                    Validators.check1(x15, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x15)
+                                } catch (x16: Throwable) {
+                                    if (x16 is kotlinx.coroutines.CancellationException) {
+                                        throw x16
+...
+                                            x16,
+...
+                                } catch (x14: Throwable) {
+                                    if (x14 is kotlinx.coroutines.CancellationException) {
+                                        throw x14
+...
+                                            x14,
+...
+                        LaunchedEffect(x13) {
+                            snapshotFlow { x13.currentValue }.drop(1).collect { x17 ->
+                                x18(
+...
+                                                x17 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x24: @Composable () -> Unit = {
+...
+                                val x23: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x20 ->
+...
+                                            Validators.check3(x20, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x20)
+                                        } catch (x21: Throwable) {
+                                            if (x21 is kotlinx.coroutines.CancellationException) {
+                                                throw x21
+...
+                                                    x21,
+...
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+...
+                                                    x19,
+...
+                                    onValueChange = { x22 ->
+                                        x23(skPayload(M3TextFieldChangeEvent(`value` = x22)))
+...
+                        androidx.compose.material3.SearchBar(state = x13, inputField = x24)
+...
+                            state = x13,
+                            inputField = x24,
+...
+                        val x25 = state.containedOpen
+                        val x26 = androidx.compose.material3.rememberContainedSearchBarState(
+                            initialValue = if (x25) {
+...
+                        LaunchedEffect(x25) {
+                            if (x25) {
+                                x26.animateToExpanded()
+...
+                                x26.animateToCollapsed()
+...
+                        val x31: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x28 ->
+...
+                                    Validators.check1(x28, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x28)
+                                } catch (x29: Throwable) {
+                                    if (x29 is kotlinx.coroutines.CancellationException) {
+                                        throw x29
+...
+                                            x29,
+...
+                                } catch (x27: Throwable) {
+                                    if (x27 is kotlinx.coroutines.CancellationException) {
+                                        throw x27
+...
+                                            x27,
+...
+                        LaunchedEffect(x26) {
+                            snapshotFlow { x26.currentValue }.drop(1).collect { x30 ->
+                                x31(
+...
+                                                x30 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x37: @Composable () -> Unit = {
+...
+                                val x36: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x33 ->
+...
+                                            Validators.check3(x33, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x33)
+                                        } catch (x34: Throwable) {
+                                            if (x34 is kotlinx.coroutines.CancellationException) {
+                                                throw x34
+...
+                                                    x34,
+...
+                                        } catch (x32: Throwable) {
+                                            if (x32 is kotlinx.coroutines.CancellationException) {
+                                                throw x32
+...
+                                                    x32,
+...
+                                    onValueChange = { x35 ->
+                                        x36(skPayload(M3TextFieldChangeEvent(`value` = x35)))
+...
+                        androidx.compose.material3.SearchBar(state = x26, inputField = x37)
+...
+                            state = x26,
+                            inputField = x37,
+...
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+...
+                                                    x38,
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.VerticalFloatingToolbarWithFab (barsSideFab) (dsl-screen-kit-android))
+DSL:
+```
+id: barsSideFab
+element: driver
+driver: m3
+ref: m3.VerticalFloatingToolbarWithFab
+props:
+  expanded: ${state.sideOpen}
+  floatingActionButtonPosition: '"Bottom"'
+children:
+  - id: barsSideFabPin
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: barsSideFabPinIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"push_pin"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: action
+            value: '"pin"'
+        routes: []
+slots:
+  floatingActionButton:
+    id: barsSideFabButton
+    element: driver
+    driver: m3
+    ref: m3.SmallFloatingActionButton
+    props: {}
+    children:
+      - id: barsSideFabButtonIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"layers"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: sideOpen
+            value: ${state.sideOpen == false}
+        routes: []
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialLayers: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("m11.99 18.54-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27zM12 16l7.36-5.73L21 9l-" +
+            "9-7-9 7 1.63 1.27z"),
+    )
+}
+...
+private val glyphMaterialPushPin: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 " +
+            "1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3", evenOdd = true),
+    )
+}
+...
+        "material:layers" -> glyphMaterialLayers
+...
+        "material:push_pin" -> glyphMaterialPushPin
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                            Host(
+                                id = "barsSideFab",
+                                modifier = Modifier
+                                    .skHostAxes(SkHostAxes(hugWidth = true)),
+                            ) {
+                                androidx.compose.material3.VerticalFloatingToolbar(
+                                    expanded = state.sideOpen,
+                                    floatingActionButtonPosition =
+                                        androidx.compose.material3
+                                            .FloatingToolbarVerticalFabPosition.Bottom,
+                                    floatingActionButton = {
+                                        Host(id = "barsSideFabButton") {
+                                            androidx.compose.material3.SmallFloatingActionButton(
+                                                onClick = latestEvent(scope) {
+                                                    var error: DslErrorView<Any?>? = null
+                                                    try {
+                                                        state = state.copy(
+                                                            sideOpen = (state.sideOpen == false),
+                                                        )
+                                                    } catch (x10: Throwable) {
+                                                        if (
+                                                            x10 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x10
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x10,
+                                                                "ShowroomBars: element barsSideFabButton: events.click",
+                                                                "assign sideOpen",
+                                                            )
+                                                        }
+                                                    }
+                                                },
+                                            ) {
+                                                Host(id = "barsSideFabButtonIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "layers"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+                                ) {
+                                    Host(id = "barsSideFabPin") {
+                                        androidx.compose.material3.IconButton(
+                                            onClick = latestEvent(scope) {
+                                                var error: DslErrorView<Any?>? = null
+                                                try {
+                                                    state = state.copy(action = "pin")
+                                                } catch (x11: Throwable) {
+                                                    if (
+                                                        x11 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x11
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x11,
+                                                            "ShowroomBars: element barsSideFabPin: events.click",
+                                                            "assign action",
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        ) {
+                                            Host(id = "barsSideFabPinIcon") {
+                                                Icon(
+                                                    icon = SkIconStyle(
+                                                        SkIconRef("material", "push_pin"),
+                                                        24f,
+                                                        null,
+                                                    ),
+                                                    iconColor = parseColor(colors.primaryText),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+...
+                        val x12 = state.gapOpen
+                        val x13 = androidx.compose.material3.rememberSearchBarWithGapState(
+                            initialValue = if (x12) {
+...
+                        LaunchedEffect(x12) {
+                            if (x12) {
+                                x13.animateToExpanded()
+...
+                                x13.animateToCollapsed()
+...
+                        val x18: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x15 ->
+...
+                                    Validators.check1(x15, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x15)
+                                } catch (x16: Throwable) {
+                                    if (x16 is kotlinx.coroutines.CancellationException) {
+                                        throw x16
+...
+                                            x16,
+...
+                                } catch (x14: Throwable) {
+                                    if (x14 is kotlinx.coroutines.CancellationException) {
+                                        throw x14
+...
+                                            x14,
+...
+                        LaunchedEffect(x13) {
+                            snapshotFlow { x13.currentValue }.drop(1).collect { x17 ->
+                                x18(
+...
+                                                x17 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x24: @Composable () -> Unit = {
+...
+                                val x23: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x20 ->
+...
+                                            Validators.check3(x20, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x20)
+                                        } catch (x21: Throwable) {
+                                            if (x21 is kotlinx.coroutines.CancellationException) {
+                                                throw x21
+...
+                                                    x21,
+...
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+...
+                                                    x19,
+...
+                                    onValueChange = { x22 ->
+                                        x23(skPayload(M3TextFieldChangeEvent(`value` = x22)))
+...
+                        androidx.compose.material3.SearchBar(state = x13, inputField = x24)
+...
+                            state = x13,
+                            inputField = x24,
+...
+                        val x25 = state.containedOpen
+                        val x26 = androidx.compose.material3.rememberContainedSearchBarState(
+                            initialValue = if (x25) {
+...
+                        LaunchedEffect(x25) {
+                            if (x25) {
+                                x26.animateToExpanded()
+...
+                                x26.animateToCollapsed()
+...
+                        val x31: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x28 ->
+...
+                                    Validators.check1(x28, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x28)
+                                } catch (x29: Throwable) {
+                                    if (x29 is kotlinx.coroutines.CancellationException) {
+                                        throw x29
+...
+                                            x29,
+...
+                                } catch (x27: Throwable) {
+                                    if (x27 is kotlinx.coroutines.CancellationException) {
+                                        throw x27
+...
+                                            x27,
+...
+                        LaunchedEffect(x26) {
+                            snapshotFlow { x26.currentValue }.drop(1).collect { x30 ->
+                                x31(
+...
+                                                x30 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x37: @Composable () -> Unit = {
+...
+                                val x36: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x33 ->
+...
+                                            Validators.check3(x33, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x33)
+                                        } catch (x34: Throwable) {
+                                            if (x34 is kotlinx.coroutines.CancellationException) {
+                                                throw x34
+...
+                                                    x34,
+...
+                                        } catch (x32: Throwable) {
+                                            if (x32 is kotlinx.coroutines.CancellationException) {
+                                                throw x32
+...
+                                                    x32,
+...
+                                    onValueChange = { x35 ->
+                                        x36(skPayload(M3TextFieldChangeEvent(`value` = x35)))
+...
+                        androidx.compose.material3.SearchBar(state = x26, inputField = x37)
+...
+                            state = x26,
+                            inputField = x37,
+...
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+...
+                                                    x38,
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.SmallFloatingActionButton (barsSideFabButton) (dsl-screen-kit-android))
+DSL:
+```
+id: barsSideFabButton
+element: driver
+driver: m3
+ref: m3.SmallFloatingActionButton
+props: {}
+children:
+  - id: barsSideFabButtonIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"layers"'
+slots: {}
+events:
+  click:
+    assign:
+      - path: sideOpen
+        value: ${state.sideOpen == false}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialLayers: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("m11.99 18.54-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27zM12 16l7.36-5.73L21 9l-" +
+            "9-7-9 7 1.63 1.27z"),
+    )
+}
+...
+        "material:layers" -> glyphMaterialLayers
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                                    floatingActionButton = {
+                                        Host(id = "barsSideFabButton") {
+                                            androidx.compose.material3.SmallFloatingActionButton(
+                                                onClick = latestEvent(scope) {
+                                                    var error: DslErrorView<Any?>? = null
+                                                    try {
+                                                        state = state.copy(
+                                                            sideOpen = (state.sideOpen == false),
+                                                        )
+                                                    } catch (x10: Throwable) {
+                                                        if (
+                                                            x10 is kotlinx.coroutines.CancellationException
+                                                        ) {
+                                                            throw x10
+                                                        }
+                                                        if (error == null) {
+                                                            error = catchError(
+                                                                x10,
+                                                                "ShowroomBars: element barsSideFabButton: events.click",
+                                                                "assign sideOpen",
+                                                            )
+                                                        }
+                                                    }
+                                                },
+                                            ) {
+                                                Host(id = "barsSideFabButtonIcon") {
+                                                    Icon(
+                                                        icon = SkIconStyle(
+                                                            SkIconRef("material", "layers"),
+                                                            24f,
+                                                            null,
+                                                        ),
+                                                        iconColor = parseColor(colors.primaryText),
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    },
+...
+                                                } catch (x11: Throwable) {
+...
+                                                        x11 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x11
+...
+                                                            x11,
+...
+                        val x12 = state.gapOpen
+                        val x13 = androidx.compose.material3.rememberSearchBarWithGapState(
+                            initialValue = if (x12) {
+...
+                        LaunchedEffect(x12) {
+                            if (x12) {
+                                x13.animateToExpanded()
+...
+                                x13.animateToCollapsed()
+...
+                        val x18: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x15 ->
+...
+                                    Validators.check1(x15, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x15)
+                                } catch (x16: Throwable) {
+                                    if (x16 is kotlinx.coroutines.CancellationException) {
+                                        throw x16
+...
+                                            x16,
+...
+                                } catch (x14: Throwable) {
+                                    if (x14 is kotlinx.coroutines.CancellationException) {
+                                        throw x14
+...
+                                            x14,
+...
+                        LaunchedEffect(x13) {
+                            snapshotFlow { x13.currentValue }.drop(1).collect { x17 ->
+                                x18(
+...
+                                                x17 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x24: @Composable () -> Unit = {
+...
+                                val x23: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x20 ->
+...
+                                            Validators.check3(x20, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x20)
+                                        } catch (x21: Throwable) {
+                                            if (x21 is kotlinx.coroutines.CancellationException) {
+                                                throw x21
+...
+                                                    x21,
+...
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+...
+                                                    x19,
+...
+                                    onValueChange = { x22 ->
+                                        x23(skPayload(M3TextFieldChangeEvent(`value` = x22)))
+...
+                        androidx.compose.material3.SearchBar(state = x13, inputField = x24)
+...
+                            state = x13,
+                            inputField = x24,
+...
+                        val x25 = state.containedOpen
+                        val x26 = androidx.compose.material3.rememberContainedSearchBarState(
+                            initialValue = if (x25) {
+...
+                        LaunchedEffect(x25) {
+                            if (x25) {
+                                x26.animateToExpanded()
+...
+                                x26.animateToCollapsed()
+...
+                        val x31: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x28 ->
+...
+                                    Validators.check1(x28, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x28)
+                                } catch (x29: Throwable) {
+                                    if (x29 is kotlinx.coroutines.CancellationException) {
+                                        throw x29
+...
+                                            x29,
+...
+                                } catch (x27: Throwable) {
+                                    if (x27 is kotlinx.coroutines.CancellationException) {
+                                        throw x27
+...
+                                            x27,
+...
+                        LaunchedEffect(x26) {
+                            snapshotFlow { x26.currentValue }.drop(1).collect { x30 ->
+                                x31(
+...
+                                                x30 == androidx.compose.material3.SearchBarValue.Expanded,
+...
+                        val x37: @Composable () -> Unit = {
+...
+                                val x36: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x33 ->
+...
+                                            Validators.check3(x33, "event")
+...
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x33)
+                                        } catch (x34: Throwable) {
+                                            if (x34 is kotlinx.coroutines.CancellationException) {
+                                                throw x34
+...
+                                                    x34,
+...
+                                        } catch (x32: Throwable) {
+                                            if (x32 is kotlinx.coroutines.CancellationException) {
+                                                throw x32
+...
+                                                    x32,
+...
+                                    onValueChange = { x35 ->
+                                        x36(skPayload(M3TextFieldChangeEvent(`value` = x35)))
+...
+                        androidx.compose.material3.SearchBar(state = x26, inputField = x37)
+...
+                            state = x26,
+                            inputField = x37,
+...
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+...
+                                                    x38,
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.DockedSearchBarWithGap (barsGapSearch) (dsl-screen-kit-android))
+DSL:
+```
+id: barsGapSearch
+element: driver
+driver: m3
+ref: m3.DockedSearchBarWithGap
+props:
+  expanded: ${state.gapOpen}
+children:
+  - id: barsGapSearchResult
+    element: Text
+    props:
+      text: ${"Results for " + state.query}
+slots:
+  inputField:
+    id: barsGapSearchField
+    element: driver
+    driver: m3
+    ref: m3.TextField
+    props:
+      value: ${state.query}
+      singleLine: 'true'
+    children: []
+    slots: {}
+    events:
+      change:
+        assign:
+          - path: query
+            value: ${event.value}
+        routes: []
+events:
+  expandedChange:
+    assign:
+      - path: gapOpen
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+    data class M3DockedSearchBarWithGapExpandedChangeEvent (
+...
+            fun fromJson(text: String): M3DockedSearchBarWithGapExpandedChangeEvent =
+...
+     * The zero value of M3DockedSearchBarWithGapExpandedChangeEvent: every required field at
+     * the zero of its
+...
+    internal fun zeroM3DockedSearchBarWithGapExpandedChangeEvent():
+        M3DockedSearchBarWithGapExpandedChangeEvent =
+            M3DockedSearchBarWithGapExpandedChangeEvent(
+...
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+
+    data class M3ContainedSearchBarExpandedChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3ContainedSearchBarExpandedChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3ContainedSearchBarExpandedChangeEvent: every required field at the
+     * zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3ContainedSearchBarExpandedChangeEvent():
+        M3ContainedSearchBarExpandedChangeEvent =
+            M3ContainedSearchBarExpandedChangeEvent(
+        `value` = false,
+    )
+...
+                        id = "barsGapSearch",
+...
+                        val x12 = state.gapOpen
+                        val x13 = androidx.compose.material3.rememberSearchBarWithGapState(
+...
+                                            "ShowroomBars: element barsGapSearch: events.expandedChange",
+...
+                                    state = state.copy(gapOpen = event.`value`)
+...
+                                            "ShowroomBars: element barsGapSearch: events.expandedChange",
+                                            "assign gapOpen",
+...
+                                        M3DockedSearchBarWithGapExpandedChangeEvent(
+...
+                            Host(id = "barsGapSearchField") {
+...
+                                                    "ShowroomBars: element barsGapSearchField: events.change",
+...
+                                                    "ShowroomBars: element barsGapSearchField: events.change",
+...
+                        androidx.compose.material3.ExpandedDockedSearchBarWithGap(
+...
+                            Host(id = "barsGapSearchResult") {
+                                Text(
+                                    text = ("Results for " + state.query),
+                                    style = SkTextStyle(
+                                        fontFamily = "Nunito Sans",
+                                        fontSize = 14f,
+                                        fontWeight = 400,
+                                        italic = false,
+                                        letterSpacing = 0f,
+                                        lineHeight = 1.5f,
+                                        color = parseColor(colors.primaryText),
+                                        textAlign = "start",
+                                        decoration = "none",
+                                        textCase = "original",
+                                    ),
+                                    paragraphSpacing = 0f,
+                                    maxLines = null,
+                                    overflow = "clip",
+                                    softWrap = true,
+                                    autoSize = false,
+                                    minFontSize = null,
+                                    maxCharacters = null,
+                                    selectable = false,
+                                    numberFormat = null,
+                                    dateFormat = null,
+                                    gradient = null,
+                                    verticalAlign = "top",
+                                    animationDuration = null,
+                                    animationCurve = "easeInAndOut",
+                                )
+                            }
+                        }
+                    }
+                    Host(
+                        id = "barsContainedSearch",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        val x25 = state.containedOpen
+                        val x26 = androidx.compose.material3.rememberContainedSearchBarState(
+                            initialValue = if (x25) {
+                                androidx.compose.material3.SearchBarValue.Expanded
+                            } else {
+                                androidx.compose.material3.SearchBarValue.Collapsed
+                            },
+                        )
+                        LaunchedEffect(x25) {
+                            if (x25) {
+                                x26.animateToExpanded()
+                            } else {
+                                x26.animateToCollapsed()
+                            }
+                        }
+                        val x31: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x28 ->
+                                var error: DslErrorView<Any?>? = null
+                                var event = Schemas.zeroSchema3()
+                                try {
+                                    Validators.check1(x28, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x28)
+                                } catch (x29: Throwable) {
+                                    if (x29 is kotlinx.coroutines.CancellationException) {
+                                        throw x29
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x29,
+                                            "ShowroomBars: element barsContainedSearch: events.expandedChange",
+                                            "seam",
+                                        )
+                                    }
+                                }
+                                try {
+                                    state = state.copy(containedOpen = event.`value`)
+                                } catch (x27: Throwable) {
+                                    if (x27 is kotlinx.coroutines.CancellationException) {
+                                        throw x27
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x27,
+                                            "ShowroomBars: element barsContainedSearch: events.expandedChange",
+                                            "assign containedOpen",
+                                        )
+                                    }
+                                }
+                            }
+                        LaunchedEffect(x26) {
+                            snapshotFlow { x26.currentValue }.drop(1).collect { x30 ->
+                                x31(
+                                    skPayload(
+                                        M3ContainedSearchBarExpandedChangeEvent(
+                                            `value` =
+                                                x30 == androidx.compose.material3.SearchBarValue.Expanded,
+                                        ),
+                                    ),
+                                )
+                            }
+                        }
+                        val x37: @Composable () -> Unit = {
+                            Host(id = "barsContainedSearchField") {
+                                val x36: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x33 ->
+                                        var error: DslErrorView<Any?>? = null
+                                        var event = Schemas.zeroSchema5()
+                                        try {
+                                            Validators.check3(x33, "event")
+                                            event =
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x33)
+                                        } catch (x34: Throwable) {
+                                            if (x34 is kotlinx.coroutines.CancellationException) {
+                                                throw x34
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x34,
+                                                    "ShowroomBars: element barsContainedSearchField: events.change",
+                                                    "seam",
+                                                )
+                                            }
+                                        }
+                                        try {
+                                            state = state.copy(query = event.`value`)
+                                        } catch (x32: Throwable) {
+                                            if (x32 is kotlinx.coroutines.CancellationException) {
+                                                throw x32
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x32,
+                                                    "ShowroomBars: element barsContainedSearchField: events.change",
+                                                    "assign query",
+                                                )
+                                            }
+                                        }
+                                    }
+                                androidx.compose.material3.TextField(
+                                    value = state.query,
+                                    singleLine = true,
+                                    onValueChange = { x35 ->
+                                        x36(skPayload(M3TextFieldChangeEvent(`value` = x35)))
+                                    },
+                                )
+                            }
+                        }
+                        androidx.compose.material3.SearchBar(state = x26, inputField = x37)
+                        androidx.compose.material3.ExpandedFullScreenContainedSearchBar(
+                            state = x26,
+                            inputField = x37,
+                        ) {
+...
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+...
+                                                    x38,
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.ContainedSearchBar (barsContainedSearch) (dsl-screen-kit-android))
+DSL:
+```
+id: barsContainedSearch
+element: driver
+driver: m3
+ref: m3.ContainedSearchBar
+props:
+  expanded: ${state.containedOpen}
+children:
+  - id: barsContainedSearchResult
+    element: Text
+    props:
+      text: '"Recent searches"'
+slots:
+  inputField:
+    id: barsContainedSearchField
+    element: driver
+    driver: m3
+    ref: m3.TextField
+    props:
+      value: ${state.query}
+      singleLine: 'true'
+    children: []
+    slots: {}
+    events:
+      change:
+        assign:
+          - path: query
+            value: ${event.value}
+        routes: []
+events:
+  expandedChange:
+    assign:
+      - path: containedOpen
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+
+    data class M3ContainedSearchBarExpandedChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3ContainedSearchBarExpandedChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3ContainedSearchBarExpandedChangeEvent: every required field at the
+     * zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3ContainedSearchBarExpandedChangeEvent():
+        M3ContainedSearchBarExpandedChangeEvent =
+            M3ContainedSearchBarExpandedChangeEvent(
+        `value` = false,
+    )
+...
+                        id = "barsContainedSearch",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        val x25 = state.containedOpen
+                        val x26 = androidx.compose.material3.rememberContainedSearchBarState(
+                            initialValue = if (x25) {
+                                androidx.compose.material3.SearchBarValue.Expanded
+                            } else {
+                                androidx.compose.material3.SearchBarValue.Collapsed
+                            },
+                        )
+                        LaunchedEffect(x25) {
+                            if (x25) {
+                                x26.animateToExpanded()
+                            } else {
+                                x26.animateToCollapsed()
+                            }
+                        }
+                        val x31: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x28 ->
+                                var error: DslErrorView<Any?>? = null
+                                var event = Schemas.zeroSchema3()
+                                try {
+                                    Validators.check1(x28, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x28)
+                                } catch (x29: Throwable) {
+                                    if (x29 is kotlinx.coroutines.CancellationException) {
+                                        throw x29
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x29,
+                                            "ShowroomBars: element barsContainedSearch: events.expandedChange",
+                                            "seam",
+                                        )
+                                    }
+                                }
+                                try {
+                                    state = state.copy(containedOpen = event.`value`)
+                                } catch (x27: Throwable) {
+                                    if (x27 is kotlinx.coroutines.CancellationException) {
+                                        throw x27
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x27,
+                                            "ShowroomBars: element barsContainedSearch: events.expandedChange",
+                                            "assign containedOpen",
+                                        )
+                                    }
+                                }
+                            }
+                        LaunchedEffect(x26) {
+                            snapshotFlow { x26.currentValue }.drop(1).collect { x30 ->
+                                x31(
+                                    skPayload(
+                                        M3ContainedSearchBarExpandedChangeEvent(
+                                            `value` =
+                                                x30 == androidx.compose.material3.SearchBarValue.Expanded,
+                                        ),
+                                    ),
+                                )
+                            }
+                        }
+                        val x37: @Composable () -> Unit = {
+                            Host(id = "barsContainedSearchField") {
+                                val x36: (JsonElement) -> Unit =
+                                    latestPayloadEvent(scope) { x33 ->
+                                        var error: DslErrorView<Any?>? = null
+                                        var event = Schemas.zeroSchema5()
+                                        try {
+                                            Validators.check3(x33, "event")
+                                            event =
+                                                ktJson.decodeFromJsonElement<Schemas.Schema5>(x33)
+                                        } catch (x34: Throwable) {
+                                            if (x34 is kotlinx.coroutines.CancellationException) {
+                                                throw x34
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x34,
+                                                    "ShowroomBars: element barsContainedSearchField: events.change",
+                                                    "seam",
+                                                )
+                                            }
+                                        }
+                                        try {
+                                            state = state.copy(query = event.`value`)
+                                        } catch (x32: Throwable) {
+                                            if (x32 is kotlinx.coroutines.CancellationException) {
+                                                throw x32
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x32,
+                                                    "ShowroomBars: element barsContainedSearchField: events.change",
+                                                    "assign query",
+                                                )
+                                            }
+                                        }
+                                    }
+                                androidx.compose.material3.TextField(
+                                    value = state.query,
+                                    singleLine = true,
+                                    onValueChange = { x35 ->
+                                        x36(skPayload(M3TextFieldChangeEvent(`value` = x35)))
+                                    },
+                                )
+                            }
+                        }
+                        androidx.compose.material3.SearchBar(state = x26, inputField = x37)
+                        androidx.compose.material3.ExpandedFullScreenContainedSearchBar(
+                            state = x26,
+                            inputField = x37,
+                        ) {
+                            Host(id = "barsContainedSearchResult") {
+                                Text(
+                                    text = "Recent searches",
+                                    style = SkTextStyle(
+                                        fontFamily = "Nunito Sans",
+                                        fontSize = 14f,
+                                        fontWeight = 400,
+                                        italic = false,
+                                        letterSpacing = 0f,
+                                        lineHeight = 1.5f,
+                                        color = parseColor(colors.primaryText),
+                                        textAlign = "start",
+                                        decoration = "none",
+                                        textCase = "original",
+                                    ),
+                                    paragraphSpacing = 0f,
+                                    maxLines = null,
+                                    overflow = "clip",
+                                    softWrap = true,
+                                    autoSize = false,
+                                    minFontSize = null,
+                                    maxCharacters = null,
+                                    selectable = false,
+                                    numberFormat = null,
+                                    dateFormat = null,
+                                    gradient = null,
+                                    verticalAlign = "top",
+                                    animationDuration = null,
+                                    animationCurve = "easeInAndOut",
+                                )
+                            }
+                        }
+                    }
+                    Host(
+...
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+...
+                                                    x38,
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import androidx.compose.runtime.Composable; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.FlexibleBottomAppBar (barsBottom) (dsl-screen-kit-android))
+DSL:
+```
+id: barsBottom
+element: driver
+driver: m3
+ref: m3.FlexibleBottomAppBar
+props: {}
+children:
+  - id: barsBottomOpenSearch
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: barsBottomOpenSearchIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"manage_search"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: containedOpen
+            value: 'true'
+        routes: []
+slots: {}
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialManageSearch: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M7 9H2V7h5zm0 3H2v2h5zm13.59 7-3.83-3.83c-.8.52-<version>-2.76 0-5" +
+            "-2.24-5-5s2.24-5 5-5 5 2.24 5 5c0 1.02-.31 1.96-.83 2.75L22 17.59zM17 11" +
+            "c0-1.65-1.35-3-3-3s-3 1.35-3 3 1.35 3 3 3 3-1.35 3-3M2 19h10v-2H2z"),
+    )
+}
+...
+        "material:manage_search" -> glyphMaterialManageSearch
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                        id = "barsBottom",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        androidx.compose.material3.FlexibleBottomAppBar() {
+                            Host(id = "barsBottomOpenSearch") {
+                                androidx.compose.material3.IconButton(
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(containedOpen = true)
+                                        } catch (x38: Throwable) {
+                                            if (x38 is kotlinx.coroutines.CancellationException) {
+                                                throw x38
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x38,
+                                                    "ShowroomBars: element barsBottomOpenSearch: events.click",
+                                                    "assign containedOpen",
+                                                )
+                                            }
+                                        }
+                                    },
+                                ) {
+                                    Host(id = "barsBottomOpenSearchIcon") {
+                                        Icon(
+                                            icon = SkIconStyle(
+                                                SkIconRef("material", "manage_search"),
+                                                24f,
+                                                null,
+                                            ),
+                                            iconColor = parseColor(colors.primaryText),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    Host(
+...
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+...
+                                                    x39,
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+##### driver.m3 (m3.ShortNavigationBar (barsShortBar) (dsl-screen-kit-android))
+DSL:
+```
+id: barsShortBar
+element: driver
+driver: m3
+ref: m3.ShortNavigationBar
+props:
+  arrangement: '"EqualWeight"'
+children:
+  - id: barsShortBarHome
+    element: driver
+    driver: m3
+    ref: m3.ShortNavigationBarItem
+    props:
+      selected: ${state.tab == 0}
+    children: []
+    slots:
+      icon:
+        id: barsShortBarHomeIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"home"'
+      label:
+        id: barsShortBarHomeLabel
+        element: Text
+        props:
+          text: '"Home"'
+    events:
+      click:
+        assign:
+          - path: tab
+            value: '0'
+        routes: []
+  - id: barsShortBarSaved
+    element: driver
+    driver: m3
+    ref: m3.ShortNavigationBarItem
+    props:
+      selected: ${state.tab == 1}
+      iconPosition: '"Start"'
+    children: []
+    slots:
+      icon:
+        id: barsShortBarSavedIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"bookmark"'
+    events:
+      click:
+        assign:
+          - path: tab
+            value: '1'
+        routes: []
+slots: {}
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialBookmark: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M17 3H7c-1.1 0-<version> 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2"),
+    )
+}
+...
+        "material:bookmark" -> glyphMaterialBookmark
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                    Host(
+                        id = "barsShortBar",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                    ) {
+                        androidx.compose.material3.ShortNavigationBar(
+                            arrangement =
+                                androidx.compose.material3.ShortNavigationBarArrangement.EqualWeight,
+                        ) {
+                            Host(id = "barsShortBarHome") {
+                                androidx.compose.material3.ShortNavigationBarItem(
+                                    selected = (state.tab == 0L),
+                                    icon = {
+                                        Host(id = "barsShortBarHomeIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "home"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+                                    label = {
+                                        Host(id = "barsShortBarHomeLabel") {
+                                            Text(
+                                                text = "Home",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    },
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(tab = 0L)
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x39,
+                                                    "ShowroomBars: element barsShortBarHome: events.click",
+                                                    "assign tab",
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                            Host(id = "barsShortBarSaved") {
+                                androidx.compose.material3.ShortNavigationBarItem(
+                                    selected = (state.tab == 1L),
+                                    iconPosition =
+                                        androidx.compose.material3.NavigationItemIconPosition.Start,
+                                    icon = {
+                                        Host(id = "barsShortBarSavedIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "bookmark"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+                                    label = null,
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(tab = 1L)
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x40,
+                                                    "ShowroomBars: element barsShortBarSaved: events.click",
+                                                    "assign tab",
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+##### driver.m3 (m3.ShortNavigationBarItem (barsShortBarHome) (dsl-screen-kit-android))
+DSL:
+```
+id: barsShortBarHome
+element: driver
+driver: m3
+ref: m3.ShortNavigationBarItem
+props:
+  selected: ${state.tab == 0}
+children: []
+slots:
+  icon:
+    id: barsShortBarHomeIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"home"'
+  label:
+    id: barsShortBarHomeLabel
+    element: Text
+    props:
+      text: '"Home"'
+events:
+  click:
+    assign:
+      - path: tab
+        value: '0'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomBars.kt
+                            Host(id = "barsShortBarHome") {
+                                androidx.compose.material3.ShortNavigationBarItem(
+                                    selected = (state.tab == 0L),
+                                    icon = {
+                                        Host(id = "barsShortBarHomeIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "home"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+                                    label = {
+                                        Host(id = "barsShortBarHomeLabel") {
+                                            Text(
+                                                text = "Home",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    },
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(tab = 0L)
+                                        } catch (x39: Throwable) {
+                                            if (x39 is kotlinx.coroutines.CancellationException) {
+                                                throw x39
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x39,
+                                                    "ShowroomBars: element barsShortBarHome: events.click",
+                                                    "assign tab",
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+...
+                                        } catch (x40: Throwable) {
+                                            if (x40 is kotlinx.coroutines.CancellationException) {
+                                                throw x40
+...
+                                                    x40,
+```
+Imports: import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor
+##### driver.m3 (m3.WideNavigationRail (railsWide) (dsl-screen-kit-android))
+DSL:
+```
+id: railsWide
+element: driver
+driver: m3
+ref: m3.WideNavigationRail
+props:
+  expanded: ${state.railOpen}
+children:
+  - id: railsWideHome
+    element: driver
+    driver: m3
+    ref: m3.WideNavigationRailItem
+    props:
+      selected: ${state.section == 0}
+      railExpanded: ${state.railOpen}
+    children: []
+    slots:
+      icon:
+        id: railsWideHomeIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"home"'
+      label:
+        id: railsWideHomeLabel
+        element: Text
+        props:
+          text: '"Home"'
+    events:
+      click:
+        assign:
+          - path: section
+            value: '0'
+        routes: []
+  - id: railsWideOrders
+    element: driver
+    driver: m3
+    ref: m3.WideNavigationRailItem
+    props:
+      selected: ${state.section == 1}
+      railExpanded: ${state.railOpen}
+      iconPosition: '"Start"'
+      enabled: 'true'
+    children: []
+    slots:
+      icon:
+        id: railsWideOrdersIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"receipt_long"'
+    events:
+      click:
+        assign:
+          - path: section
+            value: '1'
+        routes: []
+slots:
+  header:
+    id: railsWideToggle
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: railsWideToggleIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"menu"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: railOpen
+            value: ${state.railOpen == false}
+        routes: []
+events:
+  expandedChange:
+    assign:
+      - path: railOpen
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialReceiptLong: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M19.5 3.5 18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2v14H3" +
+            "v3c0 1.66 1.34 3 3 3h12c1.66 0 3-1.34 3-3V2zM19 19c0 .55-.45 1-1 1s-1-.4" +
+            "5-1-1v-3H8V5h11z"),
+        SkGlyphPath("M9 7h6v2H9zm7 0h2v2h-2zm-7 3h6v2H9zm7 0h2v2h-2z"),
+    )
+}
+...
+        "material:receipt_long" -> glyphMaterialReceiptLong
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomRails.kt
+    data class M3WideNavigationRailExpandedChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3WideNavigationRailExpandedChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3WideNavigationRailExpandedChangeEvent: every required field at the
+     * zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3WideNavigationRailExpandedChangeEvent():
+        M3WideNavigationRailExpandedChangeEvent =
+            M3WideNavigationRailExpandedChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+                        id = "railsWide",
+...
+                        val x1 = state.railOpen
+...
+                                            "ShowroomRails: element railsWide: events.expandedChange",
+...
+                                    state = state.copy(railOpen = event.`value`)
+...
+                                            "ShowroomRails: element railsWide: events.expandedChange",
+                                            "assign railOpen",
+...
+                                        M3WideNavigationRailExpandedChangeEvent(
+...
+                        androidx.compose.material3.WideNavigationRail(
+...
+                            header = {
+                                Host(id = "railsWideToggle") {
+                                    androidx.compose.material3.IconButton(
+                                        onClick = latestEvent(scope) {
+                                            var error: DslErrorView<Any?>? = null
+                                            try {
+                                                state =
+                                                    state.copy(railOpen = (state.railOpen == false))
+                                            } catch (x8: Throwable) {
+                                                if (
+                                                    x8 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x8
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x8,
+                                                        "ShowroomRails: element railsWideToggle: events.click",
+                                                        "assign railOpen",
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    ) {
+                                        Host(id = "railsWideToggleIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "menu"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                        ) {
+                            Host(id = "railsWideHome") {
+                                androidx.compose.material3.WideNavigationRailItem(
+                                    selected = (state.section == 0L),
+                                    railExpanded = state.railOpen,
+                                    icon = {
+                                        Host(id = "railsWideHomeIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "home"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+                                    label = {
+                                        Host(id = "railsWideHomeLabel") {
+                                            Text(
+                                                text = "Home",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    },
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(section = 0L)
+                                        } catch (x9: Throwable) {
+                                            if (x9 is kotlinx.coroutines.CancellationException) {
+                                                throw x9
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x9,
+                                                    "ShowroomRails: element railsWideHome: events.click",
+                                                    "assign section",
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                            Host(id = "railsWideOrders") {
+                                androidx.compose.material3.WideNavigationRailItem(
+                                    selected = (state.section == 1L),
+                                    railExpanded = state.railOpen,
+                                    enabled = true,
+                                    iconPosition =
+                                        androidx.compose.material3.NavigationItemIconPosition.Start,
+                                    icon = {
+                                        Host(id = "railsWideOrdersIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "receipt_long"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+                                    label = null,
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(section = 1L)
+                                        } catch (x10: Throwable) {
+                                            if (x10 is kotlinx.coroutines.CancellationException) {
+                                                throw x10
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x10,
+                                                    "ShowroomRails: element railsWideOrders: events.click",
+                                                    "assign section",
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    Host(
+                        id = "railsModal",
+                        modifier = Modifier
+                            .skHostAxes(SkHostAxes(hugWidth = true)),
+                    ) {
+                        val x11 = state.modalOpen
+                        val x12 = androidx.compose.material3.rememberWideNavigationRailState(
+                            initialValue = if (x11) {
+                                androidx.compose.material3.WideNavigationRailValue.Expanded
+                            } else {
+                                androidx.compose.material3.WideNavigationRailValue.Collapsed
+                            },
+                        )
+                        LaunchedEffect(x11) {
+                            if (x11) {
+                                x12.expand()
+                            } else {
+                                x12.collapse()
+                            }
+                        }
+                        val x17: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x14 ->
+                                var error: DslErrorView<Any?>? = null
+                                var event = Schemas.zeroSchema3()
+                                try {
+                                    Validators.check1(x14, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x14)
+                                } catch (x15: Throwable) {
+                                    if (x15 is kotlinx.coroutines.CancellationException) {
+                                        throw x15
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x15,
+                                            "ShowroomRails: element railsModal: events.expandedChange",
+                                            "seam",
+                                        )
+                                    }
+                                }
+                                try {
+                                    state = state.copy(modalOpen = event.`value`)
+                                } catch (x13: Throwable) {
+                                    if (x13 is kotlinx.coroutines.CancellationException) {
+                                        throw x13
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x13,
+                                            "ShowroomRails: element railsModal: events.expandedChange",
+                                            "assign modalOpen",
+                                        )
+                                    }
+                                }
+                            }
+                        LaunchedEffect(x12) {
+                            snapshotFlow { x12.currentValue }.drop(1).collect { x16 ->
+                                x17(
+                                    skPayload(
+                                        M3ModalWideNavigationRailExpandedChangeEvent(
+                                            `value` =
+                                                x16 == androidx.compose.material3.WideNavigationRailValue.Expanded,
+                                        ),
+                                    ),
+                                )
+                            }
+                        }
+                        androidx.compose.material3.ModalWideNavigationRail(
+                            state = x12,
+...
+                                            } catch (x18: Throwable) {
+...
+                                                    x18 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x18
+...
+                                                        x18,
+...
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+...
+                                                    x19,
+...
+                                        } catch (x20: Throwable) {
+                                            if (x20 is kotlinx.coroutines.CancellationException) {
+                                                throw x20
+...
+                                                    x20,
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.WideNavigationRailItem (railsWideHome) (dsl-screen-kit-android))
+DSL:
+```
+id: railsWideHome
+element: driver
+driver: m3
+ref: m3.WideNavigationRailItem
+props:
+  selected: ${state.section == 0}
+  railExpanded: ${state.railOpen}
+children: []
+slots:
+  icon:
+    id: railsWideHomeIcon
+    element: Icon
+    props:
+      icon:
+        icon:
+          set: '"material"'
+          name: '"home"'
+  label:
+    id: railsWideHomeLabel
+    element: Text
+    props:
+      text: '"Home"'
+events:
+  click:
+    assign:
+      - path: section
+        value: '0'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomRails.kt
+                            Host(id = "railsWideHome") {
+                                androidx.compose.material3.WideNavigationRailItem(
+                                    selected = (state.section == 0L),
+                                    railExpanded = state.railOpen,
+                                    icon = {
+                                        Host(id = "railsWideHomeIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "home"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+                                    label = {
+                                        Host(id = "railsWideHomeLabel") {
+                                            Text(
+                                                text = "Home",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    },
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(section = 0L)
+                                        } catch (x9: Throwable) {
+                                            if (x9 is kotlinx.coroutines.CancellationException) {
+                                                throw x9
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x9,
+                                                    "ShowroomRails: element railsWideHome: events.click",
+                                                    "assign section",
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+...
+                                        } catch (x10: Throwable) {
+                                            if (x10 is kotlinx.coroutines.CancellationException) {
+                                                throw x10
+...
+                                                    x10,
+...
+                        val x11 = state.modalOpen
+                        val x12 = androidx.compose.material3.rememberWideNavigationRailState(
+                            initialValue = if (x11) {
+...
+                        LaunchedEffect(x11) {
+                            if (x11) {
+                                x12.expand()
+...
+                                x12.collapse()
+...
+                        val x17: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x14 ->
+...
+                                    Validators.check1(x14, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x14)
+                                } catch (x15: Throwable) {
+                                    if (x15 is kotlinx.coroutines.CancellationException) {
+                                        throw x15
+...
+                                            x15,
+...
+                                } catch (x13: Throwable) {
+                                    if (x13 is kotlinx.coroutines.CancellationException) {
+                                        throw x13
+...
+                                            x13,
+...
+                        LaunchedEffect(x12) {
+                            snapshotFlow { x12.currentValue }.drop(1).collect { x16 ->
+                                x17(
+...
+                                                x16 == androidx.compose.material3.WideNavigationRailValue.Expanded,
+...
+                            state = x12,
+...
+                                            } catch (x18: Throwable) {
+...
+                                                    x18 is kotlinx.coroutines.CancellationException
+...
+                                                    throw x18
+...
+                                                        x18,
+...
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+...
+                                                    x19,
+...
+                                        } catch (x20: Throwable) {
+                                            if (x20 is kotlinx.coroutines.CancellationException) {
+                                                throw x20
+...
+                                                    x20,
+```
+Imports: import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.ModalWideNavigationRail (railsModal) (dsl-screen-kit-android))
+DSL:
+```
+id: railsModal
+element: driver
+driver: m3
+ref: m3.ModalWideNavigationRail
+props:
+  expanded: ${state.modalOpen}
+  hideOnCollapse: 'false'
+children:
+  - id: railsModalSettings
+    element: driver
+    driver: m3
+    ref: m3.WideNavigationRailItem
+    props:
+      selected: ${state.section == 2}
+      railExpanded: ${state.modalOpen}
+    children: []
+    slots:
+      icon:
+        id: railsModalSettingsIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"settings"'
+      label:
+        id: railsModalSettingsLabel
+        element: Text
+        props:
+          text: '"Settings"'
+    events:
+      click:
+        assign:
+          - path: section
+            value: '2'
+          - path: modalOpen
+            value: 'false'
+        routes: []
+slots:
+  header:
+    id: railsModalToggle
+    element: driver
+    driver: m3
+    ref: m3.IconButton
+    props: {}
+    children:
+      - id: railsModalToggleIcon
+        element: Icon
+        props:
+          icon:
+            icon:
+              set: '"material"'
+              name: '"menu_open"'
+    slots: {}
+    events:
+      click:
+        assign:
+          - path: modalOpen
+            value: ${state.modalOpen == false}
+        routes: []
+events:
+  expandedChange:
+    assign:
+      - path: modalOpen
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/elements/Icons.kt
+private val glyphMaterialMenuOpen: ImageVector by lazy {
+    skGlyph(
+        24f,
+        24f,
+        SkGlyphPath("M3 18h13v-2H3zm0-5h10v-2H3zm0-7v2h13V6zm18 9.59L17.42 12 21 8.41 19.59 7" +
+            "l-5 5 5 5z"),
+    )
+}
+...
+        "material:menu_open" -> glyphMaterialMenuOpen
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomRails.kt
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+
+    data class M3ModalWideNavigationRailExpandedChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3ModalWideNavigationRailExpandedChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3ModalWideNavigationRailExpandedChangeEvent: every required field at
+     * the zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3ModalWideNavigationRailExpandedChangeEvent():
+        M3ModalWideNavigationRailExpandedChangeEvent =
+            M3ModalWideNavigationRailExpandedChangeEvent(
+        `value` = false,
+    )
+...
+                                                )
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    Host(
+                        id = "railsModal",
+                        modifier = Modifier
+                            .skHostAxes(SkHostAxes(hugWidth = true)),
+                    ) {
+                        val x11 = state.modalOpen
+                        val x12 = androidx.compose.material3.rememberWideNavigationRailState(
+                            initialValue = if (x11) {
+                                androidx.compose.material3.WideNavigationRailValue.Expanded
+                            } else {
+                                androidx.compose.material3.WideNavigationRailValue.Collapsed
+                            },
+                        )
+                        LaunchedEffect(x11) {
+                            if (x11) {
+                                x12.expand()
+                            } else {
+                                x12.collapse()
+                            }
+                        }
+                        val x17: (JsonElement) -> Unit =
+                            latestPayloadEvent(scope) { x14 ->
+                                var error: DslErrorView<Any?>? = null
+                                var event = Schemas.zeroSchema3()
+                                try {
+                                    Validators.check1(x14, "event")
+                                    event = ktJson.decodeFromJsonElement<Schemas.Schema3>(x14)
+                                } catch (x15: Throwable) {
+                                    if (x15 is kotlinx.coroutines.CancellationException) {
+                                        throw x15
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x15,
+                                            "ShowroomRails: element railsModal: events.expandedChange",
+                                            "seam",
+                                        )
+                                    }
+                                }
+                                try {
+                                    state = state.copy(modalOpen = event.`value`)
+                                } catch (x13: Throwable) {
+                                    if (x13 is kotlinx.coroutines.CancellationException) {
+                                        throw x13
+                                    }
+                                    if (error == null) {
+                                        error = catchError(
+                                            x13,
+                                            "ShowroomRails: element railsModal: events.expandedChange",
+                                            "assign modalOpen",
+                                        )
+                                    }
+                                }
+                            }
+                        LaunchedEffect(x12) {
+                            snapshotFlow { x12.currentValue }.drop(1).collect { x16 ->
+                                x17(
+                                    skPayload(
+                                        M3ModalWideNavigationRailExpandedChangeEvent(
+                                            `value` =
+                                                x16 == androidx.compose.material3.WideNavigationRailValue.Expanded,
+                                        ),
+                                    ),
+                                )
+                            }
+                        }
+                        androidx.compose.material3.ModalWideNavigationRail(
+                            state = x12,
+                            hideOnCollapse = false,
+                            header = {
+                                Host(id = "railsModalToggle") {
+                                    androidx.compose.material3.IconButton(
+                                        onClick = latestEvent(scope) {
+                                            var error: DslErrorView<Any?>? = null
+                                            try {
+                                                state = state.copy(
+                                                    modalOpen = (state.modalOpen == false),
+                                                )
+                                            } catch (x18: Throwable) {
+                                                if (
+                                                    x18 is kotlinx.coroutines.CancellationException
+                                                ) {
+                                                    throw x18
+                                                }
+                                                if (error == null) {
+                                                    error = catchError(
+                                                        x18,
+                                                        "ShowroomRails: element railsModalToggle: events.click",
+                                                        "assign modalOpen",
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    ) {
+                                        Host(id = "railsModalToggleIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "menu_open"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    }
+                                }
+                            },
+                        ) {
+                            Host(id = "railsModalSettings") {
+                                androidx.compose.material3.WideNavigationRailItem(
+                                    selected = (state.section == 2L),
+                                    railExpanded = state.modalOpen,
+                                    icon = {
+                                        Host(id = "railsModalSettingsIcon") {
+                                            Icon(
+                                                icon = SkIconStyle(
+                                                    SkIconRef("material", "settings"),
+                                                    24f,
+                                                    null,
+                                                ),
+                                                iconColor = parseColor(colors.primaryText),
+                                            )
+                                        }
+                                    },
+                                    label = {
+                                        Host(id = "railsModalSettingsLabel") {
+                                            Text(
+                                                text = "Settings",
+                                                style = SkTextStyle(
+                                                    fontFamily = "Nunito Sans",
+                                                    fontSize = 14f,
+                                                    fontWeight = 400,
+                                                    italic = false,
+                                                    letterSpacing = 0f,
+                                                    lineHeight = 1.5f,
+                                                    color = parseColor(colors.primaryText),
+                                                    textAlign = "start",
+                                                    decoration = "none",
+                                                    textCase = "original",
+                                                ),
+                                                paragraphSpacing = 0f,
+                                                maxLines = null,
+                                                overflow = "clip",
+                                                softWrap = true,
+                                                autoSize = false,
+                                                minFontSize = null,
+                                                maxCharacters = null,
+                                                selectable = false,
+                                                numberFormat = null,
+                                                dateFormat = null,
+                                                gradient = null,
+                                                verticalAlign = "top",
+                                                animationDuration = null,
+                                                animationCurve = "easeInAndOut",
+                                            )
+                                        }
+                                    },
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(section = 2L)
+                                        } catch (x19: Throwable) {
+                                            if (x19 is kotlinx.coroutines.CancellationException) {
+                                                throw x19
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x19,
+                                                    "ShowroomRails: element railsModalSettings: events.click",
+                                                    "assign section",
+                                                )
+                                            }
+                                        }
+                                        try {
+                                            state = state.copy(modalOpen = false)
+                                        } catch (x20: Throwable) {
+                                            if (x20 is kotlinx.coroutines.CancellationException) {
+                                                throw x20
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x20,
+                                                    "ShowroomRails: element railsModalSettings: events.click",
+                                                    "assign modalOpen",
+```
+Imports: import androidx.compose.ui.graphics.vector.ImageVector; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Icon; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconRef; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkIconStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.VerticalSlider (pickersVolume) (dsl-screen-kit-android))
+DSL:
+```
+id: pickersVolume
+element: driver
+driver: m3
+ref: m3.VerticalSlider
+props:
+  value: ${state.volume}
+  steps: '9'
+  topToBottom: 'false'
+layout:
+  height:
+    base:
+      unit: '"px"'
+      value: '200'
+children: []
+slots: {}
+events:
+  change:
+    assign:
+      - path: volume
+        value: ${event.value}
+    routes: []
+  changeFinished:
+    assign:
+      - path: settled
+        value: ${state.settled + 1}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+import java.math.BigDecimal
+...
+    data class M3VerticalSliderChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Double
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3VerticalSliderChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3VerticalSliderChangeEvent: every required field at the zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3VerticalSliderChangeEvent(): M3VerticalSliderChangeEvent =
+        M3VerticalSliderChangeEvent(
+        `value` = 0.0,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+            val number = decimalOf(value) ?: fail(path, "number", kindOf(value))
+...
+            refuseNonFinite(value, path)
+            val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+...
+            if (boolOf(value) == null) {
+                fail(path, "boolean", kindOf(value))
+            }
+        }
+
+        fun check7(value: JsonElement, path: String) {
+...
+            if (!value.containsKey("value")) {
+                fail("$path/value", "required", "absent")
+            }
+            value["value"]?.let { check8(it, "$path/value") }
+            for (key in value.keys) {
+                if (key !in setOf("value")) {
+                    fail("$path/$key", "no additional property", "present")
+                }
+            }
+        }
+
+        fun check8(value: JsonElement, path: String) {
+            if (value !is JsonObject) {
+                fail(path, "object", kindOf(value))
+            }
+...
+            value["hour"]?.let { check4(it, "$path/hour") }
+            value["minute"]?.let { check4(it, "$path/minute") }
+...
+        private fun decimalOf(value: JsonElement): BigDecimal? =
+            if (value is JsonPrimitive && value !is JsonNull && !value.isString) {
+                value.content.toBigDecimalOrNull()
+            } else {
+                null
+            }
+...
+                                        id = "pickersVolume",
+                                        modifier = Modifier
+                                            .skHostAxes(SkHostAxes(hugWidth = true)),
+                                        look = HostLook(height = SkSize.Px(200f)),
+                                    ) {
+                                        val x1 = state.volume.toFloat()
+                                        val x2 = androidx.compose.material3.rememberSliderState(
+                                            value = x1,
+                                            steps = 9,
+                                        )
+                                        x2.value = x1
+                                        val x7: (JsonElement) -> Unit =
+                                            latestPayloadEvent(scope) { x4 ->
+                                                var error: DslErrorView<Any?>? = null
+                                                var event = Schemas.zeroSchema7()
+                                                try {
+                                                    Validators.check1(x4, "event")
+                                                    event = ktJson
+                                                        .decodeFromJsonElement<Schemas.Schema7>(
+                                                            x4,
+                                                        )
+                                                } catch (x5: Throwable) {
+                                                    if (
+                                                        x5 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x5
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x5,
+                                                            "ShowroomPickers: element pickersVolume: events.change",
+                                                            "seam",
+                                                        )
+                                                    }
+                                                }
+                                                try {
+                                                    state = state.copy(volume = event.`value`)
+                                                } catch (x3: Throwable) {
+                                                    if (
+                                                        x3 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x3
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x3,
+                                                            "ShowroomPickers: element pickersVolume: events.change",
+                                                            "assign volume",
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        androidx.compose.material3.VerticalSlider(
+                                            state = x2,
+                                            topToBottom = false,
+                                            onValueChange = { x6 ->
+                                                x7(
+                                                    skPayload(
+                                                        M3VerticalSliderChangeEvent(
+                                                            `value` = x6.toDouble(),
+                                                        ),
+                                                    ),
+                                                )
+                                            },
+                                            onValueChangeFinished = latestEvent(scope) {
+                                                var error: DslErrorView<Any?>? = null
+                                                try {
+                                                    state =
+                                                        state.copy(settled = (state.settled + 1L))
+                                                } catch (x8: Throwable) {
+                                                    if (
+                                                        x8 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x8
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x8,
+                                                            "ShowroomPickers: element pickersVolume: events.changeFinished",
+                                                            "assign settled",
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        )
+                                    }
+                                    Host(
+...
+                                        val x9 = androidx.compose.material3
+...
+                                        val x14: (JsonElement) -> Unit =
+                                            latestPayloadEvent(scope) { x11 ->
+...
+                                                    Validators.check3(x11, "event")
+...
+                                                            x11,
+...
+                                                } catch (x12: Throwable) {
+...
+                                                        x12 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x12
+...
+                                                            x12,
+...
+                                                } catch (x10: Throwable) {
+...
+                                                        x10 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x10
+...
+                                                            x10,
+...
+                                        LaunchedEffect(x9) {
+                                            snapshotFlow { x9.selectedOption }
+...
+                                                .collect { x13 ->
+                                                x14(
+...
+                                                            `value` = x13.toLong(),
+...
+                                            state = x9,
+...
+                                                } catch (x15: Throwable) {
+...
+                                                        x15 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x15
+...
+                                                            x15,
+...
+                                                } catch (x16: Throwable) {
+...
+                                                        x16 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x16
+...
+                                                            x16,
+...
+                                                                } catch (x17: Throwable) {
+...
+                                                                        x17 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x17
+...
+                                                                            x17,
+...
+                                                                } catch (x18: Throwable) {
+...
+                                                                        x18 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x18
+...
+                                                                            x18,
+...
+                                                                } catch (x19: Throwable) {
+...
+                                                                        x19 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x19
+...
+                                                                            x19,
+...
+                                                                } catch (x20: Throwable) {
+...
+                                                                        x20 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x20
+...
+                                                                            x20,
+...
+                                                        val x25: (JsonElement) -> Unit =
+                                                            latestPayloadEvent(scope) { x22 ->
+...
+                                                                    Validators.check5(x22, "event")
+...
+                                                                            x22,
+...
+                                                                } catch (x23: Throwable) {
+...
+                                                                        x23 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x23
+...
+                                                                            x23,
+...
+                                                                } catch (x21: Throwable) {
+...
+                                                                        x21 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x21
+...
+                                                                            x21,
+...
+                                                            onCheckedChange = { x24 ->
+                                                                x25(
+...
+                                                                            `value` = x24,
+...
+                                        } catch (x26: Throwable) {
+                                            if (x26 is kotlinx.coroutines.CancellationException) {
+                                                throw x26
+...
+                                                    x26,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                                                } catch (x29: Throwable) {
+...
+                                                                        x29 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x29
+...
+                                                                            x29,
+...
+                                                                } catch (x30: Throwable) {
+...
+                                                                        x30 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x30
+...
+                                                                            x30,
+...
+                                                    } catch (x28: Throwable) {
+...
+                                                            x28 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x28
+...
+                                                                x28,
+...
+                                                    val x31 = androidx.compose.material3
+...
+                                                    val x36: (JsonElement) -> Unit =
+                                                        latestPayloadEvent(scope) { x33 ->
+...
+                                                                Validators.check7(x33, "event")
+...
+                                                                        x33,
+...
+                                                            } catch (x34: Throwable) {
+...
+                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x34
+...
+                                                                        x34,
+...
+                                                            } catch (x32: Throwable) {
+...
+                                                                    x32 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x32
+...
+                                                                        x32,
+...
+                                                    LaunchedEffect(x31) {
+                                                        snapshotFlow { x31.hour to x31.minute }
+...
+                                                            .collect { x35 ->
+                                                            x36(
+...
+                                                                                    x35.first
+...
+                                                                                    x35.second
+...
+                                                        state = x31,
+...
+                                    } catch (x37: Throwable) {
+                                        if (x37 is kotlinx.coroutines.CancellationException) {
+                                            throw x37
+...
+                                                x37,
+```
+Imports: import java.math.BigDecimal; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostLook; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkSize; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive
+##### driver.m3 (m3.ScrollField (pickersHour) (dsl-screen-kit-android))
+DSL:
+```
+id: pickersHour
+element: driver
+driver: m3
+ref: m3.ScrollField
+props:
+  itemCount: '24'
+  index: ${state.hour}
+  contentDescription: '"Hour"'
+layout:
+  width:
+    base:
+      unit: '"px"'
+      value: '120'
+  height:
+    base:
+      unit: '"px"'
+      value: '120'
+children: []
+slots: {}
+events:
+  change:
+    assign:
+      - path: hour
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+    data class M3ScrollFieldChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Long
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3ScrollFieldChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3ScrollFieldChangeEvent: every required field at the zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3ScrollFieldChangeEvent(): M3ScrollFieldChangeEvent =
+        M3ScrollFieldChangeEvent(
+        `value` = 0L,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+            refuseNonFinite(value, path)
+            val number = longOf(value) ?: fail(path, "integer", kindOf(value))
+...
+            if (boolOf(value) == null) {
+                fail(path, "boolean", kindOf(value))
+            }
+        }
+
+        fun check7(value: JsonElement, path: String) {
+...
+            if (!value.containsKey("value")) {
+                fail("$path/value", "required", "absent")
+            }
+            value["value"]?.let { check8(it, "$path/value") }
+            for (key in value.keys) {
+                if (key !in setOf("value")) {
+                    fail("$path/$key", "no additional property", "present")
+                }
+            }
+        }
+
+        fun check8(value: JsonElement, path: String) {
+            if (value !is JsonObject) {
+                fail(path, "object", kindOf(value))
+            }
+...
+            value["hour"]?.let { check4(it, "$path/hour") }
+            value["minute"]?.let { check4(it, "$path/minute") }
+...
+                                    Host(
+                                        id = "pickersHour",
+                                        modifier = Modifier
+                                            .skHostAxes(SkHostAxes(hugWidth = true)),
+                                        look = HostLook(
+                                            width = SkSize.Px(120f),
+                                            height = SkSize.Px(120f),
+                                        ),
+                                    ) {
+                                        val x9 = androidx.compose.material3
+                                            .rememberScrollFieldState(
+                                            itemCount = 24,
+                                            index = state.hour.toInt(),
+                                        )
+                                        val x14: (JsonElement) -> Unit =
+                                            latestPayloadEvent(scope) { x11 ->
+                                                var error: DslErrorView<Any?>? = null
+                                                var event = Schemas.zeroSchema9()
+                                                try {
+                                                    Validators.check3(x11, "event")
+                                                    event = ktJson
+                                                        .decodeFromJsonElement<Schemas.Schema9>(
+                                                            x11,
+                                                        )
+                                                } catch (x12: Throwable) {
+                                                    if (
+                                                        x12 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x12
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x12,
+                                                            "ShowroomPickers: element pickersHour: events.change",
+                                                            "seam",
+                                                        )
+                                                    }
+                                                }
+                                                try {
+                                                    state = state.copy(hour = event.`value`)
+                                                } catch (x10: Throwable) {
+                                                    if (
+                                                        x10 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x10
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x10,
+                                                            "ShowroomPickers: element pickersHour: events.change",
+                                                            "assign hour",
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        LaunchedEffect(x9) {
+                                            snapshotFlow { x9.selectedOption }
+                                                .drop(1)
+                                                .collect { x13 ->
+                                                x14(
+                                                    skPayload(
+                                                        M3ScrollFieldChangeEvent(
+                                                            `value` = x13.toLong(),
+                                                        ),
+                                                    ),
+                                                )
+                                            }
+                                        }
+                                        androidx.compose.material3.ScrollField(
+                                            state = x9,
+                                            contentDescription = "Hour",
+                                        )
+                                    }
+...
+                                                } catch (x15: Throwable) {
+...
+                                                        x15 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x15
+...
+                                                            x15,
+...
+                                                } catch (x16: Throwable) {
+...
+                                                        x16 is kotlinx.coroutines.CancellationException
+...
+                                                        throw x16
+...
+                                                            x16,
+...
+                                                                } catch (x17: Throwable) {
+...
+                                                                        x17 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x17
+...
+                                                                            x17,
+...
+                                                                } catch (x18: Throwable) {
+...
+                                                                        x18 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x18
+...
+                                                                            x18,
+...
+                                                                } catch (x19: Throwable) {
+...
+                                                                        x19 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x19
+...
+                                                                            x19,
+...
+                                                                } catch (x20: Throwable) {
+...
+                                                                        x20 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x20
+...
+                                                                            x20,
+...
+                                                        val x25: (JsonElement) -> Unit =
+                                                            latestPayloadEvent(scope) { x22 ->
+...
+                                                                    Validators.check5(x22, "event")
+...
+                                                                            x22,
+...
+                                                                } catch (x23: Throwable) {
+...
+                                                                        x23 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x23
+...
+                                                                            x23,
+...
+                                                                } catch (x21: Throwable) {
+...
+                                                                        x21 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x21
+...
+                                                                            x21,
+...
+                                                            onCheckedChange = { x24 ->
+                                                                x25(
+...
+                                                                            `value` = x24,
+...
+                                        } catch (x26: Throwable) {
+                                            if (x26 is kotlinx.coroutines.CancellationException) {
+                                                throw x26
+...
+                                                    x26,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                                                } catch (x29: Throwable) {
+...
+                                                                        x29 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x29
+...
+                                                                            x29,
+...
+                                                                } catch (x30: Throwable) {
+...
+                                                                        x30 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x30
+...
+                                                                            x30,
+...
+                                                    } catch (x28: Throwable) {
+...
+                                                            x28 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x28
+...
+                                                                x28,
+...
+                                                    val x31 = androidx.compose.material3
+...
+                                                    val x36: (JsonElement) -> Unit =
+                                                        latestPayloadEvent(scope) { x33 ->
+...
+                                                                Validators.check7(x33, "event")
+...
+                                                                        x33,
+...
+                                                            } catch (x34: Throwable) {
+...
+                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x34
+...
+                                                                        x34,
+...
+                                                            } catch (x32: Throwable) {
+...
+                                                                    x32 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x32
+...
+                                                                        x32,
+...
+                                                    LaunchedEffect(x31) {
+                                                        snapshotFlow { x31.hour to x31.minute }
+...
+                                                            .collect { x35 ->
+                                                            x36(
+...
+                                                                                    x35.first
+...
+                                                                                    x35.second
+...
+                                                        state = x31,
+...
+                                    } catch (x37: Throwable) {
+                                        if (x37 is kotlinx.coroutines.CancellationException) {
+                                            throw x37
+...
+                                                x37,
+```
+Imports: import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.HostLook; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkSize; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonObject
+##### driver.m3 (m3.DropdownMenuPopup (pickersSortMenu) (dsl-screen-kit-android))
+DSL:
+```
+id: pickersSortMenu
+element: driver
+driver: m3
+ref: m3.DropdownMenuPopup
+props:
+  expanded: ${state.menuOpen}
+children:
+  - id: pickersSortBy
+    element: driver
+    driver: m3
+    ref: m3.DropdownMenuGroup
+    props: {}
+    children:
+      - id: pickersSortByName
+        element: driver
+        driver: m3
+        ref: m3.SelectableDropdownMenuItem
+        props:
+          selected: ${state.sort == "name"}
+        children: []
+        slots:
+          text:
+            id: pickersSortByNameText
+            element: Text
+            props:
+              text: '"Name"'
+        events:
+          click:
+            assign:
+              - path: sort
+                value: '"name"'
+              - path: menuOpen
+                value: 'false'
+            routes: []
+      - id: pickersSortByPrice
+        element: driver
+        driver: m3
+        ref: m3.SelectableDropdownMenuItem
+        props:
+          selected: ${state.sort == "price"}
+        children: []
+        slots:
+          text:
+            id: pickersSortByPriceText
+            element: Text
+            props:
+              text: '"Price"'
+          supportingText:
+            id: pickersSortByPriceHint
+            element: Text
+            props:
+              text: '"Lowest first"'
+        events:
+          click:
+            assign:
+              - path: sort
+                value: '"price"'
+              - path: menuOpen
+                value: 'false'
+            routes: []
+    slots: {}
+    events: {}
+  - id: pickersSortOrder
+    element: driver
+    driver: m3
+    ref: m3.DropdownMenuGroup
+    props: {}
+    children:
+      - id: pickersSortDescending
+        element: driver
+        driver: m3
+        ref: m3.CheckableDropdownMenuItem
+        props:
+          checked: ${state.descending}
+        children: []
+        slots:
+          text:
+            id: pickersSortDescendingText
+            element: Text
+            props:
+              text: '"Descending"'
+        events:
+          change:
+            assign:
+              - path: descending
+                value: ${event.value}
+            routes: []
+    slots: {}
+    events: {}
+slots: {}
+events:
+  dismissRequest:
+    assign:
+      - path: menuOpen
+        value: 'false'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+import kotlinx.serialization.json.booleanOrNull
+...
+    data class M3CheckableDropdownMenuItemChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3CheckableDropdownMenuItemChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3CheckableDropdownMenuItemChangeEvent: every required field at the
+     * zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3CheckableDropdownMenuItemChangeEvent():
+        M3CheckableDropdownMenuItemChangeEvent =
+            M3CheckableDropdownMenuItemChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+            if (boolOf(value) == null) {
+                fail(path, "boolean", kindOf(value))
+            }
+        }
+
+        fun check7(value: JsonElement, path: String) {
+...
+            if (!value.containsKey("value")) {
+                fail("$path/value", "required", "absent")
+            }
+            value["value"]?.let { check8(it, "$path/value") }
+            for (key in value.keys) {
+                if (key !in setOf("value")) {
+                    fail("$path/$key", "no additional property", "present")
+                }
+            }
+        }
+
+        fun check8(value: JsonElement, path: String) {
+            if (value !is JsonObject) {
+                fail(path, "object", kindOf(value))
+            }
+...
+        private fun boolOf(value: JsonElement): Boolean? =
+            if (value is JsonPrimitive && value !is JsonNull && !value.isString) {
+                value.booleanOrNull
+            } else {
+                null
+            }
+...
+                                    Host(
+                                        id = "pickersSortMenu",
+                                        modifier = Modifier
+                                            .skHostAxes(SkHostAxes(hugHeight = true)),
+                                    ) {
+                                        androidx.compose.material3.DropdownMenuPopup(
+                                            expanded = state.menuOpen,
+                                            onDismissRequest = latestEvent(scope) {
+                                                var error: DslErrorView<Any?>? = null
+                                                try {
+                                                    state = state.copy(menuOpen = false)
+                                                } catch (x16: Throwable) {
+                                                    if (
+                                                        x16 is kotlinx.coroutines.CancellationException
+                                                    ) {
+                                                        throw x16
+                                                    }
+                                                    if (error == null) {
+                                                        error = catchError(
+                                                            x16,
+                                                            "ShowroomPickers: element pickersSortMenu: events.dismissRequest",
+                                                            "assign menuOpen",
+                                                        )
+                                                    }
+                                                }
+                                            },
+                                        ) {
+                                            Host(id = "pickersSortBy") {
+                                                androidx.compose.material3.DropdownMenuGroup(
+                                                    shapes = androidx.compose.material3.MenuDefaults
+                                                        .groupShape(
+                                                            index = 0,
+                                                            count = 2,
+                                                        ),
+                                                ) {
+                                                    Host(id = "pickersSortByName") {
+                                                        androidx.compose.material3
+                                                            .SelectableDropdownMenuItem(
+                                                            shapes =
+                                                                androidx.compose.material3
+                                                                    .MenuDefaults
+                                                                        .itemShape(
+                                                                            index = 0,
+                                                                            count = 2,
+                                                                        ),
+                                                            selected = (state.sort == "name"),
+                                                            text = {
+                                                                Host(id = "pickersSortByNameText") {
+                                                                    Text(
+                                                                        text = "Name",
+                                                                        style = SkTextStyle(
+                                                                            fontFamily =
+                                                                                "Nunito Sans",
+                                                                            fontSize = 14f,
+                                                                            fontWeight = 400,
+                                                                            italic = false,
+                                                                            letterSpacing = 0f,
+                                                                            lineHeight = 1.5f,
+                                                                            color = parseColor(
+                                                                                colors.primaryText,
+                                                                            ),
+                                                                            textAlign = "start",
+                                                                            decoration = "none",
+                                                                            textCase = "original",
+                                                                        ),
+                                                                        paragraphSpacing = 0f,
+                                                                        maxLines = null,
+                                                                        overflow = "clip",
+                                                                        softWrap = true,
+                                                                        autoSize = false,
+                                                                        minFontSize = null,
+                                                                        maxCharacters = null,
+                                                                        selectable = false,
+                                                                        numberFormat = null,
+                                                                        dateFormat = null,
+                                                                        gradient = null,
+                                                                        verticalAlign = "top",
+                                                                        animationDuration = null,
+                                                                        animationCurve =
+                                                                            "easeInAndOut",
+                                                                    )
+                                                                }
+                                                            },
+                                                            onClick = latestEvent(scope) {
+                                                                var error: DslErrorView<Any?>? =
+                                                                    null
+                                                                try {
+                                                                    state =
+                                                                        state.copy(sort = "name")
+                                                                } catch (x17: Throwable) {
+                                                                    if (
+                                                                        x17 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x17
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x17,
+                                                                            "ShowroomPickers: element pickersSortByName: events.click",
+                                                                            "assign sort",
+                                                                        )
+                                                                    }
+                                                                }
+                                                                try {
+                                                                    state =
+                                                                        state.copy(menuOpen = false)
+                                                                } catch (x18: Throwable) {
+                                                                    if (
+                                                                        x18 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x18
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x18,
+                                                                            "ShowroomPickers: element pickersSortByName: events.click",
+                                                                            "assign menuOpen",
+                                                                        )
+                                                                    }
+                                                                }
+                                                            },
+                                                        )
+                                                    }
+                                                    Host(id = "pickersSortByPrice") {
+                                                        androidx.compose.material3
+                                                            .SelectableDropdownMenuItem(
+                                                            shapes =
+                                                                androidx.compose.material3
+                                                                    .MenuDefaults
+                                                                        .itemShape(
+                                                                            index = 1,
+                                                                            count = 2,
+                                                                        ),
+                                                            selected = (state.sort == "price"),
+                                                            text = {
+                                                                Host(
+                                                                    id = "pickersSortByPriceText",
+                                                                ) {
+                                                                    Text(
+                                                                        text = "Price",
+                                                                        style = SkTextStyle(
+                                                                            fontFamily =
+                                                                                "Nunito Sans",
+                                                                            fontSize = 14f,
+                                                                            fontWeight = 400,
+                                                                            italic = false,
+                                                                            letterSpacing = 0f,
+                                                                            lineHeight = 1.5f,
+                                                                            color = parseColor(
+                                                                                colors.primaryText,
+                                                                            ),
+                                                                            textAlign = "start",
+                                                                            decoration = "none",
+                                                                            textCase = "original",
+                                                                        ),
+                                                                        paragraphSpacing = 0f,
+                                                                        maxLines = null,
+                                                                        overflow = "clip",
+                                                                        softWrap = true,
+                                                                        autoSize = false,
+                                                                        minFontSize = null,
+                                                                        maxCharacters = null,
+                                                                        selectable = false,
+                                                                        numberFormat = null,
+                                                                        dateFormat = null,
+                                                                        gradient = null,
+                                                                        verticalAlign = "top",
+                                                                        animationDuration = null,
+                                                                        animationCurve =
+                                                                            "easeInAndOut",
+                                                                    )
+                                                                }
+                                                            },
+                                                            supportingText = {
+                                                                Host(
+                                                                    id = "pickersSortByPriceHint",
+                                                                ) {
+                                                                    Text(
+                                                                        text = "Lowest first",
+                                                                        style = SkTextStyle(
+                                                                            fontFamily =
+                                                                                "Nunito Sans",
+                                                                            fontSize = 14f,
+                                                                            fontWeight = 400,
+                                                                            italic = false,
+                                                                            letterSpacing = 0f,
+                                                                            lineHeight = 1.5f,
+                                                                            color = parseColor(
+                                                                                colors.primaryText,
+                                                                            ),
+                                                                            textAlign = "start",
+                                                                            decoration = "none",
+                                                                            textCase = "original",
+                                                                        ),
+                                                                        paragraphSpacing = 0f,
+                                                                        maxLines = null,
+                                                                        overflow = "clip",
+                                                                        softWrap = true,
+                                                                        autoSize = false,
+                                                                        minFontSize = null,
+                                                                        maxCharacters = null,
+                                                                        selectable = false,
+                                                                        numberFormat = null,
+                                                                        dateFormat = null,
+                                                                        gradient = null,
+                                                                        verticalAlign = "top",
+                                                                        animationDuration = null,
+                                                                        animationCurve =
+                                                                            "easeInAndOut",
+                                                                    )
+                                                                }
+                                                            },
+                                                            onClick = latestEvent(scope) {
+                                                                var error: DslErrorView<Any?>? =
+                                                                    null
+                                                                try {
+                                                                    state =
+                                                                        state.copy(sort = "price")
+                                                                } catch (x19: Throwable) {
+                                                                    if (
+                                                                        x19 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x19
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x19,
+                                                                            "ShowroomPickers: element pickersSortByPrice: events.click",
+                                                                            "assign sort",
+                                                                        )
+                                                                    }
+                                                                }
+                                                                try {
+                                                                    state =
+                                                                        state.copy(menuOpen = false)
+                                                                } catch (x20: Throwable) {
+                                                                    if (
+                                                                        x20 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x20
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x20,
+                                                                            "ShowroomPickers: element pickersSortByPrice: events.click",
+                                                                            "assign menuOpen",
+                                                                        )
+                                                                    }
+                                                                }
+                                                            },
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            Host(id = "pickersSortOrder") {
+                                                androidx.compose.material3.DropdownMenuGroup(
+                                                    shapes = androidx.compose.material3.MenuDefaults
+                                                        .groupShape(
+                                                            index = 1,
+                                                            count = 2,
+                                                        ),
+                                                ) {
+                                                    Host(id = "pickersSortDescending") {
+                                                        val x25: (JsonElement) -> Unit =
+                                                            latestPayloadEvent(scope) { x22 ->
+                                                                var error: DslErrorView<Any?>? =
+                                                                    null
+                                                                var event = Schemas.zeroSchema3()
+                                                                try {
+                                                                    Validators.check5(x22, "event")
+                                                                    event = ktJson
+                                                                        .decodeFromJsonElement<Schemas.Schema3>(
+                                                                            x22,
+                                                                        )
+                                                                } catch (x23: Throwable) {
+                                                                    if (
+                                                                        x23 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x23
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x23,
+                                                                            "ShowroomPickers: element pickersSortDescending: events.change",
+                                                                            "seam",
+                                                                        )
+                                                                    }
+                                                                }
+                                                                try {
+                                                                    state = state.copy(
+                                                                        descending = event.`value`,
+                                                                    )
+                                                                } catch (x21: Throwable) {
+                                                                    if (
+                                                                        x21 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x21
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x21,
+                                                                            "ShowroomPickers: element pickersSortDescending: events.change",
+                                                                            "assign descending",
+                                                                        )
+                                                                    }
+                                                                }
+                                                            }
+                                                        androidx.compose.material3
+                                                            .CheckableDropdownMenuItem(
+                                                            shapes =
+                                                                androidx.compose.material3
+                                                                    .MenuDefaults
+                                                                        .itemShape(
+                                                                            index = 0,
+                                                                            count = 1,
+                                                                        ),
+                                                            checked = state.descending,
+                                                            text = {
+                                                                Host(
+                                                                    id =
+                                                                        "pickersSortDescendingText",
+                                                                ) {
+                                                                    Text(
+                                                                        text = "Descending",
+                                                                        style = SkTextStyle(
+                                                                            fontFamily =
+                                                                                "Nunito Sans",
+                                                                            fontSize = 14f,
+                                                                            fontWeight = 400,
+                                                                            italic = false,
+                                                                            letterSpacing = 0f,
+                                                                            lineHeight = 1.5f,
+                                                                            color = parseColor(
+                                                                                colors.primaryText,
+                                                                            ),
+                                                                            textAlign = "start",
+                                                                            decoration = "none",
+                                                                            textCase = "original",
+                                                                        ),
+                                                                        paragraphSpacing = 0f,
+                                                                        maxLines = null,
+                                                                        overflow = "clip",
+                                                                        softWrap = true,
+                                                                        autoSize = false,
+                                                                        minFontSize = null,
+                                                                        maxCharacters = null,
+                                                                        selectable = false,
+                                                                        numberFormat = null,
+                                                                        dateFormat = null,
+                                                                        gradient = null,
+                                                                        verticalAlign = "top",
+                                                                        animationDuration = null,
+                                                                        animationCurve =
+                                                                            "easeInAndOut",
+                                                                    )
+                                                                }
+                                                            },
+                                                            onCheckedChange = { x24 ->
+                                                                x25(
+                                                                    skPayload(
+                                                                        M3CheckableDropdownMenuItemChangeEvent(
+                                                                            `value` = x24,
+                                                                        ),
+                                                                    ),
+                                                                )
+                                                            },
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+...
+                                        } catch (x26: Throwable) {
+                                            if (x26 is kotlinx.coroutines.CancellationException) {
+                                                throw x26
+...
+                                                    x26,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                                                } catch (x29: Throwable) {
+...
+                                                                        x29 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x29
+...
+                                                                            x29,
+...
+                                                                } catch (x30: Throwable) {
+...
+                                                                        x30 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x30
+...
+                                                                            x30,
+...
+                                                    } catch (x28: Throwable) {
+...
+                                                            x28 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x28
+...
+                                                                x28,
+...
+                                                    val x31 = androidx.compose.material3
+...
+                                                    val x36: (JsonElement) -> Unit =
+                                                        latestPayloadEvent(scope) { x33 ->
+...
+                                                                Validators.check7(x33, "event")
+...
+                                                                        x33,
+...
+                                                            } catch (x34: Throwable) {
+...
+                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x34
+...
+                                                                        x34,
+...
+                                                            } catch (x32: Throwable) {
+...
+                                                                    x32 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x32
+...
+                                                                        x32,
+...
+                                                    LaunchedEffect(x31) {
+                                                        snapshotFlow { x31.hour to x31.minute }
+...
+                                                            .collect { x35 ->
+                                                            x36(
+...
+                                                                                    x35.first
+...
+                                                                                    x35.second
+...
+                                                        state = x31,
+...
+                                    } catch (x37: Throwable) {
+                                        if (x37 is kotlinx.coroutines.CancellationException) {
+                                            throw x37
+...
+                                                x37,
+```
+Imports: import kotlinx.serialization.json.booleanOrNull; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive
+##### driver.m3 (m3.DropdownMenuGroup (pickersSortBy) (dsl-screen-kit-android))
+DSL:
+```
+id: pickersSortBy
+element: driver
+driver: m3
+ref: m3.DropdownMenuGroup
+props: {}
+children:
+  - id: pickersSortByName
+    element: driver
+    driver: m3
+    ref: m3.SelectableDropdownMenuItem
+    props:
+      selected: ${state.sort == "name"}
+    children: []
+    slots:
+      text:
+        id: pickersSortByNameText
+        element: Text
+        props:
+          text: '"Name"'
+    events:
+      click:
+        assign:
+          - path: sort
+            value: '"name"'
+          - path: menuOpen
+            value: 'false'
+        routes: []
+  - id: pickersSortByPrice
+    element: driver
+    driver: m3
+    ref: m3.SelectableDropdownMenuItem
+    props:
+      selected: ${state.sort == "price"}
+    children: []
+    slots:
+      text:
+        id: pickersSortByPriceText
+        element: Text
+        props:
+          text: '"Price"'
+      supportingText:
+        id: pickersSortByPriceHint
+        element: Text
+        props:
+          text: '"Lowest first"'
+    events:
+      click:
+        assign:
+          - path: sort
+            value: '"price"'
+          - path: menuOpen
+            value: 'false'
+        routes: []
+slots: {}
+events: {}
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+                                            Host(id = "pickersSortBy") {
+...
+                                                            count = 2,
+...
+                                                    Host(id = "pickersSortByName") {
+                                                        androidx.compose.material3
+                                                            .SelectableDropdownMenuItem(
+                                                            shapes =
+                                                                androidx.compose.material3
+                                                                    .MenuDefaults
+                                                                        .itemShape(
+                                                                            index = 0,
+                                                                            count = 2,
+                                                                        ),
+                                                            selected = (state.sort == "name"),
+                                                            text = {
+                                                                Host(id = "pickersSortByNameText") {
+                                                                    Text(
+                                                                        text = "Name",
+                                                                        style = SkTextStyle(
+                                                                            fontFamily =
+                                                                                "Nunito Sans",
+                                                                            fontSize = 14f,
+                                                                            fontWeight = 400,
+                                                                            italic = false,
+                                                                            letterSpacing = 0f,
+                                                                            lineHeight = 1.5f,
+                                                                            color = parseColor(
+                                                                                colors.primaryText,
+                                                                            ),
+                                                                            textAlign = "start",
+                                                                            decoration = "none",
+                                                                            textCase = "original",
+                                                                        ),
+                                                                        paragraphSpacing = 0f,
+                                                                        maxLines = null,
+                                                                        overflow = "clip",
+                                                                        softWrap = true,
+                                                                        autoSize = false,
+                                                                        minFontSize = null,
+                                                                        maxCharacters = null,
+                                                                        selectable = false,
+                                                                        numberFormat = null,
+                                                                        dateFormat = null,
+                                                                        gradient = null,
+                                                                        verticalAlign = "top",
+                                                                        animationDuration = null,
+                                                                        animationCurve =
+                                                                            "easeInAndOut",
+                                                                    )
+                                                                }
+                                                            },
+                                                            onClick = latestEvent(scope) {
+...
+                                                                    state =
+                                                                        state.copy(sort = "name")
+                                                                } catch (x17: Throwable) {
+                                                                    if (
+                                                                        x17 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x17
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x17,
+                                                                            "ShowroomPickers: element pickersSortByName: events.click",
+                                                                            "assign sort",
+                                                                        )
+                                                                    }
+                                                                }
+                                                                try {
+                                                                    state =
+                                                                        state.copy(menuOpen = false)
+                                                                } catch (x18: Throwable) {
+                                                                    if (
+                                                                        x18 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x18
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+...
+                                                                            "ShowroomPickers: element pickersSortByName: events.click",
+                                                                            "assign menuOpen",
+...
+                                                                    }
+                                                                }
+                                                            },
+                                                        )
+                                                    }
+                                                    Host(id = "pickersSortByPrice") {
+                                                        androidx.compose.material3
+                                                            .SelectableDropdownMenuItem(
+                                                            shapes =
+                                                                androidx.compose.material3
+                                                                    .MenuDefaults
+                                                                        .itemShape(
+                                                                            index = 1,
+                                                                            count = 2,
+                                                                        ),
+                                                            selected = (state.sort == "price"),
+                                                            text = {
+                                                                Host(
+                                                                    id = "pickersSortByPriceText",
+                                                                ) {
+                                                                    Text(
+                                                                        text = "Price",
+                                                                        style = SkTextStyle(
+                                                                            fontFamily =
+                                                                                "Nunito Sans",
+                                                                            fontSize = 14f,
+                                                                            fontWeight = 400,
+                                                                            italic = false,
+                                                                            letterSpacing = 0f,
+                                                                            lineHeight = 1.5f,
+                                                                            color = parseColor(
+                                                                                colors.primaryText,
+                                                                            ),
+                                                                            textAlign = "start",
+                                                                            decoration = "none",
+                                                                            textCase = "original",
+                                                                        ),
+                                                                        paragraphSpacing = 0f,
+                                                                        maxLines = null,
+                                                                        overflow = "clip",
+                                                                        softWrap = true,
+                                                                        autoSize = false,
+                                                                        minFontSize = null,
+                                                                        maxCharacters = null,
+                                                                        selectable = false,
+                                                                        numberFormat = null,
+                                                                        dateFormat = null,
+                                                                        gradient = null,
+                                                                        verticalAlign = "top",
+                                                                        animationDuration = null,
+                                                                        animationCurve =
+                                                                            "easeInAndOut",
+                                                                    )
+                                                                }
+                                                            },
+                                                            supportingText = {
+                                                                Host(
+                                                                    id = "pickersSortByPriceHint",
+                                                                ) {
+                                                                    Text(
+                                                                        text = "Lowest first",
+                                                                        style = SkTextStyle(
+                                                                            fontFamily =
+                                                                                "Nunito Sans",
+                                                                            fontSize = 14f,
+                                                                            fontWeight = 400,
+                                                                            italic = false,
+                                                                            letterSpacing = 0f,
+                                                                            lineHeight = 1.5f,
+                                                                            color = parseColor(
+                                                                                colors.primaryText,
+                                                                            ),
+                                                                            textAlign = "start",
+                                                                            decoration = "none",
+                                                                            textCase = "original",
+                                                                        ),
+                                                                        paragraphSpacing = 0f,
+                                                                        maxLines = null,
+                                                                        overflow = "clip",
+                                                                        softWrap = true,
+                                                                        autoSize = false,
+                                                                        minFontSize = null,
+                                                                        maxCharacters = null,
+                                                                        selectable = false,
+                                                                        numberFormat = null,
+                                                                        dateFormat = null,
+                                                                        gradient = null,
+                                                                        verticalAlign = "top",
+                                                                        animationDuration = null,
+                                                                        animationCurve =
+                                                                            "easeInAndOut",
+                                                                    )
+                                                                }
+                                                            },
+                                                            onClick = latestEvent(scope) {
+                                                                var error: DslErrorView<Any?>? =
+                                                                    null
+                                                                try {
+                                                                    state =
+                                                                        state.copy(sort = "price")
+...
+                                                                            "ShowroomPickers: element pickersSortByPrice: events.click",
+                                                                            "assign sort",
+                                                                        )
+                                                                    }
+                                                                }
+                                                                try {
+                                                                    state =
+                                                                        state.copy(menuOpen = false)
+                                                                } catch (x20: Throwable) {
+                                                                    if (
+                                                                        x20 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x20
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x20,
+                                                                            "ShowroomPickers: element pickersSortByPrice: events.click",
+                                                                            "assign menuOpen",
+                                                                        )
+                                                                    }
+                                                                }
+                                                            },
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                            Host(id = "pickersSortOrder") {
+                                                androidx.compose.material3.DropdownMenuGroup(
+                                                    shapes = androidx.compose.material3.MenuDefaults
+                                                        .groupShape(
+                                                            index = 1,
+                                                            count = 2,
+                                                        ),
+                                                ) {
+                                                    Host(id = "pickersSortDescending") {
+                                                        val x25: (JsonElement) -> Unit =
+                                                            latestPayloadEvent(scope) { x22 ->
+                                                                var error: DslErrorView<Any?>? =
+                                                                    null
+                                                                var event = Schemas.zeroSchema3()
+                                                                try {
+                                                                    Validators.check5(x22, "event")
+                                                                    event = ktJson
+                                                                        .decodeFromJsonElement<Schemas.Schema3>(
+                                                                            x22,
+                                                                        )
+                                                                } catch (x23: Throwable) {
+                                                                    if (
+                                                                        x23 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x23
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x23,
+...
+                                                                } catch (x21: Throwable) {
+...
+                                                                        x21 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x21
+...
+                                                                            x21,
+...
+                                                            onCheckedChange = { x24 ->
+                                                                x25(
+...
+                                                                            `value` = x24,
+...
+                                        } catch (x26: Throwable) {
+                                            if (x26 is kotlinx.coroutines.CancellationException) {
+                                                throw x26
+...
+                                                    x26,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                                                } catch (x29: Throwable) {
+...
+                                                                        x29 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x29
+...
+                                                                            x29,
+...
+                                                                } catch (x30: Throwable) {
+...
+                                                                        x30 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x30
+...
+                                                                            x30,
+...
+                                                    } catch (x28: Throwable) {
+...
+                                                            x28 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x28
+...
+                                                                x28,
+...
+                                                    val x31 = androidx.compose.material3
+...
+                                                    val x36: (JsonElement) -> Unit =
+                                                        latestPayloadEvent(scope) { x33 ->
+...
+                                                                Validators.check7(x33, "event")
+...
+                                                                        x33,
+...
+                                                            } catch (x34: Throwable) {
+...
+                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x34
+...
+                                                                        x34,
+...
+                                                            } catch (x32: Throwable) {
+...
+                                                                    x32 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x32
+...
+                                                                        x32,
+...
+                                                    LaunchedEffect(x31) {
+                                                        snapshotFlow { x31.hour to x31.minute }
+...
+                                                            .collect { x35 ->
+                                                            x36(
+...
+                                                                                    x35.first
+...
+                                                                                    x35.second
+...
+                                                        state = x31,
+...
+                                    } catch (x37: Throwable) {
+                                        if (x37 is kotlinx.coroutines.CancellationException) {
+                                            throw x37
+...
+                                                x37,
+```
+Imports: import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.SelectableDropdownMenuItem (pickersSortByName) (dsl-screen-kit-android))
+DSL:
+```
+id: pickersSortByName
+element: driver
+driver: m3
+ref: m3.SelectableDropdownMenuItem
+props:
+  selected: ${state.sort == "name"}
+children: []
+slots:
+  text:
+    id: pickersSortByNameText
+    element: Text
+    props:
+      text: '"Name"'
+events:
+  click:
+    assign:
+      - path: sort
+        value: '"name"'
+      - path: menuOpen
+        value: 'false'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+                                                    Host(id = "pickersSortByName") {
+...
+                                                                            count = 2,
+...
+                                                            selected = (state.sort == "name"),
+                                                            text = {
+                                                                Host(id = "pickersSortByNameText") {
+                                                                    Text(
+                                                                        text = "Name",
+                                                                        style = SkTextStyle(
+                                                                            fontFamily =
+                                                                                "Nunito Sans",
+                                                                            fontSize = 14f,
+                                                                            fontWeight = 400,
+                                                                            italic = false,
+                                                                            letterSpacing = 0f,
+                                                                            lineHeight = 1.5f,
+                                                                            color = parseColor(
+                                                                                colors.primaryText,
+                                                                            ),
+                                                                            textAlign = "start",
+                                                                            decoration = "none",
+                                                                            textCase = "original",
+                                                                        ),
+                                                                        paragraphSpacing = 0f,
+                                                                        maxLines = null,
+                                                                        overflow = "clip",
+                                                                        softWrap = true,
+                                                                        autoSize = false,
+                                                                        minFontSize = null,
+                                                                        maxCharacters = null,
+                                                                        selectable = false,
+                                                                        numberFormat = null,
+                                                                        dateFormat = null,
+                                                                        gradient = null,
+                                                                        verticalAlign = "top",
+                                                                        animationDuration = null,
+                                                                        animationCurve =
+                                                                            "easeInAndOut",
+                                                                    )
+                                                                }
+                                                            },
+                                                            onClick = latestEvent(scope) {
+                                                                var error: DslErrorView<Any?>? =
+                                                                    null
+                                                                try {
+                                                                    state =
+                                                                        state.copy(sort = "name")
+                                                                } catch (x17: Throwable) {
+                                                                    if (
+                                                                        x17 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x17
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x17,
+                                                                            "ShowroomPickers: element pickersSortByName: events.click",
+                                                                            "assign sort",
+                                                                        )
+                                                                    }
+                                                                }
+                                                                try {
+                                                                    state =
+                                                                        state.copy(menuOpen = false)
+                                                                } catch (x18: Throwable) {
+                                                                    if (
+                                                                        x18 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x18
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x18,
+                                                                            "ShowroomPickers: element pickersSortByName: events.click",
+                                                                            "assign menuOpen",
+                                                                        )
+                                                                    }
+                                                                }
+                                                            },
+                                                        )
+                                                    }
+                                                    Host(id = "pickersSortByPrice") {
+                                                        androidx.compose.material3
+                                                            .SelectableDropdownMenuItem(
+                                                            shapes =
+                                                                androidx.compose.material3
+                                                                    .MenuDefaults
+                                                                        .itemShape(
+                                                                            index = 1,
+                                                                            count = 2,
+                                                                        ),
+...
+                                                                } catch (x19: Throwable) {
+...
+                                                                        x19 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x19
+...
+                                                                            x19,
+...
+                                                                } catch (x20: Throwable) {
+...
+                                                                        x20 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x20
+...
+                                                                            x20,
+...
+                                                        val x25: (JsonElement) -> Unit =
+                                                            latestPayloadEvent(scope) { x22 ->
+...
+                                                                    Validators.check5(x22, "event")
+...
+                                                                            x22,
+...
+                                                                } catch (x23: Throwable) {
+...
+                                                                        x23 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x23
+...
+                                                                            x23,
+...
+                                                                } catch (x21: Throwable) {
+...
+                                                                        x21 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x21
+...
+                                                                            x21,
+...
+                                                            onCheckedChange = { x24 ->
+                                                                x25(
+...
+                                                                            `value` = x24,
+...
+                                        } catch (x26: Throwable) {
+                                            if (x26 is kotlinx.coroutines.CancellationException) {
+                                                throw x26
+...
+                                                    x26,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                                                } catch (x29: Throwable) {
+...
+                                                                        x29 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x29
+...
+                                                                            x29,
+...
+                                                                } catch (x30: Throwable) {
+...
+                                                                        x30 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x30
+...
+                                                                            x30,
+...
+                                                    } catch (x28: Throwable) {
+...
+                                                            x28 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x28
+...
+                                                                x28,
+...
+                                                    val x31 = androidx.compose.material3
+...
+                                                    val x36: (JsonElement) -> Unit =
+                                                        latestPayloadEvent(scope) { x33 ->
+...
+                                                                Validators.check7(x33, "event")
+...
+                                                                        x33,
+...
+                                                            } catch (x34: Throwable) {
+...
+                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x34
+...
+                                                                        x34,
+...
+                                                            } catch (x32: Throwable) {
+...
+                                                                    x32 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x32
+...
+                                                                        x32,
+...
+                                                    LaunchedEffect(x31) {
+                                                        snapshotFlow { x31.hour to x31.minute }
+...
+                                                            .collect { x35 ->
+                                                            x36(
+...
+                                                                                    x35.first
+...
+                                                                                    x35.second
+...
+                                                        state = x31,
+...
+                                    } catch (x37: Throwable) {
+                                        if (x37 is kotlinx.coroutines.CancellationException) {
+                                            throw x37
+...
+                                                x37,
+```
+Imports: import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.CheckableDropdownMenuItem (pickersSortDescending) (dsl-screen-kit-android))
+DSL:
+```
+id: pickersSortDescending
+element: driver
+driver: m3
+ref: m3.CheckableDropdownMenuItem
+props:
+  checked: ${state.descending}
+children: []
+slots:
+  text:
+    id: pickersSortDescendingText
+    element: Text
+    props:
+      text: '"Descending"'
+events:
+  change:
+    assign:
+      - path: descending
+        value: ${event.value}
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+import kotlinx.serialization.json.booleanOrNull
+...
+    data class M3CheckableDropdownMenuItemChangeEvent (
+
+        @SerialName(value = "value")
+        val `value`: kotlin.Boolean
+
+    ) {
+
+        fun toJson(): String = ktJson.encodeToString(this)
+
+        companion object {
+            fun fromJson(text: String): M3CheckableDropdownMenuItemChangeEvent =
+                ktJson.decodeFromJsonElement(integralJson(text))
+        }
+
+    }
+
+    /**
+     * The zero value of M3CheckableDropdownMenuItemChangeEvent: every required field at the
+     * zero of its
+     * own type, every optional field absent.
+     */
+    internal fun zeroM3CheckableDropdownMenuItemChangeEvent():
+        M3CheckableDropdownMenuItemChangeEvent =
+            M3CheckableDropdownMenuItemChangeEvent(
+        `value` = false,
+    )
+
+    /**
+     * 
+     *
+     * @param `value`
+     */
+    @Serializable
+...
+            if (boolOf(value) == null) {
+                fail(path, "boolean", kindOf(value))
+            }
+        }
+
+        fun check7(value: JsonElement, path: String) {
+...
+            if (!value.containsKey("value")) {
+                fail("$path/value", "required", "absent")
+            }
+            value["value"]?.let { check8(it, "$path/value") }
+            for (key in value.keys) {
+                if (key !in setOf("value")) {
+                    fail("$path/$key", "no additional property", "present")
+                }
+            }
+        }
+
+        fun check8(value: JsonElement, path: String) {
+            if (value !is JsonObject) {
+                fail(path, "object", kindOf(value))
+            }
+...
+        private fun boolOf(value: JsonElement): Boolean? =
+            if (value is JsonPrimitive && value !is JsonNull && !value.isString) {
+                value.booleanOrNull
+            } else {
+                null
+            }
+...
+                                                ) {
+                                                    Host(id = "pickersSortDescending") {
+                                                        val x25: (JsonElement) -> Unit =
+                                                            latestPayloadEvent(scope) { x22 ->
+                                                                var error: DslErrorView<Any?>? =
+                                                                    null
+                                                                var event = Schemas.zeroSchema3()
+                                                                try {
+                                                                    Validators.check5(x22, "event")
+                                                                    event = ktJson
+                                                                        .decodeFromJsonElement<Schemas.Schema3>(
+                                                                            x22,
+                                                                        )
+                                                                } catch (x23: Throwable) {
+                                                                    if (
+                                                                        x23 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x23
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x23,
+                                                                            "ShowroomPickers: element pickersSortDescending: events.change",
+                                                                            "seam",
+                                                                        )
+                                                                    }
+                                                                }
+                                                                try {
+                                                                    state = state.copy(
+                                                                        descending = event.`value`,
+                                                                    )
+                                                                } catch (x21: Throwable) {
+                                                                    if (
+                                                                        x21 is kotlinx.coroutines.CancellationException
+                                                                    ) {
+                                                                        throw x21
+                                                                    }
+                                                                    if (error == null) {
+                                                                        error = catchError(
+                                                                            x21,
+                                                                            "ShowroomPickers: element pickersSortDescending: events.change",
+                                                                            "assign descending",
+                                                                        )
+                                                                    }
+                                                                }
+                                                            }
+                                                        androidx.compose.material3
+                                                            .CheckableDropdownMenuItem(
+                                                            shapes =
+                                                                androidx.compose.material3
+                                                                    .MenuDefaults
+                                                                        .itemShape(
+                                                                            index = 0,
+                                                                            count = 1,
+                                                                        ),
+                                                            checked = state.descending,
+                                                            text = {
+                                                                Host(
+                                                                    id =
+                                                                        "pickersSortDescendingText",
+                                                                ) {
+                                                                    Text(
+                                                                        text = "Descending",
+                                                                        style = SkTextStyle(
+                                                                            fontFamily =
+                                                                                "Nunito Sans",
+                                                                            fontSize = 14f,
+                                                                            fontWeight = 400,
+                                                                            italic = false,
+                                                                            letterSpacing = 0f,
+                                                                            lineHeight = 1.5f,
+                                                                            color = parseColor(
+                                                                                colors.primaryText,
+                                                                            ),
+                                                                            textAlign = "start",
+                                                                            decoration = "none",
+                                                                            textCase = "original",
+                                                                        ),
+                                                                        paragraphSpacing = 0f,
+                                                                        maxLines = null,
+                                                                        overflow = "clip",
+                                                                        softWrap = true,
+                                                                        autoSize = false,
+                                                                        minFontSize = null,
+                                                                        maxCharacters = null,
+                                                                        selectable = false,
+                                                                        numberFormat = null,
+                                                                        dateFormat = null,
+                                                                        gradient = null,
+                                                                        verticalAlign = "top",
+                                                                        animationDuration = null,
+                                                                        animationCurve =
+                                                                            "easeInAndOut",
+                                                                    )
+                                                                }
+                                                            },
+                                                            onCheckedChange = { x24 ->
+                                                                x25(
+                                                                    skPayload(
+                                                                        M3CheckableDropdownMenuItemChangeEvent(
+                                                                            `value` = x24,
+                                                                        ),
+                                                                    ),
+                                                                )
+                                                            },
+                                                        )
+                                                    }
+                                                }
+...
+                                        } catch (x26: Throwable) {
+                                            if (x26 is kotlinx.coroutines.CancellationException) {
+                                                throw x26
+...
+                                                    x26,
+...
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+...
+                                                    x27,
+...
+                                                                } catch (x29: Throwable) {
+...
+                                                                        x29 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x29
+...
+                                                                            x29,
+...
+                                                                } catch (x30: Throwable) {
+...
+                                                                        x30 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x30
+...
+                                                                            x30,
+...
+                                                    } catch (x28: Throwable) {
+...
+                                                            x28 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x28
+...
+                                                                x28,
+...
+                                                    val x31 = androidx.compose.material3
+...
+                                                    val x36: (JsonElement) -> Unit =
+                                                        latestPayloadEvent(scope) { x33 ->
+...
+                                                                Validators.check7(x33, "event")
+...
+                                                                        x33,
+...
+                                                            } catch (x34: Throwable) {
+...
+                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x34
+...
+                                                                        x34,
+...
+                                                            } catch (x32: Throwable) {
+...
+                                                                    x32 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x32
+...
+                                                                        x32,
+...
+                                                    LaunchedEffect(x31) {
+                                                        snapshotFlow { x31.hour to x31.minute }
+...
+                                                            .collect { x35 ->
+                                                            x36(
+...
+                                                                                    x35.first
+...
+                                                                                    x35.second
+...
+                                                        state = x31,
+...
+                                    } catch (x37: Throwable) {
+                                        if (x37 is kotlinx.coroutines.CancellationException) {
+                                            throw x37
+...
+                                                x37,
+```
+Imports: import kotlinx.serialization.json.booleanOrNull; import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.core.runtime.integralJson; import com.github.primegraph.core.runtime.ktJson; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.skPayload; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.schemas.Schemas; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.SerialName; import kotlinx.serialization.Serializable; import kotlinx.serialization.json.JsonElement; import kotlinx.serialization.json.JsonNull; import kotlinx.serialization.json.JsonObject; import kotlinx.serialization.json.JsonPrimitive
+##### driver.m3 (m3.TextButton (pickersShowVeil) (dsl-screen-kit-android))
+DSL:
+```
+id: pickersShowVeil
+element: driver
+driver: m3
+ref: m3.TextButton
+props: {}
+children:
+  - id: pickersShowVeilLabel
+    element: Text
+    props:
+      text: '"Dim the screen"'
+slots: {}
+events:
+  click:
+    assign:
+      - path: veil
+        value: 'true'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+                                id = "pickersShowVeil",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .skHostAxes(SkHostAxes(fillWidth = true, hugHeight = true)),
+                            ) {
+                                androidx.compose.material3.TextButton(
+                                    onClick = latestEvent(scope) {
+                                        var error: DslErrorView<Any?>? = null
+                                        try {
+                                            state = state.copy(veil = true)
+                                        } catch (x27: Throwable) {
+                                            if (x27 is kotlinx.coroutines.CancellationException) {
+                                                throw x27
+                                            }
+                                            if (error == null) {
+                                                error = catchError(
+                                                    x27,
+                                                    "ShowroomPickers: element pickersShowVeil: events.click",
+                                                    "assign veil",
+                                                )
+                                            }
+                                        }
+                                    },
+                                ) {
+                                    Host(id = "pickersShowVeilLabel") {
+                                        Text(
+                                            text = "Dim the screen",
+                                            style = SkTextStyle(
+                                                fontFamily = "Nunito Sans",
+                                                fontSize = 14f,
+                                                fontWeight = 400,
+                                                italic = false,
+                                                letterSpacing = 0f,
+                                                lineHeight = 1.5f,
+                                                color = parseColor(colors.primaryText),
+                                                textAlign = "start",
+                                                decoration = "none",
+                                                textCase = "original",
+                                            ),
+                                            paragraphSpacing = 0f,
+                                            maxLines = null,
+                                            overflow = "clip",
+                                            softWrap = true,
+                                            autoSize = false,
+                                            minFontSize = null,
+                                            maxCharacters = null,
+                                            selectable = false,
+                                            numberFormat = null,
+                                            dateFormat = null,
+                                            gradient = null,
+                                            verticalAlign = "top",
+                                            animationDuration = null,
+                                            animationCurve = "easeInAndOut",
+                                        )
+                                    }
+                                }
+                            }
+                            Host(
+...
+                                                                } catch (x29: Throwable) {
+...
+                                                                        x29 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x29
+...
+                                                                            x29,
+...
+                                                                } catch (x30: Throwable) {
+...
+                                                                        x30 is kotlinx.coroutines.CancellationException
+...
+                                                                        throw x30
+...
+                                                                            x30,
+...
+                                                    } catch (x28: Throwable) {
+...
+                                                            x28 is kotlinx.coroutines.CancellationException
+...
+                                                            throw x28
+...
+                                                                x28,
+...
+                                                    val x31 = androidx.compose.material3
+...
+                                                    val x36: (JsonElement) -> Unit =
+                                                        latestPayloadEvent(scope) { x33 ->
+...
+                                                                Validators.check7(x33, "event")
+...
+                                                                        x33,
+...
+                                                            } catch (x34: Throwable) {
+...
+                                                                    x34 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x34
+...
+                                                                        x34,
+...
+                                                            } catch (x32: Throwable) {
+...
+                                                                    x32 is kotlinx.coroutines.CancellationException
+...
+                                                                    throw x32
+...
+                                                                        x32,
+...
+                                                    LaunchedEffect(x31) {
+                                                        snapshotFlow { x31.hour to x31.minute }
+...
+                                                            .collect { x35 ->
+                                                            x36(
+...
+                                                                                    x35.first
+...
+                                                                                    x35.second
+...
+                                                        state = x31,
+...
+                                    } catch (x37: Throwable) {
+                                        if (x37 is kotlinx.coroutines.CancellationException) {
+                                            throw x37
+...
+                                                x37,
+```
+Imports: import androidx.compose.runtime.LaunchedEffect; import androidx.compose.runtime.snapshotFlow; import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestPayloadEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkHostAxes; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkTextStyle; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Text; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.parseColor; import kotlinx.serialization.json.JsonElement
+##### driver.m3 (m3.Scrim (pickersVeil) (dsl-screen-kit-android))
+DSL:
+```
+id: pickersVeil
+element: driver
+driver: m3
+ref: m3.Scrim
+layout:
+  visible: ${state.veil}
+props:
+  contentDescription: '"Close the dimmed screen"'
+children: []
+slots: {}
+events:
+  click:
+    assign:
+      - path: veil
+        value: 'false'
+    routes: []
+```
+Kotlin / compose:
+```
+--- src/main/kotlin/screen-kit/DslScreenKitAndroidScreenKit/screens/ShowroomPickers.kt
+                    if (state.veil) {
+                        Host(
+                            id = "pickersVeil",
+                            modifier = Modifier
+                                .skStackChild(SkStackExpand),
+                        ) {
+                            androidx.compose.material3.Scrim(
+                                contentDescription = "Close the dimmed screen",
+                                onClick = latestEvent(scope) {
+                                    var error: DslErrorView<Any?>? = null
+                                    try {
+                                        state = state.copy(veil = false)
+                                    } catch (x37: Throwable) {
+                                        if (x37 is kotlinx.coroutines.CancellationException) {
+                                            throw x37
+                                        }
+                                        if (error == null) {
+                                            error = catchError(
+                                                x37,
+                                                "ShowroomPickers: element pickersVeil: events.click",
+                                                "assign veil",
+                                            )
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                    }
+```
+Imports: import androidx.compose.ui.Modifier; import com.github.primegraph.core.runtime.DslErrorView; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.app.latestEvent; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.Host; import com.github.primegraph.dslscreenkitandroidscreenkit.DslScreenKitAndroidScreenKit.screen_kit.elements.SkStackExpand; import com.github.primegraph.dslscreenkitandroidscreenkit.runtime.catchError
 
 #### Example (technical capability)
 Technical capability — the form the product accepts; not a model of a good result.

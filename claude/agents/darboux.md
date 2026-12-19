@@ -3,10 +3,10 @@ name: darboux
 description: "Darboux: the developer of the screens of a web ScreenKit graph: every screen and custom screen, their links and the templates of the theme"
 model: claude-opus-5-5
 skills:
-  - knowledge-the-parts-of-a-screen-entries-settings-r-846c6680
-  - knowledge-every-core-element-on-web-typescript-rea-37af4456-p0
-  - knowledge-every-core-element-on-web-typescript-rea-37af4456-p1
-  - knowledge-every-component-of-the-mui-material-ui-f-8ce91c7b
+  - knowledge-the-parts-of-a-screen-entries-settings-r-8c9b4086
+  - knowledge-every-core-element-on-web-typescript-rea-5ad6ca85-p0
+  - knowledge-every-core-element-on-web-typescript-rea-5ad6ca85-p1
+  - knowledge-every-component-of-the-mui-material-ui-f-65908d95
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-1614a812
 ---
@@ -884,7 +884,7 @@ One of: ScreenKitAssetMediaSource, ScreenKitUrlMediaSource
 
 ### ScreenKitStrokeJoinValue - A ScreenKitStrokeJoin member as a JSON string literal such as `"miter"`, or a `${...}` DSL expression evaluating to one
 
-The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-846c6680`: its text is already in your context.
+The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-8c9b4086`: its text is already in your context.
 
 ## Every screen event
 
@@ -1479,7 +1479,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on web (TypeScript, React)" is loaded with this agent, whole, from `knowledge-every-core-element-on-web-typescript-rea-37af4456-p0`, `knowledge-every-core-element-on-web-typescript-rea-37af4456-p1`: its text is already in your context.
+The section "Every core element on web (TypeScript, React)" is loaded with this agent, whole, from `knowledge-every-core-element-on-web-typescript-rea-5ad6ca85-p0`, `knowledge-every-core-element-on-web-typescript-rea-5ad6ca85-p1`: its text is already in your context.
 
 ## The events and notes of every core element on web (TypeScript, React)
 
@@ -2301,7 +2301,7 @@ It raises no event.
 
 Exists only inside a component tree: the place where the host renders the content it passes for the slot `name`; unique by name in the tree.
 
-The section "Every component of the MUI (Material UI for React) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-mui-material-ui-f-8ce91c7b`: its text is already in your context.
+The section "Every component of the MUI (Material UI for React) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-mui-material-ui-f-65908d95`: its text is already in your context.
 
 ## The events and notes of every component of the mui driver
 
@@ -2391,6 +2391,14 @@ It raises no event.
 
 No rules of its own beyond the protocol above.
 
+### mui.Backdrop: events
+
+- click (no payload)
+
+### mui.Backdrop: notes
+
+No rules of its own beyond the protocol above.
+
 ### mui.Badge: events
 
 It raises no event.
@@ -2438,6 +2446,15 @@ No rules of its own beyond the protocol above.
 - focusVisible (no payload)
 
 ### mui.Button: notes
+
+No rules of its own beyond the protocol above.
+
+### mui.ButtonBase: events
+
+- click (no payload)
+- focusVisible (no payload)
+
+### mui.ButtonBase: notes
 
 No rules of its own beyond the protocol above.
 
@@ -2525,6 +2542,19 @@ It raises no event.
 
 No rules of its own beyond the protocol above.
 
+### mui.Collapse: events
+
+- enter (no payload)
+- entering (no payload)
+- entered (no payload)
+- exit (no payload)
+- exiting (no payload)
+- exited (no payload)
+
+### mui.Collapse: notes
+
+No rules of its own beyond the protocol above.
+
 ### mui.Container: events
 
 It raises no event.
@@ -2602,6 +2632,32 @@ No rules of its own beyond the protocol above.
 
 No rules of its own beyond the protocol above.
 
+### mui.Fade: events
+
+- enter (no payload)
+- entering (no payload)
+- entered (no payload)
+- exit (no payload)
+- exiting (no payload)
+- exited (no payload)
+
+### mui.Fade: notes
+
+No rules of its own beyond the protocol above.
+
+### mui.FilledInput: events
+
+- blur (no payload)
+- change (event { value })
+- focus (no payload)
+- invalid (no payload)
+- keyDown (no payload)
+- keyUp (no payload)
+
+### mui.FilledInput: notes
+
+No rules of its own beyond the protocol above.
+
 ### mui.FormControl: events
 
 It raises no event.
@@ -2650,6 +2706,19 @@ It raises no event.
 
 No rules of its own beyond the protocol above.
 
+### mui.Grow: events
+
+- enter (no payload)
+- entering (no payload)
+- entered (no payload)
+- exit (no payload)
+- exiting (no payload)
+- exited (no payload)
+
+### mui.Grow: notes
+
+No rules of its own beyond the protocol above.
+
 ### mui.Icon: events
 
 It raises no event.
@@ -2691,11 +2760,37 @@ It raises no event.
 
 No rules of its own beyond the protocol above.
 
+### mui.Input: events
+
+- blur (no payload)
+- change (event { value })
+- focus (no payload)
+- invalid (no payload)
+- keyDown (no payload)
+- keyUp (no payload)
+
+### mui.Input: notes
+
+No rules of its own beyond the protocol above.
+
 ### mui.InputAdornment: events
 
 It raises no event.
 
 ### mui.InputAdornment: notes
+
+No rules of its own beyond the protocol above.
+
+### mui.InputBase: events
+
+- blur (no payload)
+- change (event { value })
+- focus (no payload)
+- invalid (no payload)
+- keyDown (no payload)
+- keyUp (no payload)
+
+### mui.InputBase: notes
 
 No rules of its own beyond the protocol above.
 
@@ -2823,6 +2918,16 @@ It raises no event.
 
 No rules of its own beyond the protocol above.
 
+### mui.Modal: events
+
+- close (event { reason })
+- transitionEnter (no payload)
+- transitionExited (no payload)
+
+### mui.Modal: notes
+
+No rules of its own beyond the protocol above.
+
 ### mui.NativeSelect: events
 
 - blur (no payload)
@@ -2833,6 +2938,19 @@ No rules of its own beyond the protocol above.
 - keyUp (no payload)
 
 ### mui.NativeSelect: notes
+
+No rules of its own beyond the protocol above.
+
+### mui.OutlinedInput: events
+
+- blur (no payload)
+- change (event { value })
+- focus (no payload)
+- invalid (no payload)
+- keyDown (no payload)
+- keyUp (no payload)
+
+### mui.OutlinedInput: notes
 
 No rules of its own beyond the protocol above.
 
@@ -2917,6 +3035,19 @@ No rules of its own beyond the protocol above.
 It raises no event.
 
 ### mui.Skeleton: notes
+
+No rules of its own beyond the protocol above.
+
+### mui.Slide: events
+
+- enter (no payload)
+- entering (no payload)
+- entered (no payload)
+- exit (no payload)
+- exiting (no payload)
+- exited (no payload)
+
+### mui.Slide: notes
 
 No rules of its own beyond the protocol above.
 
@@ -3148,6 +3279,28 @@ No rules of its own beyond the protocol above.
 
 No rules of its own beyond the protocol above.
 
+### mui.TabScrollButton: events
+
+- click (no payload)
+- focusVisible (no payload)
+
+### mui.TabScrollButton: notes
+
+No rules of its own beyond the protocol above.
+
+### mui.TextareaAutosize: events
+
+- blur (no payload)
+- change (event { value })
+- focus (no payload)
+- invalid (no payload)
+- keyDown (no payload)
+- keyUp (no payload)
+
+### mui.TextareaAutosize: notes
+
+No rules of its own beyond the protocol above.
+
 ### mui.TextField: events
 
 - blur (no payload)
@@ -3198,6 +3351,19 @@ No rules of its own beyond the protocol above.
 It raises no event.
 
 ### mui.Typography: notes
+
+No rules of its own beyond the protocol above.
+
+### mui.Zoom: events
+
+- enter (no payload)
+- entering (no payload)
+- entered (no payload)
+- exit (no payload)
+- exiting (no payload)
+- exited (no payload)
+
+### mui.Zoom: notes
 
 No rules of its own beyond the protocol above.
 

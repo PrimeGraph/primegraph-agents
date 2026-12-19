@@ -7680,7 +7680,7 @@ quotes (`"\"eu-west-1\""`), an environment value reads `"${env.X}"`.
 |-------|-------|---------|
 | `auth` | `persistence` | Where the signed-in session is kept — `local`, `session` or `none` |
 | `firestore` | `databaseId` | Named Firestore database when the project has more than the default one |
-| `firestore` | `host` | Host override, for pointing the SDK at an emulator or a proxy |
+| `firestore` | `host` | Host override, for pointing the SDK at an emulator or a proxy. On Swift the host must be written in canonical form: an IP address as its canonical text (IPv6 per RFC 5952, lowercase, zeros compressed), an internationalized domain name in its Punycode (`xn--`) form. TLS is checked by the system trust store, which never fetches a missing intermediate certificate, so a proxy must serve its full chain |
 | `firestore` | `ssl` | Boolean expression — turn TLS off only against a local emulator |
 | `firestore` | `ignoreUndefinedProperties` | Boolean expression — drop absent fields on write instead of failing |
 | `storage` | `maxUploadRetryTime` | Milliseconds the SDK keeps retrying ONE upload before giving up |

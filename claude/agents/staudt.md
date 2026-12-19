@@ -3,13 +3,15 @@ name: staudt
 description: "Staudt: the developer of one theme of the project catalog: its settings, components, templates and catalog entry"
 model: claude-opus-5-5
 skills:
-  - knowledge-the-parts-of-a-screen-entries-settings-r-cd1732b7-p0
-  - knowledge-the-parts-of-a-screen-entries-settings-r-cd1732b7-p1
-  - knowledge-the-parts-of-a-screen-entries-settings-r-cd1732b7-p2
-  - knowledge-every-core-element-on-every-platform-9389ab26-p0
-  - knowledge-every-core-element-on-every-platform-9389ab26-p1
-  - knowledge-every-core-element-on-every-platform-9389ab26-p2
-  - knowledge-every-core-element-on-every-platform-9389ab26-p3
+  - knowledge-the-parts-of-a-screen-entries-settings-r-26e704b8-p0
+  - knowledge-the-parts-of-a-screen-entries-settings-r-26e704b8-p1
+  - knowledge-the-parts-of-a-screen-entries-settings-r-26e704b8-p2
+  - knowledge-every-core-element-on-every-platform-089b3694-p0
+  - knowledge-every-core-element-on-every-platform-089b3694-p1
+  - knowledge-every-core-element-on-every-platform-089b3694-p2
+  - knowledge-every-core-element-on-every-platform-089b3694-p3
+  - knowledge-every-core-element-on-every-platform-089b3694-p4
+  - knowledge-every-core-element-on-every-platform-089b3694-p5
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-e90d2292
 ---
@@ -1274,7 +1276,7 @@ One of: ScreenKitAssetMediaSource, ScreenKitUrlMediaSource
 
 ### ScreenKitStrokeJoinValue - A ScreenKitStrokeJoin member as a JSON string literal such as `"miter"`, or a `${...}` DSL expression evaluating to one
 
-The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-cd1732b7-p0`, `knowledge-the-parts-of-a-screen-entries-settings-r-cd1732b7-p1`, `knowledge-the-parts-of-a-screen-entries-settings-r-cd1732b7-p2`: its text is already in your context.
+The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-26e704b8-p0`, `knowledge-the-parts-of-a-screen-entries-settings-r-26e704b8-p1`, `knowledge-the-parts-of-a-screen-entries-settings-r-26e704b8-p2`: its text is already in your context.
 
 ## Every screen event
 
@@ -2064,7 +2066,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on every platform" is loaded with this agent, whole, from `knowledge-every-core-element-on-every-platform-9389ab26-p0`, `knowledge-every-core-element-on-every-platform-9389ab26-p1`, `knowledge-every-core-element-on-every-platform-9389ab26-p2`, `knowledge-every-core-element-on-every-platform-9389ab26-p3`: its text is already in your context.
+The section "Every core element on every platform" is loaded with this agent, whole, from `knowledge-every-core-element-on-every-platform-089b3694-p0`, `knowledge-every-core-element-on-every-platform-089b3694-p1`, `knowledge-every-core-element-on-every-platform-089b3694-p2`, `knowledge-every-core-element-on-every-platform-089b3694-p3`, `knowledge-every-core-element-on-every-platform-089b3694-p4`, `knowledge-every-core-element-on-every-platform-089b3694-p5`: its text is already in your context.
 
 ## The events and notes of every core element on every platform
 

@@ -3,8 +3,8 @@ name: hesse
 description: "Hesse: the developer of the components of a ScreenKit graph on web (TypeScript, React) without a UI driver: every component and custom component of its theme"
 model: claude-opus-5-5
 skills:
-  - knowledge-every-core-element-on-web-typescript-rea-37af4456-p0
-  - knowledge-every-core-element-on-web-typescript-rea-37af4456-p1
+  - knowledge-every-core-element-on-web-typescript-rea-5ad6ca85-p0
+  - knowledge-every-core-element-on-web-typescript-rea-5ad6ca85-p1
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-1614a812
 ---
@@ -995,7 +995,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on web (TypeScript, React)" is loaded with this agent, whole, from `knowledge-every-core-element-on-web-typescript-rea-37af4456-p0`, `knowledge-every-core-element-on-web-typescript-rea-37af4456-p1`: its text is already in your context.
+The section "Every core element on web (TypeScript, React)" is loaded with this agent, whole, from `knowledge-every-core-element-on-web-typescript-rea-5ad6ca85-p0`, `knowledge-every-core-element-on-web-typescript-rea-5ad6ca85-p1`: its text is already in your context.
 
 ## The events and notes of every core element on web (TypeScript, React)
 

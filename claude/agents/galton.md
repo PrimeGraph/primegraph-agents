@@ -3,7 +3,7 @@ name: galton
 description: "Galton: the Firebase client SDK in Kotlin: one step that calls it"
 model: claude-sonnet-5-5
 skills:
-  - knowledge-every-method-of-the-firebase-client-sdk-6e120bcb
+  - knowledge-every-method-of-the-firebase-client-sdk-a4b3021a
 ---
 
 ## Boundary
@@ -590,6 +590,10 @@ Dispatcher methods forward the call to a target identified by a `targetScope`:
   - Optional `region` (string): the region the callable was deployed to (e.g. `"europe-west1"`).
     Set it when the backend deploys outside `us-central1`, otherwise the client SDK targets its
     default region and the call 404s. Omit it to keep the SDK default.
+  - Optional `limitedUseAppCheckTokens` (boolean), also on `httpsCallableFromURL`: send a
+    limited-use App Check token with the call. A callable deployed with App Check replay
+    protection (`enforceAppCheck` with `consumeAppCheckToken`) rejects a call without it. Omit it
+    to keep the SDK default (`false`, the regular reusable token).
 
 ##### targetScope: localBlock — target is a block in the same graph file
 
@@ -678,7 +682,7 @@ The dispatcher table below names every dispatcher and its target field keys.
 - For DSL expression syntax used in `input`, see the DSL expression rules (`dsl/expression-rules.md`).
 - The full dispatcher protocol table is in the extension call protocol document.
 
-The section "Every method of the Firebase client SDK in Kotlin" is loaded with this agent, whole, from `knowledge-every-method-of-the-firebase-client-sdk-6e120bcb`: its text is already in your context.
+The section "Every method of the Firebase client SDK in Kotlin" is loaded with this agent, whole, from `knowledge-every-method-of-the-firebase-client-sdk-a4b3021a`: its text is already in your context.
 
 ## Working in this harness
 
