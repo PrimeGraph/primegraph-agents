@@ -3,13 +3,13 @@ name: blaschke
 description: "Blaschke: the developer of the screens of a android ScreenKit graph: every screen and custom screen, their links and the templates of the theme"
 model: claude-opus-5-5
 skills:
-  - knowledge-the-parts-of-a-screen-entries-settings-r-61e3ba1c-p0
-  - knowledge-the-parts-of-a-screen-entries-settings-r-61e3ba1c-p1
-  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p0
-  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p1
-  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p2
-  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p3
-  - knowledge-every-component-of-the-material-3-compos-bb473c57
+  - knowledge-the-parts-of-a-screen-entries-settings-r-dbef6c05-p0
+  - knowledge-the-parts-of-a-screen-entries-settings-r-dbef6c05-p1
+  - knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p0
+  - knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p1
+  - knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p2
+  - knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p3
+  - knowledge-every-component-of-the-material-3-compos-79f202cf
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-df2af186
 ---
@@ -590,7 +590,16 @@ One of: ScreenKitRowElement, ScreenKitColumnElement, ScreenKitStackElement, Scre
 
 ### ScreenKitComponentElement - An instance of a component of this graph or of a ScreenKit dependency, used through the component's interface alone: its input, its callbacks, its events and the slots its tree declares. The `events` keys are the events the component declares, each handler receiving the declared payload as `event`. Children: the component slots (`slots`), keyed by the slot names the component tree declares.
 
-### ScreenKitDriverElement - A component of the UI driver catalog bound to the graph (`mui.Button`, `m3.Card`), validated against the catalog entry: props against its property schema, `events` keys against its events, children against its arity.
+### ScreenKitDriverElement - A component of the UI driver catalog bound to the graph (`mui.Button`, `m3.Card`), validated against the catalog entry: props against its property schema, `events` keys against its events, children against its arity. It carries only what the catalog entry declares; size, placement and visibility come from a core element or the driver's own box component around it.
+- id: string, required - Element identifier, unique in the tree; handlers and edges address the element by it
+- element: one of "driver", required - Element discriminator
+- driver: ScreenKitDriver, required - Driver catalog; must equal the driver of the graph version
+- ref: string, required - Catalog entry, `<driver>.<Component>`, e.g. `mui.Button`
+- props: ScreenKitPropsDictionary, required - Component props; literals or `${...}` expressions per the catalog schema
+- events: ScreenKitHandlersDictionary, optional - Handlers keyed by event name: a declared event of the catalog entry; empty for none; default no handlers
+- repeat: ScreenKitRepeat, optional - Multi-child catalog components only: generates the children from a list; default static children
+- children: ScreenKitElementsList, required - Children for multi-child catalog components; empty otherwise
+- slots: ScreenKitSlotsDictionary, required - Named children for slotted catalog components; empty otherwise
 
 ### ScreenKitSlotElement - Placeholder inside a component tree where the host renders the content it passes for the slot `name`; renders nothing when the host passes none. Children: none. Events: none.
 
@@ -667,6 +676,15 @@ Members: "mobile", "tablet", "desktop", "wide"
 - index: string, optional, nullable: true - Name of the variable holding the 0-based index; null when not needed
 - key: string, optional, nullable: true - `${...}` expression over `item` giving a stable identity used to keep element state across list changes; null uses the index
 - maxItems: ScreenKitInteger, optional, nullable: true - Upper bound of generated items; null renders every item
+
+### ScreenKitDriver - UI driver catalog bound to a ScreenKit graph
+Members: "mui", "m3"
+
+### ScreenKitPropsDictionary - Free-form props of a driver element, validated against the driver catalog
+
+### ScreenKitElementsList - Children of a multi-child element, in order
+
+### ScreenKitSlotsDictionary - Named child slots of a slotted element, keyed by slot name
 
 ### LogicExternalTypeRef - References a type defined in an external models graph file
 - kind: one of "external", required
@@ -887,7 +905,7 @@ One of: ScreenKitAssetMediaSource, ScreenKitUrlMediaSource
 
 ### ScreenKitStrokeJoinValue - A ScreenKitStrokeJoin member as a JSON string literal such as `"miter"`, or a `${...}` DSL expression evaluating to one
 
-The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-61e3ba1c-p0`, `knowledge-the-parts-of-a-screen-entries-settings-r-61e3ba1c-p1`: its text is already in your context.
+The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-dbef6c05-p0`, `knowledge-the-parts-of-a-screen-entries-settings-r-dbef6c05-p1`: its text is already in your context.
 
 ## Every screen event
 
@@ -1504,7 +1522,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on Android (Kotlin, Jetpack Compose)" is loaded with this agent, whole, from `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p0`, `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p1`, `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p2`, `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p3`: its text is already in your context.
+The section "Every core element on Android (Kotlin, Jetpack Compose)" is loaded with this agent, whole, from `knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p0`, `knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p1`, `knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p2`, `knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p3`: its text is already in your context.
 
 ## The events and notes of every core element on Android (Kotlin, Jetpack Compose)
 
@@ -2319,7 +2337,9 @@ It raises no event.
 
 ### driver: notes
 
-A component of the driver the graph binds; it is built by the agent of that component, which holds its props and events. As a plain envelope it names `driver` (the graph's), `ref` (`<driver>.<Component>`), `props`, `children` and `slots`, the last two always written.
+A component of the driver the graph binds; it is built by the agent of that component, which holds its props and events. As a plain envelope it names `driver` (the graph's), `ref` (`<driver>.<Component>`), `props`, `children` and `slots`, the last two always written; `events` and `repeat` are the only other fields it takes.
+
+A driver element has no layout, no `bind` and no `themeComponent`: it is configured only by what its catalog entry declares. Its size and placement come from a core element (`Container`, `Row`, `Column`, `Stack`) or the driver's own box component around it, so a fixed height is a `Container` with that height holding the driver element. To show it by a condition, put it as the child of a `ConditionalBuilder` branch with that condition.
 
 ### slot: events
 
@@ -2329,7 +2349,7 @@ It raises no event.
 
 Exists only inside a component tree: the place where the host renders the content it passes for the slot `name`; unique by name in the tree.
 
-The section "Every component of the Material 3 (Compose Material 3) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-material-3-compos-bb473c57`: its text is already in your context.
+The section "Every component of the Material 3 (Compose Material 3) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-material-3-compos-79f202cf`: its text is already in your context.
 
 ## The events and notes of every component of the m3 driver
 
