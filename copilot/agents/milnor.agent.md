@@ -1004,7 +1004,7 @@ is emitted into:
 | TypeScript | TypeScript `6.0.3` compiling to `es2024`, Node.js `>=24`; Firebase Functions run on `nodejs24`; Supabase Edge Functions run on Deno and are type-checked with `deno check` |
 | Go | `go` directive `1.27` |
 | Python | Python `>=3.15` |
-| Kotlin | Kotlin `2.4.21` in an Android library: Android Gradle plugin `9.5.1`, `compileSdk` `37.2`, `minSdk` `26` |
+| Kotlin | Kotlin `2.5.0` in an Android library: Android Gradle plugin `9.5.3`, `compileSdk` `37.2`, `minSdk` `26` |
 | Swift | Swift tools `6.4` (Swift 6 language mode) on `.macOS(.v14)`, `.iOS(.v17)`, `.tvOS(.v17)`, `.macCatalyst(.v17)`, `.visionOS(.v1)` |
 
 Schemas are OpenAPI `3.0.4`; an imported document may declare any 3.0 patch release.
@@ -1013,9 +1013,9 @@ The extension catalogs follow the SDK releases the emitted packages are pinned t
 
 | Family | TypeScript | Python | Go | Kotlin | Swift |
 | --- | --- | --- | --- | --- | --- |
-| Firebase | `firebase` `13.4.0`, `firebase-admin` `14.5.1`, `firebase-functions` `7.4.0` | `firebase-admin` `7.8.0` | `firebase.google.com/go/v4` `4.23.0` | Firebase BoM `35.2.0` | `firebase-ios-sdk` `13.2.0` |
-| Supabase | `@supabase/supabase-js` `2.119.0` | `supabase` `2.34.1` | — | supabase-kt `3.9.0` | `supabase-swift` `2.55.7` |
-| Convex | `convex` `1.50.0` | `convex` `0.8.1` | — | `android-convexmobile` `0.8.0` | `convex-swift` `0.8.2` |
+| Firebase | `firebase` `13.5.1`, `firebase-admin` `14.7.0`, `firebase-functions` `7.4.1` | `firebase-admin` `7.8.0` | `firebase.google.com/go/v4` `4.23.0` | Firebase BoM `35.3.0` | `firebase-ios-sdk` `13.3.0` |
+| Supabase | `@supabase/supabase-js` `2.120.1` | `supabase` `2.34.3` | — | supabase-kt `3.9.0` | `supabase-swift` `2.55.9` |
+| Convex | `convex` `1.52.0` | `convex` `0.8.1` | — | `android-convexmobile` `0.9.0` | `convex-swift` `0.9.0` |
 
 Rules that follow from it:
 
@@ -7662,7 +7662,7 @@ quotes (`"\"eu-west-1\""`), an environment value reads `"${env.X}"`.
 |-------|-------|---------|
 | `auth` | `persistence` | Where the signed-in session is kept — `local`, `session` or `none` |
 | `firestore` | `databaseId` | Named Firestore database when the project has more than the default one |
-| `firestore` | `host` | Host override, for pointing the SDK at an emulator or a proxy |
+| `firestore` | `host` | Host override, for pointing the SDK at an emulator or a proxy. On Swift the host must be written in canonical form: an IP address as its canonical text (IPv6 per RFC 5952, lowercase, zeros compressed), an internationalized domain name in its Punycode (`xn--`) form. TLS is checked by the system trust store, which never fetches a missing intermediate certificate, so a proxy must serve its full chain |
 | `firestore` | `ssl` | Boolean expression — turn TLS off only against a local emulator |
 | `firestore` | `ignoreUndefinedProperties` | Boolean expression — drop absent fields on write instead of failing |
 | `storage` | `maxUploadRetryTime` | Milliseconds the SDK keeps retrying ONE upload before giving up |

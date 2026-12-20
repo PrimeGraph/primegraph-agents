@@ -588,6 +588,10 @@ Dispatcher methods forward the call to a target identified by a `targetScope`:
   - Optional `region` (string): the region the callable was deployed to (e.g. `"europe-west1"`).
     Set it when the backend deploys outside `us-central1`, otherwise the client SDK targets its
     default region and the call 404s. Omit it to keep the SDK default.
+  - Optional `limitedUseAppCheckTokens` (boolean), also on `httpsCallableFromURL`: send a
+    limited-use App Check token with the call. A callable deployed with App Check replay
+    protection (`enforceAppCheck` with `consumeAppCheckToken`) rejects a call without it. Omit it
+    to keep the SDK default (`false`, the regular reusable token).
 
 ##### targetScope: localBlock — target is a block in the same graph file
 
@@ -3656,7 +3660,7 @@ An extension method on the frontend, called as `firebase.functions.httpsCallable
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ name: string; data?: {…}; timeout?: integer; region?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Input: {"kind":"inline","preview":"{ name: string; data?: {…}; timeout?: integer; limitedUseAppCheckTokens?: boolean; region?: string; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
 Output: {"kind":"inline","preview":"{ data: {…} }"}
 
 #### What it compiles into
@@ -3687,7 +3691,7 @@ An extension method on the frontend, called as `firebase.functions.httpsCallable
 Languages: every language of the target.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ url: string; data?: {…}; timeout?: integer; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
+Input: {"kind":"inline","preview":"{ url: string; data?: {…}; timeout?: integer; limitedUseAppCheckTokens?: boolean; config?: { apiKey?: string; authDomain?: string; databaseURL?: string; projectId?: string; storageBucket?: string; messagingSenderId?: string; appId?: string; measurementId?: string } }"}
 Output: {"kind":"inline","preview":"{ data: {…} }"}
 
 #### What it compiles into

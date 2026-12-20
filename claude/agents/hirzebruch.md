@@ -3,8 +3,10 @@ name: hirzebruch
 description: "Hirzebruch: the developer of the components of a ScreenKit graph on Android (Kotlin, Jetpack Compose) without a UI driver: every component and custom component of its theme"
 model: claude-opus-5-5
 skills:
-  - knowledge-every-core-element-on-android-kotlin-jet-31ee10b7-p0
-  - knowledge-every-core-element-on-android-kotlin-jet-31ee10b7-p1
+  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p0
+  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p1
+  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p2
+  - knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p3
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-df2af186
 ---
@@ -1324,7 +1326,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on Android (Kotlin, Jetpack Compose)" is loaded with this agent, whole, from `knowledge-every-core-element-on-android-kotlin-jet-31ee10b7-p0`, `knowledge-every-core-element-on-android-kotlin-jet-31ee10b7-p1`: its text is already in your context.
+The section "Every core element on Android (Kotlin, Jetpack Compose)" is loaded with this agent, whole, from `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p0`, `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p1`, `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p2`, `knowledge-every-core-element-on-android-kotlin-jet-8cae7554-p3`: its text is already in your context.
 
 ## The events and notes of every core element on Android (Kotlin, Jetpack Compose)
 
