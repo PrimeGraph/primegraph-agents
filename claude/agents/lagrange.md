@@ -70,6 +70,24 @@ A start refused at `planId` means the plan changed since it was shown (another d
 finished, a target was bound): read the plan again and return it. A blocker such as another
 version being deployed is reported as it is; never work around it.
 
+### A refusal of the plan
+
+A tool refused at the path `billing` was stopped by the plan of the project, not by its input:
+credits ran out, the plan lacks the feature, every seat is taken, the person already owns the
+most free projects, or the project is frozen. The refusal carries `billing` with the `reason`, the
+`planId`, the credits left and its `message`, written for the person.
+
+- It is final for this request. Never call the tool again, never reach the same result through
+  another tool or another agent, and never change the input to get around it: a retry gives the
+  same answer.
+- Return `rejected` with that tool in `refused`; code copies its issue. Whoever speaks to the
+  person says in plain words what ran out or what the plan lacks, in which project, and who can
+  lift it: the owner of the project, by buying credits, adding a seat or changing the plan from the
+  menu of the project; for the free-project limit, by deleting a free project or moving one
+  to a paid plan. A member who is not the owner asks the owner.
+- What ran before the refusal stays done; say so, and never repeat it.
+
+
 ### Status
 
 `get_deploy_status` reads the deployment of the project (versionId null: the one in flight,
