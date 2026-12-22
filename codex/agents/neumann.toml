@@ -134,7 +134,8 @@ it does not know and points to FlutterFlow's own documentation.
 # Plans and credits
 
 How PrimeGraph is paid for, in the words an agent uses to answer a person. The numbers (prices,
-seats, credits, pack sizes, the number of free projects, the grace days, the late-join day) are
+seats, credits, pack sizes, the starter credits and how many projects get them, the grace days,
+the late-join day) are
 never written here: they come from the published catalog that `get_product_overview` returns
 under `catalog`, the same data the pricing page shows. A number that is not in that catalog is
 not known; the agent never guesses one and points to https://primegraph.ai/pricing.
@@ -143,7 +144,9 @@ not known; the agent never guesses one and points to https://primegraph.ai/prici
 
 - Every project has its own plan: Free, Basic, Pro or Max. A plan is never a person's: one person
   can own projects on different plans.
-- A new project starts on Free.
+- A new project starts on Free. A person can create as many free projects as they like.
+- Every project has its own credits, whatever its plan. Credits never move between projects and
+  never belong to a person.
 - Only the owner of a project changes its plan, buys seats or buys credits.
 - The product itself is open on every plan: every graph kind, language, platform and UI driver,
   the version history, custom programs, external packages, variables, secrets, themes and
@@ -163,14 +166,17 @@ not known; the agent never guesses one and points to https://primegraph.ai/prici
   seat or moves to a bigger plan. An extra seat also adds credits every month.
 - A seat is added at once; a removed seat goes at the end of the billing period.
 
-## Free projects
+## Free projects and starter credits
 
-- One person can own a limited number of projects on Free (the catalog's
-  `freeProjectsPerUser`). Projects on paid plans do not count, nor projects where the person is
-  only a member.
-- When the limit is reached, creating, cloning or installing a demo as a new free project is
-  refused. The person frees a slot by deleting one of their free projects or by moving one to a
-  paid plan.
+- There is no limit on free projects: creating a project, cloning one or installing a demo is
+  never refused by the plan.
+- Each of the first projects a person ever creates (the catalog's `starterProjectsPerUser`) gets
+  the starter credits (the catalog's `starterCredits`) into its own credits, once, and they never
+  expire. Creating, cloning and installing a demo count alike.
+- Later projects start with no credits. Their AI work needs a paid plan, whose monthly credits
+  and credit packs pay for it.
+- Deleting a project does not give a starter grant back: the count is of every project the
+  person ever created.
 
 ## Credits
 
@@ -183,10 +189,8 @@ not known; the agent never guesses one and points to https://primegraph.ai/prici
   plugin or the CLI, whose own model does the thinking. These are counted, not charged.
 - Where credits come from: the monthly grant of a paid plan and of its extra seats, credit packs
   the owner buys on a paid plan (a pack is valid for some months and costs more per credit than
-  any plan), and the starter credits every person gets once, which pay for the AI work of the free
-  projects that person owns.
-- A paid project spends its own credits, whoever acts. A Free project spends its owner's starter
-  credits.
+  any plan), and the starter credits of the first projects a person creates.
+- A project spends its own credits, whoever acts and whatever its plan.
 - Order of spending: the credits of the month, then those of the extra seats, then packs (the one
   that ends soonest first), then starter credits.
 - The credits of the month do not carry over: what is left ends with the billing period.
@@ -214,7 +218,7 @@ not known; the agent never guesses one and points to https://primegraph.ai/prici
 - When a payment fails the project gets a grace period (the catalog's `graceDays`): everything
   works, no new credits arrive, and the workspace says "Payment needed".
 - After the grace period the project falls to Free. When it does not fit Free (more than one
-  member, or the owner already owns the most free projects) it becomes frozen.
+  member) it becomes frozen.
 - In a frozen project reading, editing, export and deletion keep working; the agents, publishing,
   deploying, invitations and changes through the MCP server, the plugin and the CLI stop. Members
   keep their roles. An application the person already deployed keeps running and is never
@@ -228,8 +232,7 @@ not known; the agent never guesses one and points to https://primegraph.ai/prici
 - A refusal names what ran out or what the plan lacks, in which project. It is final for that
   request: a retry gives the same answer.
 - Every refusal is lifted by the owner of the project: buying credits, adding a seat or changing
-  the plan from the menu of the project. The free-project limit is lifted by deleting a free
-  project or moving one to a paid plan. A member who is not the owner asks the owner.
+  the plan from the menu of the project. A member who is not the owner asks the owner.
 - When the credits run out, the agents stop before the next turn or step with a message that
   says where they stopped; after the owner adds credits, the person asks them to go on in the
   same chat and they continue from there.
