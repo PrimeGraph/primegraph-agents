@@ -175,20 +175,26 @@ not known; the agent never guesses one and points to https://primegraph.ai/prici
 - Each of the first projects a person ever creates (the catalog's `starterProjectsPerUser`) gets
   the starter credits (the catalog's `starterCredits`) into its own credits, once, and they never
   expire. Creating, cloning and installing a demo count alike.
-- Later projects start with no credits. Their AI work needs a paid plan, whose monthly credits
-  and credit packs pay for it.
+- Later projects start with no credits. Everything but reading and editing needs a paid plan
+  there, whose monthly credits and credit packs pay for it.
 - Deleting a project does not give a starter grant back: the count is of every project the
   person ever created.
 
 ## Credits
 
-- Credits are the one unit of AI work. A person never sees tokens or model prices.
+- Credits are the one unit of everything a project spends. A person never sees tokens, model
+  prices or server costs.
 - What spends credits: the model work of the agents in the workspace (the AI Builder, the agent
   of a graph editor, the agent of the ScreenKit editor), the concept images they generate and
-  their web research.
-- What never spends credits: editing, publishing, deploying, export, import, clone, downloading
-  the generated code, and a person's own coding agent working through the MCP server, the agent
-  plugin or the CLI, whose own model does the thinking. These are counted, not charged.
+  their web research; publishing (by the graphs published and the packages built for them),
+  deploying (by the environments), native app builds, project export, import and clone,
+  downloading the generated code, and calls through the MCP server, the agent plugin or the CLI
+  (a small fraction of a credit each).
+- An operation is charged for what it sets out to do when it starts; a repeated attempt inside it
+  adds nothing.
+- What never spends credits: reading and editing in the workspace. The model of a person's own
+  coding agent is not charged either: that agent does the thinking, the project pays only for its
+  calls.
 - Where credits come from: the monthly grant of a paid plan and of its extra seats, credit packs
   the owner buys on a paid plan (a pack is valid for some months and costs more per credit than
   any plan), and the starter credits of the first projects a person creates.
@@ -221,7 +227,7 @@ not known; the agent never guesses one and points to https://primegraph.ai/prici
   works, no new credits arrive, and the workspace says "Payment needed".
 - After the grace period the project falls to Free. When it does not fit Free (more than one
   member) it becomes frozen.
-- In a frozen project reading, editing, export and deletion keep working; the agents, publishing,
+- In a frozen project reading, editing, export, code download and deletion keep working; the agents, publishing,
   deploying, invitations and changes through the MCP server, the plugin and the CLI stop. Members
   keep their roles. An application the person already deployed keeps running and is never
   touched.
@@ -235,6 +241,8 @@ not known; the agent never guesses one and points to https://primegraph.ai/prici
   request: a retry gives the same answer.
 - Every refusal is lifted by the owner of the project: buying credits, adding a seat or changing
   the plan from the menu of the project. A member who is not the owner asks the owner.
+- Without credits publishing, deploying, export, import, clone, code download and changes through
+  the MCP server, the plugin and the CLI do not start; reading and editing keep working.
 - When the credits run out, the agents stop before the next turn or step with a message that
   says where they stopped; after the owner adds credits, the person asks them to go on in the
   same chat and they continue from there.

@@ -1,5 +1,5 @@
 ---
-name: knowledge-every-event-of-the-firebase-functions-tr-d98700f7
+name: knowledge-every-event-of-the-firebase-functions-tr-cce4bda6
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
@@ -138,7 +138,10 @@ TypeScript / express:
           "payload": ((x1: any): string => ("{" + [
             (x1["data"] === undefined ? "" : "\"data\":" + JSON.stringify(x1["data"], runtime.jsonKeyOrder)),
             (x1["event"] === undefined ? "" : "\"event\":" + JSON.stringify(x1["event"])),
-          ].filter((x2: string) => x2 !== "").join(",") + "}"))(x1.data),
+          ].filter((x2: string) => x2 !== "").join(",") + "}"))(((v: any) => (v == null ? v : {
+            ...(v['event'] == null ? {} : { 'event': v['event'] }),
+            ...(v['data'] == null ? {} : { 'data': v['data'] })
+          }))(x1.data)),
           "secret": "",
           "threshold": 0,
         } as Parameters<typeof DslTransportFirebaseFunctionsBackend.DslSyntaxShowcase>[0]);
@@ -1657,7 +1660,10 @@ import { onValueCreated, onValueDeleted, onValueUpdated, onValueWritten } from '
           "payload": ((x1: any): string => x1 == null ? "null" : (x1 === null ? "null" : ("{" + [
             (x1["language"] === undefined ? "" : "\"language\":" + JSON.stringify(x1["language"])),
             (x1["theme"] === undefined ? "" : "\"theme\":" + JSON.stringify(x1["theme"])),
-          ].filter((x2: string) => x2 !== "").join(",") + "}")))(x1),
+          ].filter((x2: string) => x2 !== "").join(",") + "}")))(((v: any) => (v == null ? v : {
+            ...(v['theme'] == null ? {} : { 'theme': v['theme'] }),
+            ...(v['language'] == null ? {} : { 'language': v['language'] })
+          }))(x1)),
           "secret": "",
           "threshold": 0,
         } as Parameters<typeof DslTransportFirebaseFunctionsBackend.DslSyntaxShowcase>[0]);
@@ -1947,7 +1953,10 @@ import { onValueCreated, onValueDeleted, onValueUpdated, onValueWritten } from '
           "payload": ((x1: any): string => x1 == null ? "null" : (x1 === null ? "null" : ("{" + [
             (x1["lastSeen"] === undefined ? "" : "\"lastSeen\":" + JSON.stringify(x1["lastSeen"])),
             (x1["online"] === undefined ? "" : "\"online\":" + JSON.stringify(x1["online"])),
-          ].filter((x2: string) => x2 !== "").join(",") + "}")))(x1),
+          ].filter((x2: string) => x2 !== "").join(",") + "}")))(((v: any) => (v == null ? v : {
+            ...(v['online'] == null ? {} : { 'online': v['online'] }),
+            ...(v['lastSeen'] == null ? {} : { 'lastSeen': v['lastSeen'] })
+          }))(x1)),
           "secret": "",
           "threshold": 0,
         } as Parameters<typeof DslTransportFirebaseFunctionsBackend.DslSyntaxShowcase>[0]);
@@ -2192,7 +2201,10 @@ TypeScript / express:
           "payload": ((x1: any): string => ("{" + [
             (x1["amount"] === undefined ? "" : "\"amount\":" + JSON.stringify(x1["amount"])),
             (x1["orderId"] === undefined ? "" : "\"orderId\":" + JSON.stringify(x1["orderId"])),
-          ].filter((x2: string) => x2 !== "").join(",") + "}"))(x2.data),
+          ].filter((x2: string) => x2 !== "").join(",") + "}"))(((v: any) => (v == null ? v : {
+            ...(v['orderId'] == null ? {} : { 'orderId': v['orderId'] }),
+            ...(v['amount'] == null ? {} : { 'amount': v['amount'] })
+          }))(x2.data)),
           "secret": "",
           "threshold": runtime.intFromDouble((x2.data.amount ?? 0)),
         } as Parameters<typeof DslTransportFirebaseFunctionsBackend.DslSyntaxShowcase>[0]);
@@ -2424,7 +2436,10 @@ TypeScript / express:
         "payload": ((x1: any): string => ("{" + [
           (x1["amount"] === undefined ? "" : "\"amount\":" + JSON.stringify(x1["amount"])),
           (x1["orderId"] === undefined ? "" : "\"orderId\":" + JSON.stringify(x1["orderId"])),
-        ].filter((x2: string) => x2 !== "").join(",") + "}"))(request.data),
+        ].filter((x2: string) => x2 !== "").join(",") + "}"))(((v: any) => (v == null ? v : {
+          ...(v['orderId'] == null ? {} : { 'orderId': v['orderId'] }),
+          ...(v['amount'] == null ? {} : { 'amount': v['amount'] })
+        }))(request.data)),
         "secret": (request.auth?.rawToken ?? ""),
         "threshold": runtime.intFromDouble((request.data.amount ?? 0)),
       } as Parameters<typeof DslTransportFirebaseFunctionsBackend.DslSyntaxShowcase>[0]);

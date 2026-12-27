@@ -41,7 +41,9 @@ How the program reaches the rest of the product:
 - **Texts** are exactly the contract's words or values read from `input`; never a text of your
   own.
 - **Packages**: the platform runtime needs none; anything else is an external package of
-  `uses.packages` with its import lines.
+  `uses.packages` with its import lines. The package of a web target is always an ES module: never
+  `require`, `import x = require()`, `__dirname` or `__filename`; a path inside a package carries
+  its file extension (`pkg/build/x.js`) unless the package lists the path under `exports`.
 - **The platform SDK** (Android `android.*` and `androidx.*`, an Apple system framework) is
   imported by the `import` lines the body leads with; code lifts them above the signature and the
   product's import check holds them. A screen holds the foreground UI: a purchase, a system

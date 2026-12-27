@@ -3,10 +3,10 @@ name: darboux
 description: "Darboux: the developer of the screens of a web ScreenKit graph: every screen and custom screen, their links and the templates of the theme"
 model: claude-opus-5-5
 skills:
-  - knowledge-the-parts-of-a-screen-entries-settings-r-4db2d095
-  - knowledge-every-core-element-on-web-typescript-rea-131c2e45-p0
-  - knowledge-every-core-element-on-web-typescript-rea-131c2e45-p1
-  - knowledge-every-component-of-the-mui-material-ui-f-58e789d0
+  - knowledge-the-parts-of-a-screen-entries-settings-r-f6e05dd5
+  - knowledge-every-core-element-on-web-typescript-rea-db9c36cf-p0
+  - knowledge-every-core-element-on-web-typescript-rea-db9c36cf-p1
+  - knowledge-every-component-of-the-mui-material-ui-f-36d9bb7f
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-1614a812
 ---
@@ -902,7 +902,7 @@ One of: ScreenKitAssetMediaSource, ScreenKitUrlMediaSource
 
 ### ScreenKitStrokeJoinValue - A ScreenKitStrokeJoin member as a JSON string literal such as `"miter"`, or a `${...}` DSL expression evaluating to one
 
-The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-4db2d095`: its text is already in your context.
+The section "The parts of a screen: entries, settings, routes, handlers and state" is loaded with this agent, whole, from `knowledge-the-parts-of-a-screen-entries-settings-r-f6e05dd5`: its text is already in your context.
 
 ## Every screen event
 
@@ -1497,7 +1497,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on web (TypeScript, React)" is loaded with this agent, whole, from `knowledge-every-core-element-on-web-typescript-rea-131c2e45-p0`, `knowledge-every-core-element-on-web-typescript-rea-131c2e45-p1`: its text is already in your context.
+The section "Every core element on web (TypeScript, React)" is loaded with this agent, whole, from `knowledge-every-core-element-on-web-typescript-rea-db9c36cf-p0`, `knowledge-every-core-element-on-web-typescript-rea-db9c36cf-p1`: its text is already in your context.
 
 ## The events and notes of every core element on web (TypeScript, React)
 
@@ -2321,7 +2321,7 @@ It raises no event.
 
 Exists only inside a component tree: the place where the host renders the content it passes for the slot `name`; unique by name in the tree.
 
-The section "Every component of the MUI (Material UI for React) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-mui-material-ui-f-58e789d0`: its text is already in your context.
+The section "Every component of the MUI (Material UI for React) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-mui-material-ui-f-36d9bb7f`: its text is already in your context.
 
 ## The events and notes of every component of the mui driver
 

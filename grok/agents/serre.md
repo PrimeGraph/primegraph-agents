@@ -12172,6 +12172,24 @@ segments (`3.0.5.260914`), a PEP 440 pre-release (`a1`, `b2`, `rc1`), `.postN`, 
 pre-release (`-beta.1`) and a `+` build or local part (`+build.5`). `2.1`, a `v` prefix, `1.2.x`
 and a malformed suffix (`1.2.3-beta..1`, `1.2.3rc`) are rejected.
 
+##### Module format (TypeScript, web)
+
+The package of a web frontend is always an ES module, and a CommonJS form in the body is rejected
+as `"<form>" is not available here: the program is compiled into an ES module package: …`:
+
+| rejected | write instead |
+| --- | --- |
+| `import x = require('y')` | `import x from 'y'` or `import * as x from 'y'` |
+| `require('y')` | `import x from 'y'` at the top, or `await import('y')` in a function |
+| `__dirname` | `new URL('.', import.meta.url)` |
+| `__filename` | `import.meta.url` |
+
+- **A path inside a package** (`next/server`, `pkg/build/x`) needs the file extension in an ES
+  module package when the library does not list the path under `exports` of its `package.json`:
+  `next/server.js`, `pkg/build/x.js`. The validator does not check it; a wrong path fails the
+  compile of the package with `Cannot find module`. The path goes into `importNames` exactly as
+  the import writes it.
+
 #### Editing
 - write_program writes the program WHOLE: it adds a program of a new name or replaces the
   stored one of its name. The node's identity (name, position, tags, colors) is preserved.

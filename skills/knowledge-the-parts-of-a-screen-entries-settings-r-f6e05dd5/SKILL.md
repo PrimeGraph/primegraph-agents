@@ -1,5 +1,5 @@
 ---
-name: knowledge-the-parts-of-a-screen-entries-settings-r-4db2d095
+name: knowledge-the-parts-of-a-screen-entries-settings-r-f6e05dd5
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
@@ -5354,7 +5354,7 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                   flexShrink: 0,
 ...
             >
-              <MuiStack direction="column" spacing="2" divider={<MuiDivider />}>
+              <MuiStack direction="column" spacing="16px" divider={<MuiDivider />}>
                 <MuiTextField
                   label="Search with MUI"
                   variant="outlined"

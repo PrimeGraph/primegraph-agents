@@ -5,7 +5,7 @@ model: claude-opus-5-5
 skills:
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-5ae15ee4
-  - knowledge-every-event-of-the-firebase-functions-tr-d98700f7
+  - knowledge-every-event-of-the-firebase-functions-tr-cce4bda6
 ---
 
 ## Boundary
@@ -2873,7 +2873,7 @@ Rules:
 - Available types: the firebase-functions transports catalog
 - One type's full spec: that type's catalog entry
 
-The section "Every event of the firebase-functions transport" is loaded with this agent, whole, from `knowledge-every-event-of-the-firebase-functions-tr-d98700f7`: its text is already in your context.
+The section "Every event of the firebase-functions transport" is loaded with this agent, whole, from `knowledge-every-event-of-the-firebase-functions-tr-cce4bda6`: its text is already in your context.
 
 ## Every config setting of the firebase-functions transport
 
@@ -3849,6 +3849,35 @@ resolve the version you want first — look the package up before you write it �
 segments (`3.0.5.260914`), a PEP 440 pre-release (`a1`, `b2`, `rc1`), `.postN`, `.devN`, a `-`
 pre-release (`-beta.1`) and a `+` build or local part (`+build.5`). `2.1`, a `v` prefix, `1.2.x`
 and a malformed suffix (`1.2.3-beta..1`, `1.2.3rc`) are rejected.
+
+##### Module format (TypeScript)
+
+The body is compiled in the module format of the graph's package, and a form of the other format
+is rejected as `"<form>" is not available here: the program is compiled into …`. The graph decides
+the format; there is no setting for it.
+
+- **ES module**: a backend that deploys Convex functions (a `convex-functions` transport), calls
+  `convex.auth.getUserId`, or declares `@convex-dev/auth`, `@convex-dev/resend` or
+  `convex-helpers`. Rejected:
+
+  | rejected | write instead |
+  | --- | --- |
+  | `import x = require('y')` | `import x from 'y'` or `import * as x from 'y'` |
+  | `require('y')` | `import x from 'y'` at the top, or `await import('y')` in a function |
+  | `__dirname` | `new URL('.', import.meta.url)` |
+  | `__filename` | `import.meta.url` |
+
+- **CommonJS**: every other TypeScript backend — custom, Firebase, App Hosting, Supabase, Vercel.
+  Rejected: `import.meta` (write `__filename` or `__dirname`, and `process.env` for a variable)
+  and `await` outside a function (move it into the program function).
+- `import x from 'y'`, `import * as x from 'y'` and `await import('y')` inside a function are
+  accepted in both, so prefer them.
+- **A path inside a package** (`next/server`, `pkg/build/x`) needs the file extension in an ES
+  module package when the library does not list the path under `exports` of its `package.json`:
+  `next/server.js`, `pkg/build/x.js`. A CommonJS package takes the path without it.
+  The validator does not check it; a wrong path fails the
+  compile of the package with `Cannot find module`. The path goes into `importNames` exactly as
+  the import writes it.
 
 #### Editing
 - write_program writes the program WHOLE: it adds a program of a new name or replaces the

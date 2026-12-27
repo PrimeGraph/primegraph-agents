@@ -8421,7 +8421,10 @@ TypeScript / express:
           "payload": ((x1: any): string => ("{" + [
             (x1["data"] === undefined ? "" : "\"data\":" + JSON.stringify(x1["data"], runtime.jsonKeyOrder)),
             (x1["event"] === undefined ? "" : "\"event\":" + JSON.stringify(x1["event"])),
-          ].filter((x2: string) => x2 !== "").join(",") + "}"))(x1.data),
+          ].filter((x2: string) => x2 !== "").join(",") + "}"))(((v: any) => (v == null ? v : {
+            ...(v['event'] == null ? {} : { 'event': v['event'] }),
+            ...(v['data'] == null ? {} : { 'data': v['data'] })
+          }))(x1.data)),
           "secret": "",
           "threshold": 0,
         } as Parameters<typeof DslTransportFirebaseFunctionsBackend.DslSyntaxShowcase>[0]);
@@ -9940,7 +9943,10 @@ import { onValueCreated, onValueDeleted, onValueUpdated, onValueWritten } from '
           "payload": ((x1: any): string => x1 == null ? "null" : (x1 === null ? "null" : ("{" + [
             (x1["language"] === undefined ? "" : "\"language\":" + JSON.stringify(x1["language"])),
             (x1["theme"] === undefined ? "" : "\"theme\":" + JSON.stringify(x1["theme"])),
-          ].filter((x2: string) => x2 !== "").join(",") + "}")))(x1),
+          ].filter((x2: string) => x2 !== "").join(",") + "}")))(((v: any) => (v == null ? v : {
+            ...(v['theme'] == null ? {} : { 'theme': v['theme'] }),
+            ...(v['language'] == null ? {} : { 'language': v['language'] })
+          }))(x1)),
           "secret": "",
           "threshold": 0,
         } as Parameters<typeof DslTransportFirebaseFunctionsBackend.DslSyntaxShowcase>[0]);
@@ -10230,7 +10236,10 @@ import { onValueCreated, onValueDeleted, onValueUpdated, onValueWritten } from '
           "payload": ((x1: any): string => x1 == null ? "null" : (x1 === null ? "null" : ("{" + [
             (x1["lastSeen"] === undefined ? "" : "\"lastSeen\":" + JSON.stringify(x1["lastSeen"])),
             (x1["online"] === undefined ? "" : "\"online\":" + JSON.stringify(x1["online"])),
-          ].filter((x2: string) => x2 !== "").join(",") + "}")))(x1),
+          ].filter((x2: string) => x2 !== "").join(",") + "}")))(((v: any) => (v == null ? v : {
+            ...(v['online'] == null ? {} : { 'online': v['online'] }),
+            ...(v['lastSeen'] == null ? {} : { 'lastSeen': v['lastSeen'] })
+          }))(x1)),
           "secret": "",
           "threshold": 0,
         } as Parameters<typeof DslTransportFirebaseFunctionsBackend.DslSyntaxShowcase>[0]);
@@ -10475,7 +10484,10 @@ TypeScript / express:
           "payload": ((x1: any): string => ("{" + [
             (x1["amount"] === undefined ? "" : "\"amount\":" + JSON.stringify(x1["amount"])),
             (x1["orderId"] === undefined ? "" : "\"orderId\":" + JSON.stringify(x1["orderId"])),
-          ].filter((x2: string) => x2 !== "").join(",") + "}"))(x2.data),
+          ].filter((x2: string) => x2 !== "").join(",") + "}"))(((v: any) => (v == null ? v : {
+            ...(v['orderId'] == null ? {} : { 'orderId': v['orderId'] }),
+            ...(v['amount'] == null ? {} : { 'amount': v['amount'] })
+          }))(x2.data)),
           "secret": "",
           "threshold": runtime.intFromDouble((x2.data.amount ?? 0)),
         } as Parameters<typeof DslTransportFirebaseFunctionsBackend.DslSyntaxShowcase>[0]);
@@ -10707,7 +10719,10 @@ TypeScript / express:
         "payload": ((x1: any): string => ("{" + [
           (x1["amount"] === undefined ? "" : "\"amount\":" + JSON.stringify(x1["amount"])),
           (x1["orderId"] === undefined ? "" : "\"orderId\":" + JSON.stringify(x1["orderId"])),
-        ].filter((x2: string) => x2 !== "").join(",") + "}"))(request.data),
+        ].filter((x2: string) => x2 !== "").join(",") + "}"))(((v: any) => (v == null ? v : {
+          ...(v['orderId'] == null ? {} : { 'orderId': v['orderId'] }),
+          ...(v['amount'] == null ? {} : { 'amount': v['amount'] })
+        }))(request.data)),
         "secret": (request.auth?.rawToken ?? ""),
         "threshold": runtime.intFromDouble((request.data.amount ?? 0)),
       } as Parameters<typeof DslTransportFirebaseFunctionsBackend.DslSyntaxShowcase>[0]);
@@ -14059,6 +14074,35 @@ resolve the version you want first — look the package up before you write it �
 segments (`3.0.5.260914`), a PEP 440 pre-release (`a1`, `b2`, `rc1`), `.postN`, `.devN`, a `-`
 pre-release (`-beta.1`) and a `+` build or local part (`+build.5`). `2.1`, a `v` prefix, `1.2.x`
 and a malformed suffix (`1.2.3-beta..1`, `1.2.3rc`) are rejected.
+
+##### Module format (TypeScript)
+
+The body is compiled in the module format of the graph's package, and a form of the other format
+is rejected as `"<form>" is not available here: the program is compiled into …`. The graph decides
+the format; there is no setting for it.
+
+- **ES module**: a backend that deploys Convex functions (a `convex-functions` transport), calls
+  `convex.auth.getUserId`, or declares `@convex-dev/auth`, `@convex-dev/resend` or
+  `convex-helpers`. Rejected:
+
+  | rejected | write instead |
+  | --- | --- |
+  | `import x = require('y')` | `import x from 'y'` or `import * as x from 'y'` |
+  | `require('y')` | `import x from 'y'` at the top, or `await import('y')` in a function |
+  | `__dirname` | `new URL('.', import.meta.url)` |
+  | `__filename` | `import.meta.url` |
+
+- **CommonJS**: every other TypeScript backend — custom, Firebase, App Hosting, Supabase, Vercel.
+  Rejected: `import.meta` (write `__filename` or `__dirname`, and `process.env` for a variable)
+  and `await` outside a function (move it into the program function).
+- `import x from 'y'`, `import * as x from 'y'` and `await import('y')` inside a function are
+  accepted in both, so prefer them.
+- **A path inside a package** (`next/server`, `pkg/build/x`) needs the file extension in an ES
+  module package when the library does not list the path under `exports` of its `package.json`:
+  `next/server.js`, `pkg/build/x.js`. A CommonJS package takes the path without it.
+  The validator does not check it; a wrong path fails the
+  compile of the package with `Cannot find module`. The path goes into `importNames` exactly as
+  the import writes it.
 
 #### Editing
 - write_program writes the program WHOLE: it adds a program of a new name or replaces the

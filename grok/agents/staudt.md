@@ -16551,7 +16551,7 @@ import { AnimationsProvider, useAnimations } from '../elements/animations.ts';
                   flexShrink: 0,
 ...
             >
-              <MuiStack direction="column" spacing="2" divider={<MuiDivider />}>
+              <MuiStack direction="column" spacing="16px" divider={<MuiDivider />}>
                 <MuiTextField
                   label="Search with MUI"
                   variant="outlined"
@@ -36585,7 +36585,7 @@ driver: mui
 ref: mui.Stack
 props:
   direction: '"column"'
-  spacing: '"2"'
+  spacing: '"16px"'
 children:
   - id: muiSearch
     element: driver
@@ -36887,7 +36887,7 @@ import {
                 }
               }
             >
-              <MuiStack direction="column" spacing="2" divider={<MuiDivider />}>
+              <MuiStack direction="column" spacing="16px" divider={<MuiDivider />}>
                 <MuiTextField
                   label="Search with MUI"
                   variant="outlined"
@@ -37716,7 +37716,7 @@ TypeScript / react:
 --- src/screen-kit/DslScreenKitWebScreenKit/screens/Home.tsx
   Divider as MuiDivider,
 ...
-              <MuiStack direction="column" spacing="2" divider={<MuiDivider />}>
+              <MuiStack direction="column" spacing="16px" divider={<MuiDivider />}>
 ```
 Imports: import { Autocomplete as MuiAutocomplete, Button as MuiButton, Card as MuiCard, CardHeader as MuiCardHeader, Divider as MuiDivider, Stack as MuiStack, TextField as MuiTextField } from '@mui/material';
 ##### driver.mui (mui.ButtonBase (showroomPress) (dsl-screen-kit-web))

@@ -1,5 +1,5 @@
 ---
-name: knowledge-every-core-element-on-web-typescript-rea-131c2e45-p1
+name: knowledge-every-core-element-on-web-typescript-rea-db9c36cf-p1
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
@@ -29,7 +29,7 @@ driver: mui
 ref: mui.Stack
 props:
   direction: '"column"'
-  spacing: '"2"'
+  spacing: '"16px"'
 children:
   - id: muiSearch
     element: driver
@@ -331,7 +331,7 @@ import {
                 }
               }
             >
-              <MuiStack direction="column" spacing="2" divider={<MuiDivider />}>
+              <MuiStack direction="column" spacing="16px" divider={<MuiDivider />}>
                 <MuiTextField
                   label="Search with MUI"
                   variant="outlined"
@@ -1160,7 +1160,7 @@ TypeScript / react:
 --- src/screen-kit/DslScreenKitWebScreenKit/screens/Home.tsx
   Divider as MuiDivider,
 ...
-              <MuiStack direction="column" spacing="2" divider={<MuiDivider />}>
+              <MuiStack direction="column" spacing="16px" divider={<MuiDivider />}>
 ```
 Imports: import { Autocomplete as MuiAutocomplete, Button as MuiButton, Card as MuiCard, CardHeader as MuiCardHeader, Divider as MuiDivider, Stack as MuiStack, TextField as MuiTextField } from '@mui/material';
 ##### driver.mui (mui.ButtonBase (showroomPress) (dsl-screen-kit-web))

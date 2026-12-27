@@ -48,6 +48,11 @@ Build only from what the signature and the vocabulary hold:
   backend part has no platform SDK. A Kotlin or Swift body that needs such an import leads with
   its `import` lines; code lifts them above the signature and the product's import check holds
   them. Every other import is a package of `uses.packages`.
+- a TypeScript body holds to the module format of its package. A web part and a backend that
+  deploys Convex functions are ES modules: never `require`, `import x = require()`, `__dirname`
+  or `__filename`. Every other backend is CommonJS: never `import.meta`. `import` lines and
+  `await import('pkg')` in the body work in both. In an ES module a path inside a package carries
+  its file extension (`pkg/build/x.js`) unless the package lists the path under `exports`.
 
 An object the body needs and does not hold is reached by the ladder below; your target's section
 says what a program of your platform is handed and how it reaches the rest. An `any` field of

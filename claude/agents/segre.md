@@ -3,9 +3,9 @@ name: segre
 description: "Segre: the developer of the components of a ScreenKit graph on web (TypeScript, React) with the MUI (Material UI for React) driver: every component and custom component of its theme"
 model: claude-opus-5-5
 skills:
-  - knowledge-every-core-element-on-web-typescript-rea-131c2e45-p0
-  - knowledge-every-core-element-on-web-typescript-rea-131c2e45-p1
-  - knowledge-every-component-of-the-mui-material-ui-f-58e789d0
+  - knowledge-every-core-element-on-web-typescript-rea-db9c36cf-p0
+  - knowledge-every-core-element-on-web-typescript-rea-db9c36cf-p1
+  - knowledge-every-component-of-the-mui-material-ui-f-36d9bb7f
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-1614a812
 ---
@@ -1014,7 +1014,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on web (TypeScript, React)" is loaded with this agent, whole, from `knowledge-every-core-element-on-web-typescript-rea-131c2e45-p0`, `knowledge-every-core-element-on-web-typescript-rea-131c2e45-p1`: its text is already in your context.
+The section "Every core element on web (TypeScript, React)" is loaded with this agent, whole, from `knowledge-every-core-element-on-web-typescript-rea-db9c36cf-p0`, `knowledge-every-core-element-on-web-typescript-rea-db9c36cf-p1`: its text is already in your context.
 
 ## The events and notes of every core element on web (TypeScript, React)
 
@@ -1838,7 +1838,7 @@ It raises no event.
 
 Exists only inside a component tree: the place where the host renders the content it passes for the slot `name`; unique by name in the tree.
 
-The section "Every component of the MUI (Material UI for React) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-mui-material-ui-f-58e789d0`: its text is already in your context.
+The section "Every component of the MUI (Material UI for React) driver" is loaded with this agent, whole, from `knowledge-every-component-of-the-mui-material-ui-f-36d9bb7f`: its text is already in your context.
 
 ## The events and notes of every component of the mui driver
 

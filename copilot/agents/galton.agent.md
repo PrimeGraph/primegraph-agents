@@ -432,10 +432,10 @@ nothing.
   answer `{ enabled }`, `{ crashed }` and `{ hasUnsentReports }`.
 
 On Android the Crashlytics SDK starts with the app and stops it at launch unless the
-application module applies the Crashlytics Gradle plugin `com.google.firebase.crashlytics`. A
-ScreenKit package lays its own `app/` module and applies the plugin there; any other app that
-depends on a package calling Crashlytics applies it itself, as the README of that package
-states.
+application module applies the Crashlytics Gradle plugin `com.google.firebase.crashlytics`. The
+monorepo bundle of a ScreenKit graph, which a deploy builds, holds an `app/` module that applies
+the plugin. A published package is a library alone: the host app that embeds it applies the
+plugin itself, as the README of that package states.
 
 #### Common patterns
 

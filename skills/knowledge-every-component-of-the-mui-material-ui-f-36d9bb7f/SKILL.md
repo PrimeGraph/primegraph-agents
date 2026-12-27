@@ -1,5 +1,5 @@
 ---
-name: knowledge-every-component-of-the-mui-material-ui-f-58e789d0
+name: knowledge-every-component-of-the-mui-material-ui-f-36d9bb7f
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
@@ -3472,7 +3472,7 @@ driver: mui
 ref: mui.Stack
 props:
   direction: '"column"'
-  spacing: '"2"'
+  spacing: '"16px"'
 children:
   - id: showroomPress
     element: driver
