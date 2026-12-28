@@ -1,9 +1,9 @@
 ---
 name: ito
 description: "Ito: the Supabase client SDK in TypeScript: one step that calls it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
-  - knowledge-every-method-of-the-supabase-client-sdk-19c91bee
+  - knowledge-every-method-of-the-supabase-client-sdk-73807bbe
 ---
 
 ## Boundary
@@ -96,7 +96,7 @@ Each dispatcher entry has a `targetScope` that determines where the target lives
 
 The owner keeps two libraries as standards: the reference catalog of graphs of your kind (`list_reference_examples`, `get_reference_example`, `read_reference_example_part`; it lists only the examples of your variant) and the demo projects, whole products built the way the owner builds them (`list_demo_projects`, `get_demo_project`, `list_demo_project_parts`, `read_demo_project_part`). Look at them before you build something of a kind you have not built in this graph yet (a first transport of a kind, a first screen with a list, a first entity with access rules), and whenever the goal asks for it "like the demo", "like the standard" or names an example. Follow them in shape: how the work splits into nodes, how the nodes call each other, how a part is laid out. They are never text to copy and never a source of names, refs, models or values: what you write is still read from this graph, its dependencies and the request. Your knowledge above stays your craft; a standard shows how it is applied.
 
-The section "Every method of the Supabase client SDK in TypeScript" is loaded with this agent, whole, from `knowledge-every-method-of-the-supabase-client-sdk-19c91bee`: its text is already in your context.
+The section "Every method of the Supabase client SDK in TypeScript" is loaded with this agent, whole, from `knowledge-every-method-of-the-supabase-client-sdk-73807bbe`: its text is already in your context.
 
 ## Working in this harness
 

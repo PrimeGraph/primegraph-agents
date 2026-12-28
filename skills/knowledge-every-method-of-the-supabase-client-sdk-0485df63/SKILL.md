@@ -1,10 +1,10 @@
 ---
-name: knowledge-every-method-of-the-supabase-client-sdk-19c91bee
+name: knowledge-every-method-of-the-supabase-client-sdk-0485df63
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
 
-## Every method of the Supabase client SDK in TypeScript
+## Every method of the Supabase client SDK in Swift
 
 ### extensionMethod frontend:supabase.db.select
 An extension method on the frontend, called as `supabase.db.select`.
@@ -21,8 +21,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -69,8 +69,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -115,8 +115,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -162,8 +162,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -206,8 +206,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -240,8 +240,8 @@ Generic Result: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -285,8 +285,8 @@ Output: {"kind":"inline","preview":"{ data: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -318,8 +318,8 @@ Output: {"kind":"inline","preview":"{ data: {…} }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -351,8 +351,8 @@ Output: {"kind":"inline","preview":"{…}"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -384,8 +384,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -410,15 +410,15 @@ An extension method on the frontend, called as `supabase.auth.signInWithPassword
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password: string; captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string }; session: { access_token: string; refresh_token: string; expires_in?: integer; expires_at?: integer; token_type: string; provider_token?: string; provider_refresh_token?: string; user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } }; weakPassword?: { reasons: string[]; message?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -441,15 +441,15 @@ An extension method on the frontend, called as `supabase.auth.signInWithOtp`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ email?: string; phone?: string; shouldCreateUser?: boolean; emailRedirectTo?: string; data?: {  }; channel?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ email?: string; phone?: string; shouldCreateUser?: boolean; emailRedirectTo?: string; data?: {  }; channel?: string; captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ messageId?: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -480,8 +480,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -511,8 +511,8 @@ Output: {"kind":"inline","preview":"{ provider: string; url: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -537,15 +537,15 @@ An extension method on the frontend, called as `supabase.auth.signInWithIdToken`
 Languages: TypeScript, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ provider: string; token: string; accessToken?: string; nonce?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ provider: string; token: string; accessToken?: string; nonce?: string; captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string }; session: { access_token: string; refresh_token: string; expires_in?: integer; expires_at?: integer; token_type: string; provider_token?: string; provider_refresh_token?: string; user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -567,15 +567,15 @@ An extension method on the frontend, called as `supabase.auth.signInWithSSO`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ providerId?: string; domain?: string; redirectTo?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ providerId?: string; domain?: string; redirectTo?: string; captchaToken?: string; skipBrowserRedirect?: boolean; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ url: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -605,8 +605,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -619,66 +619,6 @@ From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.8.a
 kind: call
 call: supabase.auth.signInAnonymously
 input: '${{ "data": { "source": "landing" } }}'
-```
-
-### extensionMethod frontend:supabase.auth.signInWithPasskey
-An extension method on the frontend, called as `supabase.auth.signInWithPasskey`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ user?: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string }; session?: { access_token: string; refresh_token: string; expires_in?: integer; expires_at?: integer; token_type: string; provider_token?: string; provider_refresh_token?: string; user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } } }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-web.yaml at steps.9.action:
-```yaml
-kind: call
-call: supabase.auth.signInWithPasskey
-input: ${{}}
-```
-
-### extensionMethod frontend:supabase.auth.registerPasskey
-An extension method on the frontend, called as `supabase.auth.registerPasskey`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ id: string; friendly_name?: string; created_at: string }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-web.yaml at steps.20.action:
-```yaml
-kind: call
-call: supabase.auth.registerPasskey
-input: ${{}}
 ```
 
 ### extensionMethod frontend:supabase.auth.signInWithWeb3
@@ -695,8 +635,8 @@ Output: {"kind":"inline","preview":"{ session: { access_token: string; refresh_t
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -725,8 +665,8 @@ Output: {"kind":"inline","preview":"{ session: { access_token: string; refresh_t
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -756,8 +696,8 @@ Output: {"kind":"inline","preview":"{ session?: { access_token: string; refresh_
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -787,8 +727,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -818,8 +758,8 @@ Output: {"kind":"inline","preview":"{ claims: {  }; header: {  }; signature?: st
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -842,15 +782,15 @@ An extension method on the frontend, called as `supabase.auth.updateUser`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password?: string; data?: {  }; nonce?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password?: string; current_password?: string; data?: {  }; nonce?: string; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -881,8 +821,8 @@ Output: {"kind":"inline","preview":"{ session: { access_token: string; refresh_t
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -911,8 +851,8 @@ Output: {"kind":"inline","preview":"{ session: { access_token: string; refresh_t
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -941,8 +881,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -971,8 +911,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -994,15 +934,15 @@ An extension method on the frontend, called as `supabase.auth.resend`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ type: string; email?: string; phone?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ type: string; email?: string; phone?: string; emailRedirectTo?: string; captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ messageId?: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1031,8 +971,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1061,8 +1001,8 @@ Output: {"kind":"inline","preview":"{ identities: { id: string; user_id: string;
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1085,15 +1025,15 @@ An extension method on the frontend, called as `supabase.auth.linkIdentity`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ provider: string; redirectTo?: string; scopes?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ provider: string; redirectTo?: string; scopes?: string; queryParams?: object; skipBrowserRedirect?: boolean; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ url: string }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1123,8 +1063,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1153,8 +1093,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1183,8 +1123,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1213,8 +1153,8 @@ Output: {"kind":"inline","preview":"{ id: string; type: string; totp?: { qr_code
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1244,8 +1184,8 @@ Output: {"kind":"inline","preview":"{ id: string; expires_at: integer }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1275,8 +1215,8 @@ Output: {"kind":"inline","preview":"{ access_token: string; refresh_token: strin
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1305,8 +1245,8 @@ Output: {"kind":"inline","preview":"{ access_token: string; refresh_token: strin
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1335,8 +1275,8 @@ Output: {"kind":"inline","preview":"{ id: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1365,8 +1305,8 @@ Output: {"kind":"inline","preview":"{ all: { id: string; friendly_name?: string;
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1396,8 +1336,8 @@ Output: {"kind":"inline","preview":"{ currentLevel?: string; nextLevel?: string;
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1411,98 +1351,6 @@ kind: call
 call: supabase.authMfa.getAuthenticatorAssuranceLevel
 input: ${{}}
 result: assurance
-```
-
-### extensionMethod frontend:supabase.authPasskey.list
-An extension method on the frontend, called as `supabase.authPasskey.list`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ passkeys: { id: string; friendly_name?: string; created_at: string; last_used_at?: string }[] }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-web.yaml at steps.21.action:
-```yaml
-kind: call
-call: supabase.authPasskey.list
-input: ${{}}
-result: passkeys
-```
-
-### extensionMethod frontend:supabase.authPasskey.update
-An extension method on the frontend, called as `supabase.authPasskey.update`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ passkeyId: string; friendlyName: string; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ id: string; friendly_name?: string; created_at: string; last_used_at?: string }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-web.yaml at steps.22.action:
-```yaml
-kind: call
-call: supabase.authPasskey.update
-input: '${{ "passkeyId": input.passkeyId, "friendlyName": "Work laptop" }}'
-result: renamedPasskey
-```
-
-### extensionMethod frontend:supabase.authPasskey.delete
-An extension method on the frontend, called as `supabase.authPasskey.delete`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ passkeyId: string; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-web.yaml at steps.23.action:
-```yaml
-kind: call
-call: supabase.authPasskey.delete
-input: '${{ "passkeyId": input.passkeyId }}'
 ```
 
 ### extensionMethod frontend:supabase.authOauth.getAuthorizationDetails
@@ -1519,8 +1367,8 @@ Output: {"kind":"inline","preview":"{ authorization_id?: string; redirect_uri?: 
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1550,8 +1398,8 @@ Output: {"kind":"inline","preview":"{ redirect_url: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1581,8 +1429,8 @@ Output: {"kind":"inline","preview":"{ redirect_url: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1612,8 +1460,8 @@ Output: {"kind":"inline","preview":"{ grants: { client: { id: string; name: stri
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1643,8 +1491,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1673,8 +1521,8 @@ Output: {"kind":"inline","preview":"{ id?: string; path: string; fullPath: strin
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1706,8 +1554,8 @@ Output: {"kind":"inline","preview":"{ id?: string; path: string; fullPath: strin
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1738,8 +1586,8 @@ Output: {"kind":"inline","preview":"{ data: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1769,8 +1617,8 @@ Output: {"kind":"inline","preview":"{ files: { name: string; id?: string; update
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1783,71 +1631,6 @@ From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseS
 kind: call
 call: supabase.storage.remove
 input: '${{ "bucket": "archive", "paths": [input.userId + "/avatar.png"] }}'
-```
-
-### extensionMethod frontend:supabase.storage.removeVersions
-An extension method on the frontend, called as `supabase.storage.removeVersions`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ bucket: string; objects: { path: string; versionId: string }[]; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ files: { name: string; id?: string; updated_at?: string; created_at?: string; metadata?: {  }; version?: string; archived_at?: string; is_delete_marker?: boolean; is_versioned?: boolean }[] }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.53.action:
-```yaml
-kind: call
-call: supabase.storage.removeVersions
-input: >-
-  ${{ "bucket": "reports", "objects": [{ "path": input.userId + "/q3.pdf", "versionId":
-  input.reportVersionId }] }}
-result: prunedReports
-```
-
-### extensionMethod frontend:supabase.storage.move
-An extension method on the frontend, called as `supabase.storage.move`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ bucket: string; from: string; to: string; destinationBucket?: string; sourceVersionId?: string; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ message: string }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.46.action:
-```yaml
-kind: call
-call: supabase.storage.move
-input: >-
-  ${{ "bucket": "avatars", "from": input.userId + "/avatar.png", "to": input.userId + "/profile.png"
-  }}
 ```
 
 ### extensionMethod frontend:supabase.storage.copy
@@ -1864,8 +1647,8 @@ Output: {"kind":"inline","preview":"{ path: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1896,8 +1679,8 @@ Output: {"kind":"inline","preview":"{ files: { name: string; id?: string; update
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1915,37 +1698,6 @@ input: >-
 result: reportVersions
 ```
 
-### extensionMethod frontend:supabase.storage.listV2
-An extension method on the frontend, called as `supabase.storage.listV2`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ bucket: string; prefix?: string; limit?: integer; cursor?: string; withDelimiter?: boolean; sortBy?: { column: string; order?: string }; noncurrentVersions?: string; deleteMarkers?: string; exactMatch?: boolean; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ objects: { name: string; key?: string; id: string; updated_at: string; created_at: string; metadata?: {  }; version?: string; archived_at?: string; is_delete_marker?: boolean; is_versioned?: boolean }[]; folders: { name: string; key?: string }[]; hasNext: boolean; nextCursor?: string }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-web.yaml at steps.57.action:
-```yaml
-kind: call
-call: supabase.storage.listV2
-input: '${{ "bucket": "photos", "prefix": input.authorId + "/", "limit": 50 }}'
-result: photoPage
-```
-
 ### extensionMethod frontend:supabase.storage.info
 An extension method on the frontend, called as `supabase.storage.info`.
 
@@ -1960,8 +1712,8 @@ Output: {"kind":"inline","preview":"{ id: string; version: string; name: string;
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1991,8 +1743,8 @@ Output: {"kind":"inline","preview":"{ exists: boolean }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2022,8 +1774,8 @@ Output: {"kind":"inline","preview":"{ publicUrl: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2053,8 +1805,8 @@ Output: {"kind":"inline","preview":"{ signedUrl: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2084,8 +1836,8 @@ Output: {"kind":"inline","preview":"{ urls: { error?: string; path?: string; sig
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2115,8 +1867,8 @@ Output: {"kind":"inline","preview":"{ signedUrl: string; token: string; path: st
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2146,8 +1898,8 @@ Output: {"kind":"inline","preview":"{ path: string; fullPath: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2164,36 +1916,6 @@ input: >-
   input.report, "contentType": "application/pdf" }}
 ```
 
-### extensionMethod frontend:supabase.storage.purgeCache
-An extension method on the frontend, called as `supabase.storage.purgeCache`.
-
-#### Facts
-Languages: TypeScript, Kotlin.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ bucket: string; path: string; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.55.action:
-```yaml
-kind: call
-call: supabase.storage.purgeCache
-input: '${{ "bucket": "photos", "path": input.authorId + "/cover.png" }}'
-```
-
 ### extensionMethod frontend:supabase.functions.invoke
 An extension method on the frontend, called as `supabase.functions.invoke`.
 
@@ -2208,8 +1930,8 @@ Output: {"kind":"inline","preview":"{ data: {  } }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2223,6 +1945,37 @@ kind: call
 call: supabase.functions.invoke
 input: '${{ "name": input.functionName, "body": { "tenant": input.tenantId }, "method": "POST" }}'
 result: invoked
+```
+
+### extensionMethod frontend:supabase.functions.invokeStream
+An extension method on the frontend, called as `supabase.functions.invokeStream`.
+
+#### Facts
+Languages: Kotlin, Swift.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ name: string; body: {  }; headers?: object; method?: string; region?: string; timeout?: integer; config?: { url?: string; publishableKey?: string } }"}
+Output: {"kind":"inline","preview":"{ kind: string; value: {…} }"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.61.action:
+```yaml
+kind: call
+call: supabase.functions.invokeStream
+input: '${{ "name": "summarize-post", "body": { "author": input.authorId }, "method": "POST" }}'
+result: summaryStream
 ```
 
 ### extensionMethod frontend:supabase.realtime.channel
@@ -2239,8 +1992,8 @@ Output: {"kind":"inline","preview":"{ kind: string; value: {…} }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2272,8 +2025,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2302,8 +2055,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2332,8 +2085,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2362,8 +2115,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2392,8 +2145,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2422,8 +2175,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, TypeScript.
-Refused: Platform "null" supports only "undefined", got "TypeScript"
+The graph in hand: frontend, Swift.
+Refused: Platform "null" supports only "undefined", got "Swift"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to

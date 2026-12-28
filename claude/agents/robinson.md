@@ -1,7 +1,7 @@
 ---
 name: robinson
 description: "Robinson: the Firebase Admin SDK in Python: one step that calls it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-method-of-the-firebase-admin-sdk-i-c87d749c
 ---

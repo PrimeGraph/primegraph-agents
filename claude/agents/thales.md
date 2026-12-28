@@ -1,7 +1,7 @@
 ---
 name: thales
 description: "Thales: projects: list, create, clone, export, import, revert an import, follow a transfer, delete"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 ---
 
 ## Boundary

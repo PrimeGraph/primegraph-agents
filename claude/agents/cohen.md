@@ -1,7 +1,7 @@
 ---
 name: cohen
 description: "Cohen: the Firebase Admin SDK in TypeScript: one step that calls it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-method-of-the-firebase-admin-sdk-i-e1f957de
 ---

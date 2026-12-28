@@ -1,7 +1,7 @@
 ---
 name: agnesi
 description: "Agnesi: the developer of the components of a ScreenKit graph on iOS (Swift, SwiftUI) without a UI driver: every component and custom component of its theme"
-model: claude-opus-5-5
+model: claude-opus-5-6
 skills:
   - knowledge-every-core-element-on-ios-swift-swiftui-0ff99bfe-p0
   - knowledge-every-core-element-on-ios-swift-swiftui-0ff99bfe-p1

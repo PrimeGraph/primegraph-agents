@@ -1,7 +1,7 @@
 ---
 name: gosset
 description: "Gosset: the Firebase client SDK in TypeScript: one step that calls it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-method-of-the-firebase-client-sdk-e0821be5
 ---

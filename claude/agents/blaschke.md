@@ -1,7 +1,7 @@
 ---
 name: blaschke
 description: "Blaschke: the developer of the screens of a android ScreenKit graph: every screen and custom screen, their links and the templates of the theme"
-model: claude-opus-5-5
+model: claude-opus-5-6
 skills:
   - knowledge-the-parts-of-a-screen-entries-settings-r-dbef6c05-p0
   - knowledge-the-parts-of-a-screen-entries-settings-r-dbef6c05-p1

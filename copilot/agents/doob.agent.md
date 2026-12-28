@@ -500,7 +500,7 @@ An extension method on the frontend, called as `supabase.auth.signInWithPassword
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password: string; captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string }; session: { access_token: string; refresh_token: string; expires_in?: integer; expires_at?: integer; token_type: string; provider_token?: string; provider_refresh_token?: string; user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } }; weakPassword?: { reasons: string[]; message?: string } }"}
 
 #### What it compiles into
@@ -531,7 +531,7 @@ An extension method on the frontend, called as `supabase.auth.signInWithOtp`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ email?: string; phone?: string; shouldCreateUser?: boolean; emailRedirectTo?: string; data?: {  }; channel?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ email?: string; phone?: string; shouldCreateUser?: boolean; emailRedirectTo?: string; data?: {  }; channel?: string; captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ messageId?: string }"}
 
 #### What it compiles into
@@ -627,7 +627,7 @@ An extension method on the frontend, called as `supabase.auth.signInWithIdToken`
 Languages: TypeScript, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ provider: string; token: string; accessToken?: string; nonce?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ provider: string; token: string; accessToken?: string; nonce?: string; captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string }; session: { access_token: string; refresh_token: string; expires_in?: integer; expires_at?: integer; token_type: string; provider_token?: string; provider_refresh_token?: string; user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } } }"}
 
 #### What it compiles into
@@ -657,7 +657,7 @@ An extension method on the frontend, called as `supabase.auth.signInWithSSO`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ providerId?: string; domain?: string; redirectTo?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ providerId?: string; domain?: string; redirectTo?: string; captchaToken?: string; skipBrowserRedirect?: boolean; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ url: string }"}
 
 #### What it compiles into
@@ -872,7 +872,7 @@ An extension method on the frontend, called as `supabase.auth.updateUser`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password?: string; data?: {  }; nonce?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password?: string; current_password?: string; data?: {  }; nonce?: string; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } }"}
 
 #### What it compiles into
@@ -1024,7 +1024,7 @@ An extension method on the frontend, called as `supabase.auth.resend`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ type: string; email?: string; phone?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ type: string; email?: string; phone?: string; emailRedirectTo?: string; captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ messageId?: string }"}
 
 #### What it compiles into
@@ -1115,7 +1115,7 @@ An extension method on the frontend, called as `supabase.auth.linkIdentity`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ provider: string; redirectTo?: string; scopes?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ provider: string; redirectTo?: string; scopes?: string; queryParams?: object; skipBrowserRedirect?: boolean; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"inline","preview":"{ url: string }"}
 
 #### What it compiles into

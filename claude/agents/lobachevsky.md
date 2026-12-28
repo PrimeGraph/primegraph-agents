@@ -1,7 +1,7 @@
 ---
 name: lobachevsky
 description: "Lobachevsky: environments of the project: list, add, rename, set the default, delete"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 ---
 
 ## Boundary

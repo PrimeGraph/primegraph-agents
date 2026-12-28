@@ -1,7 +1,7 @@
 ---
 name: staudt
 description: "Staudt: the developer of one theme of the project catalog: its settings, components, templates and catalog entry"
-model: claude-opus-5-5
+model: claude-opus-5-6
 skills:
   - knowledge-the-parts-of-a-screen-entries-settings-r-91cec94e-p0
   - knowledge-the-parts-of-a-screen-entries-settings-r-91cec94e-p1

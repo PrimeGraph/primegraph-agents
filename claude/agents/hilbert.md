@@ -1,7 +1,7 @@
 ---
 name: hilbert
 description: "Hilbert: project settings: name, description, category, tags, links, logo, cover, screenshots, demo catalog, and reading the plan and the credits"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 ---
 
 ## Boundary

@@ -1,7 +1,7 @@
 ---
 name: langlands
 description: "Langlands: the Convex server SDK in TypeScript: one step that calls it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-method-of-the-convex-server-sdk-in-612af421
 ---

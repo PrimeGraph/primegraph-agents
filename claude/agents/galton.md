@@ -1,7 +1,7 @@
 ---
 name: galton
 description: "Galton: the Firebase client SDK in Kotlin: one step that calls it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-method-of-the-firebase-client-sdk-a4b3021a
 ---

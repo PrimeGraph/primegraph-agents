@@ -1,7 +1,7 @@
 ---
 name: stirling
 description: "Stirling: the developer of a Firestore database graph: every entity of it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-part-of-an-entity-0ccb5652
 ---

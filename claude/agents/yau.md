@@ -1,7 +1,7 @@
 ---
 name: yau
 description: "Yau: the Firebase Admin SDK in Go: one step that calls it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-method-of-the-firebase-admin-sdk-i-6abe655a
 ---

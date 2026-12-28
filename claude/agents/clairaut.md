@@ -1,7 +1,7 @@
 ---
 name: clairaut
 description: "Clairaut: the developer of a Supabase database graph: every entity of it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-part-of-an-entity-302679ee
 ---

@@ -1,7 +1,7 @@
 ---
 name: simpson
 description: "Simpson: the developer of a Convex database graph: every entity of it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-part-of-an-entity-fee87eb1
 ---

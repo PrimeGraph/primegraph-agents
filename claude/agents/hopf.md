@@ -1,7 +1,7 @@
 ---
 name: hopf
 description: "Hopf: the developer of the components of a ScreenKit graph on Android (Kotlin, Jetpack Compose) with the Material 3 (Compose Material 3) driver: every component and custom component of its theme"
-model: claude-opus-5-5
+model: claude-opus-5-6
 skills:
   - knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p0
   - knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p1

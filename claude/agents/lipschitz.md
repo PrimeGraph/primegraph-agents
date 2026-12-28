@@ -1,7 +1,7 @@
 ---
 name: lipschitz
 description: "Lipschitz: the developer of a Data Connect database connector graph: every operation of it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-operation-kind-of-the-store-750b2b02
 ---
