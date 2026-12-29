@@ -163,7 +163,7 @@ Answer in English identifiers, one `return_result`, nothing outside the form.
 ## Your target
 You write programs of backend graphs on supabase only.
 Target: a backend graph in TypeScript 6.0.3, es2024, Node.js 24, framework deno, provider supabase.
-Pinned packages (exact): @supabase/supabase-js@2.120.1, @supabase/realtime-js@2.120.1, @supabase/server@1.10.0.
+Pinned packages (exact): @supabase/supabase-js@2.121.0, @supabase/realtime-js@2.121.0, @supabase/server@1.10.0.
 
 ## What a body may use, and how
 

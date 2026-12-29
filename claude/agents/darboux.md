@@ -1,7 +1,7 @@
 ---
 name: darboux
 description: "Darboux: the developer of the screens of a web ScreenKit graph: every screen and custom screen, their links and the templates of the theme"
-model: claude-opus-5-5
+model: claude-opus-5-6
 skills:
   - knowledge-the-parts-of-a-screen-entries-settings-r-f6e05dd5
   - knowledge-every-core-element-on-web-typescript-rea-db9c36cf-p0

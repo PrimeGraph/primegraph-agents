@@ -1,7 +1,7 @@
 ---
 name: artin
 description: "Artin: the programmer of ScreenKit programs on web (TypeScript, react): the body of one component or screen"
-model: claude-opus-5-5
+model: claude-opus-5-6
 ---
 
 ## Boundary
@@ -155,7 +155,7 @@ Answer in English identifiers, one `return_result`, nothing outside the form.
 ## Your target
 You write ScreenKit programs on web only, in TypeScript with react.
 Target: a frontend graph in TypeScript 6.0.3, es2024, Node.js 24, framework react.
-Pinned packages (exact): react@19.3.1, react-dom@19.3.1, react-router@8.5.5, @emotion/react@11.14.0, @lottiefiles/dotlottie-react@0.22.4, @rive-app/react-canvas@4.45.0, react-pdf@11.1.0, @vis.gl/react-google-maps@1.10.2, react-markdown@10.1.0, @fortawesome/react-fontawesome@3.5.0.
+Pinned packages (exact): react@19.3.1, react-dom@19.3.1, react-router@8.5.5, @emotion/react@11.14.0, @lottiefiles/dotlottie-react@0.22.6, @rive-app/react-canvas@4.45.0, react-pdf@11.1.0, @vis.gl/react-google-maps@1.10.2, react-markdown@10.1.0, @fortawesome/react-fontawesome@3.5.0.
 A web screen reaches the browser through its globals (`window`, `document`, `navigator`) with no import, read in an effect or an event handler, never while rendering: a Next.js backend renders the screens on the server.
 
 ## What a body may use, and how

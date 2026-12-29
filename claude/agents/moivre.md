@@ -1,7 +1,7 @@
 ---
 name: moivre
 description: "Moivre: the programmer of backend programs on custom (Python, fastapi): the body of one part"
-model: claude-opus-5-5
+model: claude-opus-5-6
 ---
 
 ## Boundary
@@ -163,7 +163,7 @@ Answer in English identifiers, one `return_result`, nothing outside the form.
 ## Your target
 You write programs of backend graphs on custom only.
 Target: a backend graph in Python 3.15, framework fastapi, provider custom.
-Pinned packages (exact): fastapi@0.168.3.
+Pinned packages (exact): fastapi@0.170.1.
 
 ## What a body may use, and how
 

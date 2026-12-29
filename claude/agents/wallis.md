@@ -1,7 +1,7 @@
 ---
 name: wallis
 description: "Wallis: a value computed with `math` or exact `decimal` arithmetic, for the slot `gentzen` owns"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 ---
 
 ## Boundary

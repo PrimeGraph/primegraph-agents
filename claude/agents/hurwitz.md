@@ -1,7 +1,7 @@
 ---
 name: hurwitz
 description: "Hurwitz: the developer of a Supabase database connector graph: every operation of it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-operation-kind-of-the-store-0c800807-p0
   - knowledge-every-operation-kind-of-the-store-0c800807-p1

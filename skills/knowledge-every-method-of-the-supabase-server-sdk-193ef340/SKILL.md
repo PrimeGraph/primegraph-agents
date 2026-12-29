@@ -1,10 +1,10 @@
 ---
-name: knowledge-every-method-of-the-supabase-server-sdk-30509db5
+name: knowledge-every-method-of-the-supabase-server-sdk-193ef340
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
 
-## Every method of the Supabase server SDK in TypeScript
+## Every method of the Supabase server SDK in Python
 
 ### extensionMethod backend:supabase.db.select
 An extension method on the backend, called as `supabase.db.select`.
@@ -21,8 +21,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -69,9 +69,9 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
+- Extension convex-server: 4 of 32 methods are emitted in Python; absent in Python: functions.runQuery, functions.runMutation, functions.runAction, db.get, db.query, db.insert, db.patch, db.replace, db.delete, db.normalizeId, db.systemGet, db.systemQuery, storage.generateUploadUrl, storage.getUrl, storage.delete, storage.store, storage.get, scheduler.runAfter, scheduler.runAt, scheduler.cancel, auth.getUserIdentity, auth.signJwt, auth.getUserId, search.vectorSearch, meta.getFunctionMetadata, meta.getTransactionMetrics, meta.getDeploymentMetadata, meta.getRequestMetadata.
 
 #### Rules the validators hold it to
 (no validator rule names it on its own)
@@ -115,8 +115,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -162,8 +162,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -206,9 +206,9 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
+- Extension convex-server: 4 of 32 methods are emitted in Python; absent in Python: functions.runQuery, functions.runMutation, functions.runAction, db.get, db.query, db.insert, db.patch, db.replace, db.delete, db.normalizeId, db.systemGet, db.systemQuery, storage.generateUploadUrl, storage.getUrl, storage.delete, storage.store, storage.get, scheduler.runAfter, scheduler.runAt, scheduler.cancel, auth.getUserIdentity, auth.signJwt, auth.getUserId, search.vectorSearch, meta.getFunctionMetadata, meta.getTransactionMetrics, meta.getDeploymentMetadata, meta.getRequestMetadata.
 
 #### Rules the validators hold it to
 (no validator rule names it on its own)
@@ -240,8 +240,8 @@ Generic Result: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -285,8 +285,8 @@ Output: {"kind":"inline","preview":"{ data: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -318,8 +318,8 @@ Output: {"kind":"inline","preview":"{ data: {…} }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -351,8 +351,8 @@ Output: {"kind":"inline","preview":"{…}"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -384,8 +384,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -415,8 +415,8 @@ Output: {"kind":"inline","preview":"{ claims: {  }; header: {  }; signature?: st
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -439,15 +439,15 @@ An extension method on the backend, called as `supabase.auth.signInWithPassword`
 Languages: TypeScript, Python.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password: string; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
+Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password: string; captchaToken?: string; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
 Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string }; session: { access_token: string; refresh_token: string; expires_in?: integer; expires_at?: integer; token_type: string; provider_token?: string; provider_refresh_token?: string; user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } }; weakPassword?: { reasons: string[]; message?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -477,8 +477,8 @@ Output: {"kind":"inline","preview":"{ session: { access_token: string; refresh_t
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -507,8 +507,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -531,15 +531,15 @@ An extension method on the backend, called as `supabase.authAdmin.createUser`.
 Languages: TypeScript, Python.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ email?: string; phone?: string; password?: string; email_confirm?: boolean; phone_confirm?: boolean; user_metadata?: {  }; app_metadata?: {  }; ban_duration?: string; role?: string; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
+Input: {"kind":"inline","preview":"{ id?: string; email?: string; phone?: string; password?: string; password_hash?: string; email_confirm?: boolean; phone_confirm?: boolean; user_metadata?: {  }; app_metadata?: {  }; ban_duration?: string; role?: string; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
 Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -569,8 +569,8 @@ Output: {"kind":"inline","preview":"{ users: { id: string; aud?: string; role?: 
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -600,8 +600,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -624,15 +624,15 @@ An extension method on the backend, called as `supabase.authAdmin.updateUserById
 Languages: TypeScript, Python.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ id: string; attributes: { email?: string; phone?: string; password?: string; email_confirm?: boolean; phone_confirm?: boolean; user_metadata?: {  }; app_metadata?: {  }; ban_duration?: string; role?: string; nonce?: string }; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
+Input: {"kind":"inline","preview":"{ id: string; attributes: { email?: string; phone?: string; password?: string; password_hash?: string; email_confirm?: boolean; phone_confirm?: boolean; user_metadata?: {  }; app_metadata?: {  }; ban_duration?: string; role?: string; nonce?: string }; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
 Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } }"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -662,8 +662,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -692,8 +692,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -723,8 +723,8 @@ Output: {"kind":"inline","preview":"{ properties: { action_link: string; email_o
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -754,8 +754,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -784,8 +784,8 @@ Output: {"kind":"inline","preview":"{ factors: { id: string; friendly_name?: str
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -815,8 +815,8 @@ Output: {"kind":"inline","preview":"{ id: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -846,8 +846,8 @@ Output: {"kind":"inline","preview":"{ clients: { client_id: string; client_name:
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -877,8 +877,8 @@ Output: {"kind":"inline","preview":"{ client: { client_id: string; client_name: 
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -911,8 +911,8 @@ Output: {"kind":"inline","preview":"{ client: { client_id: string; client_name: 
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -942,8 +942,8 @@ Output: {"kind":"inline","preview":"{ client: { client_id: string; client_name: 
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -973,8 +973,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1003,8 +1003,8 @@ Output: {"kind":"inline","preview":"{ client: { client_id: string; client_name: 
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1018,67 +1018,6 @@ kind: call
 call: supabase.authAdminOauth.regenerateClientSecret
 input: '${{ "clientId": input.clientId }}'
 result: rotated
-```
-
-### extensionMethod backend:supabase.authAdminPasskey.listPasskeys
-An extension method on the backend, called as `supabase.authAdminPasskey.listPasskeys`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ userId: string; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"inline","preview":"{ passkeys: { id: string; friendly_name?: string; created_at: string; last_used_at?: string }[] }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.26.action:
-```yaml
-kind: call
-call: supabase.authAdminPasskey.listPasskeys
-input: '${{ "userId": input.userId }}'
-result: userPasskeys
-```
-
-### extensionMethod backend:supabase.authAdminPasskey.deletePasskey
-An extension method on the backend, called as `supabase.authAdminPasskey.deletePasskey`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ userId: string; passkeyId: string; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.27.action:
-```yaml
-kind: call
-call: supabase.authAdminPasskey.deletePasskey
-input: '${{ "userId": input.userId, "passkeyId": input.passkeyId }}'
 ```
 
 ### extensionMethod backend:supabase.storage.upload
@@ -1095,8 +1034,8 @@ Output: {"kind":"inline","preview":"{ id?: string; path: string; fullPath: strin
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1128,8 +1067,8 @@ Output: {"kind":"inline","preview":"{ id?: string; path: string; fullPath: strin
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1160,8 +1099,8 @@ Output: {"kind":"inline","preview":"{ data: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1191,8 +1130,8 @@ Output: {"kind":"inline","preview":"{ files: { name: string; id?: string; update
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1205,39 +1144,6 @@ From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseS
 kind: call
 call: supabase.storage.remove
 input: '${{ "bucket": "archive", "paths": [input.userId + "/avatar.png"] }}'
-```
-
-### extensionMethod backend:supabase.storage.removeVersions
-An extension method on the backend, called as `supabase.storage.removeVersions`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ bucket: string; objects: { path: string; versionId: string }[]; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"inline","preview":"{ files: { name: string; id?: string; updated_at?: string; created_at?: string; metadata?: {  }; version?: string; archived_at?: string; is_delete_marker?: boolean; is_versioned?: boolean }[] }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.53.action:
-```yaml
-kind: call
-call: supabase.storage.removeVersions
-input: >-
-  ${{ "bucket": "reports", "objects": [{ "path": input.userId + "/q3.pdf", "versionId":
-  input.reportVersionId }] }}
-result: prunedReports
 ```
 
 ### extensionMethod backend:supabase.storage.move
@@ -1254,8 +1160,8 @@ Output: {"kind":"inline","preview":"{ message: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1286,8 +1192,8 @@ Output: {"kind":"inline","preview":"{ path: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1318,8 +1224,8 @@ Output: {"kind":"inline","preview":"{ files: { name: string; id?: string; update
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1351,8 +1257,8 @@ Output: {"kind":"inline","preview":"{ objects: { name: string; key?: string; id:
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1382,8 +1288,8 @@ Output: {"kind":"inline","preview":"{ id: string; version: string; name: string;
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1413,8 +1319,8 @@ Output: {"kind":"inline","preview":"{ exists: boolean }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1444,8 +1350,8 @@ Output: {"kind":"inline","preview":"{ publicUrl: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1475,8 +1381,8 @@ Output: {"kind":"inline","preview":"{ signedUrl: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1506,8 +1412,8 @@ Output: {"kind":"inline","preview":"{ urls: { error?: string; path?: string; sig
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1537,8 +1443,8 @@ Output: {"kind":"inline","preview":"{ signedUrl: string; token: string; path: st
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1568,8 +1474,8 @@ Output: {"kind":"inline","preview":"{ path: string; fullPath: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1586,36 +1492,6 @@ input: >-
   input.report, "contentType": "application/pdf" }}
 ```
 
-### extensionMethod backend:supabase.storage.purgeCache
-An extension method on the backend, called as `supabase.storage.purgeCache`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ bucket: string; path: string; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.55.action:
-```yaml
-kind: call
-call: supabase.storage.purgeCache
-input: '${{ "bucket": "photos", "path": input.authorId + "/cover.png" }}'
-```
-
 ### extensionMethod backend:supabase.storage.listBuckets
 An extension method on the backend, called as `supabase.storage.listBuckets`.
 
@@ -1630,8 +1506,8 @@ Output: {"kind":"inline","preview":"{ buckets: { id: string; name: string; owner
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1661,8 +1537,8 @@ Output: {"kind":"inline","preview":"{ bucket: { id: string; name: string; owner:
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1692,8 +1568,8 @@ Output: {"kind":"inline","preview":"{ name: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1725,8 +1601,8 @@ Output: {"kind":"inline","preview":"{ message: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1755,8 +1631,8 @@ Output: {"kind":"inline","preview":"{ message: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1785,8 +1661,8 @@ Output: {"kind":"inline","preview":"{ message: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1799,129 +1675,6 @@ From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseS
 kind: call
 call: supabase.storage.deleteBucket
 input: '${{ "id": "scratch" }}'
-```
-
-### extensionMethod backend:supabase.storage.getBucketLifecycle
-An extension method on the backend, called as `supabase.storage.getBucketLifecycle`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ id: string; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"inline","preview":"{ rules: { id?: string; status: string; filter: {  }; noncurrentVersionExpiration: { noncurrentDays: integer; newerNoncurrentVersions?: integer } }[] }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.38.action:
-```yaml
-kind: call
-call: supabase.storage.getBucketLifecycle
-input: '${{ "id": "reports" }}'
-result: lifecycle
-```
-
-### extensionMethod backend:supabase.storage.updateBucketLifecycle
-An extension method on the backend, called as `supabase.storage.updateBucketLifecycle`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ id: string; rules: { id?: string; status: string; filter: {  }; noncurrentVersionExpiration: { noncurrentDays: integer; newerNoncurrentVersions?: integer } }[]; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"inline","preview":"{ rules: { id?: string; status: string; filter: {  }; noncurrentVersionExpiration: { noncurrentDays: integer; newerNoncurrentVersions?: integer } }[] }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.39.action:
-```yaml
-kind: call
-call: supabase.storage.updateBucketLifecycle
-input: >-
-  ${{ "id": "reports", "rules": [{ "id": "expire-noncurrent", "status": "Enabled", "filter": {},
-  "noncurrentVersionExpiration": { "noncurrentDays": 30, "newerNoncurrentVersions": 3 } }] }}
-```
-
-### extensionMethod backend:supabase.storage.deleteBucketLifecycle
-An extension method on the backend, called as `supabase.storage.deleteBucketLifecycle`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ id: string; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"inline","preview":"{ message: string }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.40.action:
-```yaml
-kind: call
-call: supabase.storage.deleteBucketLifecycle
-input: '${{ "id": "reports" }}'
-```
-
-### extensionMethod backend:supabase.storage.purgeBucketCache
-An extension method on the backend, called as `supabase.storage.purgeBucketCache`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ id: string; transformations?: boolean; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"inline","preview":"{ message: string }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.41.action:
-```yaml
-kind: call
-call: supabase.storage.purgeBucketCache
-input: '${{ "id": "avatars", "transformations": true }}'
 ```
 
 ### extensionMethod backend:supabase.functions.invoke
@@ -1938,8 +1691,8 @@ Output: {"kind":"inline","preview":"{ data: {  } }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
+The graph in hand: backend, Python.
+Refused: Backend kind "null" supports only [], got "Python"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1953,247 +1706,4 @@ kind: call
 call: supabase.functions.invoke
 input: '${{ "name": input.functionName, "body": { "tenant": input.tenantId }, "method": "POST" }}'
 result: invoked
-```
-
-### extensionMethod backend:supabase.realtime.channel
-An extension method on the backend, called as `supabase.realtime.channel`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ topic: string; broadcast?: { self?: boolean; ack?: boolean }; presence?: { key?: string }; private?: boolean; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"inline","preview":"{ kind: string; value: {…} }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.62.action:
-```yaml
-kind: call
-call: supabase.realtime.channel
-input: >-
-  ${{ "topic": input.topic, "broadcast": { "self": false, "ack": true }, "presence": { "key":
-  input.authorId } }}
-result: lobby
-```
-
-### extensionMethod backend:supabase.realtime.broadcast
-An extension method on the backend, called as `supabase.realtime.broadcast`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ channel: { kind: string; value: {…} }; event: string; payload: {  }; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.65.action:
-```yaml
-kind: call
-call: supabase.realtime.broadcast
-input: '${{ "channel": lobby, "event": "chat", "payload": { "text": "hello" } }}'
-```
-
-### extensionMethod backend:supabase.realtime.track
-An extension method on the backend, called as `supabase.realtime.track`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ channel: { kind: string; value: {…} }; state: {  }; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.64.action:
-```yaml
-kind: call
-call: supabase.realtime.track
-input: '${{ "channel": lobby, "state": { "status": "online" } }}'
-```
-
-### extensionMethod backend:supabase.realtime.untrack
-An extension method on the backend, called as `supabase.realtime.untrack`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ channel: { kind: string; value: {…} }; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.70.action:
-```yaml
-kind: call
-call: supabase.realtime.untrack
-input: '${{ "channel": room }}'
-```
-
-### extensionMethod backend:supabase.realtime.updateAuth
-An extension method on the backend, called as `supabase.realtime.updateAuth`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ channel?: { kind: string; value: {…} }; token?: string; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-ios.yaml at steps.62.action:
-```yaml
-kind: call
-call: supabase.realtime.updateAuth
-input: '${{ "token": input.accessToken }}'
-```
-
-### extensionMethod backend:supabase.realtime.unsubscribe
-An extension method on the backend, called as `supabase.realtime.unsubscribe`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ channel: { kind: string; value: {…} }; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.71.action:
-```yaml
-kind: call
-call: supabase.realtime.unsubscribe
-input: '${{ "channel": room }}'
-```
-
-### extensionMethod backend:supabase.realtime.removeAllChannels
-An extension method on the backend, called as `supabase.realtime.removeAllChannels`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.72.action:
-```yaml
-kind: call
-call: supabase.realtime.removeAllChannels
-input: ${{}}
-```
-
-### extensionMethod backend:supabase.realtime.httpBroadcast
-An extension method on the backend, called as `supabase.realtime.httpBroadcast`.
-
-#### Facts
-Languages: TypeScript.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ channel: { kind: string; value: {…} }; event: string; payload: {  }; config?: { url?: string; secretKey?: string; publishableKey?: string; accessToken?: string } }"}
-Output: {"kind":"void"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: backend, TypeScript.
-Refused: Backend kind "null" supports only [], got "TypeScript"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.69.action:
-```yaml
-kind: call
-call: supabase.realtime.httpBroadcast
-input: '${{ "channel": room, "event": "tenant-updated", "payload": { "tenant": input.tenantId } }}'
 ```

@@ -1,7 +1,7 @@
 ---
 name: kronecker
 description: "Kronecker: the developer of a Convex backend (TypeScript) graph: its blocks, transports and programs"
-model: claude-opus-5-5
+model: claude-opus-5-6
 skills:
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-fe8f3faa
@@ -1036,7 +1036,7 @@ The extension catalogs follow the SDK releases the emitted packages are pinned t
 | Family | TypeScript | Python | Go | Kotlin | Swift |
 | --- | --- | --- | --- | --- | --- |
 | Firebase | `firebase` `13.5.1`, `firebase-admin` `14.7.0`, `firebase-functions` `7.4.1` | `firebase-admin` `7.8.0` | `firebase.google.com/go/v4` `4.23.0` | Firebase BoM `35.3.0` | `firebase-ios-sdk` `13.3.0` |
-| Supabase | `@supabase/supabase-js` `2.120.1` | `supabase` `2.34.3` | — | supabase-kt `3.9.0` | `supabase-swift` `2.55.9` |
+| Supabase | `@supabase/supabase-js` `2.121.0` | `supabase` `2.34.3` | — | supabase-kt `3.9.0` | `supabase-swift` `2.56.0` |
 | Convex | `convex` `1.52.0` | `convex` `0.8.1` | — | `android-convexmobile` `0.9.0` | `convex-swift` `0.9.0` |
 
 Rules that follow from it:

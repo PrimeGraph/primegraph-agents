@@ -1,7 +1,7 @@
 ---
 name: heine
 description: "Heine: the developer of a Realtime Database database connector graph: every operation of it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-operation-kind-of-the-store-fcce6488
 ---

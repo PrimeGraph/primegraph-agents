@@ -1,7 +1,7 @@
 ---
 name: schur
 description: "Schur: the developer of a Convex database connector graph: every operation of it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-operation-kind-of-the-store-45b17208-p0
   - knowledge-every-operation-kind-of-the-store-45b17208-p1

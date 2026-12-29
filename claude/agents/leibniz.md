@@ -1,7 +1,7 @@
 ---
 name: leibniz
 description: "Leibniz: the user profile: read it, change the display name, set the photo"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 ---
 
 ## Boundary

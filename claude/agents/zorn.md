@@ -1,7 +1,7 @@
 ---
 name: zorn
 description: "Zorn: a value computed with the `list` functions, lambdas among them, for the slot `gentzen` owns"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 ---
 
 ## Boundary

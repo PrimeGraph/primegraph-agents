@@ -1,7 +1,7 @@
 ---
 name: sobolev
 description: "Sobolev: the programmer of ScreenKit programs on ios (Swift, swiftui): the body of one component or screen"
-model: claude-opus-5-5
+model: claude-opus-5-6
 ---
 
 ## Boundary

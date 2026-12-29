@@ -1,7 +1,7 @@
 ---
 name: schwarz
 description: "Schwarz: the developer of a Firestore database connector graph: every operation of it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-operation-kind-of-the-store-e072846e-p0
   - knowledge-every-operation-kind-of-the-store-e072846e-p1

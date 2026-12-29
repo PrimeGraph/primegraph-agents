@@ -1,7 +1,7 @@
 ---
 name: bieberbach
 description: "Bieberbach: the developer of the screens of a ios ScreenKit graph: every screen and custom screen, their links and the templates of the theme"
-model: claude-opus-5-5
+model: claude-opus-5-6
 skills:
   - knowledge-the-parts-of-a-screen-entries-settings-r-4352845c
   - knowledge-every-core-element-on-ios-swift-swiftui-0ff99bfe-p0

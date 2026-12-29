@@ -1,7 +1,7 @@
 ---
 name: viete
 description: "Viète: environment variables and secrets, project-wide and graph-local: list, declare, change values, write secret values, delete"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 ---
 
 ## Boundary

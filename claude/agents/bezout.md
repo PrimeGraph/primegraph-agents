@@ -1,7 +1,7 @@
 ---
 name: bezout
 description: "Bezout: the developer of a Data Connect database graph: every entity of it"
-model: claude-sonnet-5-5
+model: claude-sonnet-5-6
 skills:
   - knowledge-every-part-of-an-entity-ff284275
 ---
