@@ -6,11 +6,11 @@ skills:
   - knowledge-the-parts-of-a-screen-entries-settings-r-91cec94e-p0
   - knowledge-the-parts-of-a-screen-entries-settings-r-91cec94e-p1
   - knowledge-the-parts-of-a-screen-entries-settings-r-91cec94e-p2
-  - knowledge-every-core-element-on-every-platform-790af534-p0
-  - knowledge-every-core-element-on-every-platform-790af534-p1
-  - knowledge-every-core-element-on-every-platform-790af534-p2
-  - knowledge-every-core-element-on-every-platform-790af534-p3
-  - knowledge-every-core-element-on-every-platform-790af534-p4
+  - knowledge-every-core-element-on-every-platform-29290c69-p0
+  - knowledge-every-core-element-on-every-platform-29290c69-p1
+  - knowledge-every-core-element-on-every-platform-29290c69-p2
+  - knowledge-every-core-element-on-every-platform-29290c69-p3
+  - knowledge-every-core-element-on-every-platform-29290c69-p4
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-e90d2292
 ---
@@ -2083,7 +2083,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on every platform" is loaded with this agent, whole, from `knowledge-every-core-element-on-every-platform-790af534-p0`, `knowledge-every-core-element-on-every-platform-790af534-p1`, `knowledge-every-core-element-on-every-platform-790af534-p2`, `knowledge-every-core-element-on-every-platform-790af534-p3`, `knowledge-every-core-element-on-every-platform-790af534-p4`: its text is already in your context.
+The section "Every core element on every platform" is loaded with this agent, whole, from `knowledge-every-core-element-on-every-platform-29290c69-p0`, `knowledge-every-core-element-on-every-platform-29290c69-p1`, `knowledge-every-core-element-on-every-platform-29290c69-p2`, `knowledge-every-core-element-on-every-platform-29290c69-p3`, `knowledge-every-core-element-on-every-platform-29290c69-p4`: its text is already in your context.
 
 ## The events and notes of every core element on every platform
 

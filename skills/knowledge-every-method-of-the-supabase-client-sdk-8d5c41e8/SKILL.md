@@ -1,10 +1,10 @@
 ---
-name: knowledge-every-method-of-the-supabase-client-sdk-0485df63
+name: knowledge-every-method-of-the-supabase-client-sdk-8d5c41e8
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---
 
-## Every method of the Supabase client SDK in Swift
+## Every method of the Supabase client SDK in Kotlin
 
 ### extensionMethod frontend:supabase.db.select
 An extension method on the frontend, called as `supabase.db.select`.
@@ -21,8 +21,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -69,8 +69,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -115,8 +115,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -162,8 +162,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -206,8 +206,8 @@ Generic Row: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -240,8 +240,8 @@ Generic Result: null
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -285,8 +285,8 @@ Output: {"kind":"inline","preview":"{ data: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -318,8 +318,8 @@ Output: {"kind":"inline","preview":"{ data: {…} }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -351,8 +351,8 @@ Output: {"kind":"inline","preview":"{…}"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -384,8 +384,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -417,8 +417,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -448,8 +448,8 @@ Output: {"kind":"inline","preview":"{ messageId?: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -480,8 +480,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -511,8 +511,8 @@ Output: {"kind":"inline","preview":"{ provider: string; url: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -530,36 +530,6 @@ input: >-
 result: oauthStart
 ```
 
-### extensionMethod frontend:supabase.auth.signInWithIdToken
-An extension method on the frontend, called as `supabase.auth.signInWithIdToken`.
-
-#### Facts
-Languages: TypeScript, Swift.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ provider: string; token: string; accessToken?: string; nonce?: string; captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string }; session: { access_token: string; refresh_token: string; expires_in?: integer; expires_at?: integer; token_type: string; provider_token?: string; provider_refresh_token?: string; user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } } }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-ios.yaml at steps.7.action:
-```yaml
-kind: call
-call: supabase.auth.signInWithIdToken
-input: '${{ "provider": "google", "token": input.idToken }}'
-```
-
 ### extensionMethod frontend:supabase.auth.signInWithSSO
 An extension method on the frontend, called as `supabase.auth.signInWithSSO`.
 
@@ -574,8 +544,8 @@ Output: {"kind":"inline","preview":"{ url: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -605,8 +575,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -619,36 +589,6 @@ From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.8.a
 kind: call
 call: supabase.auth.signInAnonymously
 input: '${{ "data": { "source": "landing" } }}'
-```
-
-### extensionMethod frontend:supabase.auth.signInWithWeb3
-An extension method on the frontend, called as `supabase.auth.signInWithWeb3`.
-
-#### Facts
-Languages: TypeScript, Swift.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ chain: string; message: string; signature: string; captchaToken?: string; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ session: { access_token: string; refresh_token: string; expires_in?: integer; expires_at?: integer; token_type: string; provider_token?: string; provider_refresh_token?: string; user: { id: string; aud?: string; role?: string; email?: string; phone?: string; email_confirmed_at?: string; phone_confirmed_at?: string; confirmed_at?: string; confirmation_sent_at?: string; recovery_sent_at?: string; email_change_sent_at?: string; last_sign_in_at?: string; created_at?: string; updated_at?: string; app_metadata?: {  }; user_metadata?: {  }; identities?: { id: string; user_id: string; identity_id: string; provider: string; identity_data?: {  }; created_at?: string; last_sign_in_at?: string; updated_at?: string }[]; factors?: { id: string; friendly_name?: string; factor_type: string; status: string; phone?: string; created_at?: string; updated_at?: string; last_challenged_at?: string }[]; is_anonymous?: boolean; is_sso_user?: boolean; new_email?: string; new_phone?: string; invited_at?: string; action_link?: string; banned_until?: string; deleted_at?: string } } }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-ios.yaml at steps.9.action:
-```yaml
-kind: call
-call: supabase.auth.signInWithWeb3
-input: '${{ "chain": "ethereum", "message": input.walletMessage, "signature": input.walletSignature }}'
 ```
 
 ### extensionMethod frontend:supabase.auth.exchangeCodeForSession
@@ -665,8 +605,8 @@ Output: {"kind":"inline","preview":"{ session: { access_token: string; refresh_t
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -696,8 +636,8 @@ Output: {"kind":"inline","preview":"{ session?: { access_token: string; refresh_
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -727,8 +667,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -758,8 +698,8 @@ Output: {"kind":"inline","preview":"{ claims: {  }; header: {  }; signature?: st
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -789,8 +729,8 @@ Output: {"kind":"inline","preview":"{ user: { id: string; aud?: string; role?: s
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -821,8 +761,8 @@ Output: {"kind":"inline","preview":"{ session: { access_token: string; refresh_t
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -851,8 +791,8 @@ Output: {"kind":"inline","preview":"{ session: { access_token: string; refresh_t
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -874,15 +814,15 @@ An extension method on the frontend, called as `supabase.auth.signOut`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ scope?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ scope?: string = \"global\"; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"void"}
 
 #### What it compiles into
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -911,8 +851,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -941,8 +881,8 @@ Output: {"kind":"inline","preview":"{ messageId?: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -971,8 +911,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1001,8 +941,8 @@ Output: {"kind":"inline","preview":"{ identities: { id: string; user_id: string;
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1032,8 +972,8 @@ Output: {"kind":"inline","preview":"{ url: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1063,8 +1003,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1093,8 +1033,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1123,8 +1063,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1153,8 +1093,8 @@ Output: {"kind":"inline","preview":"{ id: string; type: string; totp?: { qr_code
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1184,8 +1124,8 @@ Output: {"kind":"inline","preview":"{ id: string; expires_at: integer }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1215,8 +1155,8 @@ Output: {"kind":"inline","preview":"{ access_token: string; refresh_token: strin
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1245,8 +1185,8 @@ Output: {"kind":"inline","preview":"{ access_token: string; refresh_token: strin
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1275,8 +1215,8 @@ Output: {"kind":"inline","preview":"{ id: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1305,8 +1245,8 @@ Output: {"kind":"inline","preview":"{ all: { id: string; friendly_name?: string;
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1336,8 +1276,8 @@ Output: {"kind":"inline","preview":"{ currentLevel?: string; nextLevel?: string;
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1367,8 +1307,8 @@ Output: {"kind":"inline","preview":"{ authorization_id?: string; redirect_uri?: 
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1398,8 +1338,8 @@ Output: {"kind":"inline","preview":"{ redirect_url: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1429,8 +1369,8 @@ Output: {"kind":"inline","preview":"{ redirect_url: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1460,8 +1400,8 @@ Output: {"kind":"inline","preview":"{ grants: { client: { id: string; name: stri
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1491,8 +1431,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1521,8 +1461,8 @@ Output: {"kind":"inline","preview":"{ id?: string; path: string; fullPath: strin
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1554,8 +1494,8 @@ Output: {"kind":"inline","preview":"{ id?: string; path: string; fullPath: strin
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1586,8 +1526,8 @@ Output: {"kind":"inline","preview":"{ data: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1601,68 +1541,6 @@ kind: call
 call: supabase.storage.download
 input: '${{ "bucket": "reports", "path": input.userId + "/q3.pdf", "versionId": input.reportVersionId }}'
 result: previousReport
-```
-
-### extensionMethod frontend:supabase.storage.remove
-An extension method on the frontend, called as `supabase.storage.remove`.
-
-#### Facts
-Languages: TypeScript, Swift.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ bucket: string; paths: string[]; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ files: { name: string; id?: string; updated_at?: string; created_at?: string; metadata?: {  }; version?: string; archived_at?: string; is_delete_marker?: boolean; is_versioned?: boolean }[] }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/project-showcase/graphs/backend/edge-functions.yaml at SupabaseServerExtensionShowcase.steps.61.action:
-```yaml
-kind: call
-call: supabase.storage.remove
-input: '${{ "bucket": "archive", "paths": [input.userId + "/avatar.png"] }}'
-```
-
-### extensionMethod frontend:supabase.storage.copy
-An extension method on the frontend, called as `supabase.storage.copy`.
-
-#### Facts
-Languages: TypeScript, Swift.
-
-#### Fields
-Input: {"kind":"inline","preview":"{ bucket: string; from: string; to: string; destinationBucket?: string; sourceVersionId?: string; config?: { url?: string; publishableKey?: string } }"}
-Output: {"kind":"inline","preview":"{ path: string }"}
-
-#### What it compiles into
-The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
-
-#### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
-No fact of the support tables of this target names it.
-
-#### Rules the validators hold it to
-(no validator rule names it on its own)
-
-#### Example (technical capability)
-Technical capability — the form the product accepts; not a model of a good result.
-From shared/dsl/showcase/dsl-extension-supabase-client-ios.yaml at steps.57.action:
-```yaml
-kind: call
-call: supabase.storage.copy
-input: >-
-  ${{ "bucket": "photos", "from": input.authorId + "/cover.png", "to": input.authorId +
-  "/header.png" }}
 ```
 
 ### extensionMethod frontend:supabase.storage.list
@@ -1679,8 +1557,8 @@ Output: {"kind":"inline","preview":"{ files: { name: string; id?: string; update
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1712,8 +1590,8 @@ Output: {"kind":"inline","preview":"{ id: string; version: string; name: string;
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1743,8 +1621,8 @@ Output: {"kind":"inline","preview":"{ exists: boolean }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1774,8 +1652,8 @@ Output: {"kind":"inline","preview":"{ publicUrl: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1805,8 +1683,8 @@ Output: {"kind":"inline","preview":"{ signedUrl: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1836,8 +1714,8 @@ Output: {"kind":"inline","preview":"{ urls: { error?: string; path?: string; sig
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1867,8 +1745,8 @@ Output: {"kind":"inline","preview":"{ signedUrl: string; token: string; path: st
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1898,8 +1776,8 @@ Output: {"kind":"inline","preview":"{ path: string; fullPath: string }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1916,6 +1794,159 @@ input: >-
   input.report, "contentType": "application/pdf" }}
 ```
 
+### extensionMethod frontend:supabase.storage.purgeCache
+An extension method on the frontend, called as `supabase.storage.purgeCache`.
+
+#### Facts
+Languages: TypeScript, Kotlin.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ bucket: string; path: string; transformations?: boolean; config?: { url?: string; publishableKey?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.55.action:
+```yaml
+kind: call
+call: supabase.storage.purgeCache
+input: '${{ "bucket": "photos", "path": input.authorId + "/cover.png" }}'
+```
+
+### extensionMethod frontend:supabase.storage.createResumableUpload
+An extension method on the frontend, called as `supabase.storage.createResumableUpload`.
+
+#### Facts
+Languages: Kotlin.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ bucket: string; path: string; data: string; contentType?: string; cacheControl?: string; upsert?: boolean; metadata?: {  }; config?: { url?: string; publishableKey?: string } }"}
+Output: {"kind":"inline","preview":"{ kind: string; value: {…} }"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.56.action:
+```yaml
+kind: call
+call: supabase.storage.createResumableUpload
+input: >-
+  ${{ "bucket": "videos", "path": input.authorId + "/intro.mp4", "data": input.video, "contentType":
+  "video/mp4", "upsert": true }}
+result: videoUpload
+```
+
+### extensionMethod frontend:supabase.storage.startUpload
+An extension method on the frontend, called as `supabase.storage.startUpload`.
+
+#### Facts
+Languages: Kotlin.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ upload: { kind: string; value: {…} }; config?: { url?: string; publishableKey?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.57.action:
+```yaml
+kind: call
+call: supabase.storage.startUpload
+input: '${{ "upload": videoUpload }}'
+```
+
+### extensionMethod frontend:supabase.storage.pauseUpload
+An extension method on the frontend, called as `supabase.storage.pauseUpload`.
+
+#### Facts
+Languages: Kotlin.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ upload: { kind: string; value: {…} }; config?: { url?: string; publishableKey?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.58.action:
+```yaml
+kind: call
+call: supabase.storage.pauseUpload
+input: '${{ "upload": videoUpload }}'
+```
+
+### extensionMethod frontend:supabase.storage.cancelUpload
+An extension method on the frontend, called as `supabase.storage.cancelUpload`.
+
+#### Facts
+Languages: Kotlin.
+
+#### Fields
+Input: {"kind":"inline","preview":"{ upload: { kind: string; value: {…} }; config?: { url?: string; publishableKey?: string } }"}
+Output: {"kind":"void"}
+
+#### What it compiles into
+The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
+
+#### Whether the graph in hand supports it
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
+No fact of the support tables of this target names it.
+
+#### Rules the validators hold it to
+(no validator rule names it on its own)
+
+#### Example (technical capability)
+Technical capability — the form the product accepts; not a model of a good result.
+From shared/dsl/showcase/dsl-extension-supabase-client-android.yaml at steps.59.action:
+```yaml
+kind: call
+call: supabase.storage.cancelUpload
+input: '${{ "upload": videoUpload }}'
+```
+
 ### extensionMethod frontend:supabase.functions.invoke
 An extension method on the frontend, called as `supabase.functions.invoke`.
 
@@ -1930,8 +1961,8 @@ Output: {"kind":"inline","preview":"{ data: {  } }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1961,8 +1992,8 @@ Output: {"kind":"inline","preview":"{ kind: string; value: {…} }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -1992,8 +2023,8 @@ Output: {"kind":"inline","preview":"{ kind: string; value: {…} }"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2025,8 +2056,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2055,8 +2086,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2085,8 +2116,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2115,8 +2146,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2145,8 +2176,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to
@@ -2175,8 +2206,8 @@ Output: {"kind":"void"}
 The emitter-derived tables hold no slice group for extension methods: the generator cuts no extension call out of the emit yet.
 
 #### Whether the graph in hand supports it
-The graph in hand: frontend, Swift.
-Refused: Platform "null" supports only "undefined", got "Swift"
+The graph in hand: frontend, Kotlin.
+Refused: Platform "null" supports only "undefined", got "Kotlin"
 No fact of the support tables of this target names it.
 
 #### Rules the validators hold it to

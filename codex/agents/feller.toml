@@ -902,7 +902,7 @@ An extension method on the frontend, called as `supabase.auth.signOut`.
 Languages: TypeScript, Kotlin, Swift.
 
 #### Fields
-Input: {"kind":"inline","preview":"{ scope?: string; config?: { url?: string; publishableKey?: string } }"}
+Input: {"kind":"inline","preview":"{ scope?: string = \\"global\\"; config?: { url?: string; publishableKey?: string } }"}
 Output: {"kind":"void"}
 
 #### What it compiles into

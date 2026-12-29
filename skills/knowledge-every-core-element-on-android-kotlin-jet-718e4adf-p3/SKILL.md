@@ -1,5 +1,5 @@
 ---
-name: knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p3
+name: knowledge-every-core-element-on-android-kotlin-jet-718e4adf-p3
 description: "Reference text the PrimeGraph agents load at their start; it is never invoked by hand."
 user-invocable: false
 ---

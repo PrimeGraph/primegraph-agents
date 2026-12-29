@@ -5,10 +5,10 @@ model: claude-opus-5-6
 skills:
   - knowledge-the-parts-of-a-screen-entries-settings-r-dbef6c05-p0
   - knowledge-the-parts-of-a-screen-entries-settings-r-dbef6c05-p1
-  - knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p0
-  - knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p1
-  - knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p2
-  - knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p3
+  - knowledge-every-core-element-on-android-kotlin-jet-718e4adf-p0
+  - knowledge-every-core-element-on-android-kotlin-jet-718e4adf-p1
+  - knowledge-every-core-element-on-android-kotlin-jet-718e4adf-p2
+  - knowledge-every-core-element-on-android-kotlin-jet-718e4adf-p3
   - knowledge-every-component-of-the-material-3-compos-79f202cf
   - knowledge-expression-rules-56238785
   - knowledge-every-function-of-the-expression-languag-df2af186
@@ -1522,7 +1522,7 @@ iOS usage keys: none.
 #### What it compiles into
 What it compiles into is not in the emitter-derived tables yet.
 
-The section "Every core element on Android (Kotlin, Jetpack Compose)" is loaded with this agent, whole, from `knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p0`, `knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p1`, `knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p2`, `knowledge-every-core-element-on-android-kotlin-jet-3ea89af6-p3`: its text is already in your context.
+The section "Every core element on Android (Kotlin, Jetpack Compose)" is loaded with this agent, whole, from `knowledge-every-core-element-on-android-kotlin-jet-718e4adf-p0`, `knowledge-every-core-element-on-android-kotlin-jet-718e4adf-p1`, `knowledge-every-core-element-on-android-kotlin-jet-718e4adf-p2`, `knowledge-every-core-element-on-android-kotlin-jet-718e4adf-p3`: its text is already in your context.
 
 ## The events and notes of every core element on Android (Kotlin, Jetpack Compose)
 
